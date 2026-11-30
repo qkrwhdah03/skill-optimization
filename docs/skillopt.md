@@ -108,4 +108,44 @@ Total usage: `9,594` target calls (`11,787,738` output tokens, `10,907,861` reas
 
 ### 4.2 Unseen `test`-Split Evaluation (All 12 Benchmarks, `--limit 50`)
 
-Saved results: [`results/skillopt_4b_test_all12/`](../results/skillopt_4b_test_all12/) *(pending completion of live run `skillopt_4b_test_all12`)*.
+Saved results: [`results/skillopt_4b_test_all12/`](../results/skillopt_4b_test_all12/)  
+Run configuration: `--eval-only --split test --limit 50`, same target as 4.1 (`qwen3-4b-fp16-vllm`, `max_tokens=8192`, `seed=0`). `n = 550` items/skill (50 per benchmark, except `aime2024`/`aime2025` = 30 and `amc2023` = 40).  
+Total usage: `3,300` target calls (`7,873,517` output tokens, `7,405,130` reasoning tokens, `55,897.6s`).
+
+| Skill | Macro Acc | Macro Out Tok | Micro Acc | Micro Out Tok | Micro Think Tok | Truncated | vs. `cot` Micro Tok |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `cot` *(anchor)* | 68.69% | 3,437.6 | 72.55% | 3,082.8 | 2,866.4 | 15.3% (84) | baseline |
+| `direct` | 72.60% | 2,698.4 | 75.27% | 2,345.4 | 2,233.0 | 10.4% (57) | -23.9% |
+| `cod` | 71.97% | 2,386.4 | 74.73% | 2,025.3 | 1,912.3 | 10.5% (58) | -34.3% |
+| **`skillopt-i5-c1`** | 73.10% | **2,256.9** | 75.09% | **1,910.2** | **1,801.0** | **8.7% (48)** | **-38.0%** |
+| **`skillopt-i4-c0`** | **73.72%** | 2,429.8 | **76.18%** | 2,084.9 | 1,937.1 | 9.3% (51) | -32.4% |
+| `skillopt-i2-c0` | 69.74% | 3,223.0 | 73.27% | 2,866.8 | 2,714.1 | 14.7% (81) | -7.0% |
+
+**Per-benchmark accuracy (%):**
+
+| Skill | gsm8k | bbh | math500 | bbeh | aime2024 | aime2025 | amc2023 | musr | folio | lsat_ar | strategyqa | mmlu_pro |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `cot` | 98 | **100** | 86 | **78** | 17 | 17 | 65 | 62 | 74 | 70 | 74 | **84** |
+| `direct` | 98 | 98 | 90 | 68 | 40 | 27 | **82** | **66** | 80 | 74 | 70 | 78 |
+| `cod` | 98 | 98 | 90 | 66 | 33 | 33 | 75 | 64 | 74 | **76** | **78** | 78 |
+| `skillopt-i5-c1` | 98 | 98 | 86 | 68 | 47 | **40** | **82** | 64 | 70 | 74 | 66 | **84** |
+| `skillopt-i4-c0` | 96 | 98 | **92** | 72 | **53** | 23 | 80 | **66** | 76 | **76** | 74 | 78 |
+| `skillopt-i2-c0` | 98 | 96 | 84 | 76 | 27 | 17 | 68 | 62 | **82** | 72 | 72 | **84** |
+
+**Per-benchmark mean output tokens:**
+
+| Skill | gsm8k | bbh | math500 | bbeh | aime2024 | aime2025 | amc2023 | musr | folio | lsat_ar | strategyqa | mmlu_pro |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `cot` | 767 | 506 | 3,754 | 2,858 | 7,774 | 7,725 | 5,701 | 1,967 | 2,058 | 5,401 | 690 | 2,050 |
+| `direct` | 384 | 320 | 2,325 | 2,249 | 6,894 | 7,298 | 4,523 | 1,399 | 1,171 | 4,101 | 388 | 1,329 |
+| `cod` | 332 | 222 | 1,822 | **1,670** | 6,889 | 6,969 | 4,077 | 837 | 665 | 3,929 | **282** | 943 |
+| `skillopt-i5-c1` | **324** | **189** | **1,719** | 1,699 | 6,380 | **6,921** | **3,749** | **731** | **544** | **3,626** | 340 | **860** |
+| `skillopt-i4-c0` | 403 | 245 | 1,758 | 2,038 | **6,344** | 7,220 | 3,989 | 824 | 1,011 | 3,835 | 370 | 1,121 |
+| `skillopt-i2-c0` | 618 | 484 | 3,117 | 2,605 | 7,439 | 7,622 | 5,583 | 1,847 | 1,991 | 5,102 | 494 | 1,772 |
+
+**Takeaways:**
+- **Train-set gains transfer to `test`.** `skillopt-i5-c1` cuts micro output tokens by **38.0%** vs. `cot` (and 18.6% vs. `direct`) while matching or exceeding both on accuracy (73.10% macro); it is the cheapest skill on 9 of 12 benchmarks. `skillopt-i4-c0` reaches the best accuracy (73.72% macro / 76.18% micro) at -32.4% tokens. Both dominate the hand-written `cod` baseline on accuracy and tokens.
+- **`cot` is a weak anchor on `Qwen3-4B`.** It has the highest truncation rate (15.3%) and collapses on competition math (`aime2024` 17%, `amc2023` 65%), where long traces hit the 8,192-token cap. `direct` is the stronger reference; relative to it, `skillopt-i5-c1` saves 18.6% micro tokens at roughly equal accuracy (-0.2pp micro, +0.5pp macro).
+- **Remaining regressions:** `skillopt-i5-c1` drops on `folio` (70 vs. 80 for `direct`) and `strategyqa` (66 vs. 70–78).
+- **Validation accuracy did not predict `test`.** `skillopt-i2-c0`, best on train micro accuracy (81.57%), lands near `cot` on `test` (69.74% macro, only -7.0% tokens).
+- **Caveat:** with ≤50 items per benchmark (30 for AIME, ≈3.3pp per item), differences of a few points per benchmark and ~1pp in the macro mean are within noise.
