@@ -1,0 +1,24 @@
+{
+  "id": "mipro-i5-c1",
+  "instruction": "Let's think step by step.",
+  "few_shot": [
+    {
+      "question": "When Nathan is cold, he adds an extra blanket to his bed. Each blanket warms him up by 3 degrees. One night, he was cold enough that he added half of the 14 blankets in his closet on his bed. How many degrees did the blankets warm Nathan up?",
+      "answer": "7 blankets × 3 degrees = 21. The answer is 21."
+    }
+  ],
+  "parent_id": "mipro-i4-c0",
+  "metadata": {
+    "instruction_idx": 1,
+    "demo_set_idx": 3,
+    "ucb": 1.0309
+  },
+  "origin": {
+    "parents": [
+      "mipro-i4-c0"
+    ],
+    "operation": "mipro_search",
+    "note": "UCB pair (instr=1, demos=3, k=1, ucb=1.031)"
+  },
+  "num_tokens": 89
+}

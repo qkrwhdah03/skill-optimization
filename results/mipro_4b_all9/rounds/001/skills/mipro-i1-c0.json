@@ -1,0 +1,28 @@
+{
+  "id": "mipro-i1-c0",
+  "instruction": "Think step by step, but only keep a minimum draft for each thinking step, with 5 words at most. Verify each step directly without re-deriving. Focus on the answer, not the process.",
+  "few_shot": [
+    {
+      "question": "In a restaurant, the chef prepared 17 meals to sell for lunch. During lunch, he sold 12 meals. After lunch, the chef prepared another 5 meals for dinner. How many meals does the chef have for dinner, assuming he can use the remaining lunch meals as well?",
+      "answer": "The answer is 10."
+    },
+    {
+      "question": "Who is the founder of Sikhism? Options: (A) Guru Arjan (B) Guru Angad (C) Guru Gobind Singh (D) Guru Ram Das (E) Guru Nanak (F) Guru Amar Das (G) Guru Kabir (H) Guru Hargobind (I) Guru Tegh Bahadur (J) Guru Har Rai",
+      "answer": "The answer is (E)."
+    }
+  ],
+  "parent_id": "cod",
+  "metadata": {
+    "instruction_idx": 3,
+    "demo_set_idx": 1,
+    "ucb": 1.0845
+  },
+  "origin": {
+    "parents": [
+      "cod"
+    ],
+    "operation": "mipro_search",
+    "note": "UCB pair (instr=3, demos=1, k=2, ucb=1.084)"
+  },
+  "num_tokens": 202
+}

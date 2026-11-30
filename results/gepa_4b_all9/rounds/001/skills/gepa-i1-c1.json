@@ -1,0 +1,19 @@
+{
+  "id": "gepa-i1-c1",
+  "instruction": "Think step by step, but only keep a minimum draft for each thinking step, with 5 words at most. Use concise reasoning, avoid verbose steps, and ensure all clues are logically addressed to meet accuracy and token efficiency goals.",
+  "few_shot": [],
+  "parent_id": "cod",
+  "metadata": {
+    "operator": "mutate",
+    "parent_acc": 0.669,
+    "parent_cost": 0.5338
+  },
+  "origin": {
+    "parents": [
+      "cod"
+    ],
+    "operation": "gepa_mutate",
+    "note": "Pareto reflective mutation on cod (acc=0.669, cost=0.53x)"
+  },
+  "num_tokens": 46
+}

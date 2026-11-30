@@ -1,0 +1,15 @@
+{
+  "id": "direct",
+  "instruction": "Answer the question directly. Do not explain.",
+  "few_shot": [],
+  "parent_id": null,
+  "metadata": {
+    "baseline": true
+  },
+  "origin": {
+    "parents": [],
+    "operation": "initial",
+    "note": "baseline 'direct'"
+  },
+  "num_tokens": 9
+}

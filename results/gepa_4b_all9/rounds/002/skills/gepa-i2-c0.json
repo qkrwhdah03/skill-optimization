@@ -1,0 +1,19 @@
+{
+  "id": "gepa-i2-c0",
+  "instruction": "Think step by step, but only keep a minimum draft for each thinking step, with 5 words at most. Answer directly. Avoid extra explanations. Keep output concise.",
+  "few_shot": [],
+  "parent_id": "gepa-i1-c0",
+  "metadata": {
+    "operator": "mutate",
+    "parent_acc": 0.6802,
+    "parent_cost": 0.4619
+  },
+  "origin": {
+    "parents": [
+      "gepa-i1-c0"
+    ],
+    "operation": "gepa_mutate",
+    "note": "Pareto reflective mutation on gepa-i1-c0 (acc=0.680, cost=0.46x)"
+  },
+  "num_tokens": 34
+}

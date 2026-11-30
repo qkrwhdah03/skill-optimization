@@ -1,0 +1,24 @@
+{
+  "id": "mipro-i2-c0",
+  "instruction": "Think step by step, but only keep a minimum draft for each thinking step, with 5 words at most.",
+  "few_shot": [
+    {
+      "question": "In a restaurant, the chef prepared 17 meals to sell for lunch. During lunch, he sold 12 meals. After lunch, the chef prepared another 5 meals for dinner. How many meals does the chef have for dinner, assuming he can use the remaining lunch meals as well?",
+      "answer": "The answer is 10."
+    }
+  ],
+  "parent_id": "mipro-i1-c0",
+  "metadata": {
+    "instruction_idx": 2,
+    "demo_set_idx": 3,
+    "ucb": 1.1903
+  },
+  "origin": {
+    "parents": [
+      "mipro-i1-c0"
+    ],
+    "operation": "mipro_search",
+    "note": "UCB pair (instr=2, demos=3, k=1, ucb=1.190)"
+  },
+  "num_tokens": 94
+}
