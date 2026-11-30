@@ -81,10 +81,10 @@ def test_render_prompt_empty_instruction():
 # --- AC25 ------------------------------------------------------------------
 
 def test_baseline_names():
-    assert BASELINE_NAMES == ("direct", "cot", "cod")
+    assert BASELINE_NAMES == ("direct", "cot", "cod", "sot", "symbolic")
 
 
-@pytest.mark.parametrize("name", ["direct", "cot", "cod"])
+@pytest.mark.parametrize("name", ["direct", "cot", "cod", "sot", "symbolic"])
 def test_get_baseline(name):
     s = get_baseline(name)
     assert isinstance(s, Skill)
@@ -94,7 +94,7 @@ def test_get_baseline(name):
 
 def test_baselines_are_distinct():
     instrs = {get_baseline(n).instruction for n in BASELINE_NAMES}
-    assert len(instrs) == 3
+    assert len(instrs) == len(BASELINE_NAMES)
 
 
 def test_get_baseline_unknown():
