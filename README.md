@@ -48,6 +48,7 @@ class Mine(Optimizer):                                        # self.llm, self.p
 - Add one file to `skillopt/optimizer/algorithms/` and set `optimizer: {name: mine, ...}`.
 - Fill in the template `my_optimizer.py`; `opro.py` is a worked example.
 - Implemented discrete optimizers (`skillopt`, `gepa`, `textgrad`, `mipro`, `opro`): see [Optimizers & collapse overview](docs/optimizers.md), [SkillOpt adaptation docs](docs/skillopt.md), and saved runs in `results/`.
+- Our method, `rep_pareto` (representation-aware reflective Pareto optimizer): searches over reasoning *representations* rather than prompt wording; see [how it differs from the other optimizers](docs/optimizers.md#2-our-method-rep_pareto-representation-aware-reflective-pareto-optimizer).
 - Baseline skills `direct`, `cot`, `cod`: `get_baseline` in `skillopt/baselines.py`.
 - Optional: attach `origin=SkillOrigin(parents=[...], operation="...", note="...")` to a returned `Skill`; the run report shows it as is.
 
