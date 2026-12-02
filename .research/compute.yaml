@@ -42,17 +42,19 @@ nodes:
     hosts: [cs59900a-16]          # course server, repo at /root/skill-optimization
     enabled: true
 
-  # Virgile's RTX 2080 Super: 8 GB cannot hold the canonical Qwen3-4B fp16 engine (~8 GB of weights alone), so it
-  # only fits blocks with min_vram_gb <= 8 (CPU-ish probes, --mock smoke tests, downscaled models).
+  # Virgile's home PC (RTX 2080 Super). Nobody else can log in, but anyone can queue jobs on it: they are executed by
+  # the pull daemon Virgile runs there:  AUTORESEARCH_NODE=virgile-2080s python .research/board.py daemon --node virgile-2080s
+  # 8 GB cannot hold the canonical Qwen3-4B fp16 engine (~8 GB of weights alone), so it only takes blocks with
+  # min_vram_gb <= 8 (probes, --mock smoke tests, downscaled models).
   - id: virgile-2080s
     gpu: NVIDIA GeForce RTX 2080 SUPER 8GB
     vram_gb: 8
     compute_capability: 7.5
-    cost_tier: free_local
-    access: owner_only
-    owner: Virgile Thonnier       # must equal git user.name / AUTORESEARCH_USER
+    cost_tier: shared
+    access: shared_pool
+    owner: Virgile Thonnier
     canonical_certified: false
-    hosts: []                     # TODO host name of the machine with the 2080 Super
+    hosts: []                     # optional: home PC host name; AUTORESEARCH_NODE on that machine is enough
     enabled: true
 
   # Virgile's own Colab account (quota-limited, so it is the last tier). Colab host names change every session: in
