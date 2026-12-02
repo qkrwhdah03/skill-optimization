@@ -16,6 +16,16 @@ flowchart TD
     U -->|"[] or max_iterations"| S([stop])
 ```
 
+## Autoresearch loop
+
+The research itself is run as an agentic loop over this framework: hypotheses (`ledger/H-xxx.md`) move through a
+DAG of modular scientific blocks (GitHub Issues, specs in `.research/blocks/`) claimed atomically by teammates'
+subscription agents with `python .research/board.py next`; GPU jobs are leased from `.research/compute.yaml`; the
+frontier `(h_best, E_best, C_best)` in `.research/state.json` changes only through `experiments/eval.py canonical`
+plus a cross-family review. Agents follow [`AGENTS.md`](AGENTS.md); humans steer with
+[`HUMAN_STEERING.md`](HUMAN_STEERING.md) and read the compiled Atlas. Full guide:
+[docs/autoresearch.md](docs/autoresearch.md).
+
 ## Requirements
 
 Python >= 3.10. Real runs need one 24 GB GPU; `--mock` needs none.

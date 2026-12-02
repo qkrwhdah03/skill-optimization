@@ -1,0 +1,47 @@
+# Scientific protocol of the autoresearch loop (read by board.py and experiments/eval.py).
+#
+# The `canonical`, `objective` and `protected_paths` sections are part of the eval SHA-256 recorded in
+# .research/state.json (Invariant 1). Changing them, or any protected file, changes the hash: only a human may do
+# that, with `python .research/board.py hash --update` in a commit that says why. Agents never edit them.
+# `budgets` is NOT hashed: these are the anti-rabbit-hole defaults (Invariant 2); humans raise them per hypothesis
+# in HUMAN_STEERING.md.
+
+# Authoritative measurement used for frontier promotion (canonical_eval block).
+canonical:
+  preset: qwen3-4b-fp16-vllm      # configs/models/<preset>.yaml, target model (fp16: identical on cc 7.5 and >= 8.0)
+  max_tokens: 8192                # llm.target.generation.max_tokens
+  split: test
+  limit: 50                       # first 50 items per benchmark (AIME 30, AMC 40) = 550 items per skill
+  seed: 0
+  benchmarks: all                 # every key of configs/config.yaml `benchmarks:` (12)
+  anchor: cot                     # accuracy anchor of the constrained objective (cached in state.json)
+
+# What "better" means (E_new > E_best). Same objective as docs/skillopt.md section 1:
+#   min_s  norm_cost(s) = mean_b C_b(s) / C_b(anchor)   s.t.   macro_acc(s) >= macro_acc(anchor) - epsilon
+objective:
+  cost_metric: avg_output_tokens  # per-benchmark field of summary.json (includes <think> tokens)
+  epsilon: 0.02                   # accuracy tolerance vs. the anchor (macro mean over benchmarks)
+  min_improvement: 0.005          # a promotion must lower norm_cost by at least this much (absolute)
+
+# Files whose bytes define the measurement. Globs, relative to the repo root; CRLF is normalized to LF.
+protected_paths:
+  - experiments/eval.py
+  - skillopt/evaluator.py
+  - skillopt/skills.py
+  - skillopt/benchmarks/*.py
+  - skillopt/llm/*.py
+  - configs/config.yaml
+  - configs/models/*.yaml
+
+# Proxy (non-canonical) evaluations used by subset_experiment / causal_ablation / engineering_fix.
+proxy:
+  allowed_splits: [train, val]    # never `test` or `heldout` outside canonical_eval
+  default_limit: 10
+  default_benchmarks: [gsm8k, bbh, math500, folio, strategyqa]
+
+# Invariant 2 defaults (per hypothesis). Override per hypothesis in HUMAN_STEERING.md `budget_overrides`.
+budgets:
+  engineering_fix: 2              # max engineering_fix blocks
+  rebuttal: 2                     # max rebuttal blocks
+  max_depth: 8                    # max DAG depth (root block = 1)
+  max_blocks: 30                  # max block instances

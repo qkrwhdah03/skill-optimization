@@ -1,0 +1,57 @@
+name: build-atlas
+
+# Compiles the Human Research Atlas (zero LLM tokens) and publishes it with GitHub Pages.
+# Lock/lease refs do not trigger workflows (only branches/tags do), so a schedule refreshes the Live Ops view.
+# Pages on a private repository needs a paid GitHub plan; otherwise download the `atlas-site` artifact or run
+# `mkdocs serve` locally (see docs/autoresearch.md).
+on:
+  push:
+    branches: [main]
+  issues:
+    types: [opened, closed, reopened, edited, labeled, unlabeled]
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: atlas
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e .[atlas]
+      - name: Compile atlas pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python .research/board.py atlas
+      - run: mkdocs build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: atlas-site
+          path: site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

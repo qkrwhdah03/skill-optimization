@@ -396,3 +396,26 @@ def test_save_round_same_id_separate_dirs(tmp_path):
     rd.save_round(1, [_eval_for(make_skill("same", "Second."))])
     assert read_json(rd.round_dir(0) / "skills" / "same.json")["instruction"] == "First."
     assert read_json(rd.round_dir(1) / "skills" / "same.json")["instruction"] == "Second."
+
+
+# --- autoresearch soft preemption: stop cleanly at a round boundary ---------------------------------------------
+
+def test_should_stop_preempts_after_saved_round():
+    saved = []
+    opt = Forever()
+    res = optimize(opt, FakeEvaluator(), max_iterations=10, on_round=lambda i, ev: saved.append(i),
+                   should_stop=lambda: len(saved) >= 2)
+    assert res.stop_reason == "preempted"
+    assert saved == [0, 1] and len(res.history) == 2 and len(opt.updates) == 1
+
+
+def test_cli_preempt_requested_reads_flag_file(tmp_path, monkeypatch):
+    from skillopt.cli import preempt_requested
+
+    flag = tmp_path / "preempt"
+    monkeypatch.setenv("AUTORESEARCH_PREEMPT_FILE", str(flag))
+    assert preempt_requested() is False
+    flag.write_text("x")
+    assert preempt_requested() is True
+    monkeypatch.delenv("AUTORESEARCH_PREEMPT_FILE")
+    assert preempt_requested() is False

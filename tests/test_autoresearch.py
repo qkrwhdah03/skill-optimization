@@ -1,0 +1,311 @@
+"""Autoresearch framework (.research/board.py + boardlib): CAS refs, matcher, DAG, ledger, scoring, invariants."""
+from __future__ import annotations
+
+import os
+import subprocess
+import sys
+
+import pytest
+
+from helpers import PROJECT_ROOT
+
+sys.path.insert(0, str(PROJECT_ROOT / ".research"))
+
+from boardlib import compute, dag, gitrefs, invariants, ledger  # noqa: E402
+from boardlib.common import block_spec, eval_module, state  # noqa: E402
+
+BOARD = PROJECT_ROOT / ".research" / "board.py"
+
+
+def _git(*args, cwd):
+    return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, check=True).stdout.strip()
+
+
+@pytest.fixture
+def remote_pair(tmp_path):
+    """A bare 'GitHub' remote and two clones (two teammates)."""
+    bare = tmp_path / "remote.git"
+    _git("init", "--bare", "-q", str(bare), cwd=tmp_path)
+    clones = []
+    for name in ("alice", "bob"):
+        c = tmp_path / name
+        _git("init", "-q", str(c), cwd=tmp_path)
+        _git("remote", "add", "origin", str(bare), cwd=c)
+        clones.append(c)
+    return bare, clones
+
+
+def _as(monkeypatch, user):
+    monkeypatch.setenv("AUTORESEARCH_USER", user)
+
+
+# --- dual-key atomic git-ref mutex ---------------------------------------------------------------------------------
+
+def test_cas_lock_race_and_release(remote_pair, monkeypatch):
+    _, (alice, bob) = remote_pair
+    sa, sb = gitrefs.RefStore(alice), gitrefs.RefStore(bob)
+    ref = gitrefs.lock_ref(42)
+    _as(monkeypatch, "alice")
+    ok, _ = sa.acquire([(ref, sa.make_payload("lock", 3600, block=42))])
+    assert ok
+    _as(monkeypatch, "bob")
+    ok, blockers = sb.acquire([(ref, sb.make_payload("lock", 3600, block=42))])
+    assert not ok and blockers[ref].payload["owner"] == "alice"
+    # Stale view: bob believes the ref is absent; the server still refuses (compare-and-swap).
+    assert sb.apply([gitrefs.Change(ref, sb.make_payload("lock", 3600), "")]) is False
+    with pytest.raises(gitrefs.GitError):
+        sb.release([ref])
+    _as(monkeypatch, "alice")
+    assert sa.renew(ref, 7200)
+    assert sa.release([ref])
+    assert sa.list() == {}
+
+
+def test_cas_expired_lock_is_stolen(remote_pair, monkeypatch):
+    _, (alice, bob) = remote_pair
+    sa, sb = gitrefs.RefStore(alice), gitrefs.RefStore(bob)
+    ref = gitrefs.lock_ref(7)
+    _as(monkeypatch, "alice")
+    assert sa.acquire([(ref, sa.make_payload("lock", -1, block=7))])[0]  # already expired
+    _as(monkeypatch, "bob")
+    ok, _ = sb.acquire([(ref, sb.make_payload("lock", 3600, block=7))])
+    assert ok
+    assert sb.get(ref).payload["owner"] == "bob"
+
+
+def test_dual_key_atomic_all_or_nothing(remote_pair, monkeypatch):
+    _, (alice, bob) = remote_pair
+    sa, sb = gitrefs.RefStore(alice), gitrefs.RefStore(bob)
+    _as(monkeypatch, "alice")
+    assert sa.acquire([(gitrefs.lease_ref("gpu0"), sa.make_payload("lease", 600, node="gpu0"))])[0]
+    _as(monkeypatch, "bob")
+    # bob holds nothing; the lease is alice's -> lock+lease must fail together, leaving no lock behind.
+    ok = sb.apply([gitrefs.Change(gitrefs.lock_ref(1), sb.make_payload("lock", 600), ""),
+                   gitrefs.Change(gitrefs.lease_ref("gpu0"), sb.make_payload("lease", 600), "")])
+    assert ok is False
+    assert gitrefs.lock_ref(1) not in sb.list()
+
+
+# --- capability matcher ----------------------------------------------------------------------------------------------
+
+NODES = [
+    compute.Node("shared-0", 80, "shared", "shared_pool", canonical_certified=True),
+    compute.Node("alice-3080", 10, "free_local", "owner_only", owner="alice"),
+    compute.Node("bob-24", 24, "free_local", "owner_only", owner="bob"),
+    compute.Node("cloud-l4", 24, "cloud_paid", "owner_only", owner="alice"),
+]
+
+
+def test_match_cpu_block():
+    assert compute.match({"gpu": False}, NODES, {}, "alice").action == "cpu"
+
+
+def test_match_best_fit_and_cost_escalation():
+    m = compute.match({"gpu": True, "min_vram_gb": 8}, NODES, {}, "alice")
+    assert m.node.id == "alice-3080"            # free_local, smallest that fits
+    m = compute.match({"gpu": True, "min_vram_gb": 16}, NODES, {}, "alice")
+    assert m.node.id == "shared-0"               # bob-24 is owner_only for bob; shared before cloud_paid
+    m = compute.match({"gpu": True, "min_vram_gb": 16}, NODES, {"shared-0": {"block": 3}}, "alice")
+    assert m.node.id == "cloud-l4"               # escalate to paid only when local + shared are busy
+
+
+def test_match_canonical_needs_certified_and_preempts():
+    req = {"gpu": True, "min_vram_gb": 24, "validity_mode": "canonical", "priority": 100}
+    assert compute.match(req, NODES, {}, "alice").node.id == "shared-0"
+    busy = {"shared-0": {"block": 9, "priority": 45, "checkpointable": True}}
+    m = compute.match(req, NODES, busy, "alice")
+    assert m.action == "preempt" and m.node.id == "shared-0" and m.preempt_holder["block"] == 9
+    busy = {"shared-0": {"block": 9, "priority": 45, "checkpointable": False}}
+    assert compute.match(req, NODES, busy, "alice").action == "wait"
+
+
+def test_match_work_stealing_yields_to_waiting_canonical():
+    req = {"gpu": True, "min_vram_gb": 16, "validity_mode": "proxy"}
+    assert compute.match(req, NODES, {}, "bob").node.id == "bob-24"
+    m = compute.match(req, NODES, {"bob-24": {"block": 1}}, "bob", canonical_waiting=True)
+    assert m.action == "wait" and any("handoff" in h for h in m.hints)
+
+
+# --- DAG -------------------------------------------------------------------------------------------------------------
+
+def _issue(n, block, hyp="H-007", deps=(), state_="open", outcome=None):
+    meta = {"block": block, "hypothesis": hyp, "depends_on": list(deps), "requires": {"gpu": False}, "depth": 1}
+    labels = [{"name": "autoresearch"}] + ([{"name": f"outcome:{outcome}"}] if outcome else [])
+    return {"number": n, "title": f"[{block}] {hyp}: x", "state": state_, "labels": labels,
+            "body": dag.render_body(meta, "goal")}
+
+
+def test_dag_roundtrip_ready_blocked_pruned():
+    raw = [_issue(1, "subset_experiment", state_="closed", outcome="good"),
+           _issue(2, "critic_triage", deps=[1]),
+           _issue(3, "cross_review", deps=[2]),
+           _issue(4, "causal_ablation", hyp="H-006", deps=[5]),
+           _issue(5, "critic_triage", hyp="H-006", state_="closed", outcome="bad")]
+    blocks = [dag.parse_issue(r) for r in raw]
+    assert blocks[1].depends_on == [1] and "Depends on: #1" in raw[1]["body"]
+    ready = {b.number for b in dag.ready(blocks)}
+    assert ready == {2}                       # 3 blocked by #2; 4 pruned (ancestor ended bad)
+    assert "flowchart" in dag.mermaid(blocks, {2})
+
+
+def test_dag_budget_invariant_2():
+    blocks = [dag.parse_issue(_issue(i, "engineering_fix")) for i in (1, 2)]
+    probs = dag.check_budget("H-007", "engineering_fix", [], blocks, {"engineering_fix": 2, "max_depth": 8})
+    assert probs and "engineering_fix" in probs[0]
+    assert dag.check_budget("H-007", "critic_triage", [1], blocks, {"engineering_fix": 2, "max_depth": 8}) == []
+    assert dag.check_budget("H-007", "critic_triage", [1], blocks, {"max_depth": 1})
+
+
+def test_local_dag_backend(tmp_path):
+    be = dag.LocalDag(tmp_path / "dag.json")
+    meta = {"block": "subset_experiment", "hypothesis": "H-007", "depends_on": [], "requires": {"gpu": True}}
+    n = be.create("[subset_experiment] H-007: t", dag.render_body(meta), ["autoresearch"])
+    be.close(n, "good", "done")
+    (b,) = be.list()
+    assert b.number == n and not b.is_open and b.outcome == "good" and b.needs_gpu
+
+
+# --- ledger (Invariant 3) --------------------------------------------------------------------------------------------
+
+def test_card_schema_append_and_duplicates(tmp_path):
+    p = ledger.new_card("Task-routed demos", "Use one compact demo per benchmark family. It should transfer better.",
+                        math="$s=(i,d_{f(x)})$", author="t", family="openai", ledger=tmp_path)
+    card = ledger.load(p)
+    assert ledger.validate(card) == []
+    assert not ledger.has_evidence_for(card.id, 12, ledger=tmp_path)
+    ledger.append_evidence(card.id, block="subset_experiment", issue=12, agent="codex (openai)", node="n",
+                           validity="proxy", result="cost -10% | acc +1pp", ledger=tmp_path)
+    assert ledger.has_evidence_for(card.id, 12, ledger=tmp_path)
+    assert ledger.validate(ledger.load(p)) == []
+    assert ledger.similar_cards("task routed demos per benchmark family", "compact demo transfer", 0.3,
+                                ledger=tmp_path)
+
+
+def test_repo_cards_are_valid():
+    cards = ledger.all_cards()
+    assert {c.id for c in cards} >= {f"H-00{i}" for i in range(1, 8)}
+    for c in cards:
+        assert ledger.validate(c) == [], c.id
+
+
+# --- scoring, hash, invariants ---------------------------------------------------------------------------------------
+
+def _entry(sid, acc, tok):
+    return {"skill_id": sid, "benchmarks": {b: {"n": 50, "accuracy": acc, "avg_output_tokens": tok}
+                                            for b in ("gsm8k", "bbh")}}
+
+
+def test_score_improves_pareto():
+    ev = eval_module()
+    obj = {"cost_metric": "avg_output_tokens", "epsilon": 0.02, "min_improvement": 0.005}
+    anchor = _entry("cot", 0.80, 1000)
+    good = ev.score(_entry("a", 0.79, 500), anchor, obj)
+    bad = ev.score(_entry("b", 0.70, 100), anchor, obj)
+    assert good["feasible"] and good["norm_cost"] == pytest.approx(0.5)
+    assert not bad["feasible"]
+    assert ev.improves(good, None, obj)[0]
+    assert not ev.improves(bad, None, obj)[0]
+    assert not ev.improves(ev.score(_entry("c", 0.8, 498), anchor, obj), good, obj)[0]  # gain < min_improvement
+    assert [p["skill_id"] for p in ev.pareto([good, bad, ev.score(_entry("d", 0.7, 900), anchor, obj)])] == ["b", "a"]
+
+
+def test_eval_hash_ignores_line_endings(tmp_path):
+    ev = eval_module()
+    proto = {"canonical": {"x": 1}, "objective": {}, "protected_paths": ["f.py"]}
+    (tmp_path / "f.py").write_bytes(b"a = 1\nb = 2\n")
+    h1 = ev.eval_sha256(proto, tmp_path)
+    (tmp_path / "f.py").write_bytes(b"a = 1\r\nb = 2\r\n")
+    assert ev.eval_sha256(proto, tmp_path) == h1
+    (tmp_path / "f.py").write_bytes(b"a = 2\n")
+    assert ev.eval_sha256(proto, tmp_path) != h1
+
+
+def test_repo_invariants_hold():
+    assert invariants.check_all() == []
+    st = state()
+    assert st["h_best"]["skill_id"] == "gepa-i1-c0" and st["history"][0]["genesis"]
+    assert st["eval_sha256"] == eval_module().eval_sha256()
+
+
+def test_gate_rejects_legacy_record_and_missing_review():
+    rec = PROJECT_ROOT / state()["C_best"]["eval_record"]
+    problems, _ = invariants.gate(rec)
+    text = " ".join(problems)
+    assert "must be 'canonical'" in text and "cross_review" in text and "does not improve" in text
+
+
+def test_proxy_refuses_test_split():
+    proc = subprocess.run([sys.executable, "experiments/eval.py", "proxy", "--skill", "cot", "--hypothesis", "H-999",
+                           "--split", "test", "--mock"], cwd=PROJECT_ROOT, capture_output=True, text=True)
+    assert proc.returncode != 0 and "reserved for canonical_eval" in proc.stderr
+
+
+# --- end to end: board.py with an offline DAG and a local bare remote ------------------------------------------------
+
+def test_board_cli_spawn_next_race_done_gate(remote_pair, tmp_path):
+    bare, _ = remote_pair
+    env = dict(os.environ, AUTORESEARCH_DAG="local", AUTORESEARCH_DAG_FILE=str(tmp_path / "dag.json"),
+               AUTORESEARCH_REMOTE=str(bare), AUTORESEARCH_AGENT="codex", PYTHONIOENCODING="utf-8")
+
+    def board(*args, user="alice"):
+        e = dict(env, AUTORESEARCH_USER=user)
+        return subprocess.run([sys.executable, str(BOARD), *args], cwd=PROJECT_ROOT, env=e, capture_output=True,
+                              text=True, encoding="utf-8")
+
+    r = board("spawn", "--block", "critic_triage", "--hypothesis", "H-007", "--goal", "triage")
+    assert r.returncode == 0, r.stdout + r.stderr
+    r = board("spawn", "--block", "cross_review", "--hypothesis", "H-007", "--goal", "review", "--depends-on", "1")
+    assert r.returncode == 0, r.stdout + r.stderr
+    r = board("next", "--cpu-only")
+    assert r.returncode == 0 and "claimed #1" in r.stdout, r.stdout + r.stderr
+    assert "AGENTS.md" in r.stdout and ".research/blocks/base/critic_triage.md" in r.stdout
+    r = board("next", "--cpu-only", user="bob")            # #1 locked, #2 blocked by #1
+    assert r.returncode == 1 and "No block available" in r.stdout
+    r = board("claim", "1", user="bob")
+    assert r.returncode == 1 and "held" in r.stdout
+    r = board("done", "1", "--outcome", "good")           # Invariant 3: no evidence row for #1 in ledger/H-007.md
+    assert r.returncode == 2 and "Invariant 3" in r.stdout
+    r = board("status")
+    assert r.returncode == 0 and "ACTIVE" in r.stdout
+    r = board("release", "1")
+    assert r.returncode == 0
+    r = board("next", "--cpu-only", "--dry-run", user="bob")
+    assert r.returncode == 0 and "would claim #1" in r.stdout
+
+
+def test_seed_file_is_valid():
+    import yaml
+
+    seed = yaml.safe_load((PROJECT_ROOT / ".research" / "seed_dag.yaml").read_text(encoding="utf-8"))
+    keys = set()
+    for item in seed["blocks"]:
+        block_spec(item["block"])
+        assert (PROJECT_ROOT / "ledger" / f"{item['hypothesis']}.md").is_file()
+        assert all(d in keys for d in item.get("depends_on") or [])
+        keys.add(item["key"])
+
+
+def test_is_local_by_host_or_env(monkeypatch):
+    import socket
+
+    from boardlib.runner import is_local
+
+    node = compute.Node("colab", 16, "cloud_paid", "owner_only", owner="alice")
+    monkeypatch.delenv("AUTORESEARCH_NODE", raising=False)
+    assert not is_local(node, "alice")                 # owner alone is not enough: the laptop is not the Colab VM
+    monkeypatch.setenv("AUTORESEARCH_NODE", "colab")
+    assert is_local(node, "alice")
+    monkeypatch.delenv("AUTORESEARCH_NODE")
+    assert is_local(compute.Node("box", 24, hosts=[socket.gethostname()]), "bob")
+
+
+def test_repo_compute_pool_matches_canonical_requirements():
+    from boardlib.common import block_spec, compute_cfg
+
+    nodes = compute.load_nodes(compute_cfg())
+    canon = block_spec("canonical_eval")["requires"]
+    m = compute.match({**canon, "gpu": True}, nodes, {}, "Virgile Thonnier")
+    assert m.action == "lease" and m.node.canonical_certified and m.node.access == "shared_pool"
+    small = compute.match({"gpu": True, "min_vram_gb": 6}, nodes, {}, "Virgile Thonnier")
+    assert small.node.id == "virgile-2080s"           # free_local first
+    assert "172." not in (PROJECT_ROOT / ".research" / "compute.yaml").read_text(encoding="utf-8")

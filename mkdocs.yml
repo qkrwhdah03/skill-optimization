@@ -1,0 +1,42 @@
+# Human Research Atlas (compiled by .github/workflows/build-atlas.yml; locally:
+#   pip install -e .[atlas] && python .research/board.py atlas && mkdocs serve)
+site_name: skillopt · Autoresearch Atlas
+docs_dir: docs
+site_dir: site
+nav:
+  - "1 · Frontier & Global Math": atlas/index.md
+  - "2 · Hypothesis & Block DAG": atlas/dag.md
+  - "3 · Works vs. Doesn't": atlas/ledger.md
+  - "4 · Live Ops & Steering": atlas/ops.md
+  - Methods:
+      - Optimizers: optimizers.md
+      - SkillOpt adaptation: skillopt.md
+  - How the loop works: autoresearch.md
+theme:
+  name: material
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle: {icon: material/weather-night, name: Dark mode}
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle: {icon: material/weather-sunny, name: Light mode}
+  features: [navigation.sections, content.code.copy]
+markdown_extensions:
+  - tables
+  - attr_list
+  - toc: {permalink: true}
+  - pymdownx.arithmatex: {generic: true}
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+extra_javascript:
+  - javascripts/katex.js
+  - https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js
+  - https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js
+extra_css:
+  - https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css
+not_in_nav: |
+  /atlas/cards/*.md

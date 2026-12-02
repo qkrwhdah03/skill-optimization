@@ -1,0 +1,169 @@
+"""Running GPU jobs under a lease: local execution, and the stateless pull daemon of shared_pool nodes.
+
+While a job runs, the lease (and the block lock) are renewed every ttl/3, and ``refs/preempt/node-<id>`` is polled.
+When a higher-priority block asks this node to yield, the runner creates the file named by
+``AUTORESEARCH_PREEMPT_FILE``; ``run.py`` (skillopt/cli.py) checks it after every saved round and stops cleanly
+with ``stop_reason: preempted``. The runner then releases the lease so the canonical job can take the node.
+
+Remote jobs (``board.py run`` on a node that is not this machine): the job spec rides inside the lease payload
+(``job: {commit, argv, block, hypothesis, status: queued}``). The node's daemon checks out that commit in a
+throw-away worktree, runs it, pushes ``runs/autoresearch`` + new ``experiments/`` records to
+``autoresearch/results/block-<N>-<stamp>`` and marks the job done in the payload. Only ``python run.py ...`` and
+``python experiments/eval.py ...`` are ever executed by a daemon.
+"""
+from __future__ import annotations
+
+import os
+import shutil
+import socket
+import subprocess
+import sys
+import tempfile
+import time
+from dataclasses import dataclass
+from pathlib import Path
+
+from .common import ROOT, SESSION
+from .gitrefs import RefStore, identity, lease_ref, lock_ref, now, preempt_ref
+
+ALLOWED_SCRIPTS = ("run.py", "experiments/eval.py")
+POLL_S = 5.0
+PREEMPT_POLL_S = 20.0
+
+
+@dataclass
+class JobResult:
+    returncode: int
+    preempted: bool
+    seconds: float
+
+
+def is_local(node, user: str) -> bool:
+    """This machine *is* the node if ``AUTORESEARCH_NODE`` names it (ephemeral hosts such as Colab) or if the host
+    name is listed in ``hosts``. Otherwise jobs for it are queued for its daemon (``board.py daemon --node <id>``)."""
+    if os.environ.get("AUTORESEARCH_NODE") == node.id:
+        return True
+    return socket.gethostname() in (node.hosts or [])
+
+
+def check_argv(argv: list[str]) -> list[str]:
+    """Whitelist for daemon-executed jobs: python run.py ... | python experiments/eval.py ..."""
+    if len(argv) < 2 or Path(argv[0]).name.lower() not in ("python", "python3", "python.exe", "py"):
+        raise ValueError("job must start with `python <script>`")
+    script = Path(argv[1]).as_posix()
+    if script not in ALLOWED_SCRIPTS:
+        raise ValueError(f"job script must be one of {ALLOWED_SCRIPTS}, got {script}")
+    return [sys.executable, script, *argv[2:]]
+
+
+def run_with_lease(store: RefStore, *, node_id: str, block: int, argv: list[str], cwd: Path, lease_ttl: float,
+                   lock_ttl: float | None, renew_lock: bool, owner_agnostic: bool = False,
+                   log=print) -> JobResult:
+    """Run ``argv`` while renewing the lease (and the block lock) and watching for preemption."""
+    SESSION.mkdir(parents=True, exist_ok=True)
+    flag = SESSION / f"preempt-{node_id}-b{block}"
+    flag.unlink(missing_ok=True)
+    env = dict(os.environ, AUTORESEARCH_PREEMPT_FILE=str(flag), AUTORESEARCH_NODE=node_id,
+               AUTORESEARCH_BLOCK=str(block), PYTHONIOENCODING="utf-8")
+    started = time.time()
+    proc = subprocess.Popen(argv, cwd=cwd, env=env)
+    last_renew, last_preempt, preempted = time.time(), 0.0, False
+    try:
+        while proc.poll() is None:
+            time.sleep(POLL_S)
+            t = time.time()
+            if t - last_renew >= lease_ttl / 3:
+                ok = (store.update(lease_ref(node_id), expires_at=now() + lease_ttl, renewed_at=now())
+                      if owner_agnostic else store.renew(lease_ref(node_id), lease_ttl))
+                if renew_lock and lock_ttl:
+                    store.renew(lock_ref(block), lock_ttl)
+                if not ok:
+                    log(f"[board] WARNING: could not renew lease on {node_id}")
+                last_renew = t
+            if not preempted and t - last_preempt >= PREEMPT_POLL_S:
+                last_preempt = t
+                sig = store.get(preempt_ref(node_id))
+                if sig is not None and int(sig.payload.get("for_block", -1)) != int(block) and not sig.expired:
+                    preempted = True
+                    flag.write_text(str(sig.payload), encoding="utf-8")
+                    log(f"[board] preemption requested by block #{sig.payload.get('for_block')} "
+                        f"(priority {sig.payload.get('priority')}): job will stop at the next round boundary")
+    except KeyboardInterrupt:
+        proc.terminate()
+        proc.wait()
+        raise
+    finally:
+        flag.unlink(missing_ok=True)
+    return JobResult(proc.returncode, preempted, time.time() - started)
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Daemon (shared_pool nodes)
+# ---------------------------------------------------------------------------------------------------------------
+
+def _git(*args: str, cwd: Path = ROOT, check: bool = True) -> str:
+    proc = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, encoding="utf-8",
+                          errors="replace")
+    if check and proc.returncode != 0:
+        raise RuntimeError(f"git {' '.join(args)}: {proc.stderr.strip()}")
+    return proc.stdout.strip()
+
+
+def execute_job(store: RefStore, node_id: str, job: dict, lease_ttl: float, log=print) -> dict:
+    """Run one queued job from a lease payload in a detached worktree; returns the status fields."""
+    argv = check_argv(list(job["argv"]))
+    commit = str(job["commit"])
+    block = int(job["block"])
+    _git("fetch", "--quiet", store.remote, str(job.get("branch") or commit))
+    work = Path(tempfile.mkdtemp(prefix=f"autoresearch-b{block}-"))
+    shutil.rmtree(work)
+    _git("worktree", "add", "--detach", str(work), commit)
+    try:
+        venv_hint = os.environ.get("AUTORESEARCH_PYTHON")
+        if venv_hint:
+            argv[0] = venv_hint
+        log(f"[daemon] #{block} on {node_id}: {' '.join(argv)} @ {commit[:10]}")
+        res = run_with_lease(store, node_id=node_id, block=block, argv=argv, cwd=work, lease_ttl=lease_ttl,
+                             lock_ttl=None, renew_lock=False, owner_agnostic=True, log=log)
+        branch = f"autoresearch/results/block-{block}-{time.strftime('%Y%m%d-%H%M%S')}"
+        _git("checkout", "--quiet", "-b", branch, cwd=work)
+        paths = [p for p in ("runs/autoresearch", "experiments", ".research/baselines") if (work / p).exists()]
+        if paths:
+            _git("add", "-f", *paths, cwd=work)
+        if _git("status", "--porcelain", cwd=work, check=False):
+            _git("-c", f"user.name=autoresearch-daemon-{node_id}", "-c", "user.email=daemon@autoresearch.invalid",
+                 "commit", "--quiet", "-m", f"[daemon {node_id}] results of block #{block}", cwd=work)
+            _git("push", "--quiet", store.remote, f"HEAD:refs/heads/{branch}", cwd=work)
+        else:
+            branch = ""
+        status = "preempted" if res.preempted else ("done" if res.returncode == 0 else "failed")
+        return {"status": status, "returncode": res.returncode, "results_branch": branch,
+                "seconds": round(res.seconds, 1), "finished_at": now()}
+    finally:
+        _git("worktree", "remove", "--force", str(work), check=False)
+
+
+def daemon_loop(store: RefStore, node_id: str, lease_ttl: float, interval: float = 30.0, once: bool = False,
+                log=print) -> None:
+    log(f"[daemon] serving node {node_id} as {identity()['owner']}@{socket.gethostname()} (poll {interval:g}s)")
+    while True:
+        st = store.get(lease_ref(node_id))
+        job = (st.payload.get("job") if st else None) or {}
+        if st and not st.expired and job.get("status") == "queued":
+            if not store.update(lease_ref(node_id), job={**job, "status": "running", "started_at": now()},
+                                expires_at=now() + lease_ttl):
+                log("[daemon] lost the race to update the lease; retrying")
+            else:
+                try:
+                    out = execute_job(store, node_id, job, lease_ttl, log=log)
+                except Exception as exc:  # noqa: BLE001
+                    out = {"status": "failed", "error": str(exc)[:500], "finished_at": now()}
+                    log(f"[daemon] job failed: {exc}")
+                cur = store.get(lease_ref(node_id))
+                if cur is not None:
+                    store.update(lease_ref(node_id), job={**(cur.payload.get("job") or job), **out},
+                                 expires_at=now() + 600)
+                log(f"[daemon] #{job.get('block')} -> {out.get('status')} {out.get('results_branch', '')}")
+        if once:
+            return
+        time.sleep(interval)

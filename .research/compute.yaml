@@ -1,0 +1,70 @@
+# Declarative hardware pool: capabilities, not pipeline stages. board.py routes each block to a node from its
+# `requires` (min_vram_gb, validity_mode, priority, checkpointable) with best-fit + cost escalation + work-stealing
+# + soft preemption (see .research/boardlib/compute.py).
+#
+#   cost_tier            free_local (your own GPU) -> shared (lab/course GPUs) -> cloud_paid (personal credits)
+#   access               owner_only (only `owner` may lease it; runs locally on that machine)
+#                        shared_pool (anyone may lease it; jobs run through `board.py daemon --node <id>` on it)
+#   canonical_certified  results from this node may promote the frontier (canonical_eval). Certify a node only if
+#                        it runs the canonical preset (fp16 Qwen3-4B, vLLM) with the pinned environment.
+#   hosts                machine host names (`python -c "import socket; print(socket.gethostname())"`). board.py
+#                        runs a job locally when the current host is listed or AUTORESEARCH_NODE=<id> is set on the
+#                        machine (use that for ephemeral hosts like Colab); otherwise it queues the job for the node's
+#                        daemon (`board.py daemon --node <id>` running on that machine).
+#   compute_capability   bf16 presets need >= 8.0; the canonical fp16 preset works on 7.5+.
+#
+# Shared GPUs checked with nvidia-smi on 2026-12-03 (both already ran the pre-framework results). Personal nodes
+# without a known host stay usable through AUTORESEARCH_NODE or a daemon. This repo is public: no IPs or logins here.
+
+ttl:
+  lock_min: 120      # refs/locks/block-N  (survives a 5 h subscription quota stop when renewed; reclaimable after)
+  lease_min: 30      # refs/leases/node-X  (renewed every ttl/3 while a job runs)
+  preempt_min: 60    # refs/preempt/node-X
+
+nodes:
+  - id: shared-0
+    gpu: NVIDIA TITAN RTX 24GB
+    vram_gb: 24
+    compute_capability: 7.5
+    cost_tier: shared
+    access: shared_pool
+    canonical_certified: true     # runs the canonical fp16 Qwen3-4B preset
+    hosts: [cs59900a-15]          # course server, repo at /root/skill-optimization
+    enabled: true
+
+  - id: shared-1
+    gpu: NVIDIA TITAN RTX 24GB
+    vram_gb: 24
+    compute_capability: 7.5
+    cost_tier: shared
+    access: shared_pool
+    canonical_certified: true
+    hosts: [cs59900a-16]          # course server, repo at /root/skill-optimization
+    enabled: true
+
+  # Virgile's RTX 2080 Super: 8 GB cannot hold the canonical Qwen3-4B fp16 engine (~8 GB of weights alone), so it
+  # only fits blocks with min_vram_gb <= 8 (CPU-ish probes, --mock smoke tests, downscaled models).
+  - id: virgile-2080s
+    gpu: NVIDIA GeForce RTX 2080 SUPER 8GB
+    vram_gb: 8
+    compute_capability: 7.5
+    cost_tier: free_local
+    access: owner_only
+    owner: Virgile Thonnier       # must equal git user.name / AUTORESEARCH_USER
+    canonical_certified: false
+    hosts: []                     # TODO host name of the machine with the 2080 Super
+    enabled: true
+
+  # Virgile's own Colab account (quota-limited, so it is the last tier). Colab host names change every session: in
+  # the notebook set AUTORESEARCH_NODE=virgile-colab and run board.py there (or `board.py daemon --node
+  # virgile-colab` to take jobs queued from the laptop). Free tier = T4 16 GB; change vram_gb/gpu if you use L4/A100.
+  - id: virgile-colab
+    gpu: Colab T4 16GB (default free GPU)
+    vram_gb: 16
+    compute_capability: 7.5
+    cost_tier: cloud_paid
+    access: owner_only
+    owner: Virgile Thonnier
+    canonical_certified: false
+    hosts: []
+    enabled: true

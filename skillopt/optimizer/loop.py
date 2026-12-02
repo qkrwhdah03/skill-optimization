@@ -26,7 +26,7 @@ logger = logging.getLogger(__name__)
 @dataclass
 class LoopResult:
     history: list[list[SkillEvaluation]]  # every evaluated round, index 0 = initial prompts
-    stop_reason: str  # "max_iterations" | "empty_update"
+    stop_reason: str  # "max_iterations" | "empty_update" | "preempted"
 
 
 def _check_prompts(prompts, where: str) -> list[Skill]:
@@ -54,8 +54,13 @@ def optimize(
     max_iterations: int,
     *,
     on_round: Callable[[int, list[SkillEvaluation]], None] | None = None,
+    should_stop: Callable[[], bool] | None = None,
 ) -> LoopResult:
-    """Run the loop on the ``train`` split; ``update`` is called at most ``max_iterations`` times."""
+    """Run the loop on the ``train`` split; ``update`` is called at most ``max_iterations`` times.
+
+    ``should_stop`` is checked after each saved round (round boundary = checkpoint); if it returns True the loop
+    stops with ``stop_reason="preempted"`` (used by the autoresearch board for soft GPU preemption).
+    """
     if isinstance(max_iterations, bool) or not isinstance(max_iterations, int) or max_iterations < 0:
         raise ValueError(f"max_iterations must be an int >= 0, got {max_iterations!r}")
 
@@ -75,6 +80,9 @@ def optimize(
         if index >= max_iterations:
             history.append(results)
             return _stop(history, "max_iterations")
+        if should_stop is not None and should_stop():
+            history.append(results)
+            return _stop(history, "preempted")
         logger.info(f"round {index}: optimizer generating new prompts ...")
         started = time.perf_counter()
         updated = optimizer.update(results, list(history))

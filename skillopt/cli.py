@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import os
 from pathlib import Path
 
 from .baselines import BASELINE_NAMES, get_baseline
@@ -203,6 +204,12 @@ def _write_report(path: Path) -> None:
         logger.warning(f"report not written: {exc}")
 
 
+def preempt_requested() -> bool:
+    """True when the autoresearch board asked this run to yield its GPU (``AUTORESEARCH_PREEMPT_FILE`` exists)."""
+    flag = os.environ.get("AUTORESEARCH_PREEMPT_FILE")
+    return bool(flag) and Path(flag).exists()
+
+
 def run_loop(cfg: dict) -> Path:
     """Run the optimize loop on split ``train``, saving every round; returns the run dir."""
     bench_cfgs = _benchmark_configs(cfg)
@@ -227,7 +234,7 @@ def run_loop(cfg: dict) -> Path:
         _write_report(run.path)
 
     logger.info(f"run dir: {run.path}")
-    result = optimize(optimizer, evaluator, max_iterations, on_round=on_round)
+    result = optimize(optimizer, evaluator, max_iterations, on_round=on_round, should_stop=preempt_requested)
 
     run.save_json(
         "run.json",

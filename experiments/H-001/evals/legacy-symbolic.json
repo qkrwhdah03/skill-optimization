@@ -1,0 +1,278 @@
+{
+  "schema": 1,
+  "validity_mode": "canonical_legacy",
+  "hypothesis": "H-001",
+  "block": null,
+  "node": "legacy",
+  "created_at": "2026-12-02T15:22:03Z",
+  "git_commit": "b1b066b7799c5d08ef131a1e601a905d7bd3046c",
+  "git_dirty": true,
+  "eval_sha256": "4f0d426a6698472b19857e4508dd55b2fff2ea277780084f844bfe5210ecd948",
+  "skill_id": "symbolic",
+  "skill_path": "symbolic",
+  "source_summary": "results/baselines2_4b_test_all12/summary.json",
+  "summary": {
+    "skill_id": "symbolic",
+    "split": "test",
+    "benchmarks": {
+      "gsm8k": {
+        "skill_id": "symbolic",
+        "benchmark": "gsm8k",
+        "split": "test",
+        "n": 50,
+        "accuracy": 0.96,
+        "avg_input_tokens": 130.32,
+        "avg_output_tokens": 823.6,
+        "avg_reasoning_tokens": 727.66,
+        "avg_total_tokens": 953.92,
+        "avg_latency": 17.432847963947253,
+        "num_truncated": 0,
+        "truncation_rate": 0.0
+      },
+      "bbh": {
+        "skill_id": "symbolic",
+        "benchmark": "bbh",
+        "split": "test",
+        "n": 50,
+        "accuracy": 0.98,
+        "avg_input_tokens": 83.0,
+        "avg_output_tokens": 553.7,
+        "avg_reasoning_tokens": 510.08,
+        "avg_total_tokens": 636.7,
+        "avg_latency": 17.432847963947253,
+        "num_truncated": 0,
+        "truncation_rate": 0.0
+      },
+      "math500": {
+        "skill_id": "symbolic",
+        "benchmark": "math500",
+        "split": "test",
+        "n": 50,
+        "accuracy": 0.88,
+        "avg_input_tokens": 120.02,
+        "avg_output_tokens": 2766.82,
+        "avg_reasoning_tokens": 2539.0,
+        "avg_total_tokens": 2886.84,
+        "avg_latency": 17.432847963947253,
+        "num_truncated": 5,
+        "truncation_rate": 0.1
+      },
+      "bbeh": {
+        "skill_id": "symbolic",
+        "benchmark": "bbeh",
+        "split": "test",
+        "n": 50,
+        "accuracy": 0.62,
+        "avg_input_tokens": 1368.12,
+        "avg_output_tokens": 2530.48,
+        "avg_reasoning_tokens": 2379.34,
+        "avg_total_tokens": 3898.6,
+        "avg_latency": 17.432847963947253,
+        "num_truncated": 0,
+        "truncation_rate": 0.0
+      },
+      "aime2024": {
+        "skill_id": "symbolic",
+        "benchmark": "aime2024",
+        "split": "test",
+        "n": 30,
+        "accuracy": 0.4,
+        "avg_input_tokens": 170.36666666666667,
+        "avg_output_tokens": 6949.233333333334,
+        "avg_reasoning_tokens": 6512.833333333333,
+        "avg_total_tokens": 7119.6,
+        "avg_latency": 17.432847963947253,
+        "num_truncated": 17,
+        "truncation_rate": 0.5666666666666667
+      },
+      "aime2025": {
+        "skill_id": "symbolic",
+        "benchmark": "aime2025",
+        "split": "test",
+        "n": 30,
+        "accuracy": 0.4,
+        "avg_input_tokens": 237.7,
+        "avg_output_tokens": 7099.866666666667,
+        "avg_reasoning_tokens": 6687.466666666666,
+        "avg_total_tokens": 7337.566666666667,
+        "avg_latency": 17.432847963947253,
+        "num_truncated": 17,
+        "truncation_rate": 0.5666666666666667
+      },
+      "amc2023": {
+        "skill_id": "symbolic",
+        "benchmark": "amc2023",
+        "split": "test",
+        "n": 40,
+        "accuracy": 0.75,
+        "avg_input_tokens": 147.575,
+        "avg_output_tokens": 4649.75,
+        "avg_reasoning_tokens": 4208.575,
+        "avg_total_tokens": 4797.325,
+        "avg_latency": 17.432847963947253,
+        "num_truncated": 10,
+        "truncation_rate": 0.25
+      },
+      "musr": {
+        "skill_id": "symbolic",
+        "benchmark": "musr",
+        "split": "test",
+        "n": 50,
+        "accuracy": 0.66,
+        "avg_input_tokens": 1243.6,
+        "avg_output_tokens": 1783.02,
+        "avg_reasoning_tokens": 1574.4,
+        "avg_total_tokens": 3026.62,
+        "avg_latency": 17.432847963947253,
+        "num_truncated": 0,
+        "truncation_rate": 0.0
+      },
+      "folio": {
+        "skill_id": "symbolic",
+        "benchmark": "folio",
+        "split": "test",
+        "n": 50,
+        "accuracy": 0.76,
+        "avg_input_tokens": 201.96,
+        "avg_output_tokens": 2225.76,
+        "avg_reasoning_tokens": 2050.92,
+        "avg_total_tokens": 2427.72,
+        "avg_latency": 17.432847963947253,
+        "num_truncated": 0,
+        "truncation_rate": 0.0
+      },
+      "lsat_ar": {
+        "skill_id": "symbolic",
+        "benchmark": "lsat_ar",
+        "split": "test",
+        "n": 50,
+        "accuracy": 0.72,
+        "avg_input_tokens": 288.26,
+        "avg_output_tokens": 4805.42,
+        "avg_reasoning_tokens": 4641.92,
+        "avg_total_tokens": 5093.68,
+        "avg_latency": 17.432847963947253,
+        "num_truncated": 12,
+        "truncation_rate": 0.24
+      },
+      "strategyqa": {
+        "skill_id": "symbolic",
+        "benchmark": "strategyqa",
+        "split": "test",
+        "n": 50,
+        "accuracy": 0.7,
+        "avg_input_tokens": 83.48,
+        "avg_output_tokens": 1326.78,
+        "avg_reasoning_tokens": 1277.4,
+        "avg_total_tokens": 1410.26,
+        "avg_latency": 17.432847963947253,
+        "num_truncated": 0,
+        "truncation_rate": 0.0
+      },
+      "mmlu_pro": {
+        "skill_id": "symbolic",
+        "benchmark": "mmlu_pro",
+        "split": "test",
+        "n": 50,
+        "accuracy": 0.86,
+        "avg_input_tokens": 265.42,
+        "avg_output_tokens": 1564.92,
+        "avg_reasoning_tokens": 1447.6,
+        "avg_total_tokens": 1830.34,
+        "avg_latency": 17.432847963947253,
+        "num_truncated": 2,
+        "truncation_rate": 0.04
+      }
+    }
+  },
+  "E": {
+    "skill_id": "symbolic",
+    "benchmarks": [
+      "gsm8k",
+      "bbh",
+      "math500",
+      "bbeh",
+      "aime2024",
+      "aime2025",
+      "amc2023",
+      "musr",
+      "folio",
+      "lsat_ar",
+      "strategyqa",
+      "mmlu_pro"
+    ],
+    "n_items": 550,
+    "macro_acc": 0.724167,
+    "micro_acc": 0.747273,
+    "macro_cost": 3089.946,
+    "norm_cost": 0.998488,
+    "anchor_skill_id": "cot",
+    "anchor_macro_acc": 0.686944,
+    "delta_acc": 0.037222,
+    "feasible": true,
+    "truncation_rate": 0.114545,
+    "per_benchmark": {
+      "gsm8k": {
+        "accuracy": 0.96,
+        "cost": 823.6,
+        "n": 50
+      },
+      "bbh": {
+        "accuracy": 0.98,
+        "cost": 553.7,
+        "n": 50
+      },
+      "math500": {
+        "accuracy": 0.88,
+        "cost": 2766.82,
+        "n": 50
+      },
+      "bbeh": {
+        "accuracy": 0.62,
+        "cost": 2530.48,
+        "n": 50
+      },
+      "aime2024": {
+        "accuracy": 0.4,
+        "cost": 6949.233333333334,
+        "n": 30
+      },
+      "aime2025": {
+        "accuracy": 0.4,
+        "cost": 7099.866666666667,
+        "n": 30
+      },
+      "amc2023": {
+        "accuracy": 0.75,
+        "cost": 4649.75,
+        "n": 40
+      },
+      "musr": {
+        "accuracy": 0.66,
+        "cost": 1783.02,
+        "n": 50
+      },
+      "folio": {
+        "accuracy": 0.76,
+        "cost": 2225.76,
+        "n": 50
+      },
+      "lsat_ar": {
+        "accuracy": 0.72,
+        "cost": 4805.42,
+        "n": 50
+      },
+      "strategyqa": {
+        "accuracy": 0.7,
+        "cost": 1326.78,
+        "n": 50
+      },
+      "mmlu_pro": {
+        "accuracy": 0.86,
+        "cost": 1564.92,
+        "n": 50
+      }
+    }
+  },
+  "note": "Imported pre-framework result results/baselines2_4b_test_all12 (--eval-only --split test --limit 50, qwen3-4b-fp16-vllm, max_tokens 8192, seed 0)."
+}

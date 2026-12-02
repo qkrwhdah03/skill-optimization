@@ -1,0 +1,278 @@
+{
+  "schema": 1,
+  "validity_mode": "canonical_legacy",
+  "hypothesis": "H-005",
+  "block": null,
+  "node": "legacy",
+  "created_at": "2026-12-02T15:22:06Z",
+  "git_commit": "b1b066b7799c5d08ef131a1e601a905d7bd3046c",
+  "git_dirty": true,
+  "eval_sha256": "4f0d426a6698472b19857e4508dd55b2fff2ea277780084f844bfe5210ecd948",
+  "skill_id": "mipro-i2-c1",
+  "skill_path": "results/methods_4b_test_all12/skills/mipro-i2-c1.json",
+  "source_summary": "results/methods_4b_test_all12/summary.json",
+  "summary": {
+    "skill_id": "mipro-i2-c1",
+    "split": "test",
+    "benchmarks": {
+      "gsm8k": {
+        "skill_id": "mipro-i2-c1",
+        "benchmark": "gsm8k",
+        "split": "test",
+        "n": 50,
+        "accuracy": 0.96,
+        "avg_input_tokens": 168.32,
+        "avg_output_tokens": 355.34,
+        "avg_reasoning_tokens": 337.76,
+        "avg_total_tokens": 523.66,
+        "avg_latency": 14.61419585240511,
+        "num_truncated": 0,
+        "truncation_rate": 0.0
+      },
+      "bbh": {
+        "skill_id": "mipro-i2-c1",
+        "benchmark": "bbh",
+        "split": "test",
+        "n": 50,
+        "accuracy": 1.0,
+        "avg_input_tokens": 121.0,
+        "avg_output_tokens": 291.76,
+        "avg_reasoning_tokens": 280.76,
+        "avg_total_tokens": 412.76,
+        "avg_latency": 14.61419585240511,
+        "num_truncated": 0,
+        "truncation_rate": 0.0
+      },
+      "math500": {
+        "skill_id": "mipro-i2-c1",
+        "benchmark": "math500",
+        "split": "test",
+        "n": 50,
+        "accuracy": 0.88,
+        "avg_input_tokens": 158.02,
+        "avg_output_tokens": 2098.44,
+        "avg_reasoning_tokens": 1900.42,
+        "avg_total_tokens": 2256.46,
+        "avg_latency": 14.61419585240511,
+        "num_truncated": 5,
+        "truncation_rate": 0.1
+      },
+      "bbeh": {
+        "skill_id": "mipro-i2-c1",
+        "benchmark": "bbeh",
+        "split": "test",
+        "n": 50,
+        "accuracy": 0.74,
+        "avg_input_tokens": 1406.12,
+        "avg_output_tokens": 2151.86,
+        "avg_reasoning_tokens": 2140.52,
+        "avg_total_tokens": 3557.98,
+        "avg_latency": 14.61419585240511,
+        "num_truncated": 0,
+        "truncation_rate": 0.0
+      },
+      "aime2024": {
+        "skill_id": "mipro-i2-c1",
+        "benchmark": "aime2024",
+        "split": "test",
+        "n": 30,
+        "accuracy": 0.4,
+        "avg_input_tokens": 208.36666666666667,
+        "avg_output_tokens": 6818.633333333333,
+        "avg_reasoning_tokens": 6477.566666666667,
+        "avg_total_tokens": 7027.0,
+        "avg_latency": 14.614195852405109,
+        "num_truncated": 16,
+        "truncation_rate": 0.5333333333333333
+      },
+      "aime2025": {
+        "skill_id": "mipro-i2-c1",
+        "benchmark": "aime2025",
+        "split": "test",
+        "n": 30,
+        "accuracy": 0.3333333333333333,
+        "avg_input_tokens": 275.7,
+        "avg_output_tokens": 7029.3,
+        "avg_reasoning_tokens": 6777.866666666667,
+        "avg_total_tokens": 7305.0,
+        "avg_latency": 14.614195852405109,
+        "num_truncated": 20,
+        "truncation_rate": 0.6666666666666666
+      },
+      "amc2023": {
+        "skill_id": "mipro-i2-c1",
+        "benchmark": "amc2023",
+        "split": "test",
+        "n": 40,
+        "accuracy": 0.825,
+        "avg_input_tokens": 185.575,
+        "avg_output_tokens": 4087.9,
+        "avg_reasoning_tokens": 3709.4,
+        "avg_total_tokens": 4273.475,
+        "avg_latency": 14.614195852405109,
+        "num_truncated": 7,
+        "truncation_rate": 0.175
+      },
+      "musr": {
+        "skill_id": "mipro-i2-c1",
+        "benchmark": "musr",
+        "split": "test",
+        "n": 50,
+        "accuracy": 0.62,
+        "avg_input_tokens": 1281.6,
+        "avg_output_tokens": 1191.52,
+        "avg_reasoning_tokens": 1180.52,
+        "avg_total_tokens": 2473.12,
+        "avg_latency": 14.61419585240511,
+        "num_truncated": 0,
+        "truncation_rate": 0.0
+      },
+      "folio": {
+        "skill_id": "mipro-i2-c1",
+        "benchmark": "folio",
+        "split": "test",
+        "n": 50,
+        "accuracy": 0.8,
+        "avg_input_tokens": 239.96,
+        "avg_output_tokens": 1295.28,
+        "avg_reasoning_tokens": 1285.02,
+        "avg_total_tokens": 1535.24,
+        "avg_latency": 14.61419585240511,
+        "num_truncated": 0,
+        "truncation_rate": 0.0
+      },
+      "lsat_ar": {
+        "skill_id": "mipro-i2-c1",
+        "benchmark": "lsat_ar",
+        "split": "test",
+        "n": 50,
+        "accuracy": 0.72,
+        "avg_input_tokens": 326.26,
+        "avg_output_tokens": 3922.6,
+        "avg_reasoning_tokens": 3912.86,
+        "avg_total_tokens": 4248.86,
+        "avg_latency": 14.61419585240511,
+        "num_truncated": 7,
+        "truncation_rate": 0.14
+      },
+      "strategyqa": {
+        "skill_id": "mipro-i2-c1",
+        "benchmark": "strategyqa",
+        "split": "test",
+        "n": 50,
+        "accuracy": 0.7,
+        "avg_input_tokens": 121.48,
+        "avg_output_tokens": 304.6,
+        "avg_reasoning_tokens": 294.6,
+        "avg_total_tokens": 426.08,
+        "avg_latency": 14.61419585240511,
+        "num_truncated": 0,
+        "truncation_rate": 0.0
+      },
+      "mmlu_pro": {
+        "skill_id": "mipro-i2-c1",
+        "benchmark": "mmlu_pro",
+        "split": "test",
+        "n": 50,
+        "accuracy": 0.8,
+        "avg_input_tokens": 303.42,
+        "avg_output_tokens": 1278.7,
+        "avg_reasoning_tokens": 1268.08,
+        "avg_total_tokens": 1582.12,
+        "avg_latency": 14.61419585240511,
+        "num_truncated": 2,
+        "truncation_rate": 0.04
+      }
+    }
+  },
+  "E": {
+    "skill_id": "mipro-i2-c1",
+    "benchmarks": [
+      "gsm8k",
+      "bbh",
+      "math500",
+      "bbeh",
+      "aime2024",
+      "aime2025",
+      "amc2023",
+      "musr",
+      "folio",
+      "lsat_ar",
+      "strategyqa",
+      "mmlu_pro"
+    ],
+    "n_items": 550,
+    "macro_acc": 0.731528,
+    "micro_acc": 0.756364,
+    "macro_cost": 2568.828,
+    "norm_cost": 0.656855,
+    "anchor_skill_id": "cot",
+    "anchor_macro_acc": 0.686944,
+    "delta_acc": 0.044583,
+    "feasible": true,
+    "truncation_rate": 0.103636,
+    "per_benchmark": {
+      "gsm8k": {
+        "accuracy": 0.96,
+        "cost": 355.34,
+        "n": 50
+      },
+      "bbh": {
+        "accuracy": 1.0,
+        "cost": 291.76,
+        "n": 50
+      },
+      "math500": {
+        "accuracy": 0.88,
+        "cost": 2098.44,
+        "n": 50
+      },
+      "bbeh": {
+        "accuracy": 0.74,
+        "cost": 2151.86,
+        "n": 50
+      },
+      "aime2024": {
+        "accuracy": 0.4,
+        "cost": 6818.633333333333,
+        "n": 30
+      },
+      "aime2025": {
+        "accuracy": 0.3333333333333333,
+        "cost": 7029.3,
+        "n": 30
+      },
+      "amc2023": {
+        "accuracy": 0.825,
+        "cost": 4087.9,
+        "n": 40
+      },
+      "musr": {
+        "accuracy": 0.62,
+        "cost": 1191.52,
+        "n": 50
+      },
+      "folio": {
+        "accuracy": 0.8,
+        "cost": 1295.28,
+        "n": 50
+      },
+      "lsat_ar": {
+        "accuracy": 0.72,
+        "cost": 3922.6,
+        "n": 50
+      },
+      "strategyqa": {
+        "accuracy": 0.7,
+        "cost": 304.6,
+        "n": 50
+      },
+      "mmlu_pro": {
+        "accuracy": 0.8,
+        "cost": 1278.7,
+        "n": 50
+      }
+    }
+  },
+  "note": "Imported pre-framework result results/methods_4b_test_all12 (--eval-only --split test --limit 50, qwen3-4b-fp16-vllm, max_tokens 8192, seed 0)."
+}

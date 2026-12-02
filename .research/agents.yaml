@@ -1,0 +1,58 @@
+# Teammates, their subscription agent tools, strengths and availability. No API keys: every agent runs through a
+# teammate's own monthly/weekly plan, on the teammate's laptop CPU.
+
+# Model family of each tool or model name. cross_review requires reviewer family != author family.
+# A tool that can run several model families (e.g. Antigravity) must pass --family explicitly to board.py.
+families:
+  claude: anthropic
+  claude-code: anthropic
+  opus: anthropic          # Claude Opus 5.5
+  sonnet: anthropic        # Claude Sonnet 5.5
+  codex: openai
+  gpt: openai
+  antigravity: google      # Antigravity's own models are Gemini 4 (Neon, Carbon, Argon, Hydrogen)
+  gemini: google
+  neon: google
+  carbon: google
+  argon: google
+  hydrogen: google
+
+# How `board.py next --launch` starts each tool with the block prompt ({prompt} or {prompt_file}).
+tools:
+  claude:
+    launch: ["claude", "{prompt}"]
+  codex:
+    launch: ["codex", "{prompt}"]
+  antigravity:
+    launch: null          # IDE: open the repo and paste .research/.session/block-<N>.md
+
+# TODO(team): one entry per person. `name` must match their git user.name (or AUTORESEARCH_USER).
+teammates:
+  - name: Virgile Thonnier
+    github: TODO
+    default_tool: claude
+    tools: [claude, antigravity]   # Claude Opus/Sonnet 5.5 (anthropic) + Antigravity Neon/Carbon/Hydrogen (google)
+    strengths: [optimizer design, skillopt / rep_pareto, evaluation]
+    availability: TODO
+    nodes: [virgile-2080s, virgile-colab]
+  - name: qkrwhdah03
+    github: qkrwhdah03
+    default_tool: TODO
+    tools: [TODO]
+    strengths: [framework, benchmarks, run report]
+    availability: TODO
+    nodes: []
+  - name: TODO
+    github: TODO
+    default_tool: TODO
+    tools: [TODO]
+    strengths: []
+    availability: TODO
+    nodes: []
+  - name: TODO
+    github: TODO
+    default_tool: TODO
+    tools: [TODO]
+    strengths: []
+    availability: TODO
+    nodes: []

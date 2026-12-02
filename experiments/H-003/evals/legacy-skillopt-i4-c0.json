@@ -1,0 +1,278 @@
+{
+  "schema": 1,
+  "validity_mode": "canonical_legacy",
+  "hypothesis": "H-003",
+  "block": null,
+  "node": "legacy",
+  "created_at": "2026-12-02T15:22:05Z",
+  "git_commit": "b1b066b7799c5d08ef131a1e601a905d7bd3046c",
+  "git_dirty": true,
+  "eval_sha256": "4f0d426a6698472b19857e4508dd55b2fff2ea277780084f844bfe5210ecd948",
+  "skill_id": "skillopt-i4-c0",
+  "skill_path": "results/skillopt_4b_test_all12/skills/skillopt-i4-c0.json",
+  "source_summary": "results/skillopt_4b_test_all12/summary.json",
+  "summary": {
+    "skill_id": "skillopt-i4-c0",
+    "split": "test",
+    "benchmarks": {
+      "gsm8k": {
+        "skill_id": "skillopt-i4-c0",
+        "benchmark": "gsm8k",
+        "split": "test",
+        "n": 50,
+        "accuracy": 0.96,
+        "avg_input_tokens": 120.32,
+        "avg_output_tokens": 402.7,
+        "avg_reasoning_tokens": 309.24,
+        "avg_total_tokens": 523.02,
+        "avg_latency": 16.93866803096085,
+        "num_truncated": 0,
+        "truncation_rate": 0.0
+      },
+      "bbh": {
+        "skill_id": "skillopt-i4-c0",
+        "benchmark": "bbh",
+        "split": "test",
+        "n": 50,
+        "accuracy": 0.98,
+        "avg_input_tokens": 73.0,
+        "avg_output_tokens": 244.9,
+        "avg_reasoning_tokens": 187.52,
+        "avg_total_tokens": 317.9,
+        "avg_latency": 16.93866803096085,
+        "num_truncated": 0,
+        "truncation_rate": 0.0
+      },
+      "math500": {
+        "skill_id": "skillopt-i4-c0",
+        "benchmark": "math500",
+        "split": "test",
+        "n": 50,
+        "accuracy": 0.92,
+        "avg_input_tokens": 110.02,
+        "avg_output_tokens": 1757.8,
+        "avg_reasoning_tokens": 1565.96,
+        "avg_total_tokens": 1867.82,
+        "avg_latency": 16.93866803096085,
+        "num_truncated": 2,
+        "truncation_rate": 0.04
+      },
+      "bbeh": {
+        "skill_id": "skillopt-i4-c0",
+        "benchmark": "bbeh",
+        "split": "test",
+        "n": 50,
+        "accuracy": 0.72,
+        "avg_input_tokens": 1358.12,
+        "avg_output_tokens": 2037.54,
+        "avg_reasoning_tokens": 1855.34,
+        "avg_total_tokens": 3395.66,
+        "avg_latency": 16.93866803096085,
+        "num_truncated": 0,
+        "truncation_rate": 0.0
+      },
+      "aime2024": {
+        "skill_id": "skillopt-i4-c0",
+        "benchmark": "aime2024",
+        "split": "test",
+        "n": 30,
+        "accuracy": 0.5333333333333333,
+        "avg_input_tokens": 160.36666666666667,
+        "avg_output_tokens": 6344.4,
+        "avg_reasoning_tokens": 5906.466666666666,
+        "avg_total_tokens": 6504.766666666666,
+        "avg_latency": 16.93866803096085,
+        "num_truncated": 13,
+        "truncation_rate": 0.43333333333333335
+      },
+      "aime2025": {
+        "skill_id": "skillopt-i4-c0",
+        "benchmark": "aime2025",
+        "split": "test",
+        "n": 30,
+        "accuracy": 0.23333333333333334,
+        "avg_input_tokens": 227.7,
+        "avg_output_tokens": 7220.466666666666,
+        "avg_reasoning_tokens": 7017.4,
+        "avg_total_tokens": 7448.166666666667,
+        "avg_latency": 16.93866803096085,
+        "num_truncated": 23,
+        "truncation_rate": 0.7666666666666667
+      },
+      "amc2023": {
+        "skill_id": "skillopt-i4-c0",
+        "benchmark": "amc2023",
+        "split": "test",
+        "n": 40,
+        "accuracy": 0.8,
+        "avg_input_tokens": 137.575,
+        "avg_output_tokens": 3989.375,
+        "avg_reasoning_tokens": 3629.05,
+        "avg_total_tokens": 4126.95,
+        "avg_latency": 16.93866803096085,
+        "num_truncated": 8,
+        "truncation_rate": 0.2
+      },
+      "musr": {
+        "skill_id": "skillopt-i4-c0",
+        "benchmark": "musr",
+        "split": "test",
+        "n": 50,
+        "accuracy": 0.66,
+        "avg_input_tokens": 1233.6,
+        "avg_output_tokens": 823.82,
+        "avg_reasoning_tokens": 734.5,
+        "avg_total_tokens": 2057.42,
+        "avg_latency": 16.93866803096085,
+        "num_truncated": 0,
+        "truncation_rate": 0.0
+      },
+      "folio": {
+        "skill_id": "skillopt-i4-c0",
+        "benchmark": "folio",
+        "split": "test",
+        "n": 50,
+        "accuracy": 0.76,
+        "avg_input_tokens": 191.96,
+        "avg_output_tokens": 1010.84,
+        "avg_reasoning_tokens": 917.28,
+        "avg_total_tokens": 1202.8,
+        "avg_latency": 16.93866803096085,
+        "num_truncated": 0,
+        "truncation_rate": 0.0
+      },
+      "lsat_ar": {
+        "skill_id": "skillopt-i4-c0",
+        "benchmark": "lsat_ar",
+        "split": "test",
+        "n": 50,
+        "accuracy": 0.76,
+        "avg_input_tokens": 278.26,
+        "avg_output_tokens": 3834.76,
+        "avg_reasoning_tokens": 3740.92,
+        "avg_total_tokens": 4113.02,
+        "avg_latency": 16.93866803096085,
+        "num_truncated": 4,
+        "truncation_rate": 0.08
+      },
+      "strategyqa": {
+        "skill_id": "skillopt-i4-c0",
+        "benchmark": "strategyqa",
+        "split": "test",
+        "n": 50,
+        "accuracy": 0.74,
+        "avg_input_tokens": 73.48,
+        "avg_output_tokens": 370.06,
+        "avg_reasoning_tokens": 301.74,
+        "avg_total_tokens": 443.54,
+        "avg_latency": 16.93866803096085,
+        "num_truncated": 0,
+        "truncation_rate": 0.0
+      },
+      "mmlu_pro": {
+        "skill_id": "skillopt-i4-c0",
+        "benchmark": "mmlu_pro",
+        "split": "test",
+        "n": 50,
+        "accuracy": 0.78,
+        "avg_input_tokens": 255.42,
+        "avg_output_tokens": 1121.22,
+        "avg_reasoning_tokens": 1038.52,
+        "avg_total_tokens": 1376.64,
+        "avg_latency": 16.93866803096085,
+        "num_truncated": 1,
+        "truncation_rate": 0.02
+      }
+    }
+  },
+  "E": {
+    "skill_id": "skillopt-i4-c0",
+    "benchmarks": [
+      "gsm8k",
+      "bbh",
+      "math500",
+      "bbeh",
+      "aime2024",
+      "aime2025",
+      "amc2023",
+      "musr",
+      "folio",
+      "lsat_ar",
+      "strategyqa",
+      "mmlu_pro"
+    ],
+    "n_items": 550,
+    "macro_acc": 0.737222,
+    "micro_acc": 0.761818,
+    "macro_cost": 2429.823,
+    "norm_cost": 0.611973,
+    "anchor_skill_id": "cot",
+    "anchor_macro_acc": 0.686944,
+    "delta_acc": 0.050278,
+    "feasible": true,
+    "truncation_rate": 0.092727,
+    "per_benchmark": {
+      "gsm8k": {
+        "accuracy": 0.96,
+        "cost": 402.7,
+        "n": 50
+      },
+      "bbh": {
+        "accuracy": 0.98,
+        "cost": 244.9,
+        "n": 50
+      },
+      "math500": {
+        "accuracy": 0.92,
+        "cost": 1757.8,
+        "n": 50
+      },
+      "bbeh": {
+        "accuracy": 0.72,
+        "cost": 2037.54,
+        "n": 50
+      },
+      "aime2024": {
+        "accuracy": 0.5333333333333333,
+        "cost": 6344.4,
+        "n": 30
+      },
+      "aime2025": {
+        "accuracy": 0.23333333333333334,
+        "cost": 7220.466666666666,
+        "n": 30
+      },
+      "amc2023": {
+        "accuracy": 0.8,
+        "cost": 3989.375,
+        "n": 40
+      },
+      "musr": {
+        "accuracy": 0.66,
+        "cost": 823.82,
+        "n": 50
+      },
+      "folio": {
+        "accuracy": 0.76,
+        "cost": 1010.84,
+        "n": 50
+      },
+      "lsat_ar": {
+        "accuracy": 0.76,
+        "cost": 3834.76,
+        "n": 50
+      },
+      "strategyqa": {
+        "accuracy": 0.74,
+        "cost": 370.06,
+        "n": 50
+      },
+      "mmlu_pro": {
+        "accuracy": 0.78,
+        "cost": 1121.22,
+        "n": 50
+      }
+    }
+  },
+  "note": "Imported pre-framework result results/skillopt_4b_test_all12 (--eval-only --split test --limit 50, qwen3-4b-fp16-vllm, max_tokens 8192, seed 0)."
+}

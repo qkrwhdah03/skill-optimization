@@ -38,7 +38,14 @@ Thumbs.db
 desktop.ini
 .DS_Store
 
-# Local notes (initial implementation brief) and Claude Code project instructions
+# Local notes (initial implementation brief). CLAUDE.md is tracked: it imports AGENTS.md (the shared agent
+# contract); put personal Claude instructions in CLAUDE.local.md instead.
 INSTRUCTIONS.md
-CLAUDE.md
+CLAUDE.local.md
 ARCHITECTURE.md
+
+# Autoresearch: per-machine board scratch (claims, prompts, offline DAG), compiled Atlas, MkDocs output
+.research/.session/
+docs/atlas/
+site/
+configs/.eval-subset-*.yml

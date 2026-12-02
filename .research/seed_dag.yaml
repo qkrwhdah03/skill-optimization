@@ -1,0 +1,55 @@
+# Initial DAG for the live frontier. Create the issues once with:
+#   python .research/board.py seed            (idempotent: existing titles are skipped)
+# `depends_on` refers to the `key` of earlier entries (or to existing issue numbers).
+
+blocks:
+  # H-007 rep_pareto: our method, deep path.
+  - key: h7_subset
+    block: subset_experiment
+    hypothesis: H-007
+    goal: Collect the rep_pareto_4b_all9 train run and proxy-evaluate its best skills vs h_best on val
+    details: |
+      The full Qwen3-4B train run was launched on 2026-12-01 outside the framework. Copy its run dir into
+      results/rep_pareto_4b_all9/ (summaries + selected skills, like the other *_4b_all9 dirs), pick the
+      frontier skills, and run `experiments/eval.py proxy --split val --limit 10` against h_best (gepa-i1-c0).
+  - key: h7_triage
+    block: critic_triage
+    hypothesis: H-007
+    goal: Verdict on rep_pareto proxy results
+    depends_on: [h7_subset]
+  - key: h7_ablate_seeds
+    block: causal_ablation
+    hypothesis: H-007
+    goal: Representation seeds vs wording-only seeds (initial=[cot, cod, direct]) at equal budget
+    depends_on: [h7_triage]
+  - key: h7_ablate_archive
+    block: causal_ablation
+    hypothesis: H-007
+    goal: Anchor-normalized Pareto archive vs scalar best-score selection at equal budget
+    depends_on: [h7_triage]
+  - key: h7_review
+    block: cross_review
+    hypothesis: H-007
+    goal: Non-anthropic review of rep_pareto math, code, leakage and card
+    depends_on: [h7_ablate_seeds, h7_ablate_archive]
+  - key: h7_canon
+    block: canonical_eval
+    hypothesis: H-007
+    goal: Canonical test eval of the best rep_pareto skill(s); promote if E_best improves
+    depends_on: [h7_review]
+
+  # H-006 gepa-i1-c0 (h_best): explain the genesis winner.
+  - key: h6_ablate
+    block: causal_ablation
+    hypothesis: H-006
+    goal: Clause ablation of gepa-i1-c0 (cod clause only, direct clause only, both, swapped order) on val
+  - key: h6_limits
+    block: limitation_extract
+    hypothesis: H-006
+    goal: Bottlenecks of h_best (per-benchmark gaps, truncation, 16k long-reasoning loss)
+
+  - key: evolve_1
+    block: idea_evolver
+    hypothesis: H-006
+    goal: Evolve the ledger (H-001..H-007) into the next hypotheses
+    depends_on: [h6_limits]

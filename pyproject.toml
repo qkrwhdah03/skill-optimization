@@ -16,6 +16,7 @@ hf = ["torch", "transformers", "accelerate", "bitsandbytes"]
 data = ["datasets"]
 math = ["math-verify>=0.9"]
 dev = ["pytest"]
+atlas = ["mkdocs-material>=9.5", "pymdown-extensions>=10"]
 
 [tool.setuptools.packages.find]
 include = ["skillopt*"]
