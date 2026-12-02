@@ -1,0 +1,67 @@
+seed: 0
+run:
+  root: runs
+  name: heldout_4b_bbh
+hardware:
+  vram_gb: 24
+llm:
+  target:
+    backend: vllm
+    model: Qwen/Qwen3-4B
+    engine:
+      dtype: float16
+      gpu_memory_utilization: 0.92
+      max_model_len: 32768
+      disable_log_stats: false
+    generation:
+      temperature: 0.6
+      top_p: 0.95
+      top_k: 20
+      max_tokens: 8192
+      seed: 0
+      enable_thinking: true
+  optimizer:
+    backend: vllm
+    model: Qwen/Qwen3-8B
+    engine:
+      dtype: float16
+      gpu_memory_utilization: 0.92
+      max_model_len: 32768
+    generation:
+      temperature: 0.8
+      top_p: 0.95
+      top_k: 20
+      max_tokens: 1024
+      seed: 0
+      enable_thinking: false
+benchmarks:
+  bbh:
+    source: hf
+    tasks: all
+    heldout:
+    - web_of_lies
+    train: 10
+    val: 10
+evaluator:
+  batch_size: 64
+optimizer:
+  name: my_optimizer
+max_iterations: 5
+eval:
+  skills:
+  - direct
+  - cot
+  - cod
+  - sot
+  - symbolic
+  - runs/20261124-021654_skillopt_4b_all9/rounds/005/skills/skillopt-i5-c1.json
+  - runs/20261124-021654_skillopt_4b_all9/rounds/004/skills/skillopt-i4-c0.json
+  - runs/20261124-021654_skillopt_4b_all9/rounds/002/skills/skillopt-i2-c0.json
+  - runs/20261125-215529_textgrad_4b_all9/rounds/002/skills/tgd-i2-c1.json
+  - runs/20261125-215529_textgrad_4b_all9/rounds/001/skills/tgd-i1-c1.json
+  - runs/20261126-070922_mipro_4b_all9/rounds/004/skills/mipro-i4-c0.json
+  - runs/20261126-070922_mipro_4b_all9/rounds/002/skills/mipro-i2-c1.json
+  - runs/20261127-001659_gepa_4b_all9/rounds/001/skills/gepa-i1-c0.json
+  - runs/20261127-085226_opro_4b_all9/rounds/001/skills/opro-i1-c0.json
+  split: heldout
+  limit: null

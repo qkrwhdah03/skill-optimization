@@ -1,0 +1,18 @@
+{
+  "id": "tgd-i1-c1",
+  "instruction": "Answer directly. Complete all operations without extra steps or explanations.",
+  "few_shot": [],
+  "parent_id": "direct",
+  "metadata": {
+    "num_gradients": 2,
+    "parent_cost": 0.6799
+  },
+  "origin": {
+    "parents": [
+      "direct"
+    ],
+    "operation": "textgrad_step",
+    "note": "TGD step on direct with 2 abstracted gradient cluster(s)"
+  },
+  "num_tokens": 12
+}

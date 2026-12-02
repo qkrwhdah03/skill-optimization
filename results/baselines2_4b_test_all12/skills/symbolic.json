@@ -1,0 +1,11 @@
+{
+  "id": "symbolic",
+  "instruction": "Write your reasoning only in symbolic notation: define variables, then use equations, logical operators (&, |, ~, ->), sets, and state transitions (s0 -> s1). No natural-language sentences.",
+  "few_shot": [],
+  "parent_id": null,
+  "metadata": {
+    "baseline": true
+  },
+  "origin": null,
+  "num_tokens": 42
+}

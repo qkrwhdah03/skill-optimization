@@ -1,0 +1,27 @@
+{
+  "seed": 0,
+  "created_at": "2026-12-02T05:11:32.362027",
+  "argv": [
+    "run.py",
+    "--eval-only",
+    "--split",
+    "test",
+    "--limit",
+    "50",
+    "--skills",
+    "sot",
+    "symbolic",
+    "--set",
+    "run.name=baselines2_4b_test_all12",
+    "--set",
+    "llm.target.preset=qwen3-4b-fp16-vllm",
+    "--set",
+    "llm.target.engine.disable_log_stats=false",
+    "--set",
+    "llm.target.generation.max_tokens=8192"
+  ],
+  "python": "3.12.16",
+  "scoring": {
+    "math_verify": "0.9.0"
+  }
+}

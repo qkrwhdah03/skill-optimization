@@ -1,0 +1,36 @@
+{
+  "seed": 0,
+  "created_at": "2026-11-30T16:29:27.366017",
+  "argv": [
+    "run.py",
+    "--eval-only",
+    "--split",
+    "test",
+    "--limit",
+    "50",
+    "--skills",
+    "direct",
+    "cot",
+    "cod",
+    "runs/20261124-021654_skillopt_4b_all9/rounds/005/skills/skillopt-i5-c1.json",
+    "runs/20261124-021654_skillopt_4b_all9/rounds/004/skills/skillopt-i4-c0.json",
+    "runs/20261125-215529_textgrad_4b_all9/rounds/002/skills/tgd-i2-c1.json",
+    "runs/20261126-070922_mipro_4b_all9/rounds/004/skills/mipro-i4-c0.json",
+    "runs/20261127-001659_gepa_4b_all9/rounds/001/skills/gepa-i1-c0.json",
+    "runs/20261127-085226_opro_4b_all9/rounds/001/skills/opro-i1-c0.json",
+    "--set",
+    "llm.target.generation.max_tokens=16384",
+    "--set",
+    "benchmarks={math500: {source: hf, train: 50, val: 50}, aime2024: {source: hf}, aime2025: {source: hf}, amc2023: {source: hf}, lsat_ar: {source: hf, train: 20, val: 20}}",
+    "--set",
+    "run.name=long_4b_test_hard5",
+    "--set",
+    "llm.target.preset=qwen3-4b-fp16-vllm",
+    "--set",
+    "llm.target.engine.disable_log_stats=false"
+  ],
+  "python": "3.12.16",
+  "scoring": {
+    "math_verify": "0.9.0"
+  }
+}

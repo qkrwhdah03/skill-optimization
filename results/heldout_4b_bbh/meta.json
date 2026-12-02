@@ -1,0 +1,39 @@
+{
+  "seed": 0,
+  "created_at": "2026-12-02T10:33:48.206615",
+  "argv": [
+    "run.py",
+    "--eval-only",
+    "--split",
+    "heldout",
+    "--skills",
+    "direct",
+    "cot",
+    "cod",
+    "sot",
+    "symbolic",
+    "runs/20261124-021654_skillopt_4b_all9/rounds/005/skills/skillopt-i5-c1.json",
+    "runs/20261124-021654_skillopt_4b_all9/rounds/004/skills/skillopt-i4-c0.json",
+    "runs/20261124-021654_skillopt_4b_all9/rounds/002/skills/skillopt-i2-c0.json",
+    "runs/20261125-215529_textgrad_4b_all9/rounds/002/skills/tgd-i2-c1.json",
+    "runs/20261125-215529_textgrad_4b_all9/rounds/001/skills/tgd-i1-c1.json",
+    "runs/20261126-070922_mipro_4b_all9/rounds/004/skills/mipro-i4-c0.json",
+    "runs/20261126-070922_mipro_4b_all9/rounds/002/skills/mipro-i2-c1.json",
+    "runs/20261127-001659_gepa_4b_all9/rounds/001/skills/gepa-i1-c0.json",
+    "runs/20261127-085226_opro_4b_all9/rounds/001/skills/opro-i1-c0.json",
+    "--set",
+    "benchmarks={bbh: {source: hf, tasks: all, heldout: [web_of_lies], train: 10, val: 10}}",
+    "--set",
+    "run.name=heldout_4b_bbh",
+    "--set",
+    "llm.target.preset=qwen3-4b-fp16-vllm",
+    "--set",
+    "llm.target.engine.disable_log_stats=false",
+    "--set",
+    "llm.target.generation.max_tokens=8192"
+  ],
+  "python": "3.12.16",
+  "scoring": {
+    "math_verify": "0.9.0"
+  }
+}

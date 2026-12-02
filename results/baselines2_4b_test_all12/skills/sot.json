@@ -1,0 +1,11 @@
+{
+  "id": "sot",
+  "instruction": "Reason with compact sketches, not full sentences. For calculations, write only variables, equations, and results (e.g. 3*4 = 12). For logic or multi-hop questions, link key concepts with arrows (A -> B -> C). Use domain shorthand and abbreviations.",
+  "few_shot": [],
+  "parent_id": null,
+  "metadata": {
+    "baseline": true
+  },
+  "origin": null,
+  "num_tokens": 59
+}
