@@ -260,7 +260,7 @@ def test_board_cli_spawn_next_race_done_gate(remote_pair, tmp_path):
     assert r.returncode == 0 and "claimed #1" in r.stdout, r.stdout + r.stderr
     assert "AGENTS.md" in r.stdout and ".research/blocks/base/critic_triage.md" in r.stdout
     r = board("next", "--cpu-only", user="bob")            # #1 locked, #2 blocked by #1
-    assert r.returncode == 1 and "No block available" in r.stdout
+    assert r.returncode == 1 and "No block for you" in r.stdout
     r = board("claim", "1", user="bob")
     assert r.returncode == 1 and "held" in r.stdout
     r = board("done", "1", "--outcome", "good")           # Invariant 3: no evidence row for #1 in ledger/H-007.md
@@ -309,3 +309,55 @@ def test_repo_compute_pool_matches_canonical_requirements():
     small = compute.match({"gpu": True, "min_vram_gb": 6}, nodes, {}, "Virgile Thonnier")
     assert small.node.id == "virgile-2080s"           # free_local first
     assert "172." not in (PROJECT_ROOT / ".research" / "compute.yaml").read_text(encoding="utf-8")
+
+
+def _board_env(tmp_path, bare):
+    return dict(os.environ, AUTORESEARCH_DAG="local", AUTORESEARCH_DAG_FILE=str(tmp_path / "dag.json"),
+                AUTORESEARCH_REMOTE=str(bare), PYTHONIOENCODING="utf-8")
+
+
+def _board(env, *args, user="alice", agent="claude", family=None):
+    e = dict(env, AUTORESEARCH_USER=user, AUTORESEARCH_AGENT=agent)
+    e.pop("AUTORESEARCH_FAMILY", None)
+    if family:
+        e["AUTORESEARCH_FAMILY"] = family
+    return subprocess.run([sys.executable, str(BOARD), *args], cwd=PROJECT_ROOT, env=e, capture_output=True,
+                          text=True, encoding="utf-8")
+
+
+def test_cross_review_goes_to_the_other_family(remote_pair, tmp_path):
+    bare, _ = remote_pair
+    env = _board_env(tmp_path, bare)
+    r = _board(env, "spawn", "--block", "cross_review", "--hypothesis", "H-007", "--goal", "review")
+    assert r.returncode == 0, r.stdout + r.stderr
+    r = _board(env, "next")                                   # claude = anthropic = author family of H-007
+    assert r.returncode == 1 and "needs a reviewer" in r.stdout, r.stdout + r.stderr
+    r = _board(env, "claim", "1")
+    assert r.returncode == 2
+    r = _board(env, "next", agent="antigravity", family="anthropic")   # Antigravity running a Claude model
+    assert r.returncode == 1
+    r = _board(env, "next", agent="antigravity")               # Gemini (google): eligible
+    assert r.returncode == 0 and "claimed #1" in r.stdout and "(google)" in r.stdout, r.stdout + r.stderr
+
+
+def test_reconnecting_agent_resumes_its_block(remote_pair, tmp_path):
+    bare, _ = remote_pair
+    env = _board_env(tmp_path, bare)
+    for goal in ("a", "b"):
+        assert _board(env, "spawn", "--block", "critic_triage", "--hypothesis", "H-007", "--goal", goal).returncode == 0
+    assert "claimed #1" in _board(env, "next").stdout
+    r = _board(env, "next")                                    # laptop came back: same agent, same host
+    assert r.returncode == 0 and "resumed your #1" in r.stdout, r.stdout + r.stderr
+    r = _board(env, "next", agent="antigravity")               # a different agent on the same machine
+    assert "claimed #2" in r.stdout, r.stdout + r.stderr
+
+
+def test_drained_dag_first_agent_gets_one_idea_evolver(remote_pair, tmp_path):
+    bare, _ = remote_pair
+    env = _board_env(tmp_path, bare)
+    r = _board(env, "next")
+    assert r.returncode == 0 and "spawned #1 [idea_evolver]" in r.stdout and "claimed #1" in r.stdout, r.stdout
+    r = _board(env, "next", user="bob", agent="antigravity")
+    assert r.returncode == 1 and "spawned" not in r.stdout     # bob waits; no second planner
+    r = _board(env, "next", "--wait", "--timeout", "1", "--interval", "0.3", user="bob", agent="antigravity")
+    assert r.returncode == 3 and "NO_WORK_YET" in r.stdout

@@ -83,6 +83,21 @@ python .research/board.py status                 # what is running, ready, block
 python .research/board.py next --launch          # claim the best block you can run, start your agent with it
 #   (or: next --cpu-only when your GPU options are busy; next --dry-run to just look)
 ```
+
+**Several agents at once.** No role is fixed: Claude and Antigravity sessions both pull from the same DAG, and the
+board gives each one the best block it is *eligible* for (the only restriction: `cross_review` goes to a family other
+than the hypothesis author's). Idle agents wait instead of re-planning, in one of three ways:
+
+| Mode | How | Token cost while idle |
+|---|---|---|
+| Harness timer | Claude Code `/loop`: after each block, `board.py next`; nothing → schedule a wake-up | one short turn per wake-up |
+| Shell wait | `board.py next --wait --timeout 540`, rerun on exit code 3 | none until a block arrives |
+| Terminal loop | `AUTORESEARCH_FAMILY=anthropic board.py work --agent claude` (fresh session per block) | none |
+
+Agents can be switched on and off at any time: there is no coordinator process. Whoever connects runs the checks
+(resume my held block → best eligible block → if the DAG is drained, spawn one `idea_evolver`, guarded by
+`refs/locks/auto-evolve` so two agents connecting at the same moment don't both plan). Locks of agents that went
+offline expire after 2 h and their blocks return to the pool.
 The agent then follows `AGENTS.md`: does the block, runs GPU work through `board.py run N -- <cmd>`, appends
 evidence to the card, spawns the next blocks, pushes, and closes the block with `board.py done`.
 

@@ -71,7 +71,9 @@ def _teammate() -> dict:
 
 
 def family_of(args) -> str:
-    return getattr(args, "family", None) or model_family(agent_name(args)) or "unknown"
+    """Model family of the acting agent: --family, else AUTORESEARCH_FAMILY, else the family of the tool name."""
+    return (getattr(args, "family", None) or model_family(os.environ.get("AUTORESEARCH_FAMILY"))
+            or model_family(agent_name(args)) or "unknown")
 
 
 def nodes() -> list[compute.Node]:
@@ -160,11 +162,14 @@ def save_session(b: dagmod.Block, prompt: str, payload: dict) -> Path:
     return p
 
 
-def launch(tool: str, prompt_path: Path, prompt: str) -> None:
+def launch(tool: str, prompt_path: Path, prompt: str, headless: bool = False) -> None:
     tools = agents_cfg().get("tools") or {}
-    spec = (tools.get(tool) or {}).get("launch")
+    spec = (tools.get(tool) or {}).get("headless" if headless else "launch")
     if not spec:
-        print(f"\n[board] {tool} has no CLI launcher: open it and paste the prompt from {prompt_path}")
+        print(f"\n[board] {tool} has no {'headless ' if headless else ''}CLI launcher: do the block in its session "
+              f"from {prompt_path}")
+        if headless:
+            input("[board] press Enter once the block is finished ... ")
         return
     argv = [a.replace("{prompt}", prompt).replace("{prompt_file}", str(prompt_path)) for a in spec]
     print(f"[board] launching {tool} ...")
@@ -236,71 +241,228 @@ def cmd_status(args) -> int:
     return 0
 
 
-def cmd_next(args) -> int:
-    steer = steering()
-    if steer.get("paused") and not args.dry_run:
-        print("HUMAN_STEERING.md says paused: true. Not handing out work.")
-        return 2
-    s = store()
-    refs = s.list()
-    blocks = dagmod.backend().list()
+AUTO_EVOLVE_REF = "refs/locks/auto-evolve"
+EXIT_NO_WORK_YET = 3
+
+
+def ineligible_reason(b: dagmod.Block, family: str) -> str | None:
+    """Why an agent of ``family`` may not take block ``b`` (None = eligible).
+
+    Blocks whose spec sets ``independent_of_author: true`` (cross_review) must be done by a model family different
+    from the hypothesis author's (Invariant 1). Every other block is open to every agent."""
+    spec = block_spec(b.block)
+    if spec.get("independent_of_author"):
+        author = inv.author_family(b.hypothesis)
+        if author and author not in ("unknown", "human") and author == family:
+            return f"needs a reviewer from a family other than the author's ({author})"
+    return None
+
+
+def _maybe_auto_evolve(s: RefStore, blocks: list[dagmod.Block], refs: dict, steer: dict, args) -> int | None:
+    """When the DAG is drained (no open, unpruned block and nobody working), exactly one agent spawns an
+    idea_evolver block, guarded by a CAS lock, so several idle agents never plan in parallel."""
     dead = dead_hypotheses(steer)
-    vetoed_blocks = {int(str(v).lstrip("#")) for v in steer.get("vetoes") or [] if str(v).lstrip("#").isdigit()}
-    locks = locked_blocks(refs)
-    leases = live_leases(refs)
-    who = me()["owner"]
-    pinned = {int(str(x).lstrip("#")) for x in steer.get("pinned_blocks") or []}
-    pinned_h = set(steer.get("pinned_hypotheses") or [])
-    cands = [b for b in dagmod.ready(blocks, dead) if b.number not in locks and b.number not in vetoed_blocks]
-    if args.block_type:
-        cands = [b for b in cands if b.block in args.block_type]
-    canonical_waiting = any(b.needs_gpu and b.requires.get("validity_mode") == "canonical" for b in cands)
-    cands.sort(key=lambda b: (b.number not in pinned, b.hypothesis not in pinned_h,
-                              -effective_priority(b, steer), b.number))
-    skipped = []
-    for b in cands:
-        if b.needs_gpu and args.cpu_only:
-            continue
-        if not b.needs_gpu and args.gpu_only:
-            continue
-        note = "CPU only (no GPU lease needed)"
-        if b.needs_gpu:
-            m = compute.match(b.requires, nodes(), leases, who, canonical_waiting=canonical_waiting)
-            if m.action == "wait":
-                skipped.append((b, m.reason, m.hints))
+    idx = dagmod.index(blocks)
+    if any(b.is_open and not dagmod.pruned(b, idx, dead) for b in blocks) or locked_blocks(refs):
+        return None
+    guard = refs.get(AUTO_EVOLVE_REF)
+    if guard is not None and not guard.expired:
+        return None
+    hyp = (state().get("h_best") or {}).get("hypothesis")
+    if not hyp or not ledger.card_path(hyp).is_file():
+        return None
+    if dagmod.check_budget(hyp, "idea_evolver", [], blocks):
+        return None
+    ok, _ = s.acquire([(AUTO_EVOLVE_REF, s.make_payload("auto-evolve", 600, agent=agent_name(args)))],
+                      current=refs, steal_expired=True)
+    if not ok:
+        return None
+    spec = block_spec("idea_evolver")
+    meta = {"block": "idea_evolver", "hypothesis": hyp, "depends_on": [],
+            "requires": {**dagmod.REQ_DEFAULTS, **(spec.get("requires") or {})}, "spawned_by": None, "depth": 1,
+            "author": {"human": me()["owner"], "agent": "board (auto)", "family": "human"}}
+    n = dagmod.backend().create(f"[idea_evolver] {hyp}: DAG drained, evolve the ledger into new hypotheses",
+                                dagmod.render_body(meta, "Auto-spawned by board.py because no block was left."),
+                                [dagmod.LABEL, "block:idea_evolver", f"hypothesis:{hyp}"])
+    print(f"[board] DAG drained: spawned #{n} [idea_evolver] (only one agent does this; others wait)")
+    return n
+
+
+def _resume_own(args, s: RefStore) -> dict | None:
+    """Agents come and go (laptops sleep, sessions end). On (re)connect, first hand back an open block this same
+    agent still holds on this machine, renewing its lock, instead of starting a new one."""
+    refs = s.list()
+    mine = {n: p for n, p in locked_blocks(refs).items()
+            if p.get("owner") == me()["owner"] and p.get("host") == me()["host"] and p.get("agent") == agent_name(args)}
+    if not mine:
+        return None
+    for b in dagmod.backend().list():
+        if b.number in mine and b.is_open:
+            s.renew(lock_ref(b.number), ttl("lock"))
+            payload = {**mine[b.number], "expires_at": now() + ttl("lock")}
+            note = "RESUMED: you already held this block (check your branch and the card for partial work)"
+            prompt = context_prompt(b, payload["expires_at"], note)
+            return {"block": b, "prompt": prompt, "path": save_session(b, prompt, payload), "payload": payload,
+                    "resumed": True}
+    return None
+
+
+def try_claim(args, s: RefStore, *, verbose: bool = True) -> tuple[dict | None, dict]:
+    """One deterministic claim attempt (no LLM). Returns ``(claim, info)``; claim has block/prompt/path/payload."""
+    steer = steering()
+    info: dict = {"paused": bool(steer.get("paused")), "gpu_wait": [], "ineligible": [], "busy": 0, "ready": 0}
+    if info["paused"]:
+        return None, info
+    family = family_of(args)
+    if not args.dry_run:
+        resumed = _resume_own(args, s)
+        if resumed:
+            return resumed, info
+    for attempt in range(2):
+        info["gpu_wait"], info["ineligible"] = [], []
+        refs = s.list()
+        blocks = dagmod.backend().list()
+        dead = dead_hypotheses(steer)
+        vetoed = {int(str(v).lstrip("#")) for v in steer.get("vetoes") or [] if str(v).lstrip("#").isdigit()}
+        locks = locked_blocks(refs)
+        leases = live_leases(refs)
+        who = me()["owner"]
+        pinned = {int(str(x).lstrip("#")) for x in steer.get("pinned_blocks") or []}
+        pinned_h = set(steer.get("pinned_hypotheses") or [])
+        ready = [b for b in dagmod.ready(blocks, dead) if b.number not in vetoed]
+        info["busy"] = len(locks)
+        cands = [b for b in ready if b.number not in locks]
+        info["ready"] = len(cands)
+        if args.block_type:
+            cands = [b for b in cands if b.block in args.block_type]
+        canonical_waiting = any(b.needs_gpu and b.requires.get("validity_mode") == "canonical" for b in cands)
+        cands.sort(key=lambda b: (b.number not in pinned, b.hypothesis not in pinned_h,
+                                  -effective_priority(b, steer), b.number))
+        for b in cands:
+            if (b.needs_gpu and args.cpu_only) or (not b.needs_gpu and args.gpu_only):
                 continue
-            note = f"{m.action}: {m.reason}. Lease it only while running: board.py run {b.number} -- <cmd>"
-        payload = s.make_payload("lock", ttl("lock"), block=b.number, hypothesis=b.hypothesis, blocktype=b.block,
-                                 agent=agent_name(args), family=family_of(args))
-        if args.dry_run:
-            print(f"[dry-run] would claim #{b.number} [{b.block}] {b.hypothesis}\n  {note}")
-            return 0
-        ok, blockers = s.acquire([(lock_ref(b.number), payload)], current=refs)
-        if not ok:
-            print(f"[board] #{b.number} was claimed by someone else a moment ago; pivoting (0 tokens spent)")
+            why = ineligible_reason(b, family)
+            if why:
+                info["ineligible"].append((b, why))
+                continue
+            note = "CPU only (no GPU lease needed)"
+            if b.needs_gpu:
+                m = compute.match(b.requires, nodes(), leases, who, canonical_waiting=canonical_waiting)
+                if m.action == "wait":
+                    info["gpu_wait"].append((b, m.reason, m.hints))
+                    continue
+                note = f"{m.action}: {m.reason}. Lease it only while running: board.py run {b.number} -- <cmd>"
+            payload = s.make_payload("lock", ttl("lock"), block=b.number, hypothesis=b.hypothesis, blocktype=b.block,
+                                     agent=agent_name(args), family=family)
+            if args.dry_run:
+                return {"block": b, "dry_run": True, "note": note}, info
+            ok, _ = s.acquire([(lock_ref(b.number), payload)], current=refs)
+            if not ok:
+                if verbose:
+                    print(f"[board] #{b.number} was claimed by someone else a moment ago; pivoting (0 tokens spent)")
+                continue
+            prompt = context_prompt(b, payload["expires_at"], note)
+            return {"block": b, "prompt": prompt, "path": save_session(b, prompt, payload), "payload": payload}, info
+        if attempt == 0 and not args.dry_run and not cands and _maybe_auto_evolve(s, blocks, refs, steer, args):
             continue
-        prompt = context_prompt(b, payload["expires_at"], note)
-        path = save_session(b, prompt, payload)
-        print(f"[board] claimed #{b.number} [{b.block}] {b.hypothesis} as {who}/{payload['agent']}\n")
-        print(prompt)
-        print(f"\n(prompt saved to {path.relative_to(ROOT).as_posix()})")
-        if args.launch:
-            launch(args.launch if isinstance(args.launch, str) else payload["agent"], path, prompt)
-        return 0
-    print("No block available for you right now.")
-    for b, reason, hints in skipped[:5]:
+        break
+    return None, info
+
+
+def _explain_no_work(info: dict, family: str) -> None:
+    if info["paused"]:
+        print("HUMAN_STEERING.md says paused: true. No work is handed out.")
+        return
+    print(f"No block for you ({family}) right now: {info['ready']} ready, {info['busy']} being worked on.")
+    for b, why in info["ineligible"][:5]:
+        print(f"  #{b.number} [{b.block}] {b.hypothesis}: {why}; another agent will take it")
+    for b, reason, hints in info["gpu_wait"][:5]:
         print(f"  #{b.number} [{b.block}] waits for GPU: {reason}")
         for h in hints:
             print(f"      - {h}")
-    if not cands:
-        print("  (no ready block: everything is done, locked, blocked or vetoed; consider an idea_evolver block)")
-    return 1
+
+
+def _print_claim(claim: dict, args) -> None:
+    b = claim["block"]
+    if claim.get("dry_run"):
+        print(f"[dry-run] would claim #{b.number} [{b.block}] {b.hypothesis}\n  {claim['note']}")
+        return
+    verb = "resumed your" if claim.get("resumed") else "claimed"
+    print(f"[board] {verb} #{b.number} [{b.block}] {b.hypothesis} as {me()['owner']}/{claim['payload']['agent']} "
+          f"({claim['payload']['family']})\n")
+    print(claim["prompt"])
+    print(f"\n(prompt saved to {claim['path'].relative_to(ROOT).as_posix()})")
+
+
+def wait_for_claim(args, s: RefStore, timeout: float | None) -> tuple[dict | None, dict]:
+    """Poll the board (Git + Issues only, zero LLM tokens) until a block is claimed or ``timeout`` elapses."""
+    deadline = None if not timeout else time.time() + timeout
+    announced = None
+    while True:
+        claim, info = try_claim(args, s)
+        if claim:
+            return claim, info
+        key = (info["paused"], info["ready"], info["busy"], len(info["ineligible"]), len(info["gpu_wait"]))
+        if key != announced:
+            _explain_no_work(info, family_of(args))
+            print(f"[board] waiting for work (polling every {args.interval:g}s, no tokens spent) ...", flush=True)
+            announced = key
+        if deadline is not None and time.time() >= deadline:
+            return None, info
+        pause = args.interval if deadline is None else max(0.0, min(args.interval, deadline - time.time()))
+        time.sleep(pause)
+
+
+def cmd_next(args) -> int:
+    """Exit codes: 0 claimed, 1 nothing for you now, 2 paused, 3 (--wait) timeout with nothing claimable."""
+    s = store()
+    if args.wait:
+        claim, info = wait_for_claim(args, s, args.timeout)
+        if claim is None:
+            print("NO_WORK_YET: nothing claimable before the timeout. Run the same command again to keep waiting.")
+            return EXIT_NO_WORK_YET
+    else:
+        claim, info = try_claim(args, s)
+        if claim is None:
+            _explain_no_work(info, family_of(args))
+            return 2 if info["paused"] else 1
+    _print_claim(claim, args)
+    if args.launch and not claim.get("dry_run"):
+        tool = args.launch if isinstance(args.launch, str) else claim["payload"]["agent"]
+        launch(tool, claim["path"], claim["prompt"])
+    return 0
+
+
+def cmd_work(args) -> int:
+    """Terminal-driven worker: wait for a block this agent may do (zero tokens), launch the agent on it with a
+    fresh session (lean context), repeat. Run one `work` loop per agent; atomic claims prevent duplicate work."""
+    s = store()
+    tool = agent_name(args)
+    done = 0
+    while args.max_blocks is None or done < args.max_blocks:
+        claim, _ = wait_for_claim(args, s, None)
+        _print_claim(claim, args)
+        b = claim["block"]
+        launch(tool, claim["path"], claim["prompt"], headless=args.headless)
+        still = s.list().get(lock_ref(b.number))
+        open_now = any(x.number == b.number and x.is_open for x in dagmod.backend().list())
+        if open_now and still is not None and still.held_by(me()):
+            print(f"[board] #{b.number} is still open and locked by you (agent stopped before `done`). Resume it with "
+                  f"`board.py context {b.number}` or hand it back with `board.py release {b.number}`.")
+            if not args.keep_going:
+                return 1
+        done += 1
+    return 0
 
 
 def cmd_claim(args) -> int:
     s = store()
     blocks = dagmod.backend().list()
     b = find_block(blocks, args.number)
+    why = ineligible_reason(b, family_of(args))
+    if why:
+        print(f"#{b.number} [{b.block}]: {why}. Not claimed.")
+        return 2
     payload = s.make_payload("lock", ttl("lock"), block=b.number, hypothesis=b.hypothesis, blocktype=b.block,
                              agent=agent_name(args), family=family_of(args))
     ok, blockers = s.acquire([(lock_ref(b.number), payload)])
@@ -781,6 +943,19 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--block-type", action="append", default=None)
     sp.add_argument("--dry-run", action="store_true")
     sp.add_argument("--launch", nargs="?", const=True, default=None, help="launch the agent CLI with the prompt")
+    sp.add_argument("--wait", action="store_true", help="block (zero tokens) until a block is claimable")
+    sp.add_argument("--timeout", type=float, default=None, help="--wait: give up after N s (exit code 3)")
+    sp.add_argument("--interval", type=float, default=60, help="--wait: seconds between polls")
+
+    sp = add("work", cmd_work, "loop: wait for a block (zero tokens), launch the agent, repeat")
+    sp.add_argument("--cpu-only", action="store_true")
+    sp.add_argument("--gpu-only", action="store_true")
+    sp.add_argument("--block-type", action="append", default=None)
+    sp.add_argument("--interval", type=float, default=60)
+    sp.add_argument("--headless", action="store_true", help="use the tool's `headless` launcher (agents.yaml)")
+    sp.add_argument("--max-blocks", type=int, default=None)
+    sp.add_argument("--keep-going", action="store_true", help="continue even if a block was left open")
+    sp.set_defaults(dry_run=False, wait=True, timeout=None, launch=None)
 
     sp = add("claim", cmd_claim, "claim a specific block")
     sp.add_argument("number", type=int)

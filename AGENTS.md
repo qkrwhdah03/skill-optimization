@@ -16,8 +16,12 @@ The current best `(h_best, E_best, C_best)` lives in `.research/state.json`. Eve
 
 ## How you work (one block at a time)
 
-1. A human runs `python .research/board.py next` (optionally `--launch`). The board atomically claims one unblocked
-   block for you (`refs/locks/block-N`) and prints a context prompt. **Do not pick work yourself.**
+1. `python .research/board.py next` atomically claims the best unblocked block **you are eligible for**
+   (`refs/locks/block-N`) and prints its context prompt. **Do not pick work yourself.** No role is fixed per agent:
+   every agent may take every block, except that a `cross_review` is only handed to a model family different from
+   the hypothesis author's (the board skips it for you and another agent takes it). Set your identity once per
+   session: `AUTORESEARCH_AGENT=<claude|antigravity|codex>` and `AUTORESEARCH_FAMILY=<anthropic|google|openai>`
+   (the family of the *model* you run, e.g. Antigravity running a Claude model is `anthropic`).
 2. Read **only**: this file, `HUMAN_STEERING.md`, the block spec (`.research/blocks/base|custom/<block>.md`) and
    `ledger/H-xxx.md`. Open code and results only as the block requires. Keep context lean.
 3. Do what the block spec says, on a branch `h/H-xxx-<slug>`. GPU work always goes through
@@ -38,6 +42,26 @@ The current best `(h_best, E_best, C_best)` lives in `.research/state.json`. Eve
    `_template.md`) with `--depends-on`, append evidence, then claim it or `done N --outcome engineer`.
 6. If your session is about to hit its quota, append what you have to the card, push, and run
    `board.py release N` so a teammate can resume (locks also expire after 2 h).
+
+## Running continuously (several agents in parallel, no duplicated planning)
+
+Agents come and go (they run on our own computers, which sleep and do other things). Nothing central runs: every
+decision happens inside whichever agent's `board.py next` call runs, deterministically and without tokens, against the
+state on GitHub. On (re)connect, `next` first gives you back any open block you still hold on this machine, then the
+best block you are eligible for. If the DAG is drained, the first agent to ask gets a single auto-spawned
+`idea_evolver` block; agents asking at the same moment are serialized by a lock and simply wait. Locks of agents that
+disappeared expire (2 h) and the block goes back to the pool. After `done`, ask the board again:
+
+- `next` exit code **0**: a block was claimed. Do it.
+- exit code **1** (nothing for you now) or **3** (`--wait` timed out): **stop and wait; do not invent work or
+  re-plan.** If your harness has timed wake-ups (Claude Code `/loop` / scheduled wake-up), end the turn with a
+  wake-up in 10–30 min and run `board.py next` again when it fires. Otherwise run
+  `python .research/board.py next --wait --timeout 540` (it polls Git/Issues in the shell, zero tokens) and rerun it
+  on exit code 3.
+- exit code **2**: humans paused the loop (`HUMAN_STEERING.md`). Stop.
+
+From a terminal instead of inside a session: `python .research/board.py work --agent claude` waits, launches a fresh
+agent session per block (lean context) and repeats.
 
 ## Three hard invariants (enforced by board.py and CI; never work around them)
 

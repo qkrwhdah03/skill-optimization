@@ -2,6 +2,7 @@
 name: cross_review
 goal: A different model family audits the math, code-to-claim alignment, confounders/leakage and the Human Card before canonical evaluation or promotion.
 requires: {gpu: false, validity_mode: none, priority: 75}
+independent_of_author: true   # board.py only hands this block to agents of a different model family than the card author
 inputs:
   - the hypothesis branch diff, ledger/H-xxx.md, its eval records
 outputs:

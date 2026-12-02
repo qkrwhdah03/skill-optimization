@@ -2,7 +2,7 @@
 # teammate's own monthly/weekly plan, on the teammate's laptop CPU.
 
 # Model family of each tool or model name. cross_review requires reviewer family != author family.
-# A tool that can run several model families (e.g. Antigravity) must pass --family explicitly to board.py.
+# A tool that can run several model families (e.g. Antigravity) sets AUTORESEARCH_FAMILY for the model it runs.
 families:
   claude: anthropic
   claude-code: anthropic
@@ -17,10 +17,14 @@ families:
   argon: google
   hydrogen: google
 
-# How `board.py next --launch` starts each tool with the block prompt ({prompt} or {prompt_file}).
+# How `board.py next --launch` / `board.py work` start each tool with the block prompt ({prompt} or {prompt_file}).
+# `launch` = interactive session; `headless` = used by `board.py work --headless` (one non-interactive run per block;
+# give it the permissions it needs to run python/git, e.g. via your Claude Code settings allowlist).
+# Each session sets AUTORESEARCH_AGENT and AUTORESEARCH_FAMILY (family of the *model* it runs) once.
 tools:
   claude:
     launch: ["claude", "{prompt}"]
+    headless: ["claude", "-p", "{prompt}"]
   codex:
     launch: ["codex", "{prompt}"]
   antigravity:
