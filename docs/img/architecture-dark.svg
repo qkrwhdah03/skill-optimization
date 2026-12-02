@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" width="1200" height="660" role="img" aria-label="Autoresearch architecture: 3 layers, 6 components, 12 flows">
+<defs><style>
+.tier{font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;font-size:10.5px;font-weight:700;letter-spacing:.08em;fill:#93a4c4}
+.title{font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;font-size:14.5px;font-weight:700;fill:#e6edf7}
+.sub{font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;font-size:11.5px;fill:#93a4c4}
+.bul{font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;font-size:11px;fill:#93a4c4}
+.lbl{font-family:-apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, Helvetica, Arial, sans-serif;font-size:10.5px;font-weight:600;text-anchor:middle}
+.badge{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:10px;font-weight:700;fill:#fff;text-anchor:middle}
+@keyframes flow{to{stroke-dashoffset:-28}}
+.flow{stroke-dasharray:8 6;animation:flow .9s linear infinite}
+</style>
+<marker id="a0" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#10b981"/></marker>
+<marker id="a1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#22d3ee"/></marker>
+<marker id="a2" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#38bdf8"/></marker>
+<marker id="a3" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#a78bfa"/></marker>
+<marker id="a4" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#f59e0b"/></marker>
+<marker id="a5" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#fb7185"/></marker>
+</defs>
+<rect width="1200" height="660" rx="12" fill="#0d1426"/>
+<rect x="20" y="18" width="1160" height="192" rx="12" fill="#111a31" stroke="#1d2a48"/>
+<text x="38" y="37" class="tier">LAYER 1 · HUMAN INTERFACE &amp; MODULAR SCIENTIFIC PALETTE</text>
+<rect x="20" y="232" width="1160" height="192" rx="12" fill="#111a31" stroke="#1d2a48"/>
+<text x="38" y="251" class="tier">LAYER 2 · GITHUB BLACKBOARD, DUAL-KEY CAS &amp; SUBSCRIPTION AGENT SWARM</text>
+<rect x="20" y="446" width="1160" height="192" rx="12" fill="#111a31" stroke="#1d2a48"/>
+<text x="38" y="465" class="tier">LAYER 3 · CAPABILITY COMPUTE MATCHER &amp; HETEROGENEOUS EXECUTION POOL</text>
+<path d="M 175 194 L 175 266" fill="none" stroke="#38bdf8" stroke-width="2.4" marker-end="url(#a2)"/>
+<path d="M 175 194 L 175 266" fill="none" stroke="#ffffff" stroke-opacity=".45" stroke-width="2" class="flow"/>
+<path d="M 375 266 L 375 194" fill="none" stroke="#38bdf8" stroke-width="2.4" marker-end="url(#a2)"/>
+<path d="M 375 266 L 375 194" fill="none" stroke="#ffffff" stroke-opacity=".45" stroke-width="2" class="flow"/>
+<path d="M 827 194 L 827 266" fill="none" stroke="#a78bfa" stroke-width="2.4" marker-end="url(#a3)"/>
+<path d="M 827 194 L 827 266" fill="none" stroke="#ffffff" stroke-opacity=".45" stroke-width="2" class="flow"/>
+<path d="M 1027 266 L 1027 194" fill="none" stroke="#10b981" stroke-width="2.4" marker-end="url(#a0)"/>
+<path d="M 1027 266 L 1027 194" fill="none" stroke="#ffffff" stroke-opacity=".45" stroke-width="2" class="flow"/>
+<path d="M 508 312 L 692 312" fill="none" stroke="#22d3ee" stroke-width="2.4" marker-end="url(#a1)"/>
+<path d="M 508 312 L 692 312" fill="none" stroke="#ffffff" stroke-opacity=".45" stroke-width="2" class="flow"/>
+<path d="M 692 364 L 508 364" fill="none" stroke="#10b981" stroke-width="2.4" marker-end="url(#a0)"/>
+<path d="M 692 364 L 508 364" fill="none" stroke="#ffffff" stroke-opacity=".45" stroke-width="2" class="flow"/>
+<path d="M 175 408 L 175 480" fill="none" stroke="#f59e0b" stroke-width="2.4" marker-end="url(#a4)"/>
+<path d="M 175 408 L 175 480" fill="none" stroke="#ffffff" stroke-opacity=".45" stroke-width="2" class="flow"/>
+<path d="M 375 480 L 375 408" fill="none" stroke="#f59e0b" stroke-width="2.4" marker-end="url(#a4)"/>
+<path d="M 375 480 L 375 408" fill="none" stroke="#ffffff" stroke-opacity=".45" stroke-width="2" class="flow"/>
+<path d="M 740 408 C 740 460, 573 482, 508 504" fill="none" stroke="#f59e0b" stroke-width="2.4" marker-end="url(#a4)"/>
+<path d="M 740 408 C 740 460, 573 482, 508 504" fill="none" stroke="#ffffff" stroke-opacity=".45" stroke-width="2" class="flow"/>
+<path d="M 508 556 L 692 556" fill="none" stroke="#fb7185" stroke-width="2.4" marker-end="url(#a5)"/>
+<path d="M 508 556 L 692 556" fill="none" stroke="#ffffff" stroke-opacity=".45" stroke-width="2" class="flow"/>
+<path d="M 1027 480 L 1027 408" fill="none" stroke="#fb7185" stroke-width="2.4" marker-end="url(#a5)"/>
+<path d="M 1027 480 L 1027 408" fill="none" stroke="#ffffff" stroke-opacity=".45" stroke-width="2" class="flow"/>
+<path d="M 740 480 C 740 435, 573 418, 508 394" fill="none" stroke="#fb7185" stroke-width="2.4" marker-end="url(#a5)"/>
+<path d="M 740 480 C 740 435, 573 418, 508 394" fill="none" stroke="#ffffff" stroke-opacity=".45" stroke-width="2" class="flow"/>
+<rect x="40" y="52" width="468" height="142" rx="12" fill="#151f38" stroke="#38bdf8" stroke-width="2"/>
+<rect x="40" y="52" width="468" height="5" rx="3" fill="#38bdf8" opacity=".95"/>
+<text x="56" y="82" class="title">Human Research Atlas &amp; Steering</text>
+<text x="56" y="101" class="sub">GitHub Pages + KaTeX · HUMAN_STEERING.md</text>
+<line x1="56" y1="114" x2="492" y2="114" stroke="#1d2a48"/>
+<text x="56" y="136" class="bul">• Frontier &amp; global math · hypothesis DAG · works vs. doesn't</text>
+<text x="56" y="156" class="bul">• Live ops view + one-file steering (goals, vetoes, budgets)</text>
+<rect x="369.2" y="166" width="126.8" height="20" rx="10" fill="#38bdf8"/>
+<text x="432.6" y="179.5" class="badge">ZERO-TOKEN ATLAS</text>
+<rect x="692" y="52" width="468" height="142" rx="12" fill="#151f38" stroke="#a78bfa" stroke-width="2"/>
+<rect x="692" y="52" width="468" height="5" rx="3" fill="#a78bfa" opacity=".95"/>
+<text x="708" y="82" class="title">Modular Block Library (.research/blocks/)</text>
+<text x="708" y="101" class="sub">9 ScientistTwo base blocks + agent-made custom blocks</text>
+<line x1="708" y1="114" x2="1144" y2="114" stroke="#1d2a48"/>
+<text x="708" y="136" class="bul">• limitation · subset · critic · fix · ablation · review · eval</text>
+<text x="708" y="156" class="bul">• Agents load 1 spec per block; add custom blocks mid-run</text>
+<rect x="1033.0" y="166" width="115.0" height="20" rx="10" fill="#a78bfa"/>
+<text x="1090.5" y="179.5" class="badge">BASE + CUSTOM</text>
+<rect x="40" y="266" width="468" height="142" rx="12" fill="#151f38" stroke="#22d3ee" stroke-width="2"/>
+<rect x="40" y="266" width="468" height="5" rx="3" fill="#22d3ee" opacity=".95"/>
+<text x="56" y="296" class="title">GitHub Blackboard, Dynamic DAG &amp; Dual-Key CAS</text>
+<text x="56" y="315" class="sub">Issues DAG · ledger/ · refs/locks &amp; refs/leases</text>
+<line x1="56" y1="328" x2="492" y2="328" stroke="#1d2a48"/>
+<text x="56" y="350" class="bul">• Atomic refs/locks/block-N (CAS, 0 wasted tokens, 2 h TTL)</text>
+<text x="56" y="370" class="bul">• Issue DAG with depends-on edges + ledger/H-xxx.md cards</text>
+<rect x="381.0" y="380" width="115.0" height="20" rx="10" fill="#22d3ee"/>
+<text x="438.5" y="393.5" class="badge">DUAL-KEY CAS</text>
+<rect x="692" y="266" width="468" height="142" rx="12" fill="#151f38" stroke="#10b981" stroke-width="2"/>
+<rect x="692" y="266" width="468" height="5" rx="3" fill="#10b981" opacity=".95"/>
+<text x="708" y="296" class="title">Subscription Agent Swarm</text>
+<text x="708" y="315" class="sub">Claude Code · Antigravity · Codex (teammates' laptops)</text>
+<line x1="708" y1="328" x2="1144" y2="328" stroke="#1d2a48"/>
+<text x="708" y="350" class="bul">• Any agent takes any eligible block; review by another family</text>
+<text x="708" y="370" class="bul">• Spawns next blocks, waits when idle, resumes on reconnect</text>
+<rect x="1014.4" y="380" width="133.6" height="20" rx="10" fill="#10b981"/>
+<text x="1081.2" y="393.5" class="badge">$0 API · CPU ONLY</text>
+<rect x="40" y="480" width="468" height="142" rx="12" fill="#151f38" stroke="#f59e0b" stroke-width="2"/>
+<rect x="40" y="480" width="468" height="5" rx="3" fill="#f59e0b" opacity=".95"/>
+<text x="56" y="510" class="title">Capability Matcher &amp; Lease Engine (board.py)</text>
+<text x="56" y="529" class="sub">Best-Fit · Cost Escalation · Work-Stealing · Preempt</text>
+<line x1="56" y1="542" x2="492" y2="542" stroke="#1d2a48"/>
+<text x="56" y="564" class="bul">• Smallest GPU that fits, cheapest tier first (shared → Colab)</text>
+<text x="56" y="584" class="bul">• Shared-GPU work-stealing + soft preemption (refs/preempt/*)</text>
+<rect x="355.6" y="594" width="140.4" height="20" rx="10" fill="#f59e0b"/>
+<text x="425.8" y="607.5" class="badge">BEST-FIT + PREEMPT</text>
+<rect x="692" y="480" width="468" height="142" rx="12" fill="#151f38" stroke="#fb7185" stroke-width="2"/>
+<rect x="692" y="480" width="468" height="5" rx="3" fill="#fb7185" opacity=".95"/>
+<text x="708" y="510" class="title">Compute Pool &amp; 3 Hard Invariants</text>
+<text x="708" y="529" class="sub">2 shared TITAN RTX 24 GB · home RTX 2080S · Colab</text>
+<line x1="708" y1="542" x2="1144" y2="542" stroke="#1d2a48"/>
+<text x="708" y="564" class="bul">• Frozen, hashed experiments/eval.py; canonical test protocol</text>
+<text x="708" y="584" class="bul">• Promotion gate · spawn budgets · Human Card sync</text>
+<rect x="1014.4" y="594" width="133.6" height="20" rx="10" fill="#fb7185"/>
+<text x="1081.2" y="607.5" class="badge">3 HARD INVARIANTS</text>
+<rect x="114.5" y="222.5" width="121.1" height="17" rx="5" fill="#0d1426" fill-opacity=".95" stroke="#38bdf8" stroke-width=".9"/>
+<text x="175" y="234.0" class="lbl" fill="#38bdf8">HUMAN_STEERING.md</text>
+<rect x="301.9" y="222.5" width="146.3" height="17" rx="5" fill="#0d1426" fill-opacity=".95" stroke="#38bdf8" stroke-width=".9"/>
+<text x="375" y="234.0" class="lbl" fill="#38bdf8">GitHub Action → Atlas</text>
+<rect x="766.5" y="222.5" width="121.1" height="17" rx="5" fill="#0d1426" fill-opacity=".95" stroke="#a78bfa" stroke-width=".9"/>
+<text x="827" y="234.0" class="lbl" fill="#a78bfa">Load 1 Block Spec</text>
+<rect x="960.1" y="222.5" width="133.7" height="17" rx="5" fill="#0d1426" fill-opacity=".95" stroke="#10b981" stroke-width=".9"/>
+<text x="1027" y="234.0" class="lbl" fill="#10b981">Commit Custom Block</text>
+<rect x="536.3" y="290.5" width="127.4" height="17" rx="5" fill="#0d1426" fill-opacity=".95" stroke="#22d3ee" stroke-width=".9"/>
+<text x="600.0" y="302" class="lbl" fill="#22d3ee">CAS Lock + Context</text>
+<rect x="542.6" y="370.5" width="114.8" height="17" rx="5" fill="#0d1426" fill-opacity=".95" stroke="#10b981" stroke-width=".9"/>
+<text x="600.0" y="382" class="lbl" fill="#10b981">Spawn DAG + Card</text>
+<rect x="108.2" y="436.5" width="133.7" height="17" rx="5" fill="#0d1426" fill-opacity=".95" stroke="#f59e0b" stroke-width=".9"/>
+<text x="175" y="448.0" class="lbl" fill="#f59e0b">Live Leases &amp; Specs</text>
+<rect x="305.0" y="436.5" width="140.0" height="17" rx="5" fill="#0d1426" fill-opacity=".95" stroke="#f59e0b" stroke-width=".9"/>
+<text x="375" y="448.0" class="lbl" fill="#f59e0b">Lease / Preempt Refs</text>
+<rect x="539.5" y="420.5" width="121.1" height="17" rx="5" fill="#0d1426" fill-opacity=".95" stroke="#f59e0b" stroke-width=".9"/>
+<text x="600" y="432" class="lbl" fill="#f59e0b">Step VRAM Request</text>
+<rect x="536.3" y="534.5" width="127.4" height="17" rx="5" fill="#0d1426" fill-opacity=".95" stroke="#fb7185" stroke-width=".9"/>
+<text x="600.0" y="546" class="lbl" fill="#fb7185">Dispatch / Migrate</text>
+<rect x="969.6" y="436.5" width="114.8" height="17" rx="5" fill="#0d1426" fill-opacity=".95" stroke="#fb7185" stroke-width=".9"/>
+<text x="1027" y="448.0" class="lbl" fill="#fb7185">Metrics &amp; Traces</text>
+<rect x="545.8" y="446.5" width="108.5" height="17" rx="5" fill="#0d1426" fill-opacity=".95" stroke="#fb7185" stroke-width=".9"/>
+<text x="600" y="458" class="lbl" fill="#fb7185">Frontier Update</text>
+</svg>
