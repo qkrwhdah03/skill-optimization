@@ -6,10 +6,10 @@ import pytest
 import yaml
 
 from helpers import PROJECT_ROOT, read_json
-from skillopt.config import PROJECT_ROOT as PKG_ROOT
-from skillopt.config import apply_overrides, deep_merge, load_config, resolve_path
-from skillopt.runlog import RunDir, set_seed
-from skillopt.skills import Skill
+from thoughtform.config import PROJECT_ROOT as PKG_ROOT
+from thoughtform.config import apply_overrides, deep_merge, load_config, resolve_path
+from thoughtform.runlog import RunDir, set_seed
+from thoughtform.skills import Skill
 
 
 def _write_yaml(path: Path, obj) -> Path:
@@ -140,7 +140,7 @@ def test_rundir_writes_config_and_files(tmp_path):
 
 def test_rundir_save_eval_and_usage(tmp_path):
     from helpers import make_result
-    from skillopt.llm import UsageSnapshot
+    from thoughtform.llm import UsageSnapshot
 
     rd = RunDir(tmp_path, "e", {})
     res = make_result("sk", n=3, n_correct=2, output_tokens=5, split="train", benchmark="gsm8k")

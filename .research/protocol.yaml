@@ -26,10 +26,10 @@ objective:
 # Files whose bytes define the measurement. Globs, relative to the repo root; CRLF is normalized to LF.
 protected_paths:
   - experiments/eval.py
-  - skillopt/evaluator.py
-  - skillopt/skills.py
-  - skillopt/benchmarks/*.py
-  - skillopt/llm/*.py
+  - thoughtform/evaluator.py
+  - thoughtform/skills.py
+  - thoughtform/benchmarks/*.py
+  - thoughtform/llm/*.py
   - configs/config.yaml
   - configs/models/*.yaml
 

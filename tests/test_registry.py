@@ -7,9 +7,9 @@ import sys
 import pytest
 
 from helpers import PROJECT_ROOT, make_mock, uniq
-from skillopt.benchmarks import Benchmark, get_benchmark_class, register_benchmark
-from skillopt.llm import BaseLLM, RawGeneration, get_llm_class, register_llm
-from skillopt.optimizer import (
+from thoughtform.benchmarks import Benchmark, get_benchmark_class, register_benchmark
+from thoughtform.llm import BaseLLM, RawGeneration, get_llm_class, register_llm
+from thoughtform.optimizer import (
     OPTIMIZER_REGISTRY,
     MyOptimizer,
     OPROOptimizer,
@@ -18,7 +18,7 @@ from skillopt.optimizer import (
     discover_optimizers,
     register_optimizer,
 )
-from skillopt.registry import Registry
+from thoughtform.registry import Registry
 
 
 # --- Registry class --------------------------------------------------------
@@ -116,7 +116,7 @@ def test_builtin_benchmarks_registered(name):
 
 
 def test_optimizer_package_exports_exactly():
-    import skillopt.optimizer as opt
+    import thoughtform.optimizer as opt
 
     expected = {"Optimizer", "OPTIMIZER_REGISTRY", "register_optimizer", "build_optimizer",
                 "discover_optimizers", "optimize", "LoopResult", "TRAIN_SPLIT", "MyOptimizer",
@@ -127,7 +127,7 @@ def test_optimizer_package_exports_exactly():
 
 
 def test_evaluator_module_exports():
-    import skillopt.evaluator as ev
+    import thoughtform.evaluator as ev
 
     for name in ("ItemResult", "EvalResult", "BenchmarkSpec",
                  "build_benchmark_specs", "SkillEvaluation", "Evaluator"):
@@ -143,7 +143,7 @@ def test_import_does_not_pull_heavy_dependencies():
         "import sys\n"
         "heavy = ('vllm', 'torch', 'transformers', 'datasets')\n"
         "pre = {m for m in heavy if m in sys.modules}\n"
-        "import skillopt.llm, skillopt.benchmarks, skillopt.optimizer, skillopt.cli\n"
+        "import thoughtform.llm, thoughtform.benchmarks, thoughtform.optimizer, thoughtform.cli\n"
         "bad = [m for m in heavy if m in sys.modules and m not in pre]\n"
         "print('HEAVY:', bad)\n"
         "sys.exit(1 if bad else 0)\n"
@@ -256,7 +256,7 @@ def test_build_optimizer_bad_config_value_error(cfg):
 # --- AC8: built-ins + discovery -------------------------------------------------
 
 def test_builtin_optimizers_registered():
-    import skillopt.optimizer  # noqa: F401
+    import thoughtform.optimizer  # noqa: F401
 
     assert "my_optimizer" in OPTIMIZER_REGISTRY
     assert "opro" in OPTIMIZER_REGISTRY
@@ -270,8 +270,8 @@ def test_builtin_optimizers_registered():
 def test_discover_default_package():
     found = discover_optimizers()
     assert found == sorted(found)
-    assert "skillopt.optimizer.algorithms.my_optimizer" in found
-    assert "skillopt.optimizer.algorithms.opro" in found
+    assert "thoughtform.optimizer.algorithms.my_optimizer" in found
+    assert "thoughtform.optimizer.algorithms.opro" in found
     assert all(not m.rsplit(".", 1)[-1].startswith("_") for m in found)
     assert discover_optimizers() == found  # idempotent: no duplicate registration
 
@@ -284,7 +284,7 @@ def test_discover_optimizers_one_file_plugin(tmp_path, monkeypatch):
     (d / "__init__.py").write_text("", encoding="utf-8")
     (d / "zeta.py").write_text("X = 1\n", encoding="utf-8")
     (d / "mine.py").write_text(
-        "from skillopt.optimizer import Optimizer, register_optimizer\n\n"
+        "from thoughtform.optimizer import Optimizer, register_optimizer\n\n"
         f"@register_optimizer({opt_name!r})\n"
         "class Mine(Optimizer):\n"
         "    def initial_prompts(self):\n"
@@ -325,7 +325,7 @@ def test_my_optimizer_is_unimplemented_template():
                                   "get_aggregator", "get_selector", "build_stop", "get_final_policy",
                                   "OPROGenerator"])
 def test_old_optimizer_names_removed(name):
-    import skillopt.optimizer as opt
+    import thoughtform.optimizer as opt
 
     assert not hasattr(opt, name), name
 
@@ -333,4 +333,4 @@ def test_old_optimizer_names_removed(name):
 @pytest.mark.parametrize("mod", ["generation", "scoring", "selection", "stopping", "final", "generators"])
 def test_old_optimizer_modules_not_importable(mod):
     with pytest.raises(ModuleNotFoundError):
-        importlib.import_module(f"skillopt.optimizer.{mod}")
+        importlib.import_module(f"thoughtform.optimizer.{mod}")

@@ -12,11 +12,11 @@ In CS599 Lecture Deck 14 (*Optimizing Agentic AI via Textual Optimization*), man
 
 | Key (`optimizer.name`) | Implementation | Unifies / Adapts | What is distinct |
 |---|---|---|---|
-| `opro` | [`skillopt/optimizer/algorithms/opro.py`](../skillopt/optimizer/algorithms/opro.py) | **OPRO** (*Yang et al., ICLR 2024*) | Score-ordered history meta-prompting (`acc desc`, `output_tokens asc`) with top-`k` skills and failure examples. |
-| `skillopt` | [`skillopt/optimizer/algorithms/skill_opt.py`](../skillopt/optimizer/algorithms/skill_opt.py) | **SkillOpt** (*Yang et al., arXiv:2605.23904v2*) | Internal disjoint `D_tr` / `D_sel` split (`75%/25%`), parallel failure + efficiency analysts, hierarchical JSON patch merging (`append`/`insert_after`/`replace`/`delete`) under cosine edit budget $L_t$, strict `D_sel` validation gate with anti-gaming guard, epoch slow update, meta-skill memory, and rejected-edit buffer. |
-| `gepa` | [`skillopt/optimizer/algorithms/gepa.py`](../skillopt/optimizer/algorithms/gepa.py) | **GEPA** (*Agrawal et al., ICLR 2026 Oral*) + **EvoPrompt** (*Guo et al., ICLR 2024*) | Maintains the union Pareto frontier across global `(acc, -norm_cost)` and every per-benchmark `(acc_b, -cost_b)`, samples parents by dominance frequency, and alternates reflective single-parent mutation (`gepa_mutate`) with two-parent specialist crossover (`gepa_merge`). |
-| `textgrad` | [`skillopt/optimizer/algorithms/textgrad.py`](../skillopt/optimizer/algorithms/textgrad.py) | **TextGrad** (*Nature 2025*) + **ProTeGi** (*EMNLP 2024*) + **AgentGrad Step 2** (*Chu et al.*) | Extracts per-example natural-language critiques ("textual gradients") for errors and `<think>` bloat, clusters similar critiques via token Jaccard similarity into abstracted rules (preventing per-sample overfitting), and applies beam-search `TGD.step()` updates (`textgrad_step`). |
-| `mipro` | [`skillopt/optimizer/algorithms/mipro.py`](../skillopt/optimizer/algorithms/mipro.py) | **MIPROv2** (*Opsahl-Ong et al., 2024*) | Only method jointly optimizing **both `Skill.instruction` AND `Skill.few_shot`**: bootstraps shortest correct traces as compact demos (`<think>` stripped), generates grounded instructions, and selects unobserved `(instruction_idx, demo_set_idx)` pairs via empirical-Bayes UCB. |
+| `opro` | [`thoughtform/optimizer/algorithms/opro.py`](../thoughtform/optimizer/algorithms/opro.py) | **OPRO** (*Yang et al., ICLR 2024*) | Score-ordered history meta-prompting (`acc desc`, `output_tokens asc`) with top-`k` skills and failure examples. |
+| `skillopt` | [`thoughtform/optimizer/algorithms/skill_opt.py`](../thoughtform/optimizer/algorithms/skill_opt.py) | **SkillOpt** (*Yang et al., arXiv:2605.23904v2*) | Internal disjoint `D_tr` / `D_sel` split (`75%/25%`), parallel failure + efficiency analysts, hierarchical JSON patch merging (`append`/`insert_after`/`replace`/`delete`) under cosine edit budget $L_t$, strict `D_sel` validation gate with anti-gaming guard, epoch slow update, meta-skill memory, and rejected-edit buffer. |
+| `gepa` | [`thoughtform/optimizer/algorithms/gepa.py`](../thoughtform/optimizer/algorithms/gepa.py) | **GEPA** (*Agrawal et al., ICLR 2026 Oral*) + **EvoPrompt** (*Guo et al., ICLR 2024*) | Maintains the union Pareto frontier across global `(acc, -norm_cost)` and every per-benchmark `(acc_b, -cost_b)`, samples parents by dominance frequency, and alternates reflective single-parent mutation (`gepa_mutate`) with two-parent specialist crossover (`gepa_merge`). |
+| `textgrad` | [`thoughtform/optimizer/algorithms/textgrad.py`](../thoughtform/optimizer/algorithms/textgrad.py) | **TextGrad** (*Nature 2025*) + **ProTeGi** (*EMNLP 2024*) + **AgentGrad Step 2** (*Chu et al.*) | Extracts per-example natural-language critiques ("textual gradients") for errors and `<think>` bloat, clusters similar critiques via token Jaccard similarity into abstracted rules (preventing per-sample overfitting), and applies beam-search `TGD.step()` updates (`textgrad_step`). |
+| `mipro` | [`thoughtform/optimizer/algorithms/mipro.py`](../thoughtform/optimizer/algorithms/mipro.py) | **MIPROv2** (*Opsahl-Ong et al., 2024*) | Only method jointly optimizing **both `Skill.instruction` AND `Skill.few_shot`**: bootstraps shortest correct traces as compact demos (`<think>` stripped), generates grounded instructions, and selects unobserved `(instruction_idx, demo_set_idx)` pairs via empirical-Bayes UCB. |
 
 ### Why Other Course Techniques Collapse or Do Not Apply Directly
 
@@ -31,7 +31,7 @@ In CS599 Lecture Deck 14 (*Optimizing Agentic AI via Textual Optimization*), man
 
 ## 2. Our Method: `rep_pareto` (Representation-Aware Reflective Pareto Optimizer)
 
-Implementation: [`skillopt/optimizer/algorithms/rep_pareto.py`](../skillopt/optimizer/algorithms/rep_pareto.py) · Tests: [`tests/test_rep_pareto.py`](../tests/test_rep_pareto.py)
+Implementation: [`thoughtform/optimizer/algorithms/rep_pareto.py`](../thoughtform/optimizer/algorithms/rep_pareto.py) · Tests: [`tests/test_rep_pareto.py`](../tests/test_rep_pareto.py)
 
 The five optimizers above are reproductions of published prompt optimizers. They all search over *prompt wording*: they start from `direct` / `cot` / `cod` and edit the instruction text. On Qwen3-4B, almost all of them converge to small variations of Chain of Draft ("think step by step, ≤5 words per step").
 
@@ -123,6 +123,6 @@ python run.py \
   --set llm.target.generation.max_tokens=8192
 ```
 
-Shared scoring, `Skill.metadata`/`SkillOrigin` tracking, and validation helpers live in [`_common.py`](../skillopt/optimizer/algorithms/_common.py) (skipped cleanly by `discover_optimizers()`).
+Shared scoring, `Skill.metadata`/`SkillOrigin` tracking, and validation helpers live in [`_common.py`](../thoughtform/optimizer/algorithms/_common.py) (skipped cleanly by `discover_optimizers()`).
 
 See [`docs/skillopt.md`](skillopt.md) for the mathematical objective formulation and saved `Qwen/Qwen3-4B` benchmark results.

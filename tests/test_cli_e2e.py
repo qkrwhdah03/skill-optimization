@@ -7,11 +7,11 @@ import pytest
 import yaml
 
 from helpers import CONFIGS, make_mock, read_json, read_jsonl, uniq
-from skillopt.baselines import get_baseline
-from skillopt.cli import DEFAULT_CONFIG, build_parser, main, mock_overrides, run_eval_only, run_loop
-from skillopt.config import load_config
-from skillopt.evaluator import Evaluator, build_benchmark_specs
-from skillopt.llm import BaseLLM, VRAMBudgetError
+from thoughtform.baselines import get_baseline
+from thoughtform.cli import DEFAULT_CONFIG, build_parser, main, mock_overrides, run_eval_only, run_loop
+from thoughtform.config import load_config
+from thoughtform.evaluator import Evaluator, build_benchmark_specs
+from thoughtform.llm import BaseLLM, VRAMBudgetError
 
 CONFIG = CONFIGS / "config.yaml"
 SNAPSHOT_KEYS = {"calls", "input_tokens", "output_tokens", "reasoning_tokens", "total_tokens", "latency"}

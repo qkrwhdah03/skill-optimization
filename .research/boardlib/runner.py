@@ -2,7 +2,7 @@
 
 While a job runs, the lease (and the block lock) are renewed every ttl/3, and ``refs/preempt/node-<id>`` is polled.
 When a higher-priority block asks this node to yield, the runner creates the file named by
-``AUTORESEARCH_PREEMPT_FILE``; ``run.py`` (skillopt/cli.py) checks it after every saved round and stops cleanly
+``AUTORESEARCH_PREEMPT_FILE``; ``run.py`` (thoughtform/cli.py) checks it after every saved round and stops cleanly
 with ``stop_reason: preempted``. The runner then releases the lease so the canonical job can take the node.
 
 Remote jobs (``board.py run`` on a node that is not this machine): the job spec rides inside the lease payload

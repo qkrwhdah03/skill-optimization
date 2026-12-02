@@ -8,7 +8,7 @@ import yaml
 
 from helpers import CONFIGS, PROJECT_ROOT, read_json
 
-OPT_DIR = PROJECT_ROOT / "skillopt" / "optimizer"
+OPT_DIR = PROJECT_ROOT / "thoughtform" / "optimizer"
 ALL_BENCHMARK_KEYS = [
     "gsm8k", "bbh", "math500", "bbeh", "aime2024", "aime2025", "amc2023",
     "musr", "folio", "lsat_ar", "strategyqa", "mmlu_pro",
@@ -83,9 +83,9 @@ def test_only_one_top_level_config():
 
 def test_config_yaml_contents():
     """AC27."""
-    from skillopt.config import load_config
-    from skillopt.llm import check_vram_budget
-    from skillopt.optimizer import OPTIMIZER_REGISTRY
+    from thoughtform.config import load_config
+    from thoughtform.llm import check_vram_budget
+    from thoughtform.optimizer import OPTIMIZER_REGISTRY
 
     cfg = load_config(CONFIGS / "config.yaml")
     assert cfg["hardware"]["vram_gb"] == 24
@@ -115,9 +115,9 @@ def test_config_yaml_raw_top_level_keys():
 
 
 def test_config_yaml_mock_builds_specs():
-    from skillopt.cli import mock_overrides
-    from skillopt.config import load_config
-    from skillopt.evaluator import build_benchmark_specs
+    from thoughtform.cli import mock_overrides
+    from thoughtform.config import load_config
+    from thoughtform.evaluator import build_benchmark_specs
 
     with open(CONFIGS / "config.yaml", encoding="utf-8") as f:
         raw = yaml.safe_load(f)
@@ -220,8 +220,8 @@ def test_readme_search_stage_absent_case_insensitive():
 
 
 @pytest.mark.parametrize("rel,hf_id", [
-    ("skillopt/benchmarks/gsm8k.py", "openai/gsm8k"),
-    ("skillopt/benchmarks/bbh.py", "lukaemon/bbh"),
+    ("thoughtform/benchmarks/gsm8k.py", "openai/gsm8k"),
+    ("thoughtform/benchmarks/bbh.py", "lukaemon/bbh"),
 ])
 def test_readme_hf_ids_match_code(rel, hf_id):
     assert hf_id in (PROJECT_ROOT / rel).read_text(encoding="utf-8")
@@ -243,9 +243,9 @@ def test_config_yaml_optimizer_generation_kept():
 
 
 def test_config_yaml_mock_builds_all_specs_local():
-    from skillopt.cli import mock_overrides
-    from skillopt.config import load_config
-    from skillopt.evaluator import build_benchmark_specs
+    from thoughtform.cli import mock_overrides
+    from thoughtform.config import load_config
+    from thoughtform.evaluator import build_benchmark_specs
 
     raw = _raw_config()
     cfg = load_config(CONFIGS / "config.yaml", overrides=mock_overrides(raw))
@@ -315,7 +315,7 @@ def test_bbeh_sample_mini_rows(task):
     ("amc2023", "amc2023", 4),
 ])
 def test_new_sample_data_loads_pooled(name, dirname, n):
-    from skillopt.benchmarks import build_benchmark
+    from thoughtform.benchmarks import build_benchmark
 
     bench = build_benchmark({"name": name, "source": "local", "data_dir": f"data/sample/{dirname}"})
     test = bench.load("test")
@@ -326,13 +326,13 @@ def test_new_sample_data_loads_pooled(name, dirname, n):
 
 @pytest.mark.parametrize("name,n", [("math500", 8), ("aime2024", 4), ("aime2025", 4), ("amc2023", 4)])
 def test_new_sample_data_default_data_dir(name, n):
-    from skillopt.benchmarks import build_benchmark
+    from thoughtform.benchmarks import build_benchmark
 
     assert len(build_benchmark({"name": name, "source": "local"}).load("test")) == n
 
 
 def test_bbeh_sample_data_loads():
-    from skillopt.benchmarks import build_benchmark
+    from thoughtform.benchmarks import build_benchmark
 
     bench = build_benchmark({"name": "bbeh", "source": "local", "data_dir": "data/sample/bbeh"})
     test = bench.load("test")
@@ -366,21 +366,21 @@ KEPT_BENCHMARK_KEYS = [
 
 
 def test_benchmarks_package_still_imports():
-    r = subprocess.run([sys.executable, "-c", "import skillopt.benchmarks"], cwd=PROJECT_ROOT,
+    r = subprocess.run([sys.executable, "-c", "import thoughtform.benchmarks"], cwd=PROJECT_ROOT,
                        capture_output=True, text=True)
     assert r.returncode == 0, r.stderr[-500:]
 
 
 @pytest.mark.parametrize("name", ["gpqa", "GPQA", "Gpqa", "gpqa_diamond"])
 def test_gpqa_not_registered(name):
-    from skillopt.benchmarks import get_benchmark_class
+    from thoughtform.benchmarks import get_benchmark_class
 
     with pytest.raises(KeyError):
         get_benchmark_class(name)
 
 
 def test_gpqa_build_benchmark_raises():
-    from skillopt.benchmarks import build_benchmark
+    from thoughtform.benchmarks import build_benchmark
 
     with pytest.raises(KeyError):
         build_benchmark({"name": "gpqa", "source": "local"})
@@ -389,20 +389,20 @@ def test_gpqa_build_benchmark_raises():
 def test_gpqa_module_not_importable():
     import importlib
 
-    sys.modules.pop("skillopt.benchmarks.gpqa", None)
+    sys.modules.pop("thoughtform.benchmarks.gpqa", None)
     with pytest.raises(ImportError):
-        importlib.import_module("skillopt.benchmarks.gpqa")
+        importlib.import_module("thoughtform.benchmarks.gpqa")
 
 
 @pytest.mark.parametrize("attr", ["GPQA", "GPQA_SUBSETS"])
 def test_gpqa_not_exported(attr):
-    import skillopt.benchmarks as b
+    import thoughtform.benchmarks as b
 
     assert not hasattr(b, attr), attr
     assert attr not in b.__all__, attr
 
 
-@pytest.mark.parametrize("rel", ["skillopt/benchmarks/gpqa.py", "data/sample/gpqa"])
+@pytest.mark.parametrize("rel", ["thoughtform/benchmarks/gpqa.py", "data/sample/gpqa"])
 def test_gpqa_files_removed(rel):
     assert not (PROJECT_ROOT / rel).exists(), rel
 
@@ -416,7 +416,7 @@ def test_config_yaml_text_has_no_gpqa():
 
 
 def test_mock_overrides_have_no_gpqa():
-    from skillopt.cli import _MOCK_BENCHMARK_OVERRIDES
+    from thoughtform.cli import _MOCK_BENCHMARK_OVERRIDES
 
     assert "gpqa" not in _MOCK_BENCHMARK_OVERRIDES
     assert set(_MOCK_BENCHMARK_OVERRIDES) == {

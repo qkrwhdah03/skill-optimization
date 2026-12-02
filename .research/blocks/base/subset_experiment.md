@@ -4,9 +4,9 @@ goal: Implement the hypothesis as a code or skill diff and measure it with a fas
 requires: {gpu: true, min_vram_gb: 16, validity_mode: proxy, priority: 50, checkpointable: true}
 inputs:
   - ledger/H-xxx.md (concept, delta formula)
-  - skillopt/optimizer/algorithms/ (mutable research code) and the h_best skill json
+  - thoughtform/optimizer/algorithms/ (mutable research code) and the h_best skill json
 outputs:
-  - a branch with the diff (optimizer under skillopt/optimizer/algorithms/, or skill json under experiments/H-xxx/skills/)
+  - a branch with the diff (optimizer under thoughtform/optimizer/algorithms/, or skill json under experiments/H-xxx/skills/)
   - proxy eval record(s) in experiments/H-xxx/evals/ (experiments/eval.py proxy)
   - evidence row with cost Δ% and accuracy Δpp vs h_best
 exit: A proxy record exists for the candidate and the card states the measured deltas; a critic_triage block depends on this one.
@@ -22,7 +22,7 @@ and token counts at a fixed item budget, not wall-clock.
 
 1. Branch: `git switch -c h/H-xxx-<slug>`.
 2. Implement:
-   - a new search method → `skillopt/optimizer/algorithms/<name>.py` with `@register_optimizer("<name>")`
+   - a new search method → `thoughtform/optimizer/algorithms/<name>.py` with `@register_optimizer("<name>")`
      (start from `my_optimizer.py`; `opro.py` is the worked example) plus a unit test in `tests/`;
    - a hand-designed skill → `experiments/H-xxx/skills/<id>.json` (same schema as `results/*/skills/*.json`).
 3. Smoke test without GPU: `python run.py --mock --set optimizer.name=<name>` and `python -m pytest -q`.

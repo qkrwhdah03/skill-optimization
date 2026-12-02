@@ -8,7 +8,7 @@ import types
 
 import pytest
 
-from skillopt.benchmarks import (
+from thoughtform.benchmarks import (
     FOLIO,
     FOLIO_LABELS,
     LSATAR,
@@ -21,9 +21,9 @@ from skillopt.benchmarks import (
     build_benchmark,
     get_benchmark_class,
 )
-from skillopt.benchmarks.folio import FOLIO_ANSWER_FORMAT, extract_folio_answer, normalize_folio_label
-from skillopt.benchmarks.mcq import extract_mcq_answer, format_mcq_options, mcq_answer_format, score_mcq
-from skillopt.benchmarks.strategyqa import (
+from thoughtform.benchmarks.folio import FOLIO_ANSWER_FORMAT, extract_folio_answer, normalize_folio_label
+from thoughtform.benchmarks.mcq import extract_mcq_answer, format_mcq_options, mcq_answer_format, score_mcq
+from thoughtform.benchmarks.strategyqa import (
     STRATEGYQA_ANSWER_FORMAT,
     extract_yes_no_answer,
     normalize_yes_no,

@@ -4,8 +4,8 @@ import random
 import pytest
 
 from helpers import GSM8K_DIR, count_lines
-from skillopt.baselines import get_baseline
-from skillopt.benchmarks import GSM8K, Example, build_benchmark
+from thoughtform.baselines import get_baseline
+from thoughtform.benchmarks import GSM8K, Example, build_benchmark
 
 
 def _bench(seed=0, train=4, val=2, data_dir="data/sample/gsm8k"):
@@ -168,7 +168,7 @@ def test_gsm8k_splits_classvar():
 
 
 def test_benchmark_default_splits_classvar():
-    from skillopt.benchmarks.base import Benchmark
+    from thoughtform.benchmarks.base import Benchmark
 
     class _Mini(Benchmark):
         name = "mini_test_bench"

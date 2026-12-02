@@ -2,7 +2,7 @@
 
 Wiring and saving only. The loop is ``initial_prompts()`` -> Evaluator -> ``update(results, history)`` -> ... on
 split ``train`` until ``update`` returns ``[]`` or ``max_iterations`` updates; the algorithm is the configured
-``optimizer:`` class, measurements come from ``skillopt.evaluator``. Every round is saved under ``rounds/<NNN>/``.
+``optimizer:`` class, measurements come from ``thoughtform.evaluator``. Every round is saved under ``rounds/<NNN>/``.
 ``--eval-only --split <split>`` evaluates skills on any other split (val, test, heldout, ...).
 """
 from __future__ import annotations

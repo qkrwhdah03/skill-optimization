@@ -9,11 +9,11 @@ import sys
 import pytest
 
 from helpers import CONFIGS, PROJECT_ROOT, element_by_id, make_evaluation, make_mock, make_skill, read_json, uniq
-from skillopt.cli import MOCK_OPTIMIZER_RESPONSES, main
-from skillopt.evaluator import EvalResult, ItemResult, SkillEvaluation
-from skillopt.llm import BaseLLM, RawGeneration, TokenUsage, register_llm
-from skillopt.optimizer import OPTIMIZER_REGISTRY, Optimizer, build_optimizer, discover_optimizers
-from skillopt.optimizer.algorithms.rep_pareto import (
+from thoughtform.cli import MOCK_OPTIMIZER_RESPONSES, main
+from thoughtform.evaluator import EvalResult, ItemResult, SkillEvaluation
+from thoughtform.llm import BaseLLM, RawGeneration, TokenUsage, register_llm
+from thoughtform.optimizer import OPTIMIZER_REGISTRY, Optimizer, build_optimizer, discover_optimizers
+from thoughtform.optimizer.algorithms.rep_pareto import (
     _EXPLORE_PARADIGMS,
     DEFAULT_INITIAL,
     SEED_ARCHETYPES,
@@ -29,10 +29,10 @@ from skillopt.optimizer.algorithms.rep_pareto import (
     _rejected_directions,
     _verbose_successes,
 )
-from skillopt.report import load_run
-from skillopt.skills import FewShotExample, Skill, SkillOrigin
+from thoughtform.report import load_run
+from thoughtform.skills import FewShotExample, Skill, SkillOrigin
 
-RP_LOGGER = "skillopt.optimizer.algorithms.rep_pareto"
+RP_LOGGER = "thoughtform.optimizer.algorithms.rep_pareto"
 CONFIG = CONFIGS / "config.yaml"
 
 
@@ -115,7 +115,7 @@ def _round0_mixed() -> list[SkillEvaluation]:
 
 def test_registered_and_discoverable():
     found = discover_optimizers()
-    assert "skillopt.optimizer.algorithms.rep_pareto" in found
+    assert "thoughtform.optimizer.algorithms.rep_pareto" in found
     assert "rep_pareto" in OPTIMIZER_REGISTRY
     llm = make_mock(["<skill>x</skill>"], role="optimizer")
     opt = build_optimizer({"name": "rep_pareto", "num_candidates": 3, "epsilon": 0.03}, llm)
@@ -130,7 +130,7 @@ def test_import_pulls_no_heavy_dependencies():
         "import sys\n"
         "heavy = ('vllm', 'torch', 'transformers', 'datasets', 'numpy')\n"
         "pre = {m for m in heavy if m in sys.modules}\n"
-        "import skillopt.optimizer.algorithms.rep_pareto\n"
+        "import thoughtform.optimizer.algorithms.rep_pareto\n"
         "bad = [m for m in heavy if m in sys.modules and m not in pre]\n"
         "assert not bad, bad\n"
     )
@@ -440,7 +440,7 @@ def test_explore_rotates_paradigms_across_rounds():
 
 
 def test_retries_on_empty_duplicate_truncated_too_long_too_similar(caplog):
-    caplog.set_level(logging.INFO, logger="skillopt")
+    caplog.set_level(logging.INFO, logger="thoughtform")
     long_parent = " ".join(f"w{i}" for i in range(30))
     nearly_same = " ".join(f"w{i}" for i in range(29)) + " alt"
     r0 = [
@@ -473,7 +473,7 @@ def test_retries_on_empty_duplicate_truncated_too_long_too_similar(caplog):
 
 
 def test_shortfall_and_all_rejected_warnings(caplog):
-    caplog.set_level(logging.INFO, logger="skillopt")
+    caplog.set_level(logging.INFO, logger="thoughtform")
     r0 = _round0_mixed()
     _, opt = _opt(["<skill>Let's think step by step.</skill>"], num_candidates=2, max_retries=1)
     out = opt.update(r0, [])
@@ -532,7 +532,7 @@ def test_patience_stops_after_stagnant_rounds_and_resets_on_progress():
 
 @pytest.fixture
 def _restore_logger():
-    logger = logging.getLogger("skillopt")
+    logger = logging.getLogger("thoughtform")
     level, handlers, propagate = logger.level, list(logger.handlers), logger.propagate
     yield
     logger.setLevel(level)

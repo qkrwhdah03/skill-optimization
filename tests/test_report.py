@@ -1,4 +1,4 @@
-"""Run report: skillopt.report load_run / render_report / write_report / main on synthetic run dirs.
+"""Run report: thoughtform.report load_run / render_report / write_report / main on synthetic run dirs.
 
 Loops 2026-11-16-001 (data contracts) and 2026-11-16-002 (tree-first interactive layout).
 """
@@ -15,7 +15,7 @@ import pytest
 import yaml
 
 from helpers import PROJECT_ROOT, element_by_id, find_elements, html_elements
-from skillopt.report import (
+from thoughtform.report import (
     MAX_FAILURES_SHOWN,
     MAX_TEXT_CHARS,
     REFRESH_SECONDS,
@@ -51,7 +51,7 @@ def _item(sid, bench, i, correct, question=None):
 
 
 class SynRun:
-    """Writes a run directory file by file in the saved format (no skillopt code involved)."""
+    """Writes a run directory file by file in the saved format (no thoughtform code involved)."""
 
     def __init__(self, root: Path, name: str = "20261116-000000_syn", optimizer: str = "opro",
                  max_iterations: int = 3) -> None:
@@ -1327,7 +1327,7 @@ def test_python_m_report(tmp_path):
     run = SynRun(tmp_path)
     run.skill(0, "a").finish()
     proc = subprocess.run(
-        [sys.executable, "-m", "skillopt.report", str(run.path)],
+        [sys.executable, "-m", "thoughtform.report", str(run.path)],
         cwd=str(PROJECT_ROOT), env=_subprocess_env(), capture_output=True, text=True, encoding="utf-8",
         errors="replace", timeout=120,
     )
@@ -1337,34 +1337,34 @@ def test_python_m_report(tmp_path):
 
 # --- AC21: standalone module ------------------------------------------------------------------------
 
-def test_report_source_imports_no_skillopt():
-    src = (PROJECT_ROOT / "skillopt" / "report.py").read_text(encoding="utf-8")
-    for pat in (r"^\s*from\s+skillopt\b", r"^\s*from\s+\.", r"^\s*import\s+skillopt\."):
+def test_report_source_imports_no_thoughtform():
+    src = (PROJECT_ROOT / "thoughtform" / "report.py").read_text(encoding="utf-8")
+    for pat in (r"^\s*from\s+thoughtform\b", r"^\s*from\s+\.", r"^\s*import\s+thoughtform\."):
         assert not re.search(pat, src, re.MULTILINE), pat
 
 
 def test_report_import_loads_no_other_modules():
-    code = ("import sys, skillopt.report; "
-            "print(sorted(m for m in sys.modules if m.startswith('skillopt.') and m != 'skillopt.report'))")
+    code = ("import sys, thoughtform.report; "
+            "print(sorted(m for m in sys.modules if m.startswith('thoughtform.') and m != 'thoughtform.report'))")
     proc = subprocess.run([sys.executable, "-c", code], cwd=str(PROJECT_ROOT), env=_subprocess_env(),
                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
     assert proc.returncode == 0, proc.stderr[-2000:]
     loaded = proc.stdout.strip()
-    assert "skillopt.evaluator" not in loaded
-    assert "skillopt.llm" not in loaded
+    assert "thoughtform.evaluator" not in loaded
+    assert "thoughtform.llm" not in loaded
     assert loaded == "[]"
 
 
 # --- AC21: logging ------------------------------------------------------------------------------------
 
 def _report_records(caplog):
-    return [r for r in caplog.records if r.name == "skillopt.report" and r.getMessage().startswith("report: ")]
+    return [r for r in caplog.records if r.name == "thoughtform.report" and r.getMessage().startswith("report: ")]
 
 
 def test_logging_finished_info(tmp_path, caplog):
     run = SynRun(tmp_path)
     run.skill(0, "a").finish()
-    with caplog.at_level(logging.DEBUG, logger="skillopt.report"):
+    with caplog.at_level(logging.DEBUG, logger="thoughtform.report"):
         out = write_report(run.path)
     recs = _report_records(caplog)
     assert len(recs) == 1
@@ -1375,7 +1375,7 @@ def test_logging_finished_info(tmp_path, caplog):
 def test_logging_running_debug(tmp_path, caplog):
     run = SynRun(tmp_path)
     run.skill(0, "a")
-    with caplog.at_level(logging.DEBUG, logger="skillopt.report"):
+    with caplog.at_level(logging.DEBUG, logger="thoughtform.report"):
         out = write_report(run.path)
     recs = _report_records(caplog)
     assert len(recs) == 1

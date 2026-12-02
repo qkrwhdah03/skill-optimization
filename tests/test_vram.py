@@ -3,8 +3,8 @@ import pytest
 import yaml
 
 from helpers import CONFIGS, uniq
-from skillopt.config import load_config
-from skillopt.llm import (
+from thoughtform.config import load_config
+from thoughtform.llm import (
     BaseLLM,
     HFTransformersLLM,
     MockLLM,

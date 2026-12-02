@@ -5,7 +5,7 @@ from collections import Counter
 import pytest
 
 from helpers import BBH_DIR, count_lines
-from skillopt.benchmarks import BBH, BBH_TASK_GROUPS, BBH_TASKS
+from thoughtform.benchmarks import BBH, BBH_TASK_GROUPS, BBH_TASKS
 
 
 def _bench(**kw):
@@ -204,9 +204,9 @@ def test_bbh_old_kwargs_type_error(kw):
 
 # --- loop 2026-11-11-003: per-task answer formats and extraction -----------------
 
-from skillopt.baselines import get_baseline  # noqa: E402
-from skillopt.benchmarks import Example  # noqa: E402
-from skillopt.benchmarks.bbh import (  # noqa: E402
+from thoughtform.baselines import get_baseline  # noqa: E402
+from thoughtform.benchmarks import Example  # noqa: E402
+from thoughtform.benchmarks.bbh import (  # noqa: E402
     BBH_BINARY_CHOICES,
     BBH_TASK_KINDS,
     bbh_answer_format,

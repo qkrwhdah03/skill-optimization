@@ -1,5 +1,5 @@
 """B. split_thinking."""
-from skillopt.llm import split_thinking
+from thoughtform.llm import split_thinking
 
 
 def test_split_thinking_full_tags():
@@ -40,9 +40,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from skillopt.llm import build_llm
+from thoughtform.llm import build_llm
 
-_THINKING_LOGGER = "skillopt.llm.thinking"
+_THINKING_LOGGER = "thoughtform.llm.thinking"
 
 
 class _RecordingTok:
@@ -81,7 +81,7 @@ def _no_kwargs_tok_class():
 
 @pytest.mark.parametrize("flag", [False, True])
 def test_render_chat_prompt_passes_enable_thinking_directly(flag):
-    from skillopt.llm.thinking import render_chat_prompt
+    from thoughtform.llm.thinking import render_chat_prompt
 
     tok = _RecordingTok()
     render_chat_prompt(tok, "hi", flag)
@@ -96,7 +96,7 @@ def test_render_chat_prompt_passes_enable_thinking_directly(flag):
 
 
 def test_render_chat_prompt_flag_reaches_template():
-    from skillopt.llm.thinking import render_chat_prompt
+    from thoughtform.llm.thinking import render_chat_prompt
 
     off = render_chat_prompt(_RecordingTok(), "hi", False)
     on = render_chat_prompt(_RecordingTok(), "hi", True)
@@ -105,10 +105,10 @@ def test_render_chat_prompt_flag_reaches_template():
 
 
 def test_render_chat_prompt_typeerror_fallback_warns_once(monkeypatch, caplog):
-    from skillopt.llm import thinking
+    from thoughtform.llm import thinking
 
     monkeypatch.setattr(thinking, "_WARNED_TOKENIZERS", set())
-    caplog.set_level(logging.WARNING, logger="skillopt")
+    caplog.set_level(logging.WARNING, logger="thoughtform")
     cls = _no_kwargs_tok_class()
     tok = cls()
     out = thinking.render_chat_prompt(tok, "hi", False)
@@ -122,7 +122,7 @@ def test_render_chat_prompt_typeerror_fallback_warns_once(monkeypatch, caplog):
 
 
 def test_render_chat_prompt_other_exceptions_propagate():
-    from skillopt.llm.thinking import render_chat_prompt
+    from thoughtform.llm.thinking import render_chat_prompt
 
     class _BoomTok:
         def apply_chat_template(self, messages, tokenize=False, add_generation_prompt=False, **kwargs):

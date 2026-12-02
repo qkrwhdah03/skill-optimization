@@ -7,8 +7,8 @@ import types
 
 import pytest
 
-from skillopt.benchmarks import BBEH, BBEH_TASKS, build_benchmark
-from skillopt.benchmarks.bbeh import (
+from thoughtform.benchmarks import BBEH, BBEH_TASKS, build_benchmark
+from thoughtform.benchmarks.bbeh import (
     BBEH_ANSWER_FORMAT,
     bbeh_fuzzy_match,
     extract_bbeh_answer,

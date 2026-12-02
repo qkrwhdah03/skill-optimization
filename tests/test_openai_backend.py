@@ -4,7 +4,7 @@ import json
 import pytest
 
 from helpers import CONFIGS
-from skillopt.llm import OpenAICompatLLM, build_llm
+from thoughtform.llm import OpenAICompatLLM, build_llm
 
 KEY_ENV = "SKILLOPT_TEST_API_KEY"
 SECRET = "sk-secret-VALUE-9f8e7d6c"
@@ -98,7 +98,7 @@ def test_api_key_not_in_config_or_payload(llm):
 
 
 def test_api_key_not_in_run_dir_config(monkeypatch, tmp_path):
-    from skillopt.cli import main
+    from thoughtform.cli import main
 
     monkeypatch.setenv(KEY_ENV, SECRET)
 

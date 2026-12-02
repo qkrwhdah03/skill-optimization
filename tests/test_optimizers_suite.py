@@ -4,10 +4,10 @@ from __future__ import annotations
 import pytest
 
 from helpers import PROJECT_ROOT, make_evaluation, make_items, make_mock
-from skillopt.evaluator import BenchmarkSpec, EvalResult, Evaluator, SkillEvaluation
-from skillopt.llm import BaseLLM, RawGeneration, TokenUsage
-from skillopt.optimizer import OPTIMIZER_REGISTRY, build_optimizer, discover_optimizers, optimize
-from skillopt.skills import FewShotExample, Skill
+from thoughtform.evaluator import BenchmarkSpec, EvalResult, Evaluator, SkillEvaluation
+from thoughtform.llm import BaseLLM, RawGeneration, TokenUsage
+from thoughtform.optimizer import OPTIMIZER_REGISTRY, build_optimizer, discover_optimizers, optimize
+from thoughtform.skills import FewShotExample, Skill
 
 
 class _ScriptedLLM(BaseLLM):
@@ -43,7 +43,7 @@ def _sample_rounds(skill_metrics: list[tuple[str, str, dict[str, tuple[float, in
 
 def test_discover_optimizers_includes_new_methods_and_skips_private():
     mods = discover_optimizers()
-    assert "skillopt.optimizer.algorithms._common" not in mods
+    assert "thoughtform.optimizer.algorithms._common" not in mods
     for name in ("opro", "skillopt", "gepa", "textgrad", "mipro"):
         assert name in OPTIMIZER_REGISTRY, name
 
@@ -125,7 +125,7 @@ def test_gepa_pareto_specialists_mutate_and_merge():
 
 
 def test_textgrad_extracts_clusters_and_steps_beam():
-    from skillopt.optimizer.algorithms.textgrad import cluster_texts_jaccard
+    from thoughtform.optimizer.algorithms.textgrad import cluster_texts_jaccard
 
     groups = cluster_texts_jaccard(
         [
@@ -251,8 +251,8 @@ def test_mipro_bootstraps_demos_and_explores_unseen_pairs():
 
 @pytest.mark.parametrize("opt_name", ["gepa", "textgrad", "mipro"])
 def test_e2e_optimize_loop_and_cli_mock(opt_name, tmp_path):
-    from skillopt.benchmarks import build_benchmark
-    from skillopt.cli import main as cli_main
+    from thoughtform.benchmarks import build_benchmark
+    from thoughtform.cli import main as cli_main
 
     target_llm = make_mock(["The answer is 1."] * 64, role="target")
     opt_llm = make_mock(

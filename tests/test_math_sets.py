@@ -6,7 +6,7 @@ import types
 
 import pytest
 
-from skillopt.benchmarks import (
+from thoughtform.benchmarks import (
     AIME2024,
     AIME2025,
     AMC2023,
@@ -18,7 +18,7 @@ from skillopt.benchmarks import (
     build_benchmark,
     get_benchmark_class,
 )
-from skillopt.benchmarks.math_answer import MATH_ANSWER_FORMAT, math_answers_equal
+from thoughtform.benchmarks.math_answer import MATH_ANSWER_FORMAT, math_answers_equal
 
 MATH_CLASSES = {"math500": MATH500, "aime2024": AIME2024, "aime2025": AIME2025, "amc2023": AMC2023}
 QUESTION_FIELD = {"math500": "problem", "aime2024": "problem", "aime2025": "problem", "amc2023": "question"}

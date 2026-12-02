@@ -1,8 +1,8 @@
 """F. Skills & baselines."""
 import pytest
 
-from skillopt.baselines import BASELINE_NAMES, get_baseline
-from skillopt.skills import FewShotExample, Skill, render_prompt
+from thoughtform.baselines import BASELINE_NAMES, get_baseline
+from thoughtform.skills import FewShotExample, Skill, render_prompt
 
 
 # --- AC23 ------------------------------------------------------------------

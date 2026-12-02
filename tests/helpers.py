@@ -40,7 +40,7 @@ def mock_config(responses=None, **extra) -> dict:
 
 
 def make_mock(responses=None, role: str = "target", **extra):
-    from skillopt.llm import build_llm
+    from thoughtform.llm import build_llm
 
     return build_llm(mock_config(responses, **extra), role=role)
 
@@ -48,8 +48,8 @@ def make_mock(responses=None, role: str = "target", **extra):
 def make_items(skill_id: str, n: int, n_correct: int, output_tokens: int = 10,
                input_tokens: int = 0, reasoning_tokens: int = 0) -> list:
     """First n_correct items correct, rest incorrect. Failure questions start with FAILQ-<skill_id>."""
-    from skillopt.evaluator import ItemResult
-    from skillopt.llm import TokenUsage
+    from thoughtform.evaluator import ItemResult
+    from thoughtform.llm import TokenUsage
 
     items = []
     for i in range(n):
@@ -77,7 +77,7 @@ def make_result(skill_id: str, n: int, n_correct: int, output_tokens: int = 10,
 
     Failure questions are ``FAILQ-<question_tag or skill_id>-<i>``.
     """
-    from skillopt.evaluator import EvalResult
+    from thoughtform.evaluator import EvalResult
 
     tag = question_tag if question_tag is not None else skill_id
     items = make_items(tag, n, n_correct, output_tokens, input_tokens)
@@ -85,7 +85,7 @@ def make_result(skill_id: str, n: int, n_correct: int, output_tokens: int = 10,
 
 
 def make_skill(skill_id: str, instruction: str | None = None, few_shot=None, **kw):
-    from skillopt.skills import Skill
+    from thoughtform.skills import Skill
 
     return Skill(id=skill_id, instruction=instruction or f"Instruction for {skill_id}.",
                  few_shot=list(few_shot or []), **kw)
@@ -99,7 +99,7 @@ def make_evaluation(skill_id: str, metrics: dict, n: int = 4,
     Questions are tagged ``<skill_id>@<key>`` so failures are distinguishable per benchmark
     (e.g. ``FAILQ-c3@gsm8k-2``). ``skill`` (a Skill) overrides ``skill_id`` / ``instruction``.
     """
-    from skillopt.evaluator import SkillEvaluation
+    from thoughtform.evaluator import SkillEvaluation
 
     if skill is None:
         skill = make_skill(skill_id, instruction)

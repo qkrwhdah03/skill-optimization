@@ -8,9 +8,9 @@ import tomllib
 import pytest
 
 from helpers import PROJECT_ROOT
-from skillopt.benchmarks import MATH500
-from skillopt.benchmarks import math_answer
-from skillopt.benchmarks.math_answer import (
+from thoughtform.benchmarks import MATH500
+from thoughtform.benchmarks import math_answer
+from thoughtform.benchmarks.math_answer import (
     SYMBOLIC_TIMEOUT_SECONDS,
     load_math_verify,
     math_answers_equal,
@@ -269,8 +269,8 @@ def test_load_math_verify_cached(monkeypatch, clean_loader_cache):
 def test_import_does_not_load_math_verify_or_sympy():
     code = (
         "import sys\n"
-        "import skillopt.benchmarks\n"
-        "import skillopt.benchmarks.math_answer\n"
+        "import thoughtform.benchmarks\n"
+        "import thoughtform.benchmarks.math_answer\n"
         "bad = [m for m in ('math_verify', 'sympy') if m in sys.modules]\n"
         "print('LOADED', bad)\n"
         "raise SystemExit(1 if bad else 0)\n"

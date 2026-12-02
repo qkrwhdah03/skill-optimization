@@ -7,12 +7,12 @@ import logging
 import pytest
 
 from helpers import GSM8K_DIR, make_evaluation, make_mock, make_skill, uniq
-from skillopt.benchmarks import build_benchmark
-from skillopt.cli import main as cli_main
-from skillopt.evaluator import BenchmarkSpec, EvalResult, Evaluator, ItemResult, SkillEvaluation
-from skillopt.llm import BaseLLM, RawGeneration, TokenUsage, register_llm
-from skillopt.optimizer import OPTIMIZER_REGISTRY, Optimizer, build_optimizer, discover_optimizers, optimize
-from skillopt.optimizer.algorithms.skill_opt import (
+from thoughtform.benchmarks import build_benchmark
+from thoughtform.cli import main as cli_main
+from thoughtform.evaluator import BenchmarkSpec, EvalResult, Evaluator, ItemResult, SkillEvaluation
+from thoughtform.llm import BaseLLM, RawGeneration, TokenUsage, register_llm
+from thoughtform.optimizer import OPTIMIZER_REGISTRY, Optimizer, build_optimizer, discover_optimizers, optimize
+from thoughtform.optimizer.algorithms.skill_opt import (
     SLOW_UPDATE_END,
     SLOW_UPDATE_START,
     SkillOptOptimizer,
@@ -26,9 +26,9 @@ from skillopt.optimizer.algorithms.skill_opt import (
     _replay_gate,
     _split_protected,
 )
-from skillopt.skills import FewShotExample, Skill, SkillOrigin
+from thoughtform.skills import FewShotExample, Skill, SkillOrigin
 
-SKILLOPT_LOGGER = "skillopt.optimizer.algorithms.skill_opt"
+SKILLOPT_LOGGER = "thoughtform.optimizer.algorithms.skill_opt"
 
 
 class _ScriptedLLM(BaseLLM):
@@ -153,7 +153,7 @@ def _round0():
 
 def test_registered_and_discovered():
     found = discover_optimizers()
-    assert "skillopt.optimizer.algorithms.skill_opt" in found
+    assert "thoughtform.optimizer.algorithms.skill_opt" in found
     assert "skillopt" in OPTIMIZER_REGISTRY
 
     llm = make_mock(["<skill>Compact.</skill>"], role="optimizer")
@@ -684,7 +684,7 @@ def test_epoch_slow_update_and_meta_skill_separation_and_buffer_reset():
 
 
 def test_retries_on_empty_duplicate_truncated_too_long_and_warning(caplog):
-    caplog.set_level(logging.INFO, logger="skillopt")
+    caplog.set_level(logging.INFO, logger="thoughtform")
     r0 = _round0()
     llm = _make_scripted(
         [
@@ -722,7 +722,7 @@ def test_retries_on_empty_duplicate_truncated_too_long_and_warning(caplog):
 
 
 def test_zero_candidates_returns_empty_without_llm_calls_or_warning(caplog):
-    caplog.set_level(logging.INFO, logger="skillopt")
+    caplog.set_level(logging.INFO, logger="thoughtform")
     llm, opt = _opt(["<skill>x</skill>"], num_candidates=0)
     assert opt.update(_round0(), []) == []
     assert llm.calls == []

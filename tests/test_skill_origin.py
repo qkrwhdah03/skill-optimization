@@ -7,20 +7,20 @@ import pytest
 
 from helpers import CONFIGS, PROJECT_ROOT, element_by_id, find_elements, make_evaluation, make_mock, \
     make_result, make_skill, read_json, uniq
-from skillopt.baselines import get_baseline
-from skillopt.benchmarks import Benchmark, Example
-from skillopt.cli import main
-from skillopt.evaluator import BenchmarkSpec, Evaluator, SkillEvaluation
-from skillopt.optimizer import MyOptimizer, OPROOptimizer, Optimizer, register_optimizer
-from skillopt.runlog import RunDir
-from skillopt.skills import FewShotExample, Skill, SkillOrigin, render_prompt, skill_text
+from thoughtform.baselines import get_baseline
+from thoughtform.benchmarks import Benchmark, Example
+from thoughtform.cli import main
+from thoughtform.evaluator import BenchmarkSpec, Evaluator, SkillEvaluation
+from thoughtform.optimizer import MyOptimizer, OPROOptimizer, Optimizer, register_optimizer
+from thoughtform.runlog import RunDir
+from thoughtform.skills import FewShotExample, Skill, SkillOrigin, render_prompt, skill_text
 
 CONFIG = CONFIGS / "config.yaml"
 OPRO = "optimizer.name=opro"
 REFRESH_META = '<meta http-equiv="refresh" content="5">'
 
 
-# --- logger hygiene (main() configures the skillopt logger) -----------------------
+# --- logger hygiene (main() configures the thoughtform logger) -----------------------
 
 def _snapshot(logger):
     return logger.level, list(logger.handlers), logger.propagate
@@ -40,7 +40,7 @@ def _restore(logger, snap):
 
 @pytest.fixture(autouse=True)
 def _restore_skillopt_logger():
-    logger = logging.getLogger("skillopt")
+    logger = logging.getLogger("thoughtform")
     snap = _snapshot(logger)
     yield
     _restore(logger, snap)
@@ -280,13 +280,13 @@ def test_skill_tokens_error_warns_once(monkeypatch, caplog):
         return orig(text)
 
     monkeypatch.setattr(mock, "count_tokens", flaky)
-    with caplog.at_level(logging.WARNING, logger="skillopt.evaluator"):
+    with caplog.at_level(logging.WARNING, logger="thoughtform.evaluator"):
         out = ev.evaluate(skills)
         single = ev.evaluate_skill(skills[0])
     assert [e.skill_tokens for e in out] == [None, None]
     assert single.skill_tokens is None
     assert all(e.results for e in out)
-    warnings = [r for r in caplog.records if r.name == "skillopt.evaluator" and r.levelno >= logging.WARNING]
+    warnings = [r for r in caplog.records if r.name == "thoughtform.evaluator" and r.levelno >= logging.WARNING]
     assert len(warnings) == 1
 
 
@@ -416,7 +416,7 @@ def _rounds(run):
 
 @pytest.fixture(scope="module")
 def opro_run(tmp_path_factory):
-    logger = logging.getLogger("skillopt")
+    logger = logging.getLogger("thoughtform")
     snap = _snapshot(logger)
     try:
         root = tmp_path_factory.mktemp("origin_opro")
@@ -461,7 +461,7 @@ def test_cli_skill_json_num_tokens_and_origin(opro_run):
 
 
 def test_cli_report_called_every_round(tmp_path, monkeypatch):
-    import skillopt.report as report_mod
+    import thoughtform.report as report_mod
 
     real = report_mod.write_report
     calls = []
@@ -473,7 +473,7 @@ def test_cli_report_called_every_round(tmp_path, monkeypatch):
         calls.append((finished_before, REFRESH_META in text))
         return out
 
-    monkeypatch.setattr("skillopt.report.write_report", spy)
+    monkeypatch.setattr("thoughtform.report.write_report", spy)
     run = _run(tmp_path, OPRO)
     assert read_json(run / "run.json")["rounds"] == 3
     assert len(calls) == 4
@@ -485,12 +485,12 @@ def test_cli_report_failure_does_not_stop_run(tmp_path, monkeypatch, caplog):
     def broken(*a, **kw):
         raise RuntimeError("disk full")
 
-    monkeypatch.setattr("skillopt.report.write_report", broken)
+    monkeypatch.setattr("thoughtform.report.write_report", broken)
     run = _run(tmp_path, OPRO, "max_iterations=1")
     assert (run / "run.json").is_file()
     assert read_json(run / "run.json")["rounds"] == 2
     warnings = [r for r in caplog.records
-                if r.name == "skillopt.cli" and r.levelno == logging.WARNING and "report not written" in r.getMessage()]
+                if r.name == "thoughtform.cli" and r.levelno == logging.WARNING and "report not written" in r.getMessage()]
     assert warnings
 
 
@@ -522,7 +522,7 @@ class NoOriginOptimizer(Optimizer):
 
 
 def test_optimizer_without_origin(tmp_path):
-    from skillopt.report import load_run
+    from thoughtform.report import load_run
 
     run = _run(tmp_path, f"optimizer.name={NO_ORIGIN}")
     assert (run / "run.json").is_file()
@@ -545,6 +545,6 @@ def test_optimizer_without_origin(tmp_path):
 
 # --- AC53: README -----------------------------------------------------------------------------------
 
-@pytest.mark.parametrize("s", ["report.html", "skillopt.report", "SkillOrigin"])
+@pytest.mark.parametrize("s", ["report.html", "thoughtform.report", "SkillOrigin"])
 def test_readme_mentions(s):
     assert s in (PROJECT_ROOT / "README.md").read_text(encoding="utf-8")

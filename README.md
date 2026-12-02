@@ -1,8 +1,9 @@
-# skillopt: reasoning-skill optimization, run as an autoresearch loop
+# ThoughtForm: searching the form of reasoning for token-efficient LLMs
 
 This repository has two layers:
 
-1. **The experiment**: `skillopt`, a framework that searches for *reasoning skills* (prompts) that keep a frozen
+1. **The experiment**: `thoughtform`, a framework that searches the *form* a frozen LLM's reasoning takes (wording,
+   notation, representation, demos), packaged as *reasoning skills* (prompts) that keep the
    LLM accurate while making it generate fewer tokens, `<think>` included.
 2. **The research process**: an *autoresearch loop* in which four teammates' AI coding agents (Claude Code,
    Antigravity, Codex, on monthly subscriptions, no API keys) propose, test, review and promote ideas on a small
@@ -22,7 +23,7 @@ We keep the target model fixed (Qwen3-4B fp16 for all canonical results; the fra
 Qwen3-8B) and search over the skill $s$ given to it, on 12 reasoning benchmarks (GSM8K, BBH, MATH-500, AIME,
 AMC, BBEH, MuSR, FOLIO, LSAT-AR, StrategyQA, MMLU-Pro):
 
-$$\min_s\ \text{norm\_cost}(s)=\frac{1}{|B|}\sum_{b}\frac{\text{tokens}_b(s)}{\text{tokens}_b(\texttt{cot})}
+$$\min_s\ \mathrm{NormCost}(s)=\frac{1}{|B|}\sum_{b}\frac{\text{tokens}_b(s)}{\text{tokens}_b(\texttt{cot})}
 \quad\text{s.t.}\quad \text{acc}(s)\ \ge\ \text{acc}(\texttt{cot})-0.02$$
 
 In plain words: make the model think and answer with as few tokens as possible, without losing more than 2 points
@@ -156,13 +157,14 @@ HUMAN_STEERING.md             the one file humans edit to steer
                               agents.yaml · blocks/ (block library) · board.py + boardlib/ (coordinator)
 ledger/                       one card per hypothesis (H-001 …) + reviews/
 experiments/                  eval.py (frozen measurement) · H-xxx/evals/ (eval records)
-skillopt/                     the framework; new optimizers go in skillopt/optimizer/algorithms/
+thoughtform/                     the framework; new optimizers go in thoughtform/optimizer/algorithms/
 results/                      saved runs · docs/ methods docs + Atlas sources
 ```
 
 ---
 
-The rest of this README documents the `skillopt` framework itself.
+The rest of this README documents the `thoughtform` framework itself. (Not to be confused with `skillopt`, our
+reimplementation of the SkillOpt paper, which is one of the baseline optimizers.)
 
 ## Requirements
 
@@ -183,8 +185,8 @@ extras (add a preset with `backend: openai`).
 ## Optimizer
 
 ```python
-from skillopt.optimizer import Optimizer, register_optimizer
-from skillopt.skills import Skill
+from thoughtform.optimizer import Optimizer, register_optimizer
+from thoughtform.skills import Skill
 
 @register_optimizer("mine")
 class Mine(Optimizer):                                        # self.llm, self.params
@@ -193,11 +195,11 @@ class Mine(Optimizer):                                        # self.llm, self.p
 ```
 
 - `results`: this round's `SkillEvaluation`s, in prompt order. `history`: earlier rounds, oldest first.
-- Add one file to `skillopt/optimizer/algorithms/` and set `optimizer: {name: mine, ...}`.
+- Add one file to `thoughtform/optimizer/algorithms/` and set `optimizer: {name: mine, ...}`.
 - Fill in the template `my_optimizer.py`; `opro.py` is a worked example.
 - Implemented discrete optimizers (`skillopt`, `gepa`, `textgrad`, `mipro`, `opro`): see [Optimizers & collapse overview](docs/optimizers.md), [SkillOpt adaptation docs](docs/skillopt.md), and saved runs in `results/`.
 - Our method, `rep_pareto` (representation-aware reflective Pareto optimizer): searches over reasoning *representations* rather than prompt wording; see [how it differs from the other optimizers](docs/optimizers.md#2-our-method-rep_pareto-representation-aware-reflective-pareto-optimizer).
-- Baseline skills `direct`, `cot`, `cod`: `get_baseline` in `skillopt/baselines.py`.
+- Baseline skills `direct`, `cot`, `cod`: `get_baseline` in `thoughtform/baselines.py`.
 - Optional: attach `origin=SkillOrigin(parents=[...], operation="...", note="...")` to a returned `Skill`; the run report shows it as is.
 
 ## Evaluator results
@@ -334,7 +336,7 @@ selected node, the tree view and the scroll position; open it in a browser durin
 it from a saved run:
 
 ```bash
-python -m skillopt.report runs/<run>
+python -m thoughtform.report runs/<run>
 ```
 
 - Prompt evolution tree (first): one column per round, one node per evaluated skill with per-benchmark accuracy
@@ -364,5 +366,5 @@ if `hardware.vram_gb` is exceeded. Other models or backends: add a preset file t
 | Add | How |
 |---|---|
 | Optimizer | see [Optimizer](#optimizer) |
-| LLM backend | subclass `BaseLLM`, implement `_generate`, `@register_llm("name")`, import in `skillopt/llm/__init__.py`, add a preset |
-| Benchmark | subclass `Benchmark`, `@register_benchmark("name")`, import in `skillopt/benchmarks/__init__.py`, add to `benchmarks:` |
+| LLM backend | subclass `BaseLLM`, implement `_generate`, `@register_llm("name")`, import in `thoughtform/llm/__init__.py`, add a preset |
+| Benchmark | subclass `Benchmark`, `@register_benchmark("name")`, import in `thoughtform/benchmarks/__init__.py`, add to `benchmarks:` |

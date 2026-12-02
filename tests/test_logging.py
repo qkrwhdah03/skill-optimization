@@ -1,4 +1,4 @@
-"""Progress logging via stdlib `logging` (skillopt/logs.py, CLI flags, per-module log records)."""
+"""Progress logging via stdlib `logging` (thoughtform/logs.py, CLI flags, per-module log records)."""
 import contextlib
 import io
 import json
@@ -13,11 +13,11 @@ import pytest
 import yaml
 
 from helpers import CONFIGS, PROJECT_ROOT, make_mock, read_json
-from skillopt.benchmarks import Benchmark, Example
-from skillopt.cli import build_parser, main
-from skillopt.evaluator import BenchmarkSpec, Evaluator
-from skillopt.llm import engine_key, get_or_create_engine
-from skillopt.logs import (
+from thoughtform.benchmarks import Benchmark, Example
+from thoughtform.cli import build_parser, main
+from thoughtform.evaluator import BenchmarkSpec, Evaluator
+from thoughtform.llm import engine_key, get_or_create_engine
+from thoughtform.logs import (
     DATE_FORMAT,
     LEVELS,
     LOG_FORMAT,
@@ -27,7 +27,7 @@ from skillopt.logs import (
     resolve_level,
     setup_logging,
 )
-from skillopt.skills import Skill
+from thoughtform.skills import Skill
 
 CONFIG = CONFIGS / "config.yaml"
 OPRO = "optimizer.name=opro"
@@ -59,7 +59,7 @@ def _restore(logger, snap):
 
 @pytest.fixture(autouse=True)
 def _restore_skillopt_logger():
-    logger = logging.getLogger("skillopt")
+    logger = logging.getLogger("thoughtform")
     snap = _snapshot(logger)
     yield
     _restore(logger, snap)
@@ -98,11 +98,11 @@ def _argv(root, *sets, extra=()):
 
 
 def _captured_main(argv):
-    """Run `main` capturing stdout/stderr and every record reaching the skillopt logger.
+    """Run `main` capturing stdout/stderr and every record reaching the thoughtform logger.
 
     Logger state is NOT restored here, so consecutive calls exercise repeated `main` in one process.
     """
-    logger = logging.getLogger("skillopt")
+    logger = logging.getLogger("thoughtform")
     handler = _ListHandler()
     logger.addHandler(handler)
     out, err = io.StringIO(), io.StringIO()
@@ -117,7 +117,7 @@ def _captured_main(argv):
 
 @pytest.fixture(scope="module")
 def loop_run(tmp_path_factory):
-    logger = logging.getLogger("skillopt")
+    logger = logging.getLogger("thoughtform")
     snap = _snapshot(logger)
     try:
         root = tmp_path_factory.mktemp("log_loop")
@@ -128,7 +128,7 @@ def loop_run(tmp_path_factory):
 
 @pytest.fixture(scope="module")
 def eval_run(tmp_path_factory):
-    logger = logging.getLogger("skillopt")
+    logger = logging.getLogger("thoughtform")
     snap = _snapshot(logger)
     try:
         root = tmp_path_factory.mktemp("log_eval")
@@ -140,7 +140,7 @@ def eval_run(tmp_path_factory):
 @pytest.fixture(scope="module")
 def level_runs(tmp_path_factory):
     """Same mock loop with -q then -v (two roots), back to back in one process."""
-    logger = logging.getLogger("skillopt")
+    logger = logging.getLogger("thoughtform")
     snap = _snapshot(logger)
     try:
         q = _captured_main(_argv(tmp_path_factory.mktemp("log_q"), OPRO, "max_iterations=1", extra=["-q"]))
@@ -172,7 +172,7 @@ def _index(messages, predicate, start=0):
 # --- AC1: resolve_level -------------------------------------------------------
 
 def test_constants():
-    assert LOGGER_NAME == "skillopt"
+    assert LOGGER_NAME == "thoughtform"
     assert LOG_FORMAT == "%(asctime)s %(levelname)-7s %(component)-16s | %(message)s"
     assert DATE_FORMAT == "%Y-%m-%d %H:%M:%S"
     assert tuple(LEVELS) == ("DEBUG", "INFO", "WARNING", "ERROR")
@@ -258,14 +258,14 @@ def _record(name, msg="hello", level=logging.INFO):
 
 
 def test_formatter_line_shape():
-    line = LogFormatter().format(_record("skillopt.evaluator"))
+    line = LogFormatter().format(_record("thoughtform.evaluator"))
     assert re.match(r"^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} INFO\s+evaluator\s+\| hello$", line), line
 
 
 @pytest.mark.parametrize("name,component", [
-    ("skillopt.evaluator", "evaluator"),
-    ("skillopt.optimizer.loop", "optimizer.loop"),
-    ("skillopt", "skillopt"),
+    ("thoughtform.evaluator", "evaluator"),
+    ("thoughtform.optimizer.loop", "optimizer.loop"),
+    ("thoughtform", "thoughtform"),
     ("vllm", "vllm"),
 ])
 def test_formatter_component(name, component):
@@ -278,12 +278,12 @@ def test_formatter_component(name, component):
 def test_formatter_alignment():
     fmt = LogFormatter()
     lines = [
-        fmt.format(_record("skillopt.evaluator", level=logging.INFO)),
-        fmt.format(_record("skillopt.optimizer.loop", level=logging.WARNING)),
-        fmt.format(_record("skillopt", level=logging.DEBUG)),
+        fmt.format(_record("thoughtform.evaluator", level=logging.INFO)),
+        fmt.format(_record("thoughtform.optimizer.loop", level=logging.WARNING)),
+        fmt.format(_record("thoughtform", level=logging.DEBUG)),
         fmt.format(_record("vllm", level=logging.ERROR)),
-        fmt.format(_record("skillopt.llm.resources", level=logging.INFO)),  # component exactly 13 chars
-        fmt.format(_record("skillopt." + "c" * 16, level=logging.INFO)),  # component exactly 16 chars
+        fmt.format(_record("thoughtform.llm.resources", level=logging.INFO)),  # component exactly 13 chars
+        fmt.format(_record("thoughtform." + "c" * 16, level=logging.INFO)),  # component exactly 16 chars
     ]
     cols = {line.index("|") for line in lines}
     assert len(cols) == 1, lines
@@ -292,7 +292,7 @@ def test_formatter_alignment():
 # --- AC4: setup_logging ---------------------------------------------------------
 
 def test_setup_logging_returns_skillopt_logger():
-    assert setup_logging("INFO") is logging.getLogger("skillopt")
+    assert setup_logging("INFO") is logging.getLogger("thoughtform")
 
 
 @pytest.mark.parametrize("level,expected", [("WARNING", 30), ("debug", 10), ("INFO", 20), (logging.ERROR, 40)])
@@ -314,7 +314,7 @@ def test_setup_logging_invalid_level():
 def clean_skillopt_logger():
     """Start from a logger without handlers (earlier `main` runs in other files may have configured it);
     the autouse fixture restores the original state afterwards."""
-    logger = logging.getLogger("skillopt")
+    logger = logging.getLogger("thoughtform")
     for h in list(logger.handlers):
         logger.removeHandler(h)
     return logger
@@ -367,7 +367,7 @@ def _assert_clean_ping(err):
 
 def test_setup_logging_writes_to_stderr(capsys):
     setup_logging("INFO")
-    logging.getLogger("skillopt.x").info("ping")
+    logging.getLogger("thoughtform.x").info("ping")
     captured = capsys.readouterr()
     assert captured.out == ""
     _assert_clean_ping(captured.err)
@@ -378,7 +378,7 @@ def test_setup_logging_writes_to_stderr_again(capsys):
     # a second test: the handler must use this test's sys.stderr, not a closed one from earlier
     setup_logging("INFO")
     setup_logging("INFO")
-    logging.getLogger("skillopt.x").info("ping")
+    logging.getLogger("thoughtform.x").info("ping")
     _assert_clean_ping(capsys.readouterr().err)
 
 
@@ -386,18 +386,18 @@ def test_setup_logging_follows_current_stderr(monkeypatch, capsys):
     setup_logging("INFO")
     first = io.StringIO()
     monkeypatch.setattr(sys, "stderr", first)
-    logging.getLogger("skillopt.x").info("ping")
+    logging.getLogger("thoughtform.x").info("ping")
     second = io.StringIO()
     monkeypatch.setattr(sys, "stderr", second)
     first.close()
-    logging.getLogger("skillopt.x").info("ping")
+    logging.getLogger("thoughtform.x").info("ping")
     _assert_clean_ping(second.getvalue())
 
 
 def test_setup_logging_level_filters(capsys):
     setup_logging("WARNING")
-    logging.getLogger("skillopt.x").info("quiet-info")
-    logging.getLogger("skillopt.x").warning("loud-warning")
+    logging.getLogger("thoughtform.x").info("quiet-info")
+    logging.getLogger("thoughtform.x").warning("loud-warning")
     err = capsys.readouterr().err
     assert "quiet-info" not in err
     assert "| loud-warning" in err
@@ -408,8 +408,8 @@ def test_setup_logging_level_filters(capsys):
 def test_import_does_not_configure_logging():
     code = (
         "import logging\n"
-        "import skillopt, skillopt.cli, skillopt.logs\n"
-        "lg = logging.getLogger('skillopt')\n"
+        "import thoughtform, thoughtform.cli, thoughtform.logs\n"
+        "lg = logging.getLogger('thoughtform')\n"
         "print('HANDLERS', len(lg.handlers), 'LEVEL', lg.level)\n"
         "raise SystemExit(0 if (lg.handlers == [] and lg.level == logging.NOTSET) else 1)\n"
     )
@@ -453,13 +453,13 @@ def test_parser_log_level_errors(flags, capsys):
 # --- AC7: mock loop log records ---------------------------------------------------------
 
 def test_loop_llm_lines(loop_run):
-    msgs = loop_run.by_logger("skillopt.llm.registry")
+    msgs = loop_run.by_logger("thoughtform.llm.registry")
     assert "llm target: backend=mock model=mock-qwen3 dtype=-" in msgs
     assert "llm optimizer: backend=mock model=mock-qwen3 dtype=-" in msgs
 
 
 def test_loop_run_dir_first_and_last(loop_run):
-    cli = loop_run.by_logger("skillopt.cli")
+    cli = loop_run.by_logger("thoughtform.cli")
     assert cli[0] == f"run dir: {loop_run.run}"
     assert cli[-1] == f"run dir: {loop_run.run}"
     assert sum(1 for m in loop_run.messages if m.startswith("run dir:")) == 2
@@ -467,7 +467,7 @@ def test_loop_run_dir_first_and_last(loop_run):
 
 def test_loop_optimizer_sequence(loop_run):
     run = loop_run.run
-    msgs = loop_run.by_logger("skillopt.optimizer.loop")
+    msgs = loop_run.by_logger("thoughtform.optimizer.loop")
     k = len(_skill_files(run, "001"))
     assert k > 0
     i0 = _index(msgs, lambda m: m == "initial prompts: 3")
@@ -480,7 +480,7 @@ def test_loop_optimizer_sequence(loop_run):
 
 def test_loop_initial_prompt_lines(loop_run):
     run = loop_run.run
-    msgs = loop_run.by_logger("skillopt.optimizer.loop")
+    msgs = loop_run.by_logger("thoughtform.optimizer.loop")
     start = msgs.index("initial prompts: 3")
     end = msgs.index("round 0/1: evaluating 3 prompts on split train")
     block = msgs[start + 1:end]
@@ -493,7 +493,7 @@ def test_loop_initial_prompt_lines(loop_run):
 
 def test_loop_new_prompt_lines_per_skill(loop_run):
     run = loop_run.run
-    msgs = loop_run.by_logger("skillopt.optimizer.loop")
+    msgs = loop_run.by_logger("thoughtform.optimizer.loop")
     k = len(_skill_files(run, "001"))
     ret = _index(msgs, lambda m: re.fullmatch(rf"round 0: optimizer returned {k} prompts in {TIME_RE}", m))
     nxt = msgs.index(f"round 1/1: evaluating {k} prompts on split train")
@@ -513,7 +513,7 @@ def test_loop_no_debug_at_info(loop_run):
 
 def test_loop_finished_and_usage(loop_run):
     run = loop_run.run
-    cli = loop_run.by_logger("skillopt.cli")
+    cli = loop_run.by_logger("thoughtform.cli")
     tail = cli[-4:]
     assert tail[0] == "finished: stop_reason=max_iterations rounds=2"
     assert tail[1] == _usage_line("target", run / "usage" / "target.json")
@@ -523,7 +523,7 @@ def test_loop_finished_and_usage(loop_run):
 
 def test_loop_round_result_lines(loop_run):
     run = loop_run.run
-    cli = loop_run.by_logger("skillopt.cli")
+    cli = loop_run.by_logger("thoughtform.cli")
     for i, rnd in ((0, "000"), (1, "001")):
         lines = [m for m in cli if m.startswith(f"round {i} | ")]
         summary = read_json(run / "rounds" / rnd / "summary.json")
@@ -538,7 +538,7 @@ def test_loop_round_result_lines(loop_run):
 
 def test_loop_evaluator_progress(loop_run):
     run = loop_run.run
-    msgs = loop_run.by_logger("skillopt.evaluator")
+    msgs = loop_run.by_logger("thoughtform.evaluator")
     assert msgs
     for rnd in ("000", "001"):
         for entry in read_json(run / "rounds" / rnd / "summary.json"):
@@ -588,7 +588,7 @@ def _skill():
 
 
 def _eval_records(caplog):
-    return [r for r in caplog.records if r.name == "skillopt.evaluator"]
+    return [r for r in caplog.records if r.name == "thoughtform.evaluator"]
 
 
 def _check_done(msg, res):
@@ -606,7 +606,7 @@ def _check_done(msg, res):
 
 
 def test_evaluator_multi_batch_progress(caplog):
-    caplog.set_level(logging.INFO, logger="skillopt")
+    caplog.set_level(logging.INFO, logger="thoughtform")
     res = _tiny_evaluator(n=5, batch_size=2).evaluate_split(_skill(), "tb", "train")
     recs = _eval_records(caplog)
     msgs = [r.getMessage() for r in recs]
@@ -621,7 +621,7 @@ def test_evaluator_multi_batch_progress(caplog):
 
 
 def test_evaluator_progress_exact_text(caplog):
-    caplog.set_level(logging.INFO, logger="skillopt")
+    caplog.set_level(logging.INFO, logger="thoughtform")
     _tiny_evaluator(n=3, batch_size=2).evaluate_split(_skill(), "tb", "val")
     msgs = [r.getMessage() for r in _eval_records(caplog)]
     assert msgs[0] == f"eval {'sk1':<24} {'tb':<10} {'val':<8} {2:>5}/3"
@@ -629,7 +629,7 @@ def test_evaluator_progress_exact_text(caplog):
 
 
 def test_evaluator_limit_total(caplog):
-    caplog.set_level(logging.INFO, logger="skillopt")
+    caplog.set_level(logging.INFO, logger="thoughtform")
     res = _tiny_evaluator(n=5, batch_size=2).evaluate_split(_skill(), "tb", "train", limit=3)
     msgs = [r.getMessage() for r in _eval_records(caplog)]
     progress = [PROGRESS_RE.match(m) for m in msgs if PROGRESS_RE.match(m)]
@@ -641,7 +641,7 @@ def test_evaluator_limit_total(caplog):
 
 
 def test_evaluator_single_batch(caplog):
-    caplog.set_level(logging.INFO, logger="skillopt")
+    caplog.set_level(logging.INFO, logger="thoughtform")
     _tiny_evaluator(n=4, batch_size=16).evaluate_split(_skill(), "tb", "train")
     msgs = [r.getMessage() for r in _eval_records(caplog)]
     progress = [m for m in msgs if PROGRESS_RE.match(m)]
@@ -650,7 +650,7 @@ def test_evaluator_single_batch(caplog):
 
 
 def test_evaluator_zero_examples(caplog):
-    caplog.set_level(logging.INFO, logger="skillopt")
+    caplog.set_level(logging.INFO, logger="thoughtform")
     res = _tiny_evaluator(n=5, batch_size=2).evaluate_split(_skill(), "tb", "train", limit=0)
     msgs = [r.getMessage() for r in _eval_records(caplog)]
     assert not [m for m in msgs if PROGRESS_RE.match(m)]
@@ -663,7 +663,7 @@ def test_evaluator_zero_examples(caplog):
 
 def test_evaluator_logging_does_not_change_results(caplog):
     quiet = _tiny_evaluator(n=5, batch_size=2).evaluate_split(_skill(), "tb", "train")
-    caplog.set_level(logging.DEBUG, logger="skillopt")
+    caplog.set_level(logging.DEBUG, logger="thoughtform")
     loud = _tiny_evaluator(n=5, batch_size=2).evaluate_split(_skill(), "tb", "train")
     strip = lambda d: {k: v for k, v in d.items() if k not in ("latency", "avg_latency")}
     assert strip(quiet.summary()) == strip(loud.summary())
@@ -672,14 +672,14 @@ def test_evaluator_logging_does_not_change_results(caplog):
 # --- AC9: eval-only -------------------------------------------------------------------------
 
 def test_eval_only_skill_lines(eval_run):
-    cli = eval_run.by_logger("skillopt.cli")
+    cli = eval_run.by_logger("thoughtform.cli")
     skill_lines = [m for m in cli if m.startswith("skill ")]
     assert skill_lines == ["skill 1/3: direct", "skill 2/3: cot", "skill 3/3: cod"]
 
 
 def test_eval_only_run_dir_and_tail(eval_run):
     run = eval_run.run
-    cli = eval_run.by_logger("skillopt.cli")
+    cli = eval_run.by_logger("thoughtform.cli")
     assert cli[0] == f"run dir: {run}"
     assert cli[-3:] == [
         "finished: 3 skills evaluated on split test",
@@ -692,7 +692,7 @@ def test_eval_only_run_dir_and_tail(eval_run):
 
 def test_eval_only_result_lines(eval_run):
     run = eval_run.run
-    cli = eval_run.by_logger("skillopt.cli")
+    cli = eval_run.by_logger("thoughtform.cli")
     summaries = read_json(run / "summary.json")
     lines = [m for m in cli if m.startswith("test | ")]
     assert len(lines) == sum(len(e["benchmarks"]) for e in summaries)
@@ -707,7 +707,7 @@ def test_eval_only_result_lines(eval_run):
 
 def test_eval_only_evaluator_lines(eval_run):
     run = eval_run.run
-    msgs = eval_run.by_logger("skillopt.evaluator")
+    msgs = eval_run.by_logger("thoughtform.evaluator")
     summaries = read_json(run / "summary.json")
     assert [e["skill_id"] for e in summaries] == ["direct", "cot", "cod"]
     for entry in summaries:
@@ -727,7 +727,7 @@ def test_eval_only_evaluator_lines(eval_run):
 
 
 def test_eval_only_llm_line(eval_run):
-    msgs = eval_run.by_logger("skillopt.llm.registry")
+    msgs = eval_run.by_logger("thoughtform.llm.registry")
     assert msgs == ["llm target: backend=mock model=mock-qwen3 dtype=-"]
 
 
@@ -840,7 +840,7 @@ def test_outputs_identical_across_levels(level_runs):
 
 # --- AC13: get_or_create_engine ------------------------------------------------------------------
 
-RES_LOGGER = "skillopt.llm.resources"
+RES_LOGGER = "thoughtform.llm.resources"
 VLLM_KEY_CFG = {"backend": "vllm", "model": "m", "engine": {"dtype": "float16"}}
 
 
@@ -850,7 +850,7 @@ def _res_msgs(caplog, level=None):
 
 
 def test_engine_load_logged(clean_engines, caplog):
-    caplog.set_level(logging.INFO, logger="skillopt")
+    caplog.set_level(logging.INFO, logger="thoughtform")
     calls = []
     engine = object()
 
@@ -867,7 +867,7 @@ def test_engine_load_logged(clean_engines, caplog):
 
 
 def test_engine_loading_logged_before_factory(clean_engines, caplog):
-    caplog.set_level(logging.INFO, logger="skillopt")
+    caplog.set_level(logging.INFO, logger="thoughtform")
     seen = []
 
     def factory():
@@ -879,7 +879,7 @@ def test_engine_loading_logged_before_factory(clean_engines, caplog):
 
 
 def test_engine_cache_hit(clean_engines, caplog):
-    caplog.set_level(logging.DEBUG, logger="skillopt")
+    caplog.set_level(logging.DEBUG, logger="thoughtform")
     calls = []
 
     def factory():
@@ -897,7 +897,7 @@ def test_engine_cache_hit(clean_engines, caplog):
 
 
 def test_engine_cache_hit_silent_at_info(clean_engines, caplog):
-    caplog.set_level(logging.INFO, logger="skillopt")
+    caplog.set_level(logging.INFO, logger="thoughtform")
     key = engine_key(VLLM_KEY_CFG)
     get_or_create_engine(key, object)
     caplog.clear()
@@ -906,7 +906,7 @@ def test_engine_cache_hit_silent_at_info(clean_engines, caplog):
 
 
 def test_engine_key_without_dtype(clean_engines, caplog):
-    caplog.set_level(logging.INFO, logger="skillopt")
+    caplog.set_level(logging.INFO, logger="thoughtform")
     get_or_create_engine(engine_key({"backend": "hf", "model": "m2"}), object)
     msgs = _res_msgs(caplog, logging.INFO)
     assert msgs[0] == "loading engine hf:m2 dtype=- ..."
@@ -914,7 +914,7 @@ def test_engine_key_without_dtype(clean_engines, caplog):
 
 
 def test_engine_nonstandard_key(clean_engines, caplog):
-    caplog.set_level(logging.INFO, logger="skillopt")
+    caplog.set_level(logging.INFO, logger="thoughtform")
     engine = object()
     assert get_or_create_engine(("x",), lambda: engine) is engine
     msgs = _res_msgs(caplog, logging.INFO)
@@ -923,7 +923,7 @@ def test_engine_nonstandard_key(clean_engines, caplog):
 
 
 def test_engine_factory_error(clean_engines, caplog):
-    caplog.set_level(logging.INFO, logger="skillopt")
+    caplog.set_level(logging.INFO, logger="thoughtform")
     key = engine_key(VLLM_KEY_CFG)
     boom = RuntimeError("boom")
 

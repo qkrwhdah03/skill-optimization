@@ -20,11 +20,11 @@ import dataclasses
 import logging
 import re
 
-from skillopt.baselines import get_baseline
-from skillopt.evaluator import EvalResult, SkillEvaluation
-from skillopt.llm import BaseLLM
-from skillopt.optimizer.base import Optimizer, register_optimizer
-from skillopt.skills import FewShotExample, Skill, SkillOrigin
+from thoughtform.baselines import get_baseline
+from thoughtform.evaluator import EvalResult, SkillEvaluation
+from thoughtform.llm import BaseLLM
+from thoughtform.optimizer.base import Optimizer, register_optimizer
+from thoughtform.skills import FewShotExample, Skill, SkillOrigin
 
 _SKILL_RE = re.compile(r"<skill>(.*?)</skill>", re.DOTALL | re.IGNORECASE)
 

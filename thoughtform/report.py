@@ -1,11 +1,11 @@
 """Run report: one self-contained ``report.html`` built from the files already saved in a run directory.
 
-Read-only and file based: it imports no other skillopt module and needs no model. The framework fixes only the
+Read-only and file based: it imports no other thoughtform module and needs no model. The framework fixes only the
 display format; it never judges, ranks or picks skills, and colors encode only ``origin.operation``. What a skill
 was derived from is shown as the optimizer supplied it (``origin`` in ``skills/<id>.json``), falling back to
 ``parent_id``.
 
-    python -m skillopt.report runs/<run>
+    python -m thoughtform.report runs/<run>
 
 Page layout (Python renders all markup; a small inline script only adds interaction):
 
@@ -363,7 +363,7 @@ _JS = r"""
 (function () {
   "use strict";
   const body = document.body;
-  const storeKey = "skillopt-report:" + (body.dataset.run || "");
+  const storeKey = "thoughtform-report:" + (body.dataset.run || "");
   const all = (sel, root) => Array.from((root || document).querySelectorAll(sel));
 
   function readState() {
@@ -1254,7 +1254,7 @@ def write_report(run_dir: str | Path) -> Path:
 
 def main(argv: list[str] | None = None) -> Path:
     parser = argparse.ArgumentParser(
-        prog="python -m skillopt.report", description="Write <run>/report.html from a saved run directory."
+        prog="python -m thoughtform.report", description="Write <run>/report.html from a saved run directory."
     )
     parser.add_argument("run_dir", help="run directory, e.g. runs/<run>")
     args = parser.parse_args(argv)

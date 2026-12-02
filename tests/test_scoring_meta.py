@@ -10,11 +10,11 @@ import sys
 
 import pytest
 
-import skillopt.runlog
+import thoughtform.runlog
 from helpers import element_by_id, find_elements, read_json
-from skillopt.benchmarks.math_answer import MATH_VERIFY_DIST, math_verify_version
-from skillopt.report import load_run, render_report
-from skillopt.runlog import RunDir
+from thoughtform.benchmarks.math_answer import MATH_VERIFY_DIST, math_verify_version
+from thoughtform.report import load_run, render_report
+from thoughtform.runlog import RunDir
 from test_report import SynRun
 
 
@@ -112,7 +112,7 @@ def test_version_does_not_import_math_verify_or_sympy(monkeypatch):
 # --- AC4: RunDir meta.json --------------------------------------------------------------
 
 def test_rundir_meta_scoring_version(tmp_path, monkeypatch):
-    monkeypatch.setattr(skillopt.runlog, "math_verify_version", lambda: "0.9.0")
+    monkeypatch.setattr(thoughtform.runlog, "math_verify_version", lambda: "0.9.0")
     rd = RunDir(tmp_path, "x", {"seed": 7})
     meta = read_json(rd.path / "meta.json")
     assert meta["scoring"] == {"math_verify": "0.9.0"}
@@ -122,7 +122,7 @@ def test_rundir_meta_scoring_version(tmp_path, monkeypatch):
 
 
 def test_rundir_meta_scoring_none(tmp_path, monkeypatch):
-    monkeypatch.setattr(skillopt.runlog, "math_verify_version", lambda: None)
+    monkeypatch.setattr(thoughtform.runlog, "math_verify_version", lambda: None)
     rd = RunDir(tmp_path, "x", {"seed": 0})
     meta = read_json(rd.path / "meta.json")
     assert meta["scoring"] == {"math_verify": None}

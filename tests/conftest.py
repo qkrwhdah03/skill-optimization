@@ -12,7 +12,7 @@ for _p in (str(_TESTS_DIR), str(_ROOT)):
 
 @pytest.fixture
 def clean_engines():
-    from skillopt.llm import clear_engine_cache
+    from thoughtform.llm import clear_engine_cache
 
     clear_engine_cache()
     yield

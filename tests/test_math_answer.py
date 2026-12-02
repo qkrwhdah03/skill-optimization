@@ -1,7 +1,7 @@
 """Math answer extraction / normalization / equivalence (loop 2026-11-16-003)."""
 import pytest
 
-from skillopt.benchmarks.math_answer import (
+from thoughtform.benchmarks.math_answer import (
     MATH_ANSWER_FORMAT,
     extract_math_answer,
     last_boxed,

@@ -1,6 +1,6 @@
 """Shared private utilities for single-LLM discrete prompt optimizers.
 
-Prefixed with ``_`` so :func:`skillopt.optimizer.base.discover_optimizers`
+Prefixed with ``_`` so :func:`thoughtform.optimizer.base.discover_optimizers`
 does not treat this module as an optimizer plugin.
 """
 from __future__ import annotations
@@ -10,9 +10,9 @@ import hashlib
 import re
 from dataclasses import dataclass
 
-from skillopt.baselines import BASELINE_NAMES, get_baseline
-from skillopt.evaluator import EvalResult, ItemResult, SkillEvaluation
-from skillopt.skills import FewShotExample, Skill, SkillOrigin
+from thoughtform.baselines import BASELINE_NAMES, get_baseline
+from thoughtform.evaluator import EvalResult, ItemResult, SkillEvaluation
+from thoughtform.skills import FewShotExample, Skill, SkillOrigin
 
 VALID_COST_METRICS: tuple[str, ...] = ("output", "reasoning", "total")
 

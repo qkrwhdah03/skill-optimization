@@ -41,7 +41,7 @@ def frontier_page(st: dict, cards: dict[str, ledger.Card]) -> str:
         "and `ledger/` (no LLM tokens)._", "",
         "## Objective", "",
         "We keep the target model $M$ fixed and search for a reasoning skill $s$ (instruction + optional demos):", "",
-        r"$$\min_s \;\text{norm\_cost}(s)=\frac{1}{|B|}\sum_{b\in B}\frac{C_b(s)}{C_b(\text{"
+        r"$$\min_s \;\mathrm{NormCost}(s)=\frac{1}{|B|}\sum_{b\in B}\frac{C_b(s)}{C_b(\text{"
         + str(canon.get("anchor", "cot")) + r"})}\quad\text{s.t.}\quad \bar A(s)\ \ge\ \bar A(\text{"
         + str(canon.get("anchor", "cot")) + r"})-\varepsilon,\ \ \varepsilon=" + str(obj.get("epsilon")) + "$$", "",
         f"$C_b$ = `{obj.get('cost_metric')}` (includes `<think>` tokens). Canonical protocol: "

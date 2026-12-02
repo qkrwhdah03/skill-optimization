@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "description": "Canonical frontier of the autoresearch loop. Only `board.py promote` (Invariant 1) and `board.py hash --update` (humans) write this file.",
-  "eval_sha256": "4f0d426a6698472b19857e4508dd55b2fff2ea277780084f844bfe5210ecd948",
+  "eval_sha256": "1effebb8d1843b5980928151fbdb5feb3c449acc7e5a31d6372973922c999a80",
   "anchor": {
     "skill_id": "cot",
     "source": "results/skillopt_4b_test_all12/summary.json",
@@ -422,6 +422,13 @@
       "new": "4f0d426a6698472b19857e4508dd55b2fff2ea277780084f844bfe5210ecd948",
       "by": "framework setup",
       "reason": "genesis"
+    },
+    {
+      "at": "2026-12-02T16:07:10.801768+00:00",
+      "old": "4f0d426a6698472b19857e4508dd55b2fff2ea277780084f844bfe5210ecd948",
+      "new": "1effebb8d1843b5980928151fbdb5feb3c449acc7e5a31d6372973922c999a80",
+      "by": "Virgile Thonnier",
+      "reason": "Package rename skillopt -> thoughtform requested by Virgile; 31 protected files verified byte-identical modulo the rename (measurement unchanged)"
     }
   ]
 }

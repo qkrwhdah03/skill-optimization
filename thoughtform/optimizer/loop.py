@@ -12,9 +12,9 @@ import time
 from dataclasses import dataclass
 from typing import Callable
 
-from skillopt.evaluator import Evaluator, SkillEvaluation
-from skillopt.logs import preview
-from skillopt.skills import Skill
+from thoughtform.evaluator import Evaluator, SkillEvaluation
+from thoughtform.logs import preview
+from thoughtform.skills import Skill
 
 from .base import Optimizer
 

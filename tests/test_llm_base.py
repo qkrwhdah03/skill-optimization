@@ -1,8 +1,8 @@
-"""A. Token accounting & usage tracking (skillopt.llm)."""
+"""A. Token accounting & usage tracking (thoughtform.llm)."""
 import pytest
 
 from helpers import make_mock, mock_config, uniq
-from skillopt.llm import (
+from thoughtform.llm import (
     BaseLLM,
     LLMResponse,
     RawGeneration,

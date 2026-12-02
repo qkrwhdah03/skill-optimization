@@ -10,10 +10,10 @@ import pkgutil
 from abc import ABC, abstractmethod
 from typing import Callable
 
-from skillopt.evaluator import SkillEvaluation
-from skillopt.llm import BaseLLM
-from skillopt.registry import Registry
-from skillopt.skills import Skill
+from thoughtform.evaluator import SkillEvaluation
+from thoughtform.llm import BaseLLM
+from thoughtform.registry import Registry
+from thoughtform.skills import Skill
 
 OPTIMIZER_REGISTRY = Registry("optimizer")
 
@@ -56,7 +56,7 @@ def build_optimizer(config: dict, llm: BaseLLM) -> Optimizer:
     return cls(llm, **params)
 
 
-def discover_optimizers(package: str = "skillopt.optimizer.algorithms") -> list[str]:
+def discover_optimizers(package: str = "thoughtform.optimizer.algorithms") -> list[str]:
     """Import every non-private module of ``package`` so it self-registers; returns the module names (sorted)."""
     pkg = importlib.import_module(package)
     names: list[str] = []

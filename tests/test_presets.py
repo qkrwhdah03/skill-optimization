@@ -3,8 +3,8 @@ import pytest
 import yaml
 
 from helpers import CONFIGS, PROJECT_ROOT
-from skillopt.config import load_config, read_raw_config
-from skillopt.llm import check_vram_budget, engine_key, get_llm_class
+from thoughtform.config import load_config, read_raw_config
+from thoughtform.llm import check_vram_budget, engine_key, get_llm_class
 
 MODELS = CONFIGS / "models"
 EXPECTED_PRESETS = ["mock.yaml", "qwen3-4b-fp16-vllm.yaml", "qwen3-8b-fp16-vllm.yaml", "qwen3-8b-vllm.yaml"]

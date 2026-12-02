@@ -1,4 +1,4 @@
-"""Terminal progress logging: the only place that configures handlers for the ``skillopt`` logger tree.
+"""Terminal progress logging: the only place that configures handlers for the ``thoughtform`` logger tree.
 
 Library modules only emit records via ``logging.getLogger(__name__)``; ``cli.main`` calls ``setup_logging``.
 Third-party loggers (vllm, transformers, ...) and the root logger are never touched.
@@ -8,7 +8,7 @@ from __future__ import annotations
 import logging
 import sys
 
-LOGGER_NAME: str = "skillopt"
+LOGGER_NAME: str = "thoughtform"
 LOG_FORMAT: str = "%(asctime)s %(levelname)-7s %(component)-16s | %(message)s"
 DATE_FORMAT: str = "%Y-%m-%d %H:%M:%S"
 LEVELS: tuple[str, ...] = ("DEBUG", "INFO", "WARNING", "ERROR")
@@ -26,7 +26,7 @@ def resolve_level(level: int | str) -> int:
 
 
 class LogFormatter(logging.Formatter):
-    """``LOG_FORMAT`` with ``component`` = logger name without the leading ``skillopt.``."""
+    """``LOG_FORMAT`` with ``component`` = logger name without the leading ``thoughtform.``."""
 
     def __init__(self) -> None:
         super().__init__(fmt=LOG_FORMAT, datefmt=DATE_FORMAT)
@@ -53,7 +53,7 @@ class _StderrHandler(logging.StreamHandler):
 
 
 def setup_logging(level: int | str = "INFO") -> logging.Logger:
-    """Configure the ``skillopt`` logger with exactly one stderr handler owned by this module."""
+    """Configure the ``thoughtform`` logger with exactly one stderr handler owned by this module."""
     resolved = resolve_level(level)
     logger = logging.getLogger(LOGGER_NAME)
     logger.setLevel(resolved)

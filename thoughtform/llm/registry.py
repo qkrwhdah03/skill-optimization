@@ -4,7 +4,7 @@ from __future__ import annotations
 import logging
 from typing import Callable
 
-from skillopt.registry import Registry
+from thoughtform.registry import Registry
 
 from .base import BaseLLM
 

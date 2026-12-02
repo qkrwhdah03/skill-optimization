@@ -5,9 +5,9 @@ from statistics import mean
 import pytest
 
 from helpers import GSM8K_DIR, BBH_DIR, make_mock, make_result, make_skill, uniq
-from skillopt.baselines import get_baseline
-from skillopt.benchmarks import Benchmark, Example, register_benchmark
-from skillopt.evaluator import (
+from thoughtform.baselines import get_baseline
+from thoughtform.benchmarks import Benchmark, Example, register_benchmark
+from thoughtform.evaluator import (
     BenchmarkSpec,
     EvalResult,
     Evaluator,
@@ -82,7 +82,7 @@ def _sample_specs():
 # --- build_benchmark_specs (mapping form) ----------------------------------
 
 def test_build_specs_keys_order_and_classes():
-    from skillopt.benchmarks import BBH, GSM8K
+    from thoughtform.benchmarks import BBH, GSM8K
 
     specs = _sample_specs()
     assert [s.key for s in specs] == ["gsm8k", "bbh"]
@@ -102,7 +102,7 @@ def test_build_specs_insertion_order_kept():
 
 
 def test_build_specs_none_entry_uses_defaults():
-    from skillopt.benchmarks import GSM8K
+    from thoughtform.benchmarks import GSM8K
 
     specs = build_benchmark_specs({"gsm8k": None}, seed=0)
     assert [s.key for s in specs] == ["gsm8k"]
@@ -114,7 +114,7 @@ def test_build_specs_none_entry_uses_defaults():
 
 
 def test_build_specs_empty_dict_entry_uses_defaults():
-    from skillopt.benchmarks import GSM8K
+    from thoughtform.benchmarks import GSM8K
 
     specs = build_benchmark_specs({"gsm8k": {}}, seed=0)
     assert isinstance(specs[0].benchmark, GSM8K)
@@ -129,7 +129,7 @@ def test_build_specs_seed_passed_through():
 
 
 def test_build_specs_name_alias_two_bbh():
-    from skillopt.benchmarks import BBH
+    from thoughtform.benchmarks import BBH
 
     specs = build_benchmark_specs({
         "bbh_a": _bbh_entry(name="bbh", tasks=["boolean_expressions"], heldout=[]),
@@ -364,15 +364,15 @@ def test_call_count_equals_items_evaluated():
 # --- removed stage machinery / split skip rule -------------------------------
 
 def test_stage_machinery_removed():
-    import skillopt.evaluator as ev_mod
+    import thoughtform.evaluator as ev_mod
 
     assert not hasattr(ev_mod, "SplitSpec")
     assert not hasattr(ev_mod, "DEFAULT_SPLITS")
     assert not hasattr(Evaluator, "resolve_split")
     with pytest.raises(ImportError):
-        from skillopt.evaluator import SplitSpec  # noqa: F401
+        from thoughtform.evaluator import SplitSpec  # noqa: F401
     with pytest.raises(ImportError):
-        from skillopt.evaluator import DEFAULT_SPLITS  # noqa: F401
+        from thoughtform.evaluator import DEFAULT_SPLITS  # noqa: F401
 
 
 def test_benchmark_spec_has_only_key_and_benchmark():
@@ -749,8 +749,8 @@ _ITEM_KEYS_BEFORE = {"example_id", "prediction", "gold", "correct", "usage", "la
 def test_item_result_truncated_field_default_and_order():
     import dataclasses
 
-    from skillopt.evaluator import ItemResult
-    from skillopt.llm import TokenUsage
+    from thoughtform.evaluator import ItemResult
+    from thoughtform.llm import TokenUsage
 
     names = [f.name for f in dataclasses.fields(ItemResult)]
     assert "truncated" in names
@@ -882,7 +882,7 @@ def test_evaluator_bbh_sample_answer_tag_option_scored_correct():
 # --- pooled cross-skill / cross-benchmark batching ---------------------------
 
 def test_supports_continuous_batching_flags():
-    from skillopt.llm import BaseLLM, MockLLM, VLLMBackend
+    from thoughtform.llm import BaseLLM, MockLLM, VLLMBackend
 
     assert BaseLLM.supports_continuous_batching is False
     assert MockLLM.supports_continuous_batching is False
@@ -890,7 +890,7 @@ def test_supports_continuous_batching_flags():
 
 
 def test_evaluator_pooled_property_and_validation():
-    from skillopt.llm import MockLLM
+    from thoughtform.llm import MockLLM
 
     class _CBLLM(MockLLM):
         supports_continuous_batching = True
@@ -910,7 +910,7 @@ def test_evaluator_pooled_property_and_validation():
 
 
 def _make_recording_llm(responses=None, seed=0, continuous=False):
-    from skillopt.llm import MockLLM
+    from thoughtform.llm import MockLLM
 
     class _RecordingMock(MockLLM):
         supports_continuous_batching = continuous
@@ -1018,7 +1018,7 @@ def test_pooled_evaluate_skill_and_evaluate_split_single_batch():
 
 def test_cli_eval_only_pooled_matches_unpooled(tmp_path):
     from helpers import CONFIGS, read_json
-    from skillopt.cli import main
+    from thoughtform.cli import main
 
     cfg = str(CONFIGS / "config.yaml")
     r_seq = main([

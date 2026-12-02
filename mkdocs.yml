@@ -1,6 +1,6 @@
 # Human Research Atlas (compiled by .github/workflows/build-atlas.yml; locally:
 #   pip install -e .[atlas] && python .research/board.py atlas && mkdocs serve)
-site_name: skillopt · Autoresearch Atlas
+site_name: ThoughtForm · Autoresearch Atlas
 docs_dir: docs
 site_dir: site
 nav:

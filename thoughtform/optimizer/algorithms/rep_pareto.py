@@ -26,11 +26,11 @@ import math
 import re
 from dataclasses import dataclass
 
-from skillopt.baselines import BASELINE_NAMES, get_baseline
-from skillopt.evaluator import EvalResult, ItemResult, SkillEvaluation
-from skillopt.llm import BaseLLM
-from skillopt.optimizer.base import Optimizer, register_optimizer
-from skillopt.skills import FewShotExample, Skill, SkillOrigin
+from thoughtform.baselines import BASELINE_NAMES, get_baseline
+from thoughtform.evaluator import EvalResult, ItemResult, SkillEvaluation
+from thoughtform.llm import BaseLLM
+from thoughtform.optimizer.base import Optimizer, register_optimizer
+from thoughtform.skills import FewShotExample, Skill, SkillOrigin
 
 logger = logging.getLogger(__name__)
 

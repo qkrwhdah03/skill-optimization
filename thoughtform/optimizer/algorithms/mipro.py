@@ -19,10 +19,10 @@ from __future__ import annotations
 import math
 import re
 
-from skillopt.evaluator import ItemResult, SkillEvaluation
-from skillopt.llm import BaseLLM
-from skillopt.optimizer.base import Optimizer, register_optimizer
-from skillopt.skills import FewShotExample, Skill, SkillOrigin
+from thoughtform.evaluator import ItemResult, SkillEvaluation
+from thoughtform.llm import BaseLLM
+from thoughtform.optimizer.base import Optimizer, register_optimizer
+from thoughtform.skills import FewShotExample, Skill, SkillOrigin
 
 from ._common import (
     VALID_COST_METRICS,

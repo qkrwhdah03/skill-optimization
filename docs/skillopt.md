@@ -1,6 +1,6 @@
 # SkillOpt: Constrained Reasoning-Length Adaptation
 
-Implementation: [`skillopt/optimizer/algorithms/skill_opt.py`](../skillopt/optimizer/algorithms/skill_opt.py) (`@register_optimizer("skillopt")`, class `SkillOptOptimizer`)  
+Implementation: [`thoughtform/optimizer/algorithms/skill_opt.py`](../thoughtform/optimizer/algorithms/skill_opt.py) (`@register_optimizer("skillopt")`, class `SkillOptOptimizer`)  
 Tests: [`tests/test_skill_opt.py`](../tests/test_skill_opt.py)
 
 ---
@@ -16,7 +16,7 @@ To operationalize this constrained objective across heterogeneous benchmarks (gr
 1. **Macro-normalized token cost (`norm_cost`):**
    Each benchmark $b \in B$ has very different baseline response lengths (e.g., ~587 tokens on StrategyQA vs. ~5,353 tokens on LSAT-AR). Rather than letting long-context benchmarks dominate raw token sums, `_score_eval` normalizes each benchmark's cost against the anchor baseline and averages equally across active benchmarks:
 
-   $$\text{norm\_cost}(s) = \frac{1}{|B|} \sum_{b \in B} \frac{C_b(s)}{\max\big(C_b(\text{anchor}),\, 1.0\big)}$$
+   $$\mathrm{NormCost}(s) = \frac{1}{|B|} \sum_{b \in B} \frac{C_b(s)}{\max\big(C_b(\text{anchor}),\, 1.0\big)}$$
 
    where $C_b(\cdot)$ is selected by `cost_metric`:
    - `"output"` *(default)*: `usage.output_tokens` (includes both `<think>` reasoning tokens and visible final answer tokens),
@@ -32,7 +32,7 @@ To operationalize this constrained objective across heterogeneous benchmarks (gr
 
 3. **Scalar utility and ranking (`feasible_utility`):**
 
-   $$\text{feasible\_utility}(s) = \big(1 - \text{norm\_cost}(s)\big) + \text{acc\_bonus} \cdot \Delta A(s)$$
+   $$\mathrm{FeasibleUtility}(s) = \big(1 - \mathrm{NormCost}(s)\big) + \mathrm{AccBonus} \cdot \Delta A(s)$$
 
    - When both candidate and incumbent are feasible, `_check_gate_improvement` maximizes `feasible_utility` (with `acc_bonus=0.0` by default, this strictly minimizes normalized token cost; setting `acc_bonus > 0` trades extra accuracy headroom against token savings).
    - When the incumbent is infeasible, the gate prioritizes feasibility and higher $\bar{A}(s)$ first, using cost savings only as a tie-breaker (`abs(acc_delta) <= 1e-9`).
@@ -47,7 +47,7 @@ To operationalize this constrained objective across heterogeneous benchmarks (gr
 
 ## 2. How SkillOpt Components Were Adapted
 
-Because `SkillOptOptimizer` plugs into `skillopt.optimizer.Optimizer` (`initial_prompts()` and stateless `update(results, history)`), Algorithm 1 and Appendix A of SkillOpt are adapted as follows:
+Because `SkillOptOptimizer` plugs into `thoughtform.optimizer.Optimizer` (`initial_prompts()` and stateless `update(results, history)`), Algorithm 1 and Appendix A of SkillOpt are adapted as follows:
 
 | SkillOpt Concept | Original Purpose (Accuracy) | Adaptation in `skill_opt.py` (Accuracy-Constrained Compression) |
 |---|---|---|

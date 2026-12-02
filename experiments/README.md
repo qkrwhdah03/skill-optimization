@@ -6,7 +6,7 @@
 | `H-xxx/evals/*.json` | append-only | eval records: `proxy-*` (train/val vs h_best), `canonical-*` (test protocol, promotable), `legacy-*` (pre-framework results imported at genesis) |
 | `H-xxx/skills/*.json` | yes | hand-designed skills for a hypothesis (same schema as `results/*/skills/*.json`) |
 
-Mutable research code (new optimizers) lives in `skillopt/optimizer/algorithms/`; see `AGENTS.md`.
+Mutable research code (new optimizers) lives in `thoughtform/optimizer/algorithms/`; see `AGENTS.md`.
 
 Each record holds: `validity_mode`, `hypothesis`, `block`, `node`, `git_commit`, `eval_sha256`, the full
 per-benchmark `summary` and `E` (macro accuracy, anchor-normalized cost, Δacc, feasibility). Proxy records add

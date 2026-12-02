@@ -7,12 +7,12 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, ClassVar
 
-from skillopt.registry import Registry
-from skillopt.skills import Skill, render_prompt
+from thoughtform.registry import Registry
+from thoughtform.skills import Skill, render_prompt
 
 BENCHMARK_REGISTRY = Registry("benchmark")
 
-# project root = parent of the skillopt package (same rule as skillopt.config.resolve_path;
+# project root = parent of the thoughtform package (same rule as thoughtform.config.resolve_path;
 # duplicated here to keep benchmarks independent of config)
 _PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 

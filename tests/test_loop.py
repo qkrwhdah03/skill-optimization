@@ -4,11 +4,11 @@ import re
 import pytest
 
 from helpers import make_mock, make_result, make_skill, read_json, read_jsonl
-from skillopt.benchmarks import Benchmark, Example
-from skillopt.evaluator import BenchmarkSpec, Evaluator, SkillEvaluation
-from skillopt.optimizer import TRAIN_SPLIT, LoopResult, Optimizer, optimize
-from skillopt.runlog import RunDir
-from skillopt.skills import Skill
+from thoughtform.benchmarks import Benchmark, Example
+from thoughtform.evaluator import BenchmarkSpec, Evaluator, SkillEvaluation
+from thoughtform.optimizer import TRAIN_SPLIT, LoopResult, Optimizer, optimize
+from thoughtform.runlog import RunDir
+from thoughtform.skills import Skill
 
 KEYS = ("k1", "k2")
 
@@ -209,13 +209,13 @@ def test_train_split_constant():
 
 
 def test_search_stage_removed():
-    import skillopt.optimizer as opt_pkg
-    import skillopt.optimizer.loop as loop_mod
+    import thoughtform.optimizer as opt_pkg
+    import thoughtform.optimizer.loop as loop_mod
 
     assert not hasattr(opt_pkg, "SEARCH_STAGE")
     assert not hasattr(loop_mod, "SEARCH_STAGE")
     with pytest.raises(ImportError):
-        from skillopt.optimizer import SEARCH_STAGE  # noqa: F401
+        from thoughtform.optimizer import SEARCH_STAGE  # noqa: F401
 
 
 def test_loop_always_evaluates_train_split():
@@ -410,7 +410,7 @@ def test_should_stop_preempts_after_saved_round():
 
 
 def test_cli_preempt_requested_reads_flag_file(tmp_path, monkeypatch):
-    from skillopt.cli import preempt_requested
+    from thoughtform.cli import preempt_requested
 
     flag = tmp_path / "preempt"
     monkeypatch.setenv("AUTORESEARCH_PREEMPT_FILE", str(flag))

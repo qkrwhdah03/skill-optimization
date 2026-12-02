@@ -2,8 +2,8 @@
 import pytest
 
 from helpers import make_evaluation, make_mock, make_skill
-from skillopt.optimizer import OPROOptimizer, Optimizer, build_optimizer
-from skillopt.skills import FewShotExample, Skill
+from thoughtform.optimizer import OPROOptimizer, Optimizer, build_optimizer
+from thoughtform.skills import FewShotExample, Skill
 
 KEYS = ("gsm8k", "bbh")
 
@@ -210,9 +210,9 @@ def test_update_with_few_shot_parent_runs():
 import logging  # noqa: E402
 
 from helpers import uniq  # noqa: E402
-from skillopt.llm import BaseLLM, RawGeneration, register_llm  # noqa: E402
+from thoughtform.llm import BaseLLM, RawGeneration, register_llm  # noqa: E402
 
-OPRO_LOGGER = "skillopt.optimizer.algorithms.opro"
+OPRO_LOGGER = "thoughtform.optimizer.algorithms.opro"
 
 
 def _warnings(caplog):
@@ -317,7 +317,7 @@ def test_max_retries_zero_one_call_per_candidate():
 
 
 def test_num_candidates_zero_no_calls_no_warning(caplog):
-    caplog.set_level(logging.INFO, logger="skillopt")
+    caplog.set_level(logging.INFO, logger="thoughtform")
     llm, o = _opt(["<skill>x</skill>"], num_candidates=0)
     assert o.update(_round0(), []) == []
     assert llm.calls == []
@@ -325,7 +325,7 @@ def test_num_candidates_zero_no_calls_no_warning(caplog):
 
 
 def test_warning_when_fewer_candidates(caplog):
-    caplog.set_level(logging.INFO, logger="skillopt")
+    caplog.set_level(logging.INFO, logger="thoughtform")
     # slot 0: accepted; slot 1: empty, duplicate (seen), duplicate (proposed this round)
     llm, o = _opt(["<skill>Fresh.</skill>", "", "<skill>Answer directly ALPHA.</skill>",
                    "<skill>Fresh.</skill>"], num_candidates=2, max_retries=2)
@@ -343,7 +343,7 @@ def test_warning_when_fewer_candidates(caplog):
 
 
 def test_warning_counts_truncated(caplog):
-    caplog.set_level(logging.INFO, logger="skillopt")
+    caplog.set_level(logging.INFO, logger="thoughtform")
     llm, o = _opt(["<skill>Fresh.</skill>", "<think>cut one", "<think>cut two", "<think>cut three"],
                   num_candidates=2, max_retries=2)
     out = o.update(_round0(), [])
@@ -358,7 +358,7 @@ def test_warning_counts_truncated(caplog):
 
 
 def test_warning_when_empty_list_stops_loop(caplog):
-    caplog.set_level(logging.INFO, logger="skillopt")
+    caplog.set_level(logging.INFO, logger="thoughtform")
     _, o = _opt(["<skill>Answer directly ALPHA.</skill>"], num_candidates=1, max_retries=2)
     assert o.update(_round0(), []) == []
     warns = _warnings(caplog)
@@ -370,7 +370,7 @@ def test_warning_when_empty_list_stops_loop(caplog):
 
 
 def test_no_warning_when_all_candidates_produced(caplog):
-    caplog.set_level(logging.INFO, logger="skillopt")
+    caplog.set_level(logging.INFO, logger="thoughtform")
     _, o = _opt(["<skill>A</skill>", "<skill>B</skill>"])
     assert len(o.update(_round0(), [])) == 2
     assert _warnings(caplog) == []

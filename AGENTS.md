@@ -5,11 +5,11 @@ Antigravity (`.agent/rules/autoresearch.md` points here). Humans steer through `
 
 ## The project in one paragraph
 
-`skillopt` searches for **reasoning skills** (an instruction + optional few-shot demos) that keep a frozen LLM
+ThoughtForm (package `thoughtform`) searches for **reasoning skills** (an instruction + optional few-shot demos) that keep a frozen LLM
 (Qwen3-4B, fp16, vLLM) accurate while generating fewer tokens, `<think>` included, across 12 reasoning benchmarks.
 The objective (`.research/protocol.yaml`, `docs/skillopt.md` §1):
 
-$$\min_s\ \text{norm\_cost}(s)=\tfrac{1}{|B|}\textstyle\sum_b C_b(s)/C_b(\text{cot})\quad\text{s.t.}\quad \bar A(s)\ge \bar A(\text{cot})-\varepsilon$$
+$$\min_s\ \mathrm{NormCost}(s)=\tfrac{1}{|B|}\textstyle\sum_b C_b(s)/C_b(\text{cot})\quad\text{s.t.}\quad \bar A(s)\ge \bar A(\text{cot})-\varepsilon$$
 
 The current best `(h_best, E_best, C_best)` lives in `.research/state.json`. Every idea is a hypothesis card in
 `ledger/H-xxx.md` and moves through a DAG of **blocks** (GitHub Issues), each defined in `.research/blocks/`.
@@ -78,11 +78,11 @@ agent session per block (lean context) and repeats.
 
 - **Never read `test` or `heldout` outside `canonical_eval`.** Optimizers see only `train` (the loop guarantees it);
   selection and proxy evals use `train`/`val` (`experiments/eval.py proxy` refuses others).
-- **Protected files are read-only for agents**: `experiments/eval.py`, `skillopt/evaluator.py`,
-  `skillopt/skills.py`, `skillopt/benchmarks/*.py`, `skillopt/llm/*.py`, `configs/config.yaml`,
+- **Protected files are read-only for agents**: `experiments/eval.py`, `thoughtform/evaluator.py`,
+  `thoughtform/skills.py`, `thoughtform/benchmarks/*.py`, `thoughtform/llm/*.py`, `configs/config.yaml`,
   `configs/models/*.yaml`, and the hashed sections of `.research/protocol.yaml`. Never run `board.py hash --update`.
   If one of them has a bug, write it under "Requests to humans" in `HUMAN_STEERING.md`.
-- **Mutable research code**: new optimizers in `skillopt/optimizer/algorithms/<name>.py`
+- **Mutable research code**: new optimizers in `thoughtform/optimizer/algorithms/<name>.py`
   (`@register_optimizer`), hand-written skills in `experiments/H-xxx/skills/`, tests in `tests/`.
 - Compare like with like: same preset, `max_tokens` (8192), seed and items. Report truncation with tokens. With
   ≤ 50 items per benchmark, 1 item ≈ 2 pp: say when a difference is noise.

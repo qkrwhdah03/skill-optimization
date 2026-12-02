@@ -45,7 +45,7 @@ flowchart TB
 
 ### How the generic design maps onto this project
 
-| Concept | In skillopt |
+| Concept | In ThoughtForm |
 |---|---|
 | $h_{\text{best}}$ | a skill json (instruction + demos) and the optimizer/hypothesis that produced it |
 | $\mathcal{E}_{\text{best}}$ | canonical test-protocol metrics: per-benchmark accuracy and output tokens, macro accuracy, anchor-normalized cost `norm_cost`, feasibility |
@@ -53,7 +53,7 @@ flowchart TB
 | "compute-invariant metric" | accuracy and token counts at a fixed item budget (identical on any GPU); wall-clock latency is node-bound and only reported as Δ% vs the cached per-node reference |
 | `canonical_certified` | a node running the canonical fp16 Qwen3-4B vLLM preset in the pinned environment |
 | checkpoint / preemption boundary | the end of an optimizer round (`run.py` saves every round; `AUTORESEARCH_PREEMPT_FILE` stops the loop cleanly) |
-| mutable research code | `skillopt/optimizer/algorithms/`, `experiments/H-xxx/skills/` |
+| mutable research code | `thoughtform/optimizer/algorithms/`, `experiments/H-xxx/skills/` |
 | immutable eval | `experiments/eval.py` + evaluator, scorers, LLM backends, configs (`protocol.yaml: protected_paths`) |
 
 ## One-time setup (team)
@@ -73,7 +73,7 @@ flowchart TB
    use the `atlas-site` artifact of the `build-atlas` workflow or `pip install -e .[atlas]`,
    `python .research/board.py atlas`, `mkdocs serve`.
 7. Optional: protect `main` so the `invariants` workflow must pass, and add a `CODEOWNERS` entry requiring a human
-   review for `experiments/eval.py`, `skillopt/evaluator.py`, `skillopt/benchmarks/`, `skillopt/llm/`,
+   review for `experiments/eval.py`, `thoughtform/evaluator.py`, `thoughtform/benchmarks/`, `thoughtform/llm/`,
    `configs/` and `.research/protocol.yaml`.
 
 ## Daily loop (each teammate)
