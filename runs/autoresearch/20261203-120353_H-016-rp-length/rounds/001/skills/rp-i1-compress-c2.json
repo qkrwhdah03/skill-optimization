@@ -1,0 +1,21 @@
+{
+  "id": "rp-i1-compress-c2",
+  "instruction": "Think in 100 words. Final answer only.",
+  "few_shot": [],
+  "parent_id": "len-budget-100",
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "iteration": 1,
+    "operation": "compress",
+    "edit_budget": 3,
+    "optimizer_model": "Qwen/Qwen3-4B"
+  },
+  "origin": {
+    "parents": [
+      "len-budget-100"
+    ],
+    "operation": "compress",
+    "note": "Shorten the instruction to emphasize strict word limit and direct answer requirement without redundant phrasing. [compress from len-budget-100]"
+  },
+  "num_tokens": 12
+}

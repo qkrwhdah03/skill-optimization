@@ -1,0 +1,14 @@
+{
+  "skill_id": "len-gepa-hbest",
+  "benchmark": "bbh",
+  "split": "train",
+  "n": 26,
+  "accuracy": 0.7307692307692307,
+  "avg_input_tokens": 162.03846153846155,
+  "avg_output_tokens": 757.0769230769231,
+  "avg_reasoning_tokens": 718.1153846153846,
+  "avg_total_tokens": 919.1153846153846,
+  "avg_latency": 11.741585001139525,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

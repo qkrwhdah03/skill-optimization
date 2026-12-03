@@ -1,0 +1,17 @@
+{
+  "id": "len-gepa-hbest",
+  "instruction": "Think step by step, but only keep a minimum draft for each thinking step, with 5 words at most.\nAnswer the question directly. Do not explain.",
+  "few_shot": [],
+  "parent_id": null,
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "seed_mode": "length",
+    "seed_archetype": "len-gepa-hbest"
+  },
+  "origin": {
+    "parents": [],
+    "operation": "initial",
+    "note": "seed archetype 'len-gepa-hbest': h_best (gepa-i1-c0) drafting + direct brevity baseline"
+  },
+  "num_tokens": 32
+}

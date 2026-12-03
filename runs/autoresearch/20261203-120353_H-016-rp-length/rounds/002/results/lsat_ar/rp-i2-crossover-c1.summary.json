@@ -1,0 +1,14 @@
+{
+  "skill_id": "rp-i2-crossover-c1",
+  "benchmark": "lsat_ar",
+  "split": "train",
+  "n": 15,
+  "accuracy": 0.9333333333333333,
+  "avg_input_tokens": 279.46666666666664,
+  "avg_output_tokens": 2667.9333333333334,
+  "avg_reasoning_tokens": 2642.133333333333,
+  "avg_total_tokens": 2947.4,
+  "avg_latency": 9.604670998859346,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

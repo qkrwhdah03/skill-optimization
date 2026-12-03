@@ -1,0 +1,17 @@
+{
+  "id": "len-budget-30",
+  "instruction": "Think in at most 30 words. End with the exact final answer.",
+  "few_shot": [],
+  "parent_id": null,
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "seed_mode": "length",
+    "seed_archetype": "len-budget-30"
+  },
+  "origin": {
+    "parents": [],
+    "operation": "initial",
+    "note": "seed archetype 'len-budget-30': tight 30-word budget seed (H-015 top val accuracy)"
+  },
+  "num_tokens": 16
+}

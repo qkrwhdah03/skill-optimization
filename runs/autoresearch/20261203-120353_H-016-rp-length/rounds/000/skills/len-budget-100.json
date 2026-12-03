@@ -1,0 +1,17 @@
+{
+  "id": "len-budget-100",
+  "instruction": "Think in at most 100 words. End with the exact final answer.",
+  "few_shot": [],
+  "parent_id": null,
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "seed_mode": "length",
+    "seed_archetype": "len-budget-100"
+  },
+  "origin": {
+    "parents": [],
+    "operation": "initial",
+    "note": "seed archetype 'len-budget-100': 100-word budget seed (H-015 lowest budget cost)"
+  },
+  "num_tokens": 17
+}

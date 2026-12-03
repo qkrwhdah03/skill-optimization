@@ -1,0 +1,22 @@
+{
+  "id": "rp-i1-crossover-c1",
+  "instruction": "Think in at most 30 words. Step by step. End with the exact final answer.",
+  "few_shot": [],
+  "parent_id": "len-budget-30",
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "iteration": 1,
+    "operation": "crossover",
+    "edit_budget": 3,
+    "optimizer_model": "Qwen/Qwen3-4B"
+  },
+  "origin": {
+    "parents": [
+      "len-budget-30",
+      "cot"
+    ],
+    "operation": "crossover",
+    "note": "Combine the brevity of len-budget-30 with the structured thinking of cot. [crossover from len-budget-30, cot]"
+  },
+  "num_tokens": 20
+}

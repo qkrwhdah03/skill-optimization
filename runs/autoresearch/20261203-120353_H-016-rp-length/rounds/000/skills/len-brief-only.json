@@ -1,0 +1,17 @@
+{
+  "id": "len-brief-only",
+  "instruction": "Keep your thinking brief. End with the exact final answer.",
+  "few_shot": [],
+  "parent_id": null,
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "seed_mode": "length",
+    "seed_archetype": "len-brief-only"
+  },
+  "origin": {
+    "parents": [],
+    "operation": "initial",
+    "note": "seed archetype 'len-brief-only': format-free brevity control (H-008)"
+  },
+  "num_tokens": 12
+}

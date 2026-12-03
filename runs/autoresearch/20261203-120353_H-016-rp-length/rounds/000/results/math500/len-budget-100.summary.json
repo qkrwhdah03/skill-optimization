@@ -1,0 +1,14 @@
+{
+  "skill_id": "len-budget-100",
+  "benchmark": "math500",
+  "split": "train",
+  "n": 20,
+  "accuracy": 0.9,
+  "avg_input_tokens": 106.75,
+  "avg_output_tokens": 2333.7,
+  "avg_reasoning_tokens": 1968.95,
+  "avg_total_tokens": 2440.45,
+  "avg_latency": 11.741585001139525,
+  "num_truncated": 2,
+  "truncation_rate": 0.1
+}

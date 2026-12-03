@@ -1,0 +1,14 @@
+{
+  "skill_id": "len-brief-only",
+  "benchmark": "gsm8k",
+  "split": "train",
+  "n": 20,
+  "accuracy": 0.85,
+  "avg_input_tokens": 98.6,
+  "avg_output_tokens": 373.25,
+  "avg_reasoning_tokens": 327.3,
+  "avg_total_tokens": 471.85,
+  "avg_latency": 11.741585001139525,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

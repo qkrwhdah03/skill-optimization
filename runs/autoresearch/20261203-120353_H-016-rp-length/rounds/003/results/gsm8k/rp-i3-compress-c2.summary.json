@@ -1,0 +1,14 @@
+{
+  "skill_id": "rp-i3-compress-c2",
+  "benchmark": "gsm8k",
+  "split": "train",
+  "n": 20,
+  "accuracy": 0.85,
+  "avg_input_tokens": 97.6,
+  "avg_output_tokens": 329.15,
+  "avg_reasoning_tokens": 268.95,
+  "avg_total_tokens": 426.75,
+  "avg_latency": 9.986909471133405,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}
