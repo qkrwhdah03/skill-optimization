@@ -1,0 +1,14 @@
+{
+  "skill_id": "gepa-commit",
+  "benchmark": "math500",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.9,
+  "avg_input_tokens": 191.05,
+  "avg_output_tokens": 1627.4,
+  "avg_reasoning_tokens": 1572.75,
+  "avg_total_tokens": 1818.45,
+  "avg_latency": 21.922239618815688,
+  "num_truncated": 2,
+  "truncation_rate": 0.1
+}

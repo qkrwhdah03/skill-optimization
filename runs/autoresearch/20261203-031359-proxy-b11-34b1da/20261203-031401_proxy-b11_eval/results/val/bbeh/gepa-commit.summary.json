@@ -1,0 +1,14 @@
+{
+  "skill_id": "gepa-commit",
+  "benchmark": "bbeh",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.25,
+  "avg_input_tokens": 1215.2,
+  "avg_output_tokens": 2992.95,
+  "avg_reasoning_tokens": 2982.3,
+  "avg_total_tokens": 4208.15,
+  "avg_latency": 21.922239618815688,
+  "num_truncated": 3,
+  "truncation_rate": 0.15
+}

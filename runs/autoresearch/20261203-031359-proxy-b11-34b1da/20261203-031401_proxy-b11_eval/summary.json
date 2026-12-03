@@ -1,0 +1,146 @@
+[
+  {
+    "skill_id": "gepa-i1-c0",
+    "split": "val",
+    "benchmarks": {
+      "math500": {
+        "skill_id": "gepa-i1-c0",
+        "benchmark": "math500",
+        "split": "val",
+        "n": 20,
+        "accuracy": 0.95,
+        "avg_input_tokens": 169.05,
+        "avg_output_tokens": 1468.65,
+        "avg_reasoning_tokens": 1364.95,
+        "avg_total_tokens": 1637.7,
+        "avg_latency": 21.922239618815688,
+        "num_truncated": 1,
+        "truncation_rate": 0.05
+      },
+      "bbeh": {
+        "skill_id": "gepa-i1-c0",
+        "benchmark": "bbeh",
+        "split": "val",
+        "n": 20,
+        "accuracy": 0.25,
+        "avg_input_tokens": 1193.2,
+        "avg_output_tokens": 2985.4,
+        "avg_reasoning_tokens": 2974.35,
+        "avg_total_tokens": 4178.6,
+        "avg_latency": 21.922239618815688,
+        "num_truncated": 2,
+        "truncation_rate": 0.1
+      },
+      "lsat_ar": {
+        "skill_id": "gepa-i1-c0",
+        "benchmark": "lsat_ar",
+        "split": "val",
+        "n": 20,
+        "accuracy": 0.6,
+        "avg_input_tokens": 281.85,
+        "avg_output_tokens": 3644.55,
+        "avg_reasoning_tokens": 3629.35,
+        "avg_total_tokens": 3926.4,
+        "avg_latency": 21.922239618815688,
+        "num_truncated": 3,
+        "truncation_rate": 0.15
+      }
+    }
+  },
+  {
+    "skill_id": "gepa-commit",
+    "split": "val",
+    "benchmarks": {
+      "math500": {
+        "skill_id": "gepa-commit",
+        "benchmark": "math500",
+        "split": "val",
+        "n": 20,
+        "accuracy": 0.9,
+        "avg_input_tokens": 191.05,
+        "avg_output_tokens": 1627.4,
+        "avg_reasoning_tokens": 1572.75,
+        "avg_total_tokens": 1818.45,
+        "avg_latency": 21.922239618815688,
+        "num_truncated": 2,
+        "truncation_rate": 0.1
+      },
+      "bbeh": {
+        "skill_id": "gepa-commit",
+        "benchmark": "bbeh",
+        "split": "val",
+        "n": 20,
+        "accuracy": 0.25,
+        "avg_input_tokens": 1215.2,
+        "avg_output_tokens": 2992.95,
+        "avg_reasoning_tokens": 2982.3,
+        "avg_total_tokens": 4208.15,
+        "avg_latency": 21.922239618815688,
+        "num_truncated": 3,
+        "truncation_rate": 0.15
+      },
+      "lsat_ar": {
+        "skill_id": "gepa-commit",
+        "benchmark": "lsat_ar",
+        "split": "val",
+        "n": 20,
+        "accuracy": 0.8,
+        "avg_input_tokens": 303.85,
+        "avg_output_tokens": 3848.6,
+        "avg_reasoning_tokens": 3836.5,
+        "avg_total_tokens": 4152.45,
+        "avg_latency": 21.922239618815688,
+        "num_truncated": 1,
+        "truncation_rate": 0.05
+      }
+    }
+  },
+  {
+    "skill_id": "gepa-commit-cap",
+    "split": "val",
+    "benchmarks": {
+      "math500": {
+        "skill_id": "gepa-commit-cap",
+        "benchmark": "math500",
+        "split": "val",
+        "n": 20,
+        "accuracy": 0.95,
+        "avg_input_tokens": 206.05,
+        "avg_output_tokens": 1780.4,
+        "avg_reasoning_tokens": 1614.8,
+        "avg_total_tokens": 1986.45,
+        "avg_latency": 21.922239618815688,
+        "num_truncated": 1,
+        "truncation_rate": 0.05
+      },
+      "bbeh": {
+        "skill_id": "gepa-commit-cap",
+        "benchmark": "bbeh",
+        "split": "val",
+        "n": 20,
+        "accuracy": 0.25,
+        "avg_input_tokens": 1230.2,
+        "avg_output_tokens": 3046.1,
+        "avg_reasoning_tokens": 3033.6,
+        "avg_total_tokens": 4276.3,
+        "avg_latency": 21.922239618815688,
+        "num_truncated": 2,
+        "truncation_rate": 0.1
+      },
+      "lsat_ar": {
+        "skill_id": "gepa-commit-cap",
+        "benchmark": "lsat_ar",
+        "split": "val",
+        "n": 20,
+        "accuracy": 0.85,
+        "avg_input_tokens": 318.85,
+        "avg_output_tokens": 3378.0,
+        "avg_reasoning_tokens": 3365.9,
+        "avg_total_tokens": 3696.85,
+        "avg_latency": 21.922239618815688,
+        "num_truncated": 1,
+        "truncation_rate": 0.05
+      }
+    }
+  }
+]

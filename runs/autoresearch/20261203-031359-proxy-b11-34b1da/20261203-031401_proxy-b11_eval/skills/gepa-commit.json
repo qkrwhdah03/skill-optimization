@@ -1,0 +1,12 @@
+{
+  "id": "gepa-commit",
+  "instruction": "Think step by step, but only keep a minimum draft for each thinking step, with 5 words at most.\nAnswer the question directly. Do not explain.\nOnce you have a candidate answer that satisfies the problem, verify it once and stop; never restart the solution.",
+  "few_shot": [],
+  "parent_id": "gepa-i1-c0",
+  "metadata": {
+    "hypothesis": "H-009",
+    "block": 11
+  },
+  "origin": null,
+  "num_tokens": 54
+}
