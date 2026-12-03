@@ -1,7 +1,8 @@
 # AGENTS.md: operating contract for every research agent
 
 This file is the single contract for Claude Code (`CLAUDE.md` imports it), Codex CLI (reads `AGENTS.md`) and
-Antigravity (`.agent/rules/autoresearch.md` points here). Humans steer through `HUMAN_STEERING.md`.
+Antigravity (`.agent/rules/autoresearch.md` points here). Humans steer through `HUMAN_STEERING.md` **on `main`**:
+they edit it, commit and push to `main`; nothing else is needed (see "Steering comes from main" below).
 
 ## The project in one paragraph
 
@@ -14,6 +15,17 @@ $$\min_s\ \mathrm{NormCost}(s)=\tfrac{1}{|B|}\textstyle\sum_b C_b(s)/C_b(\text{c
 The current best `(h_best, E_best, C_best)` lives in `.research/state.json`. Every idea is a hypothesis card in
 `ledger/H-xxx.md` and moves through a DAG of **blocks** (GitHub Issues), each defined in `.research/blocks/`.
 
+## Session setup (once per session)
+
+- **Interpreter.** `board.py` and `experiments/eval.py` need the project venv (`pyyaml` etc.); the system Python
+  usually lacks it. Use the main checkout's `.venv` (from a worktree under `.claude/worktrees/<name>/` it is
+  `../../../.venv/Scripts/python.exe` on Windows, `../../../.venv/bin/python` elsewhere). Every `python` below means it.
+- **Identity.** `AUTORESEARCH_AGENT=<claude|antigravity|codex>`, `AUTORESEARCH_FAMILY=<anthropic|google|openai>`.
+  On Windows also set `PYTHONIOENCODING=utf-8`.
+- **Health check.** `python .research/board.py doctor` (remote refs, Issues DAG, eval hash).
+- **Bootstrap.** If `status` shows `DAG (0 blocks)` on a fresh repo, run `python .research/board.py seed --dry-run`,
+  then `seed` (idempotent: creates the issues of `.research/seed_dag.yaml`). Only then does `next` hand out work.
+
 ## How you work (one block at a time)
 
 1. `python .research/board.py next` atomically claims the best unblocked block **you are eligible for**
@@ -22,12 +34,19 @@ The current best `(h_best, E_best, C_best)` lives in `.research/state.json`. Eve
    the hypothesis author's (the board skips it for you and another agent takes it). Set your identity once per
    session: `AUTORESEARCH_AGENT=<claude|antigravity|codex>` and `AUTORESEARCH_FAMILY=<anthropic|google|openai>`
    (the family of the *model* you run, e.g. Antigravity running a Claude model is `anthropic`).
-2. Read **only**: this file, `HUMAN_STEERING.md`, the block spec (`.research/blocks/base|custom/<block>.md`) and
+2. Read **only**: this file, `HUMAN_STEERING.md` *as on main* (`git fetch origin main && git show origin/main:HUMAN_STEERING.md`;
+   your branch's copy may be stale), the block spec (`.research/blocks/base|custom/<block>.md`) and
    `ledger/H-xxx.md`. Open code and results only as the block requires. Keep context lean.
 3. Do what the block spec says, on a branch `h/H-xxx-<slug>`. GPU work always goes through
    `python .research/board.py run <N> -- <cmd>` (it leases a best-fit GPU, renews it, handles preemption). If no GPU
    is free, the board prints options: downscale to an idle smaller GPU, or leave the GPU block queued and ask the
-   human to run `board.py next --cpu-only`.
+   human to run `board.py next --cpu-only`. **Options of `run` go before the block number**; everything after the
+   number is the job: `board.py run --detach --node shared-0 12 -- python experiments/eval.py proxy ...`
+   (`run 12 --detach -- ...` fails with "job must start with `python <script>`"). See "Remote GPU jobs" below.
+   Branches: work for card H-xxx goes on `h/H-xxx-<slug>` branched from `main`, not stacked on another `h/*`
+   branch; cards created by a block (e.g. `limitation_extract`) are committed on that block's branch.
+   Merging `h/*` branches into `main` is done by humans; if your block needs files from an unmerged branch,
+   say so on the card instead of stacking branches silently.
 4. **Finishing a block** (all four, in order):
    a. `python .research/board.py card append H-xxx --issue N --result "..." [--validity proxy|canonical|none] [--delta ...] [--artifacts ...]`
    b. Decide which future blocks this hypothesis actually needs and spawn them:
@@ -40,7 +59,12 @@ The current best `(h_best, E_best, C_best)` lives in `.research/state.json`. Eve
    prompt, truncation exploding, parse failures, OOM), do not hack around it blindly: commit the partial branch,
    spawn a prerequisite block (a base block, or a new reusable spec in `.research/blocks/custom/` copied from
    `_template.md`) with `--depends-on`, append evidence, then claim it or `done N --outcome engineer`.
-6. If your session is about to hit its quota, append what you have to the card, push, and run
+6. **Interim evidence.** A block may get several rows (e.g. a CPU step now, the GPU result later); `done` only
+   requires that at least one committed row for the issue exists. Record partial results as soon as you have them.
+7. **Missing inputs.** If a block spec names inputs that are not in the repo (e.g. per-item `.jsonl` traces: only
+   `summary.json` files are committed), work from what exists, say so in the evidence row, and spawn the run that
+   would produce the missing data if the question needs it.
+8. If your session is about to hit its quota, append what you have to the card, push, and run
    `board.py release N` so a teammate can resume (locks also expire after 2 h).
 
 ## Running continuously (several agents in parallel, no duplicated planning)
@@ -60,6 +84,28 @@ disappeared expire (2 h) and the block goes back to the pool. After `done`, ask 
   on exit code 3.
 - exit code **2**: humans paused the loop (`HUMAN_STEERING.md`). Stop.
 
+## Steering comes from main
+
+`board.py` reads the YAML block of `HUMAN_STEERING.md` from **`origin/main`** (one `git fetch origin main` per
+command), whatever branch your checkout is on, and falls back to the local file only when git or the network is
+unavailable (`AUTORESEARCH_STEERING=local` forces the local file, e.g. offline tests). So a human's push to `main`
+(pause, vetoes, priorities, budget overrides) reaches every agent at its next `board.py next`, with no merge.
+Agents read the prose part the same way (`git show origin/main:HUMAN_STEERING.md`). Agents never edit the YAML
+block; to add a line under "Requests to humans", commit that change on its own and push it to `main` (or ask the
+human), since a request left on an `h/*` branch is invisible to them.
+
+## Remote GPU jobs (shared_pool nodes)
+
+- A job for a node whose host is not this machine is **queued** for that node's daemon; it runs only if a human
+  started `python .research/board.py daemon --node <id>` on that machine (repo checkout there). Nothing shows
+  whether a daemon is alive: if `status` still shows `job=queued` after ~15 min, write it under "Requests to
+  humans" in `HUMAN_STEERING.md` (node id, block, commit) and tell the human in your session.
+- Push your branch before `run`: the daemon checks out your exact commit.
+- While your job is queued or running, keep the block lock (`board.py renew N`, locks expire after 2 h) and do not
+  claim another GPU block. You may claim one CPU-only block meanwhile (`next --cpu-only`) if you can finish it.
+- When the job finishes, `run`/`status` prints a results branch; fetch the outputs with
+  `git fetch origin <results_branch> && git checkout FETCH_HEAD -- <paths>`, then finish the block as usual.
+
 From a terminal instead of inside a session: `python .research/board.py work --agent claude` waits, launches a fresh
 agent session per block (lean context) and repeats.
 
@@ -77,7 +123,10 @@ agent session per block (lean context) and repeats.
 ## Scientific rules
 
 - **Never read `test` or `heldout` outside `canonical_eval`.** Optimizers see only `train` (the loop guarantees it);
-  selection and proxy evals use `train`/`val` (`experiments/eval.py proxy` refuses others).
+  selection and proxy evals use `train`/`val` (`experiments/eval.py proxy` refuses others). Already-committed
+  test/heldout *summaries* (`results/*_test_*`, `state.json`, `experiments/*/evals/`) may be read to describe
+  E_best and its bottlenecks (`limitation_extract`), but never to choose, tune or compile a skill: selection
+  inputs must come from `train`/`val` runs only, and an evidence row that cites test numbers must say so.
 - **Protected files are read-only for agents**: `experiments/eval.py`, `thoughtform/evaluator.py`,
   `thoughtform/skills.py`, `thoughtform/benchmarks/*.py`, `thoughtform/llm/*.py`, `configs/config.yaml`,
   `configs/models/*.yaml`, and the hashed sections of `.research/protocol.yaml`. Never run `board.py hash --update`.
@@ -105,6 +154,9 @@ author, family, parents, tags`. Then exactly these sections, in order:
 ## Commands
 
 ```
+python .research/board.py doctor | seed [--dry-run]
+python .research/board.py run [--detach] [--node X] N -- python experiments/eval.py|run.py ...
+python .research/board.py daemon --node X            # humans, on the GPU machine
 python .research/board.py status | next [--cpu-only] [--launch] | claim N | renew N | release N | done N --outcome ...
 python .research/board.py spawn ... | card new|append|status ... | review new ... | match N | run N -- <cmd>
 python .research/board.py promote <record> | check | atlas | hash
