@@ -1,0 +1,11 @@
+{
+  "id": "nothink-compact-state",
+  "instruction": "/no_think\nReason in compact symbolic steps (<=1 short line per step: var=val, A=>B, elim X), skipping restatement and self-checks. End with the exact final answer.",
+  "few_shot": [],
+  "parent_id": "nothink-plain",
+  "metadata": {
+    "hypothesis": "H-017"
+  },
+  "origin": null,
+  "num_tokens": 42
+}

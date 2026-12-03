@@ -1,0 +1,14 @@
+{
+  "skill_id": "nothink-equations",
+  "benchmark": "lsat_ar",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.35,
+  "avg_input_tokens": 299.85,
+  "avg_output_tokens": 1119.6,
+  "avg_reasoning_tokens": 0.0,
+  "avg_total_tokens": 1419.45,
+  "avg_latency": 3.244922627061304,
+  "num_truncated": 1,
+  "truncation_rate": 0.05
+}

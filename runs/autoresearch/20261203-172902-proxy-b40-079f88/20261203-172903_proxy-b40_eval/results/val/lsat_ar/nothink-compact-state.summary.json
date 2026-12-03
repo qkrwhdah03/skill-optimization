@@ -1,0 +1,14 @@
+{
+  "skill_id": "nothink-compact-state",
+  "benchmark": "lsat_ar",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.35,
+  "avg_input_tokens": 291.85,
+  "avg_output_tokens": 185.7,
+  "avg_reasoning_tokens": 0.0,
+  "avg_total_tokens": 477.55,
+  "avg_latency": 3.244922627061304,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

@@ -1,0 +1,22 @@
+{
+  "id": "gepa-i1-c0",
+  "instruction": "Think step by step, but only keep a minimum draft for each thinking step, with 5 words at most.\nAnswer the question directly. Do not explain.",
+  "few_shot": [],
+  "parent_id": "direct",
+  "metadata": {
+    "operator": "merge",
+    "parents": [
+      "direct",
+      "cod"
+    ]
+  },
+  "origin": {
+    "parents": [
+      "direct",
+      "cod"
+    ],
+    "operation": "gepa_merge",
+    "note": "Pareto crossover of direct (acc=0.676) + cod (cost=0.53x)"
+  },
+  "num_tokens": 31
+}
