@@ -1,0 +1,14 @@
+{
+  "skill_id": "nothink-equations",
+  "benchmark": "folio",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.6,
+  "avg_input_tokens": 185.15,
+  "avg_output_tokens": 177.55,
+  "avg_reasoning_tokens": 0.0,
+  "avg_total_tokens": 362.7,
+  "avg_latency": 3.244922627061304,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

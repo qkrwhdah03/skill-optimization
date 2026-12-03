@@ -1,0 +1,11 @@
+{
+  "id": "nothink-constraint-table",
+  "instruction": "/no_think\nTrack entities, slots, and rules in a compact elimination table (item: options | rule -> elim -> assign), with zero prose. End with the exact final answer.",
+  "few_shot": [],
+  "parent_id": "nothink-plain",
+  "metadata": {
+    "hypothesis": "H-017"
+  },
+  "origin": null,
+  "num_tokens": 38
+}

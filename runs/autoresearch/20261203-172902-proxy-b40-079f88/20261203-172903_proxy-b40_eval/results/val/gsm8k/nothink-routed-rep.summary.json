@@ -1,0 +1,14 @@
+{
+  "skill_id": "nothink-routed-rep",
+  "benchmark": "gsm8k",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.85,
+  "avg_input_tokens": 131.55,
+  "avg_output_tokens": 91.9,
+  "avg_reasoning_tokens": 0.0,
+  "avg_total_tokens": 223.45,
+  "avg_latency": 3.244922627061304,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}
