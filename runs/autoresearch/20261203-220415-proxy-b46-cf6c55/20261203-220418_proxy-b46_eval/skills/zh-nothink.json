@@ -1,0 +1,11 @@
+{
+  "id": "zh-nothink",
+  "instruction": "/no_think\nReason in concise Chinese. Give the final answer in the exact format the question requires, in English.",
+  "few_shot": [],
+  "parent_id": null,
+  "metadata": {
+    "hypothesis": "H-021"
+  },
+  "origin": null,
+  "num_tokens": 24
+}

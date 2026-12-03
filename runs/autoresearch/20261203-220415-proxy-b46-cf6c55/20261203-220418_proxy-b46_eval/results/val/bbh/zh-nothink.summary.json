@@ -1,0 +1,14 @@
+{
+  "skill_id": "zh-nothink",
+  "benchmark": "bbh",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.8,
+  "avg_input_tokens": 163.7,
+  "avg_output_tokens": 62.9,
+  "avg_reasoning_tokens": 0.0,
+  "avg_total_tokens": 226.6,
+  "avg_latency": 6.113857693093208,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

@@ -1,0 +1,14 @@
+{
+  "skill_id": "nothink-plain",
+  "benchmark": "lsat_ar",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.4,
+  "avg_input_tokens": 260.85,
+  "avg_output_tokens": 1620.65,
+  "avg_reasoning_tokens": 0.0,
+  "avg_total_tokens": 1881.5,
+  "avg_latency": 6.113857693093208,
+  "num_truncated": 1,
+  "truncation_rate": 0.05
+}

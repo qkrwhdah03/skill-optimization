@@ -1,0 +1,14 @@
+{
+  "skill_id": "zh-nothink",
+  "benchmark": "mmlu_pro",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.5,
+  "avg_input_tokens": 274.65,
+  "avg_output_tokens": 179.85,
+  "avg_reasoning_tokens": 0.0,
+  "avg_total_tokens": 454.5,
+  "avg_latency": 6.113857693093208,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

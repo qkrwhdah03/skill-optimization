@@ -1,0 +1,14 @@
+{
+  "skill_id": "zh-think",
+  "benchmark": "lsat_ar",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.8,
+  "avg_input_tokens": 273.85,
+  "avg_output_tokens": 4349.3,
+  "avg_reasoning_tokens": 4294.3,
+  "avg_total_tokens": 4623.15,
+  "avg_latency": 6.113857693093208,
+  "num_truncated": 3,
+  "truncation_rate": 0.15
+}
