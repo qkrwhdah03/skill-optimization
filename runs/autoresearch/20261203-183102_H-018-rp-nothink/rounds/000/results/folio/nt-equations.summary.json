@@ -1,0 +1,14 @@
+{
+  "skill_id": "nt-equations",
+  "benchmark": "folio",
+  "split": "train",
+  "n": 20,
+  "accuracy": 0.8,
+  "avg_input_tokens": 205.35,
+  "avg_output_tokens": 178.0,
+  "avg_reasoning_tokens": 0.0,
+  "avg_total_tokens": 383.35,
+  "avg_latency": 5.806829979296371,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

@@ -1,0 +1,22 @@
+{
+  "id": "rp-i1-repair-c1",
+  "instruction": "/no_think\nEnd with the exact final answer. Keep all critical info in minimal symbolic steps.",
+  "few_shot": [],
+  "parent_id": "nt-plain",
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "seed_mode": "nothink_rep",
+    "iteration": 1,
+    "operation": "repair",
+    "edit_budget": 3,
+    "optimizer_model": "Qwen/Qwen3-4B"
+  },
+  "origin": {
+    "parents": [
+      "nt-plain"
+    ],
+    "operation": "repair",
+    "note": "Add a rule to enforce minimal information retention and prevent truncation errors. [repair from nt-plain]"
+  },
+  "num_tokens": 20
+}

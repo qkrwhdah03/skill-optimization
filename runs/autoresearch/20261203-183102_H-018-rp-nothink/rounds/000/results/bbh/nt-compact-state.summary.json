@@ -1,0 +1,14 @@
+{
+  "skill_id": "nt-compact-state",
+  "benchmark": "bbh",
+  "split": "train",
+  "n": 26,
+  "accuracy": 0.5769230769230769,
+  "avg_input_tokens": 172.03846153846155,
+  "avg_output_tokens": 61.34615384615385,
+  "avg_reasoning_tokens": 0.0,
+  "avg_total_tokens": 233.3846153846154,
+  "avg_latency": 5.806829979296371,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}
