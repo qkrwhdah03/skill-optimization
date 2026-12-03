@@ -361,3 +361,66 @@ def test_drained_dag_first_agent_gets_one_idea_evolver(remote_pair, tmp_path):
     assert r.returncode == 1 and "spawned" not in r.stdout     # bob waits; no second planner
     r = _board(env, "next", "--wait", "--timeout", "1", "--interval", "0.3", user="bob", agent="antigravity")
     assert r.returncode == 3 and "NO_WORK_YET" in r.stdout
+
+
+def test_github_dag_tls_fallback(monkeypatch):
+    import io
+    import json
+    import urllib.error
+    import urllib.request
+
+    calls = []
+    be = dag.GitHubDag(repo="owner/repo")
+    monkeypatch.setenv("GH_TOKEN", "test-token")
+
+    def boom(*args, **kwargs):
+        raise RuntimeError("gh issue list failed: tls: failed to verify certificate: x509: unknown authority")
+
+    monkeypatch.setattr(be, "_gh", boom)
+
+    class _Resp:
+        def __init__(self, body):
+            self._body = json.dumps(body).encode("utf-8")
+
+        def read(self):
+            return self._body
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+    def fake_urlopen(req):
+        body = json.loads(req.data.decode("utf-8")) if req.data else None
+        calls.append((req.get_method(), req.full_url, body))
+        if req.get_method() == "GET" and "/issues?" in req.full_url:
+            return _Resp([
+                _issue(1, "subset_experiment"),
+                {**_issue(2, "subset_experiment"), "pull_request": {"url": "https://example/pr/2"}},
+            ])
+        if req.get_method() == "POST" and req.full_url.endswith("/labels") and body and "name" in body:
+            if body["name"] == "autoresearch":
+                raise urllib.error.HTTPError(req.full_url, 422, "Unprocessable", {}, io.BytesIO(b"exists"))
+            return _Resp({"name": body["name"]})
+        if req.get_method() == "POST" and req.full_url.endswith("/issues"):
+            return _Resp({"number": 42})
+        return _Resp({})
+
+    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
+
+    blocks = be.list()
+    assert [b.number for b in blocks] == [1]  # skips pull_request #2
+    assert be._use_rest is True
+
+    n = be.create("[subset_experiment] H-007: test", "body", ["autoresearch", "block:subset_experiment"])
+    assert n == 42
+    be.close(42, "good", "all done")
+
+    methods = [(m, u.rsplit("/repos/owner/repo", 1)[1]) for m, u, _ in calls]
+    assert ("GET", "/issues?labels=autoresearch&state=all&per_page=100&page=1") in methods
+    assert ("POST", "/labels") in methods
+    assert ("POST", "/issues") in methods
+    assert ("POST", "/issues/42/labels") in methods
+    assert ("POST", "/issues/42/comments") in methods
+    assert ("PATCH", "/issues/42") in methods
