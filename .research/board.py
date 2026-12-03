@@ -489,7 +489,9 @@ def try_claim(args, s: RefStore, *, verbose: bool = True) -> tuple[dict | None, 
             return {"block": b, "prompt": prompt, "path": save_session(b, prompt, payload), "payload": payload}, info
         starved = attempt == 0 and not args.dry_run and not args.block_type and not args.gpu_only
         if starved:
-            n = _maybe_auto_evolve(s, blocks, refs, steer, args, gpu_backlog=sum(1 for b in cands if b.needs_gpu))
+            # compute is the bottleneck when GPU blocks wait for a claimer or jobs wait in the node queue: no new planning
+            backlog_now = sum(1 for b in cands if b.needs_gpu) + len(queue_entries(refs))
+            n = _maybe_auto_evolve(s, blocks, refs, steer, args, gpu_backlog=backlog_now)
             if n:
                 for _ in range(SPAWN_DEP_RETRIES):          # the issue list lags behind a fresh spawn (friction #32)
                     if n in dagmod.index(dagmod.backend().list()):

@@ -529,3 +529,16 @@ def test_spawn_with_missing_dependency_says_so_not_budget(remote_pair, tmp_path)
     env = dict(_board_env(tmp_path, bare))
     r = _board(env, "spawn", "--block", "critic_triage", "--hypothesis", "H-007", "--goal", "x", "--depends-on", "99")
     assert r.returncode == 2 and "not found in the DAG" in r.stdout and "Invariant 2" not in r.stdout, r.stdout
+
+
+def test_no_planning_while_jobs_wait_in_the_node_queue(remote_pair, tmp_path, monkeypatch):
+    """Queued jobs are GPU backlog too: an agent at its job limit must not spawn idea_evolvers while they wait."""
+    bare, (alice, _) = remote_pair
+    env = _board_env(tmp_path, bare)
+    st = gitrefs.RefStore(alice)
+    monkeypatch.setenv("AUTORESEARCH_USER", "bob")
+    for blk in (7, 8):
+        assert st.acquire([(gitrefs.queue_ref(blk), st.make_payload("queue", 600, node="shared-0", block=blk,
+                                                                    job={"status": "queued"}))])[0]
+    r = _board(env, "next")
+    assert r.returncode == 1 and "spawned" not in r.stdout, r.stdout + r.stderr
