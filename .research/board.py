@@ -662,10 +662,26 @@ def cmd_done(args) -> int:
     return 0
 
 
+SPAWN_DEP_RETRIES = 5      # x SPAWN_DEP_WAIT_S: how long a just-spawned dependency may take to appear (friction #32)
+SPAWN_DEP_WAIT_S = 3.0
+
+
 def cmd_spawn(args) -> int:
     spec = block_spec(args.block)
     blocks = dagmod.backend().list()
     deps = list(args.depends_on or [])
+    # GitHub's issue list lags a few seconds behind a fresh `spawn`: re-list before calling a dependency missing
+    for _ in range(SPAWN_DEP_RETRIES):
+        missing = [d for d in deps if d not in dagmod.index(blocks)]
+        if not missing:
+            break
+        time.sleep(SPAWN_DEP_WAIT_S)
+        blocks = dagmod.backend().list()
+    missing = [d for d in deps if d not in dagmod.index(blocks)]
+    if missing:
+        print(f"dependency {', '.join(f'#{d}' for d in missing)} not found in the DAG (not a budget problem): check "
+              "the number, or retry in a minute if you just spawned it.")
+        return 2
     problems = dagmod.check_budget(args.hypothesis, args.block, deps, blocks)
     if problems and not args.human_override:
         print("Invariant 2 (anti-rabbit-hole budget) blocks this spawn:\n  - " + "\n  - ".join(problems))

@@ -521,3 +521,11 @@ def test_cross_review_family_check_reads_cards_on_remote_branches(tmp_path, monk
     assert board_mod.ineligible_reason(review, "google") is None
     unknown = dag.Block(number=2, title="t", state="open", block="cross_review", hypothesis="H-098")
     assert "unknown" in board_mod.ineligible_reason(unknown, "anthropic")    # no card anywhere: refuse
+
+
+def test_spawn_with_missing_dependency_says_so_not_budget(remote_pair, tmp_path):
+    """Friction #32: a dependency the issue list does not show yet must not be reported as Invariant 2."""
+    bare, _ = remote_pair
+    env = dict(_board_env(tmp_path, bare))
+    r = _board(env, "spawn", "--block", "critic_triage", "--hypothesis", "H-007", "--goal", "x", "--depends-on", "99")
+    assert r.returncode == 2 and "not found in the DAG" in r.stdout and "Invariant 2" not in r.stdout, r.stdout
