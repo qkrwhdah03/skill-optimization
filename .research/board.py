@@ -488,9 +488,14 @@ def try_claim(args, s: RefStore, *, verbose: bool = True) -> tuple[dict | None, 
             prompt = context_prompt(b, payload["expires_at"], note)
             return {"block": b, "prompt": prompt, "path": save_session(b, prompt, payload), "payload": payload}, info
         starved = attempt == 0 and not args.dry_run and not args.block_type and not args.gpu_only
-        if starved and _maybe_auto_evolve(s, blocks, refs, steer, args,
-                                              gpu_backlog=sum(1 for b in cands if b.needs_gpu)):
-            continue
+        if starved:
+            n = _maybe_auto_evolve(s, blocks, refs, steer, args, gpu_backlog=sum(1 for b in cands if b.needs_gpu))
+            if n:
+                for _ in range(SPAWN_DEP_RETRIES):          # the issue list lags behind a fresh spawn (friction #32)
+                    if n in dagmod.index(dagmod.backend().list()):
+                        break
+                    time.sleep(SPAWN_DEP_WAIT_S)
+                continue
         break
     return None, info
 
