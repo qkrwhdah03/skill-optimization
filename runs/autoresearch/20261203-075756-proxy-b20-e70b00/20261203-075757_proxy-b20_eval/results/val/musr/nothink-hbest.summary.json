@@ -1,0 +1,14 @@
+{
+  "skill_id": "nothink-hbest",
+  "benchmark": "musr",
+  "split": "val",
+  "n": 10,
+  "accuracy": 0.7,
+  "avg_input_tokens": 1222.8,
+  "avg_output_tokens": 16.3,
+  "avg_reasoning_tokens": 0.0,
+  "avg_total_tokens": 1239.1,
+  "avg_latency": 2.924071075303342,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}
