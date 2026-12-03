@@ -1,0 +1,14 @@
+{
+  "skill_id": "nothink-cot",
+  "benchmark": "musr",
+  "split": "val",
+  "n": 10,
+  "accuracy": 0.6,
+  "avg_input_tokens": 1207.8,
+  "avg_output_tokens": 103.4,
+  "avg_reasoning_tokens": 0.0,
+  "avg_total_tokens": 1311.2,
+  "avg_latency": 4.318957886215368,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

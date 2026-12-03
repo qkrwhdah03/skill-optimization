@@ -1,0 +1,14 @@
+{
+  "skill_id": "nothink-plain",
+  "benchmark": "folio",
+  "split": "val",
+  "n": 10,
+  "accuracy": 0.9,
+  "avg_input_tokens": 136.1,
+  "avg_output_tokens": 166.2,
+  "avg_reasoning_tokens": 0.0,
+  "avg_total_tokens": 302.3,
+  "avg_latency": 4.318957886215368,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}
