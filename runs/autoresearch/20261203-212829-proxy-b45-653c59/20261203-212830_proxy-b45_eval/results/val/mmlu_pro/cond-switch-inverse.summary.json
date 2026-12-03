@@ -1,0 +1,14 @@
+{
+  "skill_id": "cond-switch-inverse",
+  "benchmark": "mmlu_pro",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.5,
+  "avg_input_tokens": 306.65,
+  "avg_output_tokens": 105.25,
+  "avg_reasoning_tokens": 0.0,
+  "avg_total_tokens": 411.9,
+  "avg_latency": 3.0621496103901236,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

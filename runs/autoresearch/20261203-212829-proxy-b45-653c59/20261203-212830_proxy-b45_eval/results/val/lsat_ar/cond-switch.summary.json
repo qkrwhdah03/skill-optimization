@@ -1,0 +1,14 @@
+{
+  "skill_id": "cond-switch",
+  "benchmark": "lsat_ar",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.25,
+  "avg_input_tokens": 338.85,
+  "avg_output_tokens": 92.15,
+  "avg_reasoning_tokens": 0.0,
+  "avg_total_tokens": 431.0,
+  "avg_latency": 3.0621496103901236,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

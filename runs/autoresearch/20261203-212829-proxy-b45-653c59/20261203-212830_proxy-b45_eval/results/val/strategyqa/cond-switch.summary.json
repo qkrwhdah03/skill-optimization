@@ -1,0 +1,14 @@
+{
+  "skill_id": "cond-switch",
+  "benchmark": "strategyqa",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.45,
+  "avg_input_tokens": 129.5,
+  "avg_output_tokens": 32.1,
+  "avg_reasoning_tokens": 0.0,
+  "avg_total_tokens": 161.6,
+  "avg_latency": 3.0621496103901236,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

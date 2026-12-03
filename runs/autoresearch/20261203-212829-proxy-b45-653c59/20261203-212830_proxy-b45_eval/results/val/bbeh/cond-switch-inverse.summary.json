@@ -1,0 +1,14 @@
+{
+  "skill_id": "cond-switch-inverse",
+  "benchmark": "bbeh",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.35,
+  "avg_input_tokens": 1217.2,
+  "avg_output_tokens": 507.8,
+  "avg_reasoning_tokens": 0.0,
+  "avg_total_tokens": 1725.0,
+  "avg_latency": 3.0621496103901236,
+  "num_truncated": 1,
+  "truncation_rate": 0.05
+}
