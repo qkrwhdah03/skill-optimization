@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -258,12 +259,21 @@ def ineligible_reason(b: dagmod.Block, family: str) -> str | None:
     return None
 
 
-def _maybe_auto_evolve(s: RefStore, blocks: list[dagmod.Block], refs: dict, steer: dict, args) -> int | None:
-    """When the DAG is drained (no open, unpruned block and nobody working), exactly one agent spawns an
-    idea_evolver block, guarded by a CAS lock, so several idle agents never plan in parallel."""
+PLANNING_BLOCKS = ("idea_evolver", "limitation_extract")
+MAX_GPU_BACKLOG = 2   # this many ready GPU blocks already waiting for a GPU: compute is the bottleneck, do not plan more
+
+
+def _maybe_auto_evolve(s: RefStore, blocks: list[dagmod.Block], refs: dict, steer: dict, args,
+                       gpu_backlog: int = 0) -> int | None:
+    """When an agent has nothing it can claim, exactly one agent spawns an idea_evolver block, guarded by a CAS
+    lock, so idle agents never plan in parallel. This covers a drained DAG and also a starved one (the only open
+    blocks are held by others, blocked, or reserved for another family). It does not fire while a planning block
+    is already open, or while ``MAX_GPU_BACKLOG`` ready GPU blocks wait for a GPU (then waiting is right)."""
     dead = dead_hypotheses(steer)
     idx = dagmod.index(blocks)
-    if any(b.is_open and not dagmod.pruned(b, idx, dead) for b in blocks) or locked_blocks(refs):
+    if any(b.is_open and b.block in PLANNING_BLOCKS and not dagmod.pruned(b, idx, dead) for b in blocks):
+        return None
+    if gpu_backlog >= MAX_GPU_BACKLOG:
         return None
     guard = refs.get(AUTO_EVOLVE_REF)
     if guard is not None and not guard.expired:
@@ -281,43 +291,82 @@ def _maybe_auto_evolve(s: RefStore, blocks: list[dagmod.Block], refs: dict, stee
     meta = {"block": "idea_evolver", "hypothesis": hyp, "depends_on": [],
             "requires": {**dagmod.REQ_DEFAULTS, **(spec.get("requires") or {})}, "spawned_by": None, "depth": 1,
             "author": {"human": me()["owner"], "agent": "board (auto)", "family": "human"}}
-    n = dagmod.backend().create(f"[idea_evolver] {hyp}: DAG drained, evolve the ledger into new hypotheses",
-                                dagmod.render_body(meta, "Auto-spawned by board.py because no block was left."),
+    n = dagmod.backend().create(f"[idea_evolver] {hyp}: agents idle, evolve the ledger into new hypotheses",
+                                dagmod.render_body(meta, "Auto-spawned by board.py because an agent had no "
+                                                         "claimable block and nobody was planning."),
                                 [dagmod.LABEL, "block:idea_evolver", f"hypothesis:{hyp}"])
-    print(f"[board] DAG drained: spawned #{n} [idea_evolver] (only one agent does this; others wait)")
+    print(f"[board] no claimable work: spawned #{n} [idea_evolver] (only one agent does this; others wait)")
     return n
 
 
-def _resume_own(args, s: RefStore) -> dict | None:
+PROMISING_PRIORITY = 85   # a held block at or above this (or pinned by humans) is worth waiting on
+MAX_HELD_BLOCKS = 2       # a parked GPU block + one CPU block taken meanwhile
+
+
+def is_promising(b: dagmod.Block, steer: dict) -> bool:
+    """Worth an agent's idle wait: pinned by humans (block or hypothesis) or priority >= PROMISING_PRIORITY."""
+    pinned = {int(str(x).lstrip("#")) for x in steer.get("pinned_blocks") or [] if str(x).lstrip("#").isdigit()}
+    return (b.number in pinned or b.hypothesis in set(steer.get("pinned_hypotheses") or [])
+            or effective_priority(b, steer) >= PROMISING_PRIORITY)
+
+
+def _job_in_flight(refs: dict, block: int) -> str | None:
+    """Node id whose lease runs (or queues) a daemon job for ``block``, else None."""
+    for node, p in live_leases(refs).items():
+        job = p.get("job") or {}
+        if p.get("block") == block and job.get("status") in ("queued", "running"):
+            return node
+    return None
+
+
+def _resume_own(args, s: RefStore, steer: dict | None = None) -> tuple[dict | None, list]:
     """Agents come and go (laptops sleep, sessions end). On (re)connect, first hand back an open block this same
-    agent still holds on this machine, renewing its lock, instead of starting a new one."""
+    agent still holds on this machine, renewing its lock, instead of starting a new one.
+
+    A held block whose GPU job is in flight on a daemon is *parked* (returned in the second value, its lock renewed)
+    unless it is promising (``is_promising``): then the agent waits on it as before. With a parked block and fewer
+    than ``MAX_HELD_BLOCKS`` held, the caller may claim one more CPU block instead of idling."""
+    steer = steer or {}
     refs = s.list()
     mine = {n: p for n, p in locked_blocks(refs).items()
             if p.get("owner") == me()["owner"] and p.get("host") == me()["host"] and p.get("agent") == agent_name(args)}
     if not mine:
-        return None
-    for b in dagmod.backend().list():
-        if b.number in mine and b.is_open:
-            s.renew(lock_ref(b.number), ttl("lock"))
-            payload = {**mine[b.number], "expires_at": now() + ttl("lock")}
-            note = "RESUMED: you already held this block (check your branch and the card for partial work)"
-            prompt = context_prompt(b, payload["expires_at"], note)
-            return {"block": b, "prompt": prompt, "path": save_session(b, prompt, payload), "payload": payload,
-                    "resumed": True}
-    return None
+        return None, []
+    parked = []
+    held = [b for b in dagmod.backend().list() if b.number in mine and b.is_open]
+    # resume a block that is not waiting on a GPU job first (e.g. the CPU block taken while another one runs)
+    held.sort(key=lambda b: _job_in_flight(refs, b.number) is not None)
+    for b in held:
+        s.renew(lock_ref(b.number), ttl("lock"))
+        node = _job_in_flight(refs, b.number)
+        if node and not is_promising(b, steer) and len(held) < MAX_HELD_BLOCKS:
+            parked.append((b, node))
+            continue
+        payload = {**mine[b.number], "expires_at": now() + ttl("lock")}
+        note = "RESUMED: you already held this block (check your branch and the card for partial work)"
+        if node:
+            note += f"; its job is still in flight on {node}: wait for it (promising card or block limit reached)"
+        prompt = context_prompt(b, payload["expires_at"], note)
+        return {"block": b, "prompt": prompt, "path": save_session(b, prompt, payload), "payload": payload,
+                "resumed": True}, parked
+    return None, parked
 
 
 def try_claim(args, s: RefStore, *, verbose: bool = True) -> tuple[dict | None, dict]:
     """One deterministic claim attempt (no LLM). Returns ``(claim, info)``; claim has block/prompt/path/payload."""
     steer = steering()
-    info: dict = {"paused": bool(steer.get("paused")), "gpu_wait": [], "ineligible": [], "busy": 0, "ready": 0}
+    info: dict = {"paused": bool(steer.get("paused")), "gpu_wait": [], "ineligible": [], "busy": 0, "ready": 0,
+                  "parked": []}
     if info["paused"]:
         return None, info
     family = family_of(args)
+    cpu_only = bool(args.cpu_only)
     if not args.dry_run:
-        resumed = _resume_own(args, s)
+        resumed, info["parked"] = _resume_own(args, s, steer)
         if resumed:
             return resumed, info
+        if info["parked"]:
+            cpu_only = True          # your GPU job runs elsewhere: take one CPU block meanwhile, never a 2nd GPU one
     for attempt in range(2):
         info["gpu_wait"], info["ineligible"] = [], []
         refs = s.list()
@@ -339,7 +388,7 @@ def try_claim(args, s: RefStore, *, verbose: bool = True) -> tuple[dict | None, 
         cands.sort(key=lambda b: (b.number not in pinned, b.hypothesis not in pinned_h,
                                   -effective_priority(b, steer), b.number))
         for b in cands:
-            if (b.needs_gpu and args.cpu_only) or (not b.needs_gpu and args.gpu_only):
+            if (b.needs_gpu and cpu_only) or (not b.needs_gpu and args.gpu_only):
                 continue
             why = ineligible_reason(b, family)
             if why:
@@ -361,9 +410,15 @@ def try_claim(args, s: RefStore, *, verbose: bool = True) -> tuple[dict | None, 
                 if verbose:
                     print(f"[board] #{b.number} was claimed by someone else a moment ago; pivoting (0 tokens spent)")
                 continue
+            if info["parked"]:
+                pb, pnode = info["parked"][0]
+                note += (f"; meanwhile your #{pb.number} [{pb.block}] {pb.hypothesis} keeps running on {pnode} "
+                         f"(not promising enough to wait on); finish this one, then `next` hands #{pb.number} back")
             prompt = context_prompt(b, payload["expires_at"], note)
             return {"block": b, "prompt": prompt, "path": save_session(b, prompt, payload), "payload": payload}, info
-        if attempt == 0 and not args.dry_run and not cands and _maybe_auto_evolve(s, blocks, refs, steer, args):
+        starved = attempt == 0 and not args.dry_run and not args.block_type and not args.gpu_only
+        if starved and _maybe_auto_evolve(s, blocks, refs, steer, args,
+                                              gpu_backlog=sum(1 for b in cands if b.needs_gpu)):
             continue
         break
     return None, info
@@ -374,6 +429,8 @@ def _explain_no_work(info: dict, family: str) -> None:
         print("HUMAN_STEERING.md says paused: true. No work is handed out.")
         return
     print(f"No block for you ({family}) right now: {info['ready']} ready, {info['busy']} being worked on.")
+    for b, node in info.get("parked") or []:
+        print(f"  your #{b.number} [{b.block}] {b.hypothesis} is running on {node}; no CPU block to take meanwhile")
     for b, why in info["ineligible"][:5]:
         print(f"  #{b.number} [{b.block}] {b.hypothesis}: {why}; another agent will take it")
     for b, reason, hints in info["gpu_wait"][:5]:
@@ -563,6 +620,49 @@ def cmd_spawn(args) -> int:
         return 0
     n = dagmod.backend().create(title, body, labels)
     print(f"spawned #{n} {title}")
+    return 0
+
+
+BOARD_CARD = "H-000"   # standing infrastructure card; board_improvement blocks attach to it
+
+
+def _friction_key(raw: str) -> str:
+    key = re.sub(r"[^a-z0-9]+", "-", raw.lower()).strip("-")
+    if not key:
+        raise SystemExit("--key must contain letters or digits (e.g. starved-agents)")
+    return key[:60]
+
+
+def cmd_friction(args) -> int:
+    """Report a coordination failure of the board. Same --key as an open board_improvement block: add the report to
+    it as a comment (no new block, no duplicate reasoning). Otherwise spawn one board_improvement block on H-000."""
+    key = _friction_key(args.key)
+    tag = f"[{key}]"
+    who = f"{me()['owner']}/{agent_name(args)} ({family_of(args)})"
+    report = f"Friction report from {who}" + (f" while on #{args.block}" if args.block else "") + f": {args.what}"
+    backend = dagmod.backend()
+    for b in backend.list():
+        if b.is_open and b.block == "board_improvement" and tag in b.title:
+            backend.comment(b.number, report)
+            print(f"[board] friction {tag} is already tracked by #{b.number}: your report was added to it")
+            return 0
+    if not ledger.card_path(BOARD_CARD).is_file():
+        print(f"ledger/{BOARD_CARD}.md is missing; cannot file board friction")
+        return 2
+    blocks = backend.list()
+    problems = dagmod.check_budget(BOARD_CARD, "board_improvement", [], blocks)
+    if problems:
+        print("Invariant 2 blocks a new board_improvement block:\n  - " + "\n  - ".join(problems))
+        print("Ask a human to raise the H-000 budget in HUMAN_STEERING.md `budget_overrides`.")
+        return 2
+    spec = block_spec("board_improvement")
+    meta = {"block": "board_improvement", "hypothesis": BOARD_CARD, "depends_on": [],
+            "requires": {**dagmod.REQ_DEFAULTS, **(spec.get("requires") or {})}, "spawned_by": args.block,
+            "depth": 1, "author": {"human": me()["owner"], "agent": agent_name(args), "family": family_of(args)}}
+    title = f"[board_improvement] {BOARD_CARD}: {tag} {args.what}"[:250]
+    n = backend.create(title, dagmod.render_body(meta, report),
+                       [dagmod.LABEL, "block:board_improvement", f"hypothesis:{BOARD_CARD}"])
+    print(f"[board] filed friction {tag} as #{n} [board_improvement]")
     return 0
 
 
@@ -1016,6 +1116,10 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--node", required=True)
     sp.add_argument("--force", action="store_true")
 
+    sp = add("friction", cmd_friction, "report a coordination failure of the board (deduplicated by --key)")
+    sp.add_argument("--key", required=True, help="short slug naming the problem, e.g. starved-agents")
+    sp.add_argument("--what", required=True, help="what happened, with numbers (block, minutes idle, ...)")
+    sp.add_argument("--block", type=int, default=None, help="the block you were on when it happened")
     card = sub.add_parser("card", help="Human Cards (ledger/)").add_subparsers(dest="card_cmd", required=True)
     sp = card.add_parser("new", help="new hypothesis card (semantic duplicate check)")
     sp.set_defaults(func=cmd_card_new)

@@ -72,8 +72,12 @@ The current best `(h_best, E_best, C_best)` lives in `.research/state.json`. Eve
 Agents come and go (they run on our own computers, which sleep and do other things). Nothing central runs: every
 decision happens inside whichever agent's `board.py next` call runs, deterministically and without tokens, against the
 state on GitHub. On (re)connect, `next` first gives you back any open block you still hold on this machine, then the
-best block you are eligible for. If the DAG is drained, the first agent to ask gets a single auto-spawned
-`idea_evolver` block; agents asking at the same moment are serialized by a lock and simply wait. Locks of agents that
+best block you are eligible for. If you have **nothing claimable** (the DAG is drained, or every open block is held by
+someone else, blocked, or reserved for another family), the first agent to ask gets a single auto-spawned
+`idea_evolver` block, unless a planning block is already open or ≥ 2 ready GPU blocks are queued (then compute is
+the bottleneck and waiting is right); agents asking at the same moment are serialized by a lock. While your own GPU
+job runs on a daemon, `next` hands that block back only if it is **promising** (pinned in `HUMAN_STEERING.md` or
+priority ≥ 85); otherwise you take one CPU block meanwhile (at most 2 held) and get the GPU block back after. Locks of agents that
 disappeared expire (2 h) and the block goes back to the pool. After `done`, ask the board again:
 
 - `next` exit code **0**: a block was claimed. Do it.
@@ -83,6 +87,21 @@ disappeared expire (2 h) and the block goes back to the pool. After `done`, ask 
   `python .research/board.py next --wait --timeout 540` (it polls Git/Issues in the shell, zero tokens) and rerun it
   on exit code 3.
 - exit code **2**: humans paused the loop (`HUMAN_STEERING.md`). Stop.
+
+## When the board itself is the problem
+
+If the board makes you idle without reason, duplicate another agent's work, lose a result, block a GPU, or route a
+block to the wrong agent, do not work around it silently in your session. Report it once:
+
+```
+python .research/board.py friction --key <short-slug> --what "what happened, with numbers" [--block N]
+```
+
+Same `--key` as an open report adds your evidence to it (no second investigation); a new key files a
+`board_improvement` block on `ledger/H-000.md` (spec: `.research/blocks/base/board_improvement.md`) that any agent
+can take: failing test → smallest fix → PR to `main` → `cross_review` by another family → humans merge. Goals: less
+redundant reasoning across agents, and smooth sharing of GPUs, ideas and reviews. The hard invariants below are never
+in scope; ask humans instead.
 
 ## Steering comes from main
 
