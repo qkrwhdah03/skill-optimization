@@ -1,0 +1,33 @@
+{
+  "seed": 0,
+  "created_at": "2026-12-03T20:06:46.127559",
+  "argv": [
+    "run.py",
+    "--config",
+    "/tmp/autoresearch-b22-dhpwzn9c/configs/.eval-subset-23b32360.yml",
+    "--eval-only",
+    "--split",
+    "val",
+    "--skills",
+    "results/methods_4b_test_all12/skills/gepa-i1-c0.json",
+    "experiments/H-016/skills/rp-l-i1-compress-c0.json",
+    "experiments/H-016/skills/rp-l-i3-compress-c0.json",
+    "experiments/H-016/skills/rp-l-i2-crossover-c1.json",
+    "--set",
+    "seed=0",
+    "--set",
+    "run.root=/tmp/autoresearch-b22-dhpwzn9c/runs/autoresearch/20261203-200643-proxy-b22-68e14f",
+    "--set",
+    "run.name=proxy-b22",
+    "--set",
+    "llm.target.preset=qwen3-4b-fp16-vllm",
+    "--set",
+    "llm.target.generation.max_tokens=8192",
+    "--limit",
+    "20"
+  ],
+  "python": "3.12.3",
+  "scoring": {
+    "math_verify": "0.9.0"
+  }
+}

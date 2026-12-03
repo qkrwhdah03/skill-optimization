@@ -1,0 +1,14 @@
+{
+  "skill_id": "rp-l-i3-compress-c0",
+  "benchmark": "strategyqa",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.5,
+  "avg_input_tokens": 56.5,
+  "avg_output_tokens": 264.4,
+  "avg_reasoning_tokens": 230.4,
+  "avg_total_tokens": 320.9,
+  "avg_latency": 9.44245975716751,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}
