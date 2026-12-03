@@ -1,0 +1,14 @@
+{
+  "skill_id": "nothink-fs-compact",
+  "benchmark": "mmlu_pro",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.5,
+  "avg_input_tokens": 401.65,
+  "avg_output_tokens": 217.85,
+  "avg_reasoning_tokens": 0.0,
+  "avg_total_tokens": 619.5,
+  "avg_latency": 3.480158836712751,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}
