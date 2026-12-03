@@ -1,0 +1,21 @@
+{
+  "id": "rp-dual-ledger",
+  "instruction": "Inside <think>, use <=6-token lines and log constraints as C1: ...; elim X; => Y; skip restatement, transition words, and self-checks. Outside <think>, output ONLY the exact final answer with no explanation.",
+  "few_shot": [],
+  "parent_id": "rp-i2-explore-c3",
+  "metadata": {
+    "hypothesis": "H-011",
+    "optimizer": "rep_pareto",
+    "paradigm": "constraint-ledger",
+    "regime": "dual-channel"
+  },
+  "origin": {
+    "parents": [
+      "rp-i2-explore-c3",
+      "gepa-i1-c0"
+    ],
+    "operation": "dual_channel_decouple",
+    "note": "Confine untested train-winner rp-i2-explore-c3 (constraint-ledger, train acc 70.5%, trunc 1.9%) to <think> and suppress visible explanation."
+  },
+  "num_tokens": 50
+}

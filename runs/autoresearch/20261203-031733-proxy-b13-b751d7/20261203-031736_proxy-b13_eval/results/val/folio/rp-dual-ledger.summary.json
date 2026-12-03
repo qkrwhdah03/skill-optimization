@@ -1,0 +1,14 @@
+{
+  "skill_id": "rp-dual-ledger",
+  "benchmark": "folio",
+  "split": "val",
+  "n": 10,
+  "accuracy": 0.9,
+  "avg_input_tokens": 175.1,
+  "avg_output_tokens": 706.2,
+  "avg_reasoning_tokens": 695.2,
+  "avg_total_tokens": 881.3,
+  "avg_latency": 10.424364597543276,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

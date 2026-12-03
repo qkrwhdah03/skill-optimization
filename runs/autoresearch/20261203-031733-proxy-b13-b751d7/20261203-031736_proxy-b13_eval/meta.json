@@ -1,0 +1,33 @@
+{
+  "seed": 0,
+  "created_at": "2026-12-03T03:17:36.116405",
+  "argv": [
+    "run.py",
+    "--config",
+    "/tmp/autoresearch-b13-7rqi09ds/configs/.eval-subset-91e8a229.yml",
+    "--eval-only",
+    "--split",
+    "val",
+    "--skills",
+    "results/methods_4b_test_all12/skills/gepa-i1-c0.json",
+    "results/rep_pareto_4b_all9/rounds/002/skills/rp-i2-explore-c3.json",
+    "experiments/H-011/skills/rp-dual-sketch.json",
+    "experiments/H-011/skills/rp-dual-ledger.json",
+    "--set",
+    "seed=0",
+    "--set",
+    "run.root=/tmp/autoresearch-b13-7rqi09ds/runs/autoresearch/20261203-031733-proxy-b13-b751d7",
+    "--set",
+    "run.name=proxy-b13",
+    "--set",
+    "llm.target.preset=qwen3-4b-fp16-vllm",
+    "--set",
+    "llm.target.generation.max_tokens=8192",
+    "--limit",
+    "10"
+  ],
+  "python": "3.12.3",
+  "scoring": {
+    "math_verify": "0.9.0"
+  }
+}

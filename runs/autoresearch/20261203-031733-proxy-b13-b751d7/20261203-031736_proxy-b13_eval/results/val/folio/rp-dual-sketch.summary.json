@@ -1,0 +1,14 @@
+{
+  "skill_id": "rp-dual-sketch",
+  "benchmark": "folio",
+  "split": "val",
+  "n": 10,
+  "accuracy": 0.7,
+  "avg_input_tokens": 165.1,
+  "avg_output_tokens": 759.9,
+  "avg_reasoning_tokens": 747.9,
+  "avg_total_tokens": 925.0,
+  "avg_latency": 10.424364597543276,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}
