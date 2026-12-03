@@ -1,0 +1,19 @@
+{
+  "id": "route-cot",
+  "instruction": "First identify the question type, then follow the matching rule.\n- If it is a formal logic, entailment or constraint-satisfaction (logic game) question: Think step by step, but only keep a minimum draft for each thinking step, with 5 words at most. Verify each step directly without re-deriving. Focus on the answer, not the process.\n- If it is an algorithmic or symbolic puzzle (tracking, sorting, navigation, word puzzles): Think step by step, but only keep a minimum draft for each thinking step, with 5 words at most. Verify each step directly without re-deriving. Focus on the answer, not the process.\n- Otherwise: Think step by step, but only keep a minimum draft for each thinking step, with 5 words at most. Answer the question directly. Do not explain.",
+  "few_shot": [],
+  "parent_id": "gepa-i1-c0",
+  "metadata": {
+    "hypothesis": "H-010",
+    "eps": 0.02,
+    "anchor": "cot",
+    "picks": {
+      "math": "gepa-i1-c0",
+      "formal_logic": "mipro-i5-c0",
+      "puzzles": "mipro-i4-c0",
+      "narrative": "gepa-i1-c0",
+      "knowledge": "gepa-i1-c0"
+    },
+    "source": "results/*_4b_all9/rounds/*/summary.json (train split only)"
+  }
+}
