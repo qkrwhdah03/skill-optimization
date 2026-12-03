@@ -1,0 +1,14 @@
+{
+  "skill_id": "cod",
+  "benchmark": "math500",
+  "split": "val",
+  "n": 10,
+  "accuracy": 0.9,
+  "avg_input_tokens": 156.9,
+  "avg_output_tokens": 1995.3,
+  "avg_reasoning_tokens": 1709.0,
+  "avg_total_tokens": 2152.2,
+  "avg_latency": 8.147915036147202,
+  "num_truncated": 1,
+  "truncation_rate": 0.1
+}

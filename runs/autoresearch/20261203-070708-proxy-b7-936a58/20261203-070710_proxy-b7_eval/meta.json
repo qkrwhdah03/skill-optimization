@@ -1,0 +1,33 @@
+{
+  "seed": 0,
+  "created_at": "2026-12-03T07:07:10.773954",
+  "argv": [
+    "run.py",
+    "--config",
+    "/tmp/autoresearch-b7-gl7bmp_z/configs/.eval-subset-7d540a02.yml",
+    "--eval-only",
+    "--split",
+    "val",
+    "--skills",
+    "results/methods_4b_test_all12/skills/gepa-i1-c0.json",
+    "cod",
+    "direct",
+    "experiments/H-006/skills/gepa-swapped.json",
+    "--set",
+    "seed=0",
+    "--set",
+    "run.root=/tmp/autoresearch-b7-gl7bmp_z/runs/autoresearch/20261203-070708-proxy-b7-936a58",
+    "--set",
+    "run.name=proxy-b7",
+    "--set",
+    "llm.target.preset=qwen3-4b-fp16-vllm",
+    "--set",
+    "llm.target.generation.max_tokens=8192",
+    "--limit",
+    "10"
+  ],
+  "python": "3.12.3",
+  "scoring": {
+    "math_verify": "0.9.0"
+  }
+}

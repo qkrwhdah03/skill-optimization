@@ -1,0 +1,14 @@
+{
+  "skill_id": "gepa-swapped",
+  "benchmark": "bbh",
+  "split": "val",
+  "n": 10,
+  "accuracy": 0.9,
+  "avg_input_tokens": 73.0,
+  "avg_output_tokens": 146.4,
+  "avg_reasoning_tokens": 130.0,
+  "avg_total_tokens": 219.4,
+  "avg_latency": 8.147915036147202,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

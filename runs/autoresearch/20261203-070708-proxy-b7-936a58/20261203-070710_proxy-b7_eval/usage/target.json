@@ -1,0 +1,8 @@
+{
+  "calls": 360,
+  "input_tokens": 144364,
+  "output_tokens": 421950,
+  "reasoning_tokens": 408349,
+  "total_tokens": 566314,
+  "latency": 2933.249413013016
+}
