@@ -1,0 +1,14 @@
+{
+  "skill_id": "rp-fmt-exemplars",
+  "benchmark": "lsat_ar",
+  "split": "val",
+  "n": 10,
+  "accuracy": 0.8,
+  "avg_input_tokens": 439.8,
+  "avg_output_tokens": 3224.9,
+  "avg_reasoning_tokens": 3213.9,
+  "avg_total_tokens": 3664.7,
+  "avg_latency": 8.509462650928514,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}
