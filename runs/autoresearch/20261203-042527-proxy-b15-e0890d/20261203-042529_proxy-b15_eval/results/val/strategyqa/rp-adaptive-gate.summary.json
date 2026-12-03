@@ -1,0 +1,14 @@
+{
+  "skill_id": "rp-adaptive-gate",
+  "benchmark": "strategyqa",
+  "split": "val",
+  "n": 10,
+  "accuracy": 0.7,
+  "avg_input_tokens": 112.6,
+  "avg_output_tokens": 521.0,
+  "avg_reasoning_tokens": 511.0,
+  "avg_total_tokens": 633.6,
+  "avg_latency": 9.790298394868815,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

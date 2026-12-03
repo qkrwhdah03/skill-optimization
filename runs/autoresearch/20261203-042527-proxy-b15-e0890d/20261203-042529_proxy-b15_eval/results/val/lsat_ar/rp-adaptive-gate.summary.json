@@ -1,0 +1,14 @@
+{
+  "skill_id": "rp-adaptive-gate",
+  "benchmark": "lsat_ar",
+  "split": "val",
+  "n": 10,
+  "accuracy": 0.9,
+  "avg_input_tokens": 322.8,
+  "avg_output_tokens": 4425.7,
+  "avg_reasoning_tokens": 4413.5,
+  "avg_total_tokens": 4748.5,
+  "avg_latency": 9.790298394868815,
+  "num_truncated": 1,
+  "truncation_rate": 0.1
+}

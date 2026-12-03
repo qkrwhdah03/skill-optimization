@@ -1,0 +1,31 @@
+{
+  "seed": 0,
+  "created_at": "2026-12-03T04:25:29.751891",
+  "argv": [
+    "run.py",
+    "--config",
+    "/tmp/autoresearch-b15-d4xxcp1x/configs/.eval-subset-dbc3363b.yml",
+    "--eval-only",
+    "--split",
+    "val",
+    "--skills",
+    "results/methods_4b_test_all12/skills/gepa-i1-c0.json",
+    "experiments/H-013/skills/rp-adaptive-gate.json",
+    "--set",
+    "seed=0",
+    "--set",
+    "run.root=/tmp/autoresearch-b15-d4xxcp1x/runs/autoresearch/20261203-042527-proxy-b15-e0890d",
+    "--set",
+    "run.name=proxy-b15",
+    "--set",
+    "llm.target.preset=qwen3-4b-fp16-vllm",
+    "--set",
+    "llm.target.generation.max_tokens=8192",
+    "--limit",
+    "10"
+  ],
+  "python": "3.12.3",
+  "scoring": {
+    "math_verify": "0.9.0"
+  }
+}
