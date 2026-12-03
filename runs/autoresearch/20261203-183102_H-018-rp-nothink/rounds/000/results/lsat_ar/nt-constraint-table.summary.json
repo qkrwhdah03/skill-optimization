@@ -1,0 +1,14 @@
+{
+  "skill_id": "nt-constraint-table",
+  "benchmark": "lsat_ar",
+  "split": "train",
+  "n": 15,
+  "accuracy": 0.4,
+  "avg_input_tokens": 296.46666666666664,
+  "avg_output_tokens": 394.93333333333334,
+  "avg_reasoning_tokens": 0.0,
+  "avg_total_tokens": 691.4,
+  "avg_latency": 5.806829979296371,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}
