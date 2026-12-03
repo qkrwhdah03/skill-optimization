@@ -112,7 +112,68 @@ _BLOAT_HEDGE_RE = re.compile(
 )
 
 _VALID_COST_METRICS = ("output", "total", "reasoning")
+_VALID_SEED_MODES = ("representation", "length")
+_UNSET = object()
 _TOL = 1e-9
+
+LENGTH_INITIAL: tuple[str, ...] = (
+    "cot",
+    "len-gepa-hbest",
+    "len-brief-only",
+    "len-budget-30",
+    "len-budget-100",
+)
+
+LENGTH_SEED_ARCHETYPES: dict[str, tuple[str, str]] = {
+    "len-gepa-hbest": (
+        "h_best (gepa-i1-c0) drafting + direct brevity baseline",
+        "Think step by step, but only keep a minimum draft for each thinking step, with 5 words at most.\n"
+        "Answer the question directly. Do not explain.",
+    ),
+    "len-brief-only": (
+        "format-free brevity control (H-008)",
+        "Keep your thinking brief. End with the exact final answer.",
+    ),
+    "len-budget-30": (
+        "tight 30-word budget seed (H-015 top val accuracy)",
+        "Think in at most 30 words. End with the exact final answer.",
+    ),
+    "len-budget-100": (
+        "100-word budget seed (H-015 lowest budget cost)",
+        "Think in at most 100 words. End with the exact final answer.",
+    ),
+}
+
+_LENGTH_EXPLORE_PARADIGMS: tuple[tuple[str, str], ...] = (
+    (
+        "terse-imperative",
+        "two crisp imperatives: ultra-short internal reasoning plus direct answer with zero visible explanation",
+    ),
+    (
+        "word-cap-direct",
+        "an explicit short per-step or total word cap paired with direct final-answer-only output",
+    ),
+    (
+        "no-recheck-brief",
+        "keep internal thinking brief and forbid re-checking, second-guessing, or restarting once a candidate answer is found",
+    ),
+    (
+        "minimal-steps-direct",
+        "solve in the fewest possible mental steps without prose filler and output only the requested answer",
+    ),
+    (
+        "zero-preamble",
+        "skip question restatement, framing, and explanations entirely; think concisely and emit only the final answer",
+    ),
+    (
+        "decisive-finish",
+        "reason briefly to the first verified conclusion and stop immediately without extra verification or commentary",
+    ),
+    (
+        "hybrid-brevity",
+        "combine concise 4-6 word mental drafts on multi-step problems with immediate direct answering on simple ones",
+    ),
+)
 
 
 # ------------------------------------------------------------------ validation helpers
@@ -825,7 +886,8 @@ class RepParetoOptimizer(Optimizer):
     def __init__(
         self,
         llm: BaseLLM,
-        initial: list[str] | tuple[str, ...] = DEFAULT_INITIAL,
+        initial: list[str] | tuple[str, ...] | object = _UNSET,
+        seed_mode: str = "representation",
         anchor_id: str = "cot",
         epsilon: float = 0.02,
         per_benchmark_epsilon: float | None = None,
@@ -847,10 +909,14 @@ class RepParetoOptimizer(Optimizer):
         max_rejected_notes: int = 4,
         **gen_kwargs,
     ) -> None:
+        if not isinstance(seed_mode, str) or seed_mode not in _VALID_SEED_MODES:
+            raise ValueError(f"seed_mode must be one of {_VALID_SEED_MODES}, got {seed_mode!r}")
+        if initial is _UNSET:
+            initial = LENGTH_INITIAL if seed_mode == "length" else DEFAULT_INITIAL
         if isinstance(initial, str) or not isinstance(initial, (list, tuple)) or not initial:
             raise ValueError(f"initial must be a non-empty list/tuple of skill names, got {initial!r}")
         init_list = [str(name) for name in initial]
-        known_seeds = set(BASELINE_NAMES) | set(SEED_ARCHETYPES)
+        known_seeds = set(BASELINE_NAMES) | set(SEED_ARCHETYPES) | set(LENGTH_SEED_ARCHETYPES)
         seen_init: set[str] = set()
         for name in init_list:
             if name not in known_seeds:
@@ -901,6 +967,7 @@ class RepParetoOptimizer(Optimizer):
         super().__init__(
             llm,
             initial=init_list,
+            seed_mode=seed_mode,
             anchor_id=anchor_id,
             epsilon=epsilon_f,
             per_benchmark_epsilon=per_bench_eps_f,
@@ -923,6 +990,7 @@ class RepParetoOptimizer(Optimizer):
             **gen_kwargs,
         )
         self.initial = init_list
+        self.seed_mode = seed_mode
         self.anchor_id = anchor_id
         self.epsilon = epsilon_f
         self.per_benchmark_epsilon = per_bench_eps_f
@@ -947,6 +1015,7 @@ class RepParetoOptimizer(Optimizer):
     # ------------------------------------------------------------------ Round 0
 
     def initial_prompts(self) -> list[Skill]:
+        archetypes = {**SEED_ARCHETYPES, **LENGTH_SEED_ARCHETYPES}
         skills: list[Skill] = []
         for name in self.initial:
             if name in BASELINE_NAMES:
@@ -958,13 +1027,13 @@ class RepParetoOptimizer(Optimizer):
                     )
                 )
             else:
-                desc, instr = SEED_ARCHETYPES[name]
+                desc, instr = archetypes[name]
                 skills.append(
                     Skill(
                         id=name,
                         instruction=instr,
                         few_shot=[],
-                        metadata={"optimizer": "rep_pareto", "seed_archetype": name},
+                        metadata={"optimizer": "rep_pareto", "seed_mode": self.seed_mode, "seed_archetype": name},
                         origin=SkillOrigin(
                             parents=[],
                             operation="initial",
@@ -1004,12 +1073,13 @@ class RepParetoOptimizer(Optimizer):
         return tried
 
     def _next_paradigm(self, tried: list[str], offset: int) -> tuple[str, str]:
+        pool = _LENGTH_EXPLORE_PARADIGMS if self.seed_mode == "length" else _EXPLORE_PARADIGMS
         tried_set = set(tried)
-        untried = [pair for pair in _EXPLORE_PARADIGMS if pair[0] not in tried_set]
+        untried = [pair for pair in pool if pair[0] not in tried_set]
         if untried:
             return untried[offset % len(untried)]
-        idx = (len(tried) + offset) % len(_EXPLORE_PARADIGMS)
-        return _EXPLORE_PARADIGMS[idx]
+        idx = (len(tried) + offset) % len(pool)
+        return pool[idx]
 
     def _pick_compress_parent(
         self,
@@ -1307,15 +1377,33 @@ class RepParetoOptimizer(Optimizer):
     ) -> str:
         anchor_acc_str = f"{anchor.mean_acc:.3f}" if anchor is not None else "N/A"
         min_acc_str = f"{(anchor.mean_acc - self.epsilon):.3f}" if anchor is not None else "N/A"
+        is_length = self.seed_mode == "length"
+        if is_length:
+            role_desc = (
+                "You are designing a reusable **brevity & length-prior skill** (concise wording that triggers "
+                "shorter internal thinking and direct answers) for a frozen reasoning LLM."
+            )
+            req_1 = (
+                "1. Phrase concise, natural-language brevity & direct-answer rules (e.g., short drafting limits, "
+                "forbidding re-checks/explanations); do NOT prescribe custom symbolic notations, equation formats, or state schemas.\n"
+            )
+        else:
+            role_desc = (
+                "You are designing a reusable **reasoning skill** (an intermediate reasoning representation + usage rules) "
+                "for a frozen reasoning LLM."
+            )
+            req_1 = (
+                "1. Specify *how* intermediate reasoning is represented (equations, state transitions, symbols, registers, etc.) "
+                "and explicitly enforce that format INSIDE internal thinking as well as visible output.\n"
+            )
+
         parts: list[str] = [
-            "You are designing a reusable **reasoning skill** (an intermediate reasoning representation + usage rules) "
-            "for a frozen reasoning LLM.\n"
+            f"{role_desc}\n"
             f"Objective: minimize total output tokens (including internal <think> tokens, cost_metric='{self.cost_metric}') "
             f"while preserving accuracy >= anchor ({anchor_acc_str}) - {self.epsilon:.2f} (= {min_acc_str}).\n"
             "Requirements for every proposed skill:\n"
-            "1. Specify *how* intermediate reasoning is represented (equations, state transitions, symbols, registers, etc.) "
-            "and explicitly enforce that format INSIDE internal thinking as well as visible output.\n"
-            "2. Keep the skill domain-general across math, logic, and multi-step reasoning (no dataset-specific rules).\n"
+            + req_1
+            + "2. Keep the skill domain-general across math, logic, and multi-step reasoning (no dataset-specific rules).\n"
             "3. Preserve whatever final answer format each task specifies; never drop intermediate constraints needed for correctness.\n"
             f"4. Keep the instruction concise (under {min(self.max_skill_chars, 600)} chars)."
         ]
@@ -1342,7 +1430,7 @@ class RepParetoOptimizer(Optimizer):
             verbose = _verbose_successes(p.ev, self.num_verbose, self.max_trace_chars, compact_refs)
             preserve = _durable_success_summary(p.ev, self.max_trace_chars)
             sec = [
-                f"TASK [COMPRESS]: Compress the reasoning representation of '{p.ev.skill_id}' "
+                f"TASK [COMPRESS]: Compress the {'brevity wording' if is_length else 'reasoning representation'} of '{p.ev.skill_id}' "
                 f"(mean_acc={p.mean_acc:.3f}, norm_cost={p.norm_cost:.2f}x, out={p.mean_output_tokens:.1f}, "
                 f"think={p.mean_reasoning_tokens:.1f}).",
                 f"Parent instruction:\n<instruction>\n{p.ev.skill.instruction.strip()}\n</instruction>",
@@ -1361,7 +1449,9 @@ class RepParetoOptimizer(Optimizer):
             if slot.directive:
                 sec.append(slot.directive)
             sec.append(
-                "Rewrite the representation rules to cut redundant prose/thinking tokens further while retaining accuracy."
+                "Refine the brevity and directness wording to cut redundant thinking and explanation tokens while retaining accuracy."
+                if is_length
+                else "Rewrite the representation rules to cut redundant prose/thinking tokens further while retaining accuracy."
             )
             parts.append("\n\n".join(sec))
 
@@ -1393,7 +1483,9 @@ class RepParetoOptimizer(Optimizer):
                     "Contrastive failures (where information or constraints were lost):\n" + "\n\n".join(failures)
                 )
             sec.append(
-                "Add back ONLY the minimal structural slot or rule needed to prevent these errors while keeping tokens compact."
+                "Adjust ONLY the minimal wording clause needed to prevent these errors while preserving brevity."
+                if is_length
+                else "Add back ONLY the minimal structural slot or rule needed to prevent these errors while keeping tokens compact."
             )
             parts.append("\n\n".join(sec))
 
@@ -1406,30 +1498,42 @@ class RepParetoOptimizer(Optimizer):
                 for b in shared
             ]
             sec = [
-                f"TASK [CROSSOVER]: Synthesize the representation strengths of '{pa.ev.skill_id}' "
+                f"TASK [CROSSOVER]: Synthesize the {'wording strengths' if is_length else 'representation strengths'} of '{pa.ev.skill_id}' "
                 f"(acc={pa.mean_acc:.3f}, norm_cost={pa.norm_cost:.2f}x) and '{pb.ev.skill_id}' "
-                f"(acc={pb.mean_acc:.3f}, norm_cost={pb.norm_cost:.2f}x) into one unified representation.",
+                f"(acc={pb.mean_acc:.3f}, norm_cost={pb.norm_cost:.2f}x) into one unified {'concise skill' if is_length else 'representation'}.",
                 f"Parent A ({pa.ev.skill_id}):\n<instruction>\n{pa.ev.skill.instruction.strip()}\n</instruction>",
                 f"Parent B ({pb.ev.skill_id}):\n<instruction>\n{pb.ev.skill.instruction.strip()}\n</instruction>",
             ]
             if comp_lines:
                 sec.append("Per-benchmark comparison:\n" + "\n".join(comp_lines))
             sec.append(
-                "Merge Parent A's reliability with Parent B's compactness into a single cohesive representation."
+                "Merge Parent A's reliability with Parent B's brevity phrasing into a single cohesive instruction."
+                if is_length
+                else "Merge Parent A's reliability with Parent B's compactness into a single cohesive representation."
             )
             parts.append("\n\n".join(sec))
 
         else:  # explore
             p = slot.parents[0]
-            pname, pdesc = slot.paradigm or _EXPLORE_PARADIGMS[0]
+            default_pool = _LENGTH_EXPLORE_PARADIGMS if is_length else _EXPLORE_PARADIGMS
+            pname, pdesc = slot.paradigm or default_pool[0]
+            explore_task = (
+                f"TASK [EXPLORE]: Propose a fresh length-prior wording strategy using style '{pname}': {pdesc} (no custom notation formats)."
+                if is_length
+                else f"TASK [EXPLORE]: Propose a structurally NEW reasoning representation using paradigm '{pname}': {pdesc}."
+            )
             sec = [
-                f"TASK [EXPLORE]: Propose a structurally NEW reasoning representation using paradigm '{pname}': {pdesc}.",
+                explore_task,
                 f"Contrast against current parent '{p.ev.skill_id}' (acc={p.mean_acc:.3f}, norm_cost={p.norm_cost:.2f}x):\n"
                 f"<instruction>\n{p.ev.skill.instruction.strip()}\n</instruction>",
             ]
             if tried_paradigms:
-                sec.append("Already-explored paradigms (do not repeat): " + ", ".join(tried_paradigms))
-            sec.append("Create a crisp, model-friendly skill implementing this new representation.")
+                sec.append(f"Already-explored {'styles' if is_length else 'paradigms'} (do not repeat): " + ", ".join(tried_paradigms))
+            sec.append(
+                "Create a crisp, model-friendly skill implementing this brevity wording."
+                if is_length
+                else "Create a crisp, model-friendly skill implementing this new representation."
+            )
             parts.append("\n\n".join(sec))
 
         parts.append(
