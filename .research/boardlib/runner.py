@@ -174,9 +174,12 @@ def queue_pump(store: RefStore, node_ids: list[str], lease_ttl: float, interval:
     log(f"[queue] promoting queued jobs for {', '.join(node_ids)} (poll {interval:g}s)")
     while True:
         for nid in node_ids:
-            st = store.get(lease_ref(nid))
-            if lease_is_free(st):
-                promote_queued(store, nid, lease_ttl, current=st, log=log)
+            try:
+                st = store.get(lease_ref(nid))
+                if lease_is_free(st):
+                    promote_queued(store, nid, lease_ttl, current=st, log=log)
+            except Exception as exc:  # noqa: BLE001  (network / ref races: retry at the next poll, never die)
+                log(f"[queue] {nid}: {str(exc)[:200]}; retrying next poll")
         if once:
             return
         time.sleep(interval)

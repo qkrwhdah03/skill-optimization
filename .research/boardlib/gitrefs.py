@@ -146,7 +146,14 @@ class RefStore:
                    if self._git("cat-file", "-e", f"{sha}^{{commit}}", check=False).returncode != 0]
         if missing:
             specs = [f"+{ref}:{CACHE_PREFIX}{ref[len('refs/'):]}" for ref in missing]
-            self._git("fetch", "--no-tags", "--quiet", self.remote, *specs)
+            for attempt in range(3):   # two board processes on one machine may update the same cache ref at once
+                try:
+                    self._git("fetch", "--no-tags", "--quiet", self.remote, *specs)
+                    break
+                except GitError:
+                    if attempt == 2:
+                        raise
+                    time.sleep(1.0 + attempt)
         return {ref: RefState(ref, sha, self._read_payload(sha)) for ref, sha in found.items()}
 
     def get(self, ref: str) -> RefState | None:
