@@ -81,12 +81,48 @@ def save_state(obj: dict) -> Path:
 _YAML_BLOCK = re.compile(r"```ya?ml\s*\n(.*?)```", re.S)
 
 
+_STEERING_CACHE: dict[str, str | None] = {}
+
+
+def steering_text() -> str | None:
+    """HUMAN_STEERING.md as pushed to ``origin/main`` (fetched once per process).
+
+    Humans steer every agent by pushing to main, whatever branch the agent has checked out.
+    ``AUTORESEARCH_STEERING=local`` disables it; ``AUTORESEARCH_STEERING_REF`` overrides the ref (default
+    ``origin/main``). Returns None when git or the remote is unavailable (callers fall back to the local file)."""
+    import os
+    import subprocess
+
+    if os.environ.get("AUTORESEARCH_STEERING", "remote") == "local":
+        return None
+    ref = os.environ.get("AUTORESEARCH_STEERING_REF", "origin/main")
+    if ref in _STEERING_CACHE:
+        return _STEERING_CACHE[ref]
+    text = None
+    try:
+        remote, _, branch = ref.partition("/")
+        if branch:
+            subprocess.run(["git", "fetch", "-q", remote, branch], cwd=ROOT, capture_output=True, timeout=30)
+        out = subprocess.run(["git", "show", f"{ref}:HUMAN_STEERING.md"], cwd=ROOT, capture_output=True, timeout=30)
+        if out.returncode == 0:
+            text = out.stdout.decode("utf-8")
+    except (OSError, subprocess.SubprocessError):
+        text = None
+    _STEERING_CACHE[ref] = text
+    return text
+
+
 def steering(path: Path | None = None) -> dict:
-    """Machine-readable part of HUMAN_STEERING.md: the first ```yaml fenced block."""
-    path = path or (ROOT / "HUMAN_STEERING.md")
-    if not path.is_file():
-        return {}
-    m = _YAML_BLOCK.search(path.read_text(encoding="utf-8"))
+    """Machine-readable part of HUMAN_STEERING.md: the first ```yaml fenced block.
+
+    With no ``path``, reads the version on ``origin/main`` (``steering_text``), else the local file."""
+    text = steering_text() if path is None else None
+    if text is None:
+        path = path or (ROOT / "HUMAN_STEERING.md")
+        if not path.is_file():
+            return {}
+        text = path.read_text(encoding="utf-8")
+    m = _YAML_BLOCK.search(text)
     data = yaml.safe_load(m.group(1)) if m else {}
     data = data or {}
     for key in ("vetoes", "pinned_blocks", "pinned_hypotheses", "active_goals", "injected_blocks"):
