@@ -803,6 +803,12 @@ def cmd_run(args) -> int:
     if lock is None or not lock.held_by(me()):
         print(f"you do not hold refs/locks/block-{b.number}; claim it first (`board.py claim {b.number}`)")
         return 2
+    holder_agent = lock.payload.get("agent")
+    if holder_agent and holder_agent != agent_name(args):
+        # same human on the same machine, but another agent (e.g. Claude Code and Antigravity side by side)
+        print(f"#{b.number} is held by your other agent '{holder_agent}' on this machine, not by "
+              f"'{agent_name(args)}'; leave its job to it (or `board.py release {b.number}` from that agent first)")
+        return 2
     who = me()["owner"]
     excluded: set[str] = set()
     attempts = 0

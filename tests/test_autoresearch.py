@@ -542,3 +542,13 @@ def test_no_planning_while_jobs_wait_in_the_node_queue(remote_pair, tmp_path, mo
                                                                     job={"status": "queued"}))])[0]
     r = _board(env, "next")
     assert r.returncode == 1 and "spawned" not in r.stdout, r.stdout + r.stderr
+
+
+def test_run_refuses_a_block_held_by_another_agent_of_the_same_human(remote_pair, tmp_path):
+    """Claude Code and Antigravity run as the same human on one host: one must not launch the other's job."""
+    bare, _ = remote_pair
+    env = _board_env(tmp_path, bare)
+    assert _board(env, "spawn", "--block", "subset_experiment", "--hypothesis", "H-007", "--goal", "g").returncode == 0
+    assert _board(env, "claim", "1", agent="antigravity", family="google").returncode == 0
+    r = _board(env, "run", "--detach", "1", "--", "python", "experiments/eval.py", "proxy", "--skill", "x.json")
+    assert r.returncode == 2 and "other agent 'antigravity'" in r.stdout, r.stdout + r.stderr
