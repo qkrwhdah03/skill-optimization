@@ -1,0 +1,14 @@
+{
+  "skill_id": "gepa-i1-c0",
+  "benchmark": "math500",
+  "split": "val",
+  "n": 10,
+  "accuracy": 0.9,
+  "avg_input_tokens": 165.9,
+  "avg_output_tokens": 1567.9,
+  "avg_reasoning_tokens": 1499.2,
+  "avg_total_tokens": 1733.8,
+  "avg_latency": 8.777252741269768,
+  "num_truncated": 1,
+  "truncation_rate": 0.1
+}

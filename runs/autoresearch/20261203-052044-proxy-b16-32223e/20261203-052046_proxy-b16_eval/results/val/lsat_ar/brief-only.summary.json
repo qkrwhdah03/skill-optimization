@@ -1,0 +1,14 @@
+{
+  "skill_id": "brief-only",
+  "benchmark": "lsat_ar",
+  "split": "val",
+  "n": 10,
+  "accuracy": 0.9,
+  "avg_input_tokens": 261.8,
+  "avg_output_tokens": 3154.8,
+  "avg_reasoning_tokens": 3117.6,
+  "avg_total_tokens": 3416.6,
+  "avg_latency": 8.777252741269768,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

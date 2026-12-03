@@ -1,0 +1,14 @@
+{
+  "skill_id": "cot",
+  "benchmark": "folio",
+  "split": "val",
+  "n": 10,
+  "accuracy": 0.8,
+  "avg_input_tokens": 132.1,
+  "avg_output_tokens": 1194.5,
+  "avg_reasoning_tokens": 1096.5,
+  "avg_total_tokens": 1326.6,
+  "avg_latency": 8.777252741269768,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

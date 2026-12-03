@@ -1,0 +1,14 @@
+{
+  "skill_id": "rep-state-noformat",
+  "benchmark": "folio",
+  "split": "val",
+  "n": 10,
+  "accuracy": 0.7,
+  "avg_input_tokens": 159.1,
+  "avg_output_tokens": 876.8,
+  "avg_reasoning_tokens": 864.8,
+  "avg_total_tokens": 1035.9,
+  "avg_latency": 8.777252741269768,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}
