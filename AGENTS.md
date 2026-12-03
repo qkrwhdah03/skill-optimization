@@ -1,7 +1,8 @@
 # AGENTS.md: operating contract for every research agent
 
 This file is the single contract for Claude Code (`CLAUDE.md` imports it), Codex CLI (reads `AGENTS.md`) and
-Antigravity (`.agent/rules/autoresearch.md` points here). Humans steer through `HUMAN_STEERING.md`.
+Antigravity (`.agent/rules/autoresearch.md` points here). Humans steer through `HUMAN_STEERING.md` **on `main`**:
+they edit it, commit and push to `main`; nothing else is needed (see "Steering comes from main" below).
 
 ## The project in one paragraph
 
@@ -33,7 +34,8 @@ The current best `(h_best, E_best, C_best)` lives in `.research/state.json`. Eve
    the hypothesis author's (the board skips it for you and another agent takes it). Set your identity once per
    session: `AUTORESEARCH_AGENT=<claude|antigravity|codex>` and `AUTORESEARCH_FAMILY=<anthropic|google|openai>`
    (the family of the *model* you run, e.g. Antigravity running a Claude model is `anthropic`).
-2. Read **only**: this file, `HUMAN_STEERING.md`, the block spec (`.research/blocks/base|custom/<block>.md`) and
+2. Read **only**: this file, `HUMAN_STEERING.md` *as on main* (`git fetch origin main && git show origin/main:HUMAN_STEERING.md`;
+   your branch's copy may be stale), the block spec (`.research/blocks/base|custom/<block>.md`) and
    `ledger/H-xxx.md`. Open code and results only as the block requires. Keep context lean.
 3. Do what the block spec says, on a branch `h/H-xxx-<slug>`. GPU work always goes through
    `python .research/board.py run <N> -- <cmd>` (it leases a best-fit GPU, renews it, handles preemption). If no GPU
@@ -81,6 +83,16 @@ disappeared expire (2 h) and the block goes back to the pool. After `done`, ask 
   `python .research/board.py next --wait --timeout 540` (it polls Git/Issues in the shell, zero tokens) and rerun it
   on exit code 3.
 - exit code **2**: humans paused the loop (`HUMAN_STEERING.md`). Stop.
+
+## Steering comes from main
+
+`board.py` reads the YAML block of `HUMAN_STEERING.md` from **`origin/main`** (one `git fetch origin main` per
+command), whatever branch your checkout is on, and falls back to the local file only when git or the network is
+unavailable (`AUTORESEARCH_STEERING=local` forces the local file, e.g. offline tests). So a human's push to `main`
+(pause, vetoes, priorities, budget overrides) reaches every agent at its next `board.py next`, with no merge.
+Agents read the prose part the same way (`git show origin/main:HUMAN_STEERING.md`). Agents never edit the YAML
+block; to add a line under "Requests to humans", commit that change on its own and push it to `main` (or ask the
+human), since a request left on an `h/*` branch is invisible to them.
 
 ## Remote GPU jobs (shared_pool nodes)
 

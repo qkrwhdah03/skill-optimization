@@ -128,7 +128,7 @@ def context_prompt(b: dagmod.Block, lock_until: float | None, compute_note: str)
         "",
         "Read ONLY these files, in this order (keep your context lean):",
         "  1. AGENTS.md",
-        "  2. HUMAN_STEERING.md",
+        "  2. HUMAN_STEERING.md as pushed to main: git fetch origin main && git show origin/main:HUMAN_STEERING.md",
         f"  3. {spec['path']}",
         f"  4. {card}" + ("" if (ROOT / card).is_file() else "  (does not exist yet: create it with `board.py card new`)"),
         "",
