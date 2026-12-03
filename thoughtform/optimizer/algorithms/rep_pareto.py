@@ -112,7 +112,79 @@ _BLOAT_HEDGE_RE = re.compile(
 )
 
 _VALID_COST_METRICS = ("output", "total", "reasoning")
+_VALID_SEED_MODES = ("representation", "nothink_rep")
 _TOL = 1e-9
+
+NOTHINK_REP_INITIAL: tuple[str, ...] = (
+    "cot",
+    "nt-plain",
+    "nt-equations",
+    "nt-constraint-table",
+    "nt-compact-state",
+)
+
+NOTHINK_REP_SEED_ARCHETYPES: dict[str, tuple[str, str]] = {
+    "nt-plain": (
+        "minimal /no_think baseline (H-014)",
+        "/no_think\nEnd with the exact final answer.",
+    ),
+    "nt-equations": (
+        "visible-channel algebraic equations under /no_think",
+        "/no_think\nSolve using only minimal algebraic equations and variable bindings "
+        "(e.g., a=4; b=2a=8 -> ans=12), with zero prose or re-checking. End with the exact final answer.",
+    ),
+    "nt-constraint-table": (
+        "visible-channel constraint elimination table under /no_think",
+        "/no_think\nTrack entities, slots, and rules in a compact elimination table "
+        "(item: options | rule -> elim -> assign), with zero prose. End with the exact final answer.",
+    ),
+    "nt-compact-state": (
+        "visible-channel compact symbolic state steps under /no_think",
+        "/no_think\nReason in compact symbolic steps (<=1 short line per step: var=val, A=>B, elim X), "
+        "skipping restatement and self-checks. End with the exact final answer.",
+    ),
+}
+
+_NOTHINK_REP_EXPLORE_PARADIGMS: tuple[tuple[str, str], ...] = (
+    (
+        "elimination-matrix",
+        "visible pipe-delimited candidate elimination matrix for logic/ordering constraints before the final answer",
+    ),
+    (
+        "algebra-ledger",
+        "visible single-line algebraic equation ledger (var=expr -> solve -> ans) with zero narrative prose",
+    ),
+    (
+        "delta-table",
+        "visible compact state-transition rows (step | changed vars only) terminating immediately at the goal",
+    ),
+    (
+        "routed-visible-rep",
+        "visible 1-token routed notation: algebraic equations for math, elimination table for constraints, 1-line fact chain for knowledge",
+    ),
+    (
+        "proof-skeleton",
+        "visible minimal premise-to-conclusion implication chain (P1 & P2 => Q) with no filler words",
+    ),
+    (
+        "variable-register",
+        "visible single-assignment registers (r1=..., r2=..., ans=r2) keeping intermediate bindings exact",
+    ),
+    (
+        "minimal-evidence-chain",
+        "visible ultra-short numbered claim/deduction bullets (<=6 tokens each) ending in the requested answer format",
+    ),
+)
+
+
+def _enforce_nothink_prefix(instruction: str) -> str:
+    """Ensure ``instruction`` begins with Qwen3's ``/no_think`` switch on line 1."""
+    s = (instruction or "").strip()
+    if not s:
+        return "/no_think"
+    if s == "/no_think" or s.startswith("/no_think\n") or s.startswith("/no_think "):
+        return s
+    return f"/no_think\n{s}"
 
 
 # ------------------------------------------------------------------ validation helpers
@@ -825,7 +897,8 @@ class RepParetoOptimizer(Optimizer):
     def __init__(
         self,
         llm: BaseLLM,
-        initial: list[str] | tuple[str, ...] = DEFAULT_INITIAL,
+        initial: list[str] | tuple[str, ...] | None = None,
+        seed_mode: str = "representation",
         anchor_id: str = "cot",
         epsilon: float = 0.02,
         per_benchmark_epsilon: float | None = None,
@@ -847,10 +920,14 @@ class RepParetoOptimizer(Optimizer):
         max_rejected_notes: int = 4,
         **gen_kwargs,
     ) -> None:
+        if not isinstance(seed_mode, str) or seed_mode not in _VALID_SEED_MODES:
+            raise ValueError(f"seed_mode must be one of {_VALID_SEED_MODES}, got {seed_mode!r}")
+        if initial is None:
+            initial = NOTHINK_REP_INITIAL if seed_mode == "nothink_rep" else DEFAULT_INITIAL
         if isinstance(initial, str) or not isinstance(initial, (list, tuple)) or not initial:
             raise ValueError(f"initial must be a non-empty list/tuple of skill names, got {initial!r}")
         init_list = [str(name) for name in initial]
-        known_seeds = set(BASELINE_NAMES) | set(SEED_ARCHETYPES)
+        known_seeds = set(BASELINE_NAMES) | set(SEED_ARCHETYPES) | set(NOTHINK_REP_SEED_ARCHETYPES)
         seen_init: set[str] = set()
         for name in init_list:
             if name not in known_seeds:
@@ -901,6 +978,7 @@ class RepParetoOptimizer(Optimizer):
         super().__init__(
             llm,
             initial=init_list,
+            seed_mode=seed_mode,
             anchor_id=anchor_id,
             epsilon=epsilon_f,
             per_benchmark_epsilon=per_bench_eps_f,
@@ -923,6 +1001,7 @@ class RepParetoOptimizer(Optimizer):
             **gen_kwargs,
         )
         self.initial = init_list
+        self.seed_mode = seed_mode
         self.anchor_id = anchor_id
         self.epsilon = epsilon_f
         self.per_benchmark_epsilon = per_bench_eps_f
@@ -948,6 +1027,7 @@ class RepParetoOptimizer(Optimizer):
 
     def initial_prompts(self) -> list[Skill]:
         skills: list[Skill] = []
+        seed_bank = {**SEED_ARCHETYPES, **NOTHINK_REP_SEED_ARCHETYPES}
         for name in self.initial:
             if name in BASELINE_NAMES:
                 note = f"anchor baseline '{name}'" if name == self.anchor_id else f"baseline '{name}'"
@@ -958,13 +1038,17 @@ class RepParetoOptimizer(Optimizer):
                     )
                 )
             else:
-                desc, instr = SEED_ARCHETYPES[name]
+                desc, instr = seed_bank[name]
                 skills.append(
                     Skill(
                         id=name,
                         instruction=instr,
                         few_shot=[],
-                        metadata={"optimizer": "rep_pareto", "seed_archetype": name},
+                        metadata={
+                            "optimizer": "rep_pareto",
+                            "seed_mode": self.seed_mode,
+                            "seed_archetype": name,
+                        },
                         origin=SkillOrigin(
                             parents=[],
                             operation="initial",
@@ -1004,12 +1088,13 @@ class RepParetoOptimizer(Optimizer):
         return tried
 
     def _next_paradigm(self, tried: list[str], offset: int) -> tuple[str, str]:
+        pool = _NOTHINK_REP_EXPLORE_PARADIGMS if self.seed_mode == "nothink_rep" else _EXPLORE_PARADIGMS
         tried_set = set(tried)
-        untried = [pair for pair in _EXPLORE_PARADIGMS if pair[0] not in tried_set]
+        untried = [pair for pair in pool if pair[0] not in tried_set]
         if untried:
             return untried[offset % len(untried)]
-        idx = (len(tried) + offset) % len(_EXPLORE_PARADIGMS)
-        return _EXPLORE_PARADIGMS[idx]
+        idx = (len(tried) + offset) % len(pool)
+        return pool[idx]
 
     def _pick_compress_parent(
         self,
@@ -1307,18 +1392,34 @@ class RepParetoOptimizer(Optimizer):
     ) -> str:
         anchor_acc_str = f"{anchor.mean_acc:.3f}" if anchor is not None else "N/A"
         min_acc_str = f"{(anchor.mean_acc - self.epsilon):.3f}" if anchor is not None else "N/A"
-        parts: list[str] = [
-            "You are designing a reusable **reasoning skill** (an intermediate reasoning representation + usage rules) "
-            "for a frozen reasoning LLM.\n"
-            f"Objective: minimize total output tokens (including internal <think> tokens, cost_metric='{self.cost_metric}') "
-            f"while preserving accuracy >= anchor ({anchor_acc_str}) - {self.epsilon:.2f} (= {min_acc_str}).\n"
-            "Requirements for every proposed skill:\n"
-            "1. Specify *how* intermediate reasoning is represented (equations, state transitions, symbols, registers, etc.) "
-            "and explicitly enforce that format INSIDE internal thinking as well as visible output.\n"
-            "2. Keep the skill domain-general across math, logic, and multi-step reasoning (no dataset-specific rules).\n"
-            "3. Preserve whatever final answer format each task specifies; never drop intermediate constraints needed for correctness.\n"
-            f"4. Keep the instruction concise (under {min(self.max_skill_chars, 600)} chars)."
-        ]
+        is_nothink = self.seed_mode == "nothink_rep"
+        if is_nothink:
+            parts: list[str] = [
+                "You are designing a reusable **visible-channel reasoning skill** under Qwen3's `/no_think` switch "
+                "for a frozen reasoning LLM.\n"
+                f"Objective: minimize total output tokens (cost_metric='{self.cost_metric}') "
+                f"while preserving accuracy >= anchor ({anchor_acc_str}) - {self.epsilon:.2f} (= {min_acc_str}).\n"
+                "Requirements for every proposed skill:\n"
+                "1. Line 1 MUST be exact `/no_think` so hidden <think> stays empty and all reasoning happens in the "
+                "steerable visible response.\n"
+                "2. Specify a compact visible representation (elimination tables for constraint puzzles such as lsat_ar, "
+                "minimal algebraic equations for math, terse symbolic state steps) with zero prose filler.\n"
+                "3. Keep the skill domain-general across math, logic, and multi-step reasoning, and always end with the exact final answer format requested.\n"
+                f"4. Keep the instruction concise (under {min(self.max_skill_chars, 600)} chars)."
+            ]
+        else:
+            parts = [
+                "You are designing a reusable **reasoning skill** (an intermediate reasoning representation + usage rules) "
+                "for a frozen reasoning LLM.\n"
+                f"Objective: minimize total output tokens (including internal <think> tokens, cost_metric='{self.cost_metric}') "
+                f"while preserving accuracy >= anchor ({anchor_acc_str}) - {self.epsilon:.2f} (= {min_acc_str}).\n"
+                "Requirements for every proposed skill:\n"
+                "1. Specify *how* intermediate reasoning is represented (equations, state transitions, symbols, registers, etc.) "
+                "and explicitly enforce that format INSIDE internal thinking as well as visible output.\n"
+                "2. Keep the skill domain-general across math, logic, and multi-step reasoning (no dataset-specific rules).\n"
+                "3. Preserve whatever final answer format each task specifies; never drop intermediate constraints needed for correctness.\n"
+                f"4. Keep the instruction concise (under {min(self.max_skill_chars, 600)} chars)."
+            ]
 
         if self.top_k > 0 and all_stats:
             parts.append(self._scoreboard_block(anchor, all_stats, frontier))
@@ -1421,7 +1522,8 @@ class RepParetoOptimizer(Optimizer):
 
         else:  # explore
             p = slot.parents[0]
-            pname, pdesc = slot.paradigm or _EXPLORE_PARADIGMS[0]
+            default_pool = _NOTHINK_REP_EXPLORE_PARADIGMS if is_nothink else _EXPLORE_PARADIGMS
+            pname, pdesc = slot.paradigm or default_pool[0]
             sec = [
                 f"TASK [EXPLORE]: Propose a structurally NEW reasoning representation using paradigm '{pname}': {pdesc}.",
                 f"Contrast against current parent '{p.ev.skill_id}' (acc={p.mean_acc:.3f}, norm_cost={p.norm_cost:.2f}x):\n"
@@ -1435,8 +1537,14 @@ class RepParetoOptimizer(Optimizer):
         parts.append(
             "Output format:\n"
             "<rationale>One concise sentence explaining your structural change.</rationale>\n"
+            "<skill>The new instruction only (start line 1 with `/no_think`)."
+            if is_nothink
+            else "Output format:\n"
+            "<rationale>One concise sentence explaining your structural change.</rationale>\n"
             "<skill>The new instruction only.</skill>"
         )
+        if is_nothink:
+            parts[-1] += "</skill>"
         return "\n\n".join(parts)
 
     # ------------------------------------------------------------------ Update loop
@@ -1507,6 +1615,12 @@ class RepParetoOptimizer(Optimizer):
                     self.max_skill_chars,
                     self.max_parent_similarity,
                 )
+                if reason is None and self.seed_mode == "nothink_rep":
+                    instruction = _enforce_nothink_prefix(instruction)
+                    if len(instruction) > self.max_skill_chars:
+                        reason = "too_long"
+                    elif _normalize_text(instruction) in seen_norm:
+                        reason = "duplicate"
                 if reason is not None:
                     rejected[reason] += 1
                     last_reason = reason
@@ -1532,6 +1646,7 @@ class RepParetoOptimizer(Optimizer):
                 parent_ids = [p.ev.skill_id for p in slot.parents]
                 meta: dict = {
                     "optimizer": "rep_pareto",
+                    "seed_mode": self.seed_mode,
                     "iteration": iteration,
                     "operation": slot.operation,
                     "edit_budget": edit_budget,

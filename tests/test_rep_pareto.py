@@ -15,7 +15,10 @@ from thoughtform.llm import BaseLLM, RawGeneration, TokenUsage, register_llm
 from thoughtform.optimizer import OPTIMIZER_REGISTRY, Optimizer, build_optimizer, discover_optimizers
 from thoughtform.optimizer.algorithms.rep_pareto import (
     _EXPLORE_PARADIGMS,
+    _NOTHINK_REP_EXPLORE_PARADIGMS,
     DEFAULT_INITIAL,
+    NOTHINK_REP_INITIAL,
+    NOTHINK_REP_SEED_ARCHETYPES,
     SEED_ARCHETYPES,
     RepParetoOptimizer,
     _cluster_failures,
@@ -24,6 +27,7 @@ from thoughtform.optimizer.algorithms.rep_pareto import (
     _diagnose_bloat,
     _durable_success_summary,
     _edit_budget,
+    _enforce_nothink_prefix,
     _item_solve_counts,
     _pareto_frontier,
     _rejected_directions,
@@ -777,3 +781,54 @@ def test_self_routed_hybrid_paradigm_present():
     names = [name for name, _ in _EXPLORE_PARADIGMS]
     assert len(_EXPLORE_PARADIGMS) == 7
     assert names[-1] == "self-routed-hybrid"
+
+
+def test_nothink_rep_seed_mode_and_prefix_enforcement():
+    with pytest.raises(ValueError, match="seed_mode"):
+        RepParetoOptimizer(make_mock([], role="optimizer"), seed_mode="invalid_mode")
+
+    llm, opt = _opt(["<skill>x</skill>"], seed_mode="nothink_rep")
+    assert opt.seed_mode == "nothink_rep"
+    assert tuple(opt.initial) == NOTHINK_REP_INITIAL
+    seeds = opt.initial_prompts()
+    assert [s.id for s in seeds] == list(NOTHINK_REP_INITIAL)
+    assert seeds[0].id == "cot"
+    for sk in seeds[1:]:
+        assert sk.instruction.startswith("/no_think\n")
+        assert sk.metadata["seed_mode"] == "nothink_rep"
+    assert _enforce_nothink_prefix("Solve concisely.") == "/no_think\nSolve concisely."
+    assert _enforce_nothink_prefix("  /no_think\nAlready prefixed.") == "/no_think\nAlready prefixed."
+    assert len(_NOTHINK_REP_EXPLORE_PARADIGMS) == 7
+    assert len(NOTHINK_REP_SEED_ARCHETYPES) == 4
+
+
+def test_nothink_rep_meta_prompt_and_update_enforces_prefix_and_dedups():
+    r0 = [
+        _ev("cot", {"gsm8k": (0.80, 200), "bbh": (0.75, 200)}, "Let's think step by step."),
+        _ev(
+            "nt-plain",
+            {"gsm8k": (0.80, 90), "bbh": (0.75, 110)},
+            "/no_think\nEnd with the exact final answer.",
+        ),
+        _ev(
+            "nt-equations",
+            {"gsm8k": (0.70, 60), "bbh": (0.65, 70)},
+            "/no_think\nUse equations only. End with the exact final answer.",
+        ),
+    ]
+    # 1st attempt omits /no_think AND duplicates nt-equations after prefixing -> rejected, retried cleanly.
+    # 2nd attempt omits /no_think with distinct text -> accepted and prefixed with /no_think.
+    llm = _make_scripted(
+        [
+            ("<skill>Use equations only. End with the exact final answer.</skill>", False),
+            ("<skill>Use compact pipe table. End with the exact final answer.</skill>", False),
+        ]
+    )
+    opt = RepParetoOptimizer(llm, seed_mode="nothink_rep", num_candidates=1, max_retries=1)
+    out = opt.update(r0, [])
+    assert len(out) == 1
+    assert out[0].instruction == "/no_think\nUse compact pipe table. End with the exact final answer."
+    assert out[0].metadata["seed_mode"] == "nothink_rep"
+    assert "/no_think" in llm.calls[0]
+    assert "visible" in llm.calls[0].lower()
+    assert "duplicate" in llm.calls[1]
