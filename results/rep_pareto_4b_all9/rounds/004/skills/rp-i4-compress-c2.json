@@ -1,0 +1,21 @@
+{
+  "id": "rp-i4-compress-c2",
+  "instruction": "S0: x=3, S1: x+4=7, S2: 7-3=4",
+  "few_shot": [],
+  "parent_id": "rp-i3-explore-c3",
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "iteration": 4,
+    "operation": "compress",
+    "edit_budget": 2,
+    "optimizer_model": "Qwen/Qwen3-4B"
+  },
+  "origin": {
+    "parents": [
+      "rp-i3-explore-c3"
+    ],
+    "operation": "compress",
+    "note": "Shorten state labels to single symbols and remove redundant 'input -> subgoal -> answer' phrasing to reduce token count while maintaining clarity. [compress from rp-i3-explore-c3]"
+  },
+  "num_tokens": 25
+}

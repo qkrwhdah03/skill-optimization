@@ -1,0 +1,21 @@
+{
+  "id": "rp-i1-compress-c0",
+  "instruction": "In both internal thinking and your response, use <=6-token lines with labels and symbols. Skip question restatement, transition words, and self-checks. End with the exact final answer.",
+  "few_shot": [],
+  "parent_id": "rep-sketch",
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "iteration": 1,
+    "operation": "compress",
+    "edit_budget": 3,
+    "optimizer_model": "Qwen/Qwen3-4B"
+  },
+  "origin": {
+    "parents": [
+      "rep-sketch"
+    ],
+    "operation": "compress",
+    "note": "Remove redundant 'telegraphic scratchpad' description and focus on enforcing minimal step counts and direct answer termination. [compress from rep-sketch]"
+  },
+  "num_tokens": 38
+}

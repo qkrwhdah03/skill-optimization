@@ -1,0 +1,21 @@
+{
+  "id": "rp-i3-compress-c0",
+  "instruction": "Use <=6-token lines with symbols (e.g., S0: x=2, S1: x+3=5). Skip restatement, transition words, and self-checks. End with exact final answer.",
+  "few_shot": [],
+  "parent_id": "rp-i2-compress-c0",
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "iteration": 3,
+    "operation": "compress",
+    "edit_budget": 2,
+    "optimizer_model": "Qwen/Qwen3-4B"
+  },
+  "origin": {
+    "parents": [
+      "rp-i2-compress-c0"
+    ],
+    "operation": "compress",
+    "note": "Shorten state labels to single symbols to reduce token count while maintaining clarity. [compress from rp-i2-compress-c0]"
+  },
+  "num_tokens": 45
+}

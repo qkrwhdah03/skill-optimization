@@ -1,0 +1,22 @@
+{
+  "id": "rp-i3-explore-c3",
+  "instruction": "In both internal thinking and your response, use <=6-token lines with labels and symbols showing input -> subgoal -> answer. Skip question restatement, transition words, and self-checks. End with the exact final answer.",
+  "few_shot": [],
+  "parent_id": "rp-i2-compress-c0",
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "iteration": 3,
+    "operation": "explore",
+    "edit_budget": 2,
+    "optimizer_model": "Qwen/Qwen3-4B",
+    "paradigm": "dependency-chain"
+  },
+  "origin": {
+    "parents": [
+      "rp-i2-compress-c0"
+    ],
+    "operation": "explore",
+    "note": "Introduce a dependency-chain structure where each step represents a directed value-flow from input to subgoal to answer, using symbols and labels. [explore from rp-i2-compress-c0 (paradigm: dependency-chain)]"
+  },
+  "num_tokens": 45
+}

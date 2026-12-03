@@ -1,0 +1,22 @@
+{
+  "id": "rp-i5-crossover-c1",
+  "instruction": "Use <=6-token lines with labels and symbols (e.g., S0: x=2, S1: x+3=5). Track reasoning as state transitions (S0: vars -> S1: delta -> S2: goal). Log only changing values or truth states; omit prose, explanations, and re-verification. End with exact final answer.",
+  "few_shot": [],
+  "parent_id": "rp-i4-crossover-c1",
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "iteration": 5,
+    "operation": "crossover",
+    "edit_budget": 1,
+    "optimizer_model": "Qwen/Qwen3-4B"
+  },
+  "origin": {
+    "parents": [
+      "rp-i4-crossover-c1",
+      "rp-i3-compress-c0"
+    ],
+    "operation": "crossover",
+    "note": "Combine compressed state labels from Parent B with structured state transitions from Parent A to balance compactness and reliability. [crossover from rp-i4-crossover-c1, rp-i3-compress-c0]"
+  },
+  "num_tokens": 74
+}

@@ -1,0 +1,22 @@
+{
+  "id": "rp-i5-explore-c3",
+  "instruction": "Use <=6-token lines with labels and symbols for goal-backward steps (e.g., G: x=2, C1: x+y=5). Skip restatement, transition words, and self-checks. End with exact final answer.",
+  "few_shot": [],
+  "parent_id": "rp-i2-explore-c3",
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "iteration": 5,
+    "operation": "explore",
+    "edit_budget": 1,
+    "optimizer_model": "Qwen/Qwen3-4B",
+    "paradigm": "goal-backward"
+  },
+  "origin": {
+    "parents": [
+      "rp-i2-explore-c3"
+    ],
+    "operation": "explore",
+    "note": "Introduce goal-backward decomposition with symbolic constraints and minimal state labels to enhance efficiency while maintaining clarity. [explore from rp-i2-explore-c3 (paradigm: goal-backward)]"
+  },
+  "num_tokens": 50
+}

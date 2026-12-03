@@ -1,0 +1,22 @@
+{
+  "id": "rp-i1-crossover-c1",
+  "instruction": "In both internal thinking and your response, track reasoning as state transitions (S0: vars -> S1: delta -> S2: goal) using telegraphic symbols and short labels. Log only changing values or truth states; omit prose, explanations, and re-verification. Stop at the goal and output the requested final answer.",
+  "few_shot": [],
+  "parent_id": "rep-state",
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "iteration": 1,
+    "operation": "crossover",
+    "edit_budget": 3,
+    "optimizer_model": "Qwen/Qwen3-4B"
+  },
+  "origin": {
+    "parents": [
+      "rep-state",
+      "rep-sketch"
+    ],
+    "operation": "crossover",
+    "note": "Combine state transitions with telegraphic sketch notation to balance reliability and compactness. [crossover from rep-state, rep-sketch]"
+  },
+  "num_tokens": 66
+}

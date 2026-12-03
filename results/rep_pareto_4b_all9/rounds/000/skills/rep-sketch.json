@@ -1,0 +1,16 @@
+{
+  "id": "rep-sketch",
+  "instruction": "In both internal thinking and your response, write a telegraphic scratchpad of <=6-token lines combining short labels with math or logic symbols. Skip question restatement, transition words, and self-checks. Finish immediately with the exact requested final answer.",
+  "few_shot": [],
+  "parent_id": null,
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "seed_archetype": "rep-sketch"
+  },
+  "origin": {
+    "parents": [],
+    "operation": "initial",
+    "note": "seed archetype 'rep-sketch': telegraphic hybrid math-and-label scratchpad"
+  },
+  "num_tokens": 50
+}

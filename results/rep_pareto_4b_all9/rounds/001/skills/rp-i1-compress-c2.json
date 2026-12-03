@@ -1,0 +1,21 @@
+{
+  "id": "rp-i1-compress-c2",
+  "instruction": "In both internal thinking and your response, track reasoning as S0:V -> S1:D -> S2:G. Log only changing values; omit prose. Stop at goal and output exact answer.",
+  "few_shot": [],
+  "parent_id": "rep-state",
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "iteration": 1,
+    "operation": "compress",
+    "edit_budget": 3,
+    "optimizer_model": "Qwen/Qwen3-4B"
+  },
+  "origin": {
+    "parents": [
+      "rep-state"
+    ],
+    "operation": "compress",
+    "note": "Shorten state transition labels and enforce strict token limits for state tracking. [compress from rep-state]"
+  },
+  "num_tokens": 41
+}

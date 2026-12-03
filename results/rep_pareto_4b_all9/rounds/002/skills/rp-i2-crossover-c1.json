@@ -1,0 +1,22 @@
+{
+  "id": "rp-i2-crossover-c1",
+  "instruction": "In both internal thinking and your response, track reasoning as state transitions (S0: vars -> S1: delta -> S2: goal) with <=6-token symbolic lines per step. Log only changing values or truth states; omit prose, explanations, and re-verification. Stop at the goal and output the exact final answer.",
+  "few_shot": [],
+  "parent_id": "rep-state",
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "iteration": 2,
+    "operation": "crossover",
+    "edit_budget": 3,
+    "optimizer_model": "Qwen/Qwen3-4B"
+  },
+  "origin": {
+    "parents": [
+      "rep-state",
+      "rp-i1-compress-c0"
+    ],
+    "operation": "crossover",
+    "note": "Combine state transitions with concise, symbolic lines to balance reliability and compactness. [crossover from rep-state, rp-i1-compress-c0]"
+  },
+  "num_tokens": 67
+}
