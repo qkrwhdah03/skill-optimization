@@ -8,12 +8,14 @@ append to "Requests to humans").
 paused: false                 # true = board.py next hands out no work
 
 active_goals:                 # what idea_evolver / limitation_extract should aim at
+  - "Improve our personal contribution so that our work has a true value and not just benchmarking other methods"
+  - "Take into account the deadline which is that the 8 pages report must completed by the 10/12/2026"
   - "Beat h_best on norm_cost while staying within epsilon of the cot anchor on the canonical test protocol"
   - "Finish rep_pareto (H-007): canonical eval of its best skills, then causal ablation of representation seeding"
 
 priorities: {}                # override block priority: {"#12": 95, "H-007": 80}
 vetoes: []                    # hypotheses ("H-004") or blocks ("#31") the board must not hand out
-pinned_blocks: []             # blocks served first ("#12")
+pinned_blocks: ["#30"]        # blocks served first ("#12")
 pinned_hypotheses: []         # hypotheses whose blocks are served first ("H-007")
 budget_overrides: {}          # Invariant 2 per hypothesis: {"H-007": {engineering_fix: 4, max_depth: 10}}
 ```
