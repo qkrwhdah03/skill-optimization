@@ -385,9 +385,16 @@ def _fake_daemon_job(clone, monkeypatch, block, node="shared-0", status="running
     assert ok
 
 
-@pytest.mark.parametrize("priority, expect", [("50", "claimed #2"), ("90", "resumed your #1")])
-def test_agent_waits_only_on_a_promising_in_flight_block(remote_pair, tmp_path, monkeypatch, priority, expect):
-    """While its GPU job runs on a daemon, an agent takes one CPU block unless the held block is promising."""
+def _push_results_branch(bare, clone, block):
+    tree = _git("write-tree", cwd=clone)
+    sha = _git("-c", "user.name=d", "-c", "user.email=d@x", "commit-tree", tree, "-m", "results", cwd=clone)
+    _git("push", "-q", str(bare), f"{sha}:refs/heads/autoresearch/results/block-{block}-20261204", cwd=clone)
+
+
+@pytest.mark.parametrize("priority", ["50", "100"])
+def test_agent_never_waits_on_its_own_in_flight_job(remote_pair, tmp_path, monkeypatch, priority):
+    """While its GPU job runs on a daemon, an agent takes other work, however promising the job; the block comes
+    back once the job finished."""
     bare, (alice, _) = remote_pair
     env = _board_env(tmp_path, bare)
     assert _board(env, "spawn", "--block", "subset_experiment", "--hypothesis", "H-007", "--goal", "gpu",
@@ -396,11 +403,53 @@ def test_agent_waits_only_on_a_promising_in_flight_block(remote_pair, tmp_path, 
     assert _board(env, "claim", "1").returncode == 0
     _fake_daemon_job(alice, monkeypatch, block=1)
     r = _board(env, "next")
-    assert r.returncode == 0 and expect in r.stdout, r.stdout + r.stderr
-    if priority == "50":
-        assert "keeps running on shared-0" in r.stdout
-        r = _board(env, "next")                                # working on the CPU block: it comes back first
-        assert "resumed your #2" in r.stdout, r.stdout
+    assert r.returncode == 0 and "claimed #2" in r.stdout and "keeps running on shared-0" in r.stdout, r.stdout
+    r = _board(env, "next")                                    # working on the CPU block: it comes back first
+    assert "resumed your #2" in r.stdout, r.stdout
+    st = gitrefs.RefStore(alice)
+    assert st.update(gitrefs.lease_ref("shared-0"), job={"status": "done"})
+    _push_results_branch(bare, alice, 1)
+    r = _board(env, "next")                                    # job finished: #1 comes back first, with its results
+    assert "resumed your #1" in r.stdout and "autoresearch/results/block-1-20261204" in r.stdout, r.stdout
+
+
+def test_busy_gpus_queue_jobs_and_the_daemon_starts_them(remote_pair, tmp_path, monkeypatch):
+    """No idle GPU: the block is still claimed, its job goes to the node queue, the daemon promotes it when free."""
+    from boardlib import runner
+    bare, (alice, _) = remote_pair
+    env = _board_env(tmp_path, bare)
+    assert _board(env, "spawn", "--block", "subset_experiment", "--hypothesis", "H-007", "--goal", "gpu").returncode == 0
+    for node, blk in (("shared-0", 90), ("shared-1", 91)):    # both shared GPUs run someone else's job
+        monkeypatch.setenv("AUTORESEARCH_USER", "bob")
+        st = gitrefs.RefStore(alice)
+        assert st.acquire([(gitrefs.lease_ref(node), st.make_payload("lease", 600, node=node, block=blk,
+                                                                      job={"status": "running"}))])[0]
+    r = _board(env, "next")
+    assert r.returncode == 0 and "claimed #1" in r.stdout and "queue it behind" in r.stdout, r.stdout + r.stderr
+    r = _board(env, "run", "--detach", "1", "--", "python", "experiments/eval.py", "proxy", "--skill", "x.json")
+    assert r.returncode == 0 and "queued for the shared-" in r.stdout, r.stdout + r.stderr
+    r = _board(env, "status")
+    assert "QUEUED #1 for shared-" in r.stdout, r.stdout
+    node = "shared-0" if "QUEUED #1 for shared-0" in r.stdout else "shared-1"
+    st = gitrefs.RefStore(alice)
+    assert st.update(gitrefs.lease_ref(node), job={"status": "done"})
+    assert runner.promote_queued(st, node, 600, current=st.get(gitrefs.lease_ref(node)), log=lambda *_: None)
+    lease = st.get(gitrefs.lease_ref(node)).payload
+    assert lease["block"] == 1 and lease["job"]["status"] == "queued" and lease["owner"] == "alice"
+    assert st.get(gitrefs.queue_ref(1)) is None
+
+
+def test_unrecorded_results_go_first_to_whoever_takes_the_block(remote_pair, tmp_path):
+    """Friction #24: the holder's lock expired after its job ran; the next agent gets the block first, told to
+    record the existing results branch instead of rerunning."""
+    bare, (alice, _) = remote_pair
+    env = _board_env(tmp_path, bare)
+    for goal in ("a", "b"):
+        assert _board(env, "spawn", "--block", "critic_triage", "--hypothesis", "H-007", "--goal", goal,
+                      "--priority", "90" if goal == "a" else "40").returncode == 0
+    _push_results_branch(bare, alice, 2)
+    r = _board(env, "next", user="bob", agent="codex")
+    assert "claimed #2" in r.stdout and "do not rerun" in r.stdout, r.stdout + r.stderr
 
 
 def test_friction_reports_are_deduplicated_into_one_board_improvement(remote_pair, tmp_path):

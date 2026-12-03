@@ -34,8 +34,9 @@ from boardlib import invariants as inv  # noqa: E402
 from boardlib.common import (ROOT, SESSION, agents_cfg, block_spec, budgets_for, compute_cfg,  # noqa: E402
                              eval_module, front_matter, list_block_specs, model_family, protocol, read_json,
                              save_state, state, steering, write_json)
-from boardlib.gitrefs import (GitError, RefStore, identity, lease_ref, lock_ref, now, preempt_ref)  # noqa: E402
-from boardlib.runner import check_argv, daemon_loop, is_local, run_with_lease  # noqa: E402
+from boardlib.gitrefs import (FINISHED_JOB, GitError, RefStore, identity, lease_ref, lock_ref, now, preempt_ref,
+                              queue_ref)  # noqa: E402
+from boardlib.runner import check_argv, daemon_loop, is_local, queued_jobs, run_with_lease  # noqa: E402
 
 OUTCOMES = ("good", "bad", "engineer", "done", "pruned", "superseded")
 
@@ -50,7 +51,8 @@ def store() -> RefStore:
 
 def ttl(kind: str) -> float:
     t = compute_cfg().get("ttl") or {}
-    minutes = {"lock": t.get("lock_min", 120), "lease": t.get("lease_min", 30), "preempt": t.get("preempt_min", 60)}
+    minutes = {"lock": t.get("lock_min", 120), "lease": t.get("lease_min", 30), "preempt": t.get("preempt_min", 60),
+               "queue": t.get("queue_min", 1440)}
     return float(minutes[kind]) * 60.0
 
 
@@ -87,6 +89,42 @@ def live(refs: dict, prefix: str) -> dict:
 
 def live_leases(refs: dict) -> dict[str, dict]:
     return {r[len("refs/leases/node-"):]: s.payload for r, s in live(refs, "refs/leases/").items()}
+
+
+def busy_leases(refs: dict) -> dict[str, dict]:
+    """Live leases that still occupy their node (a finished daemon job frees the node before the lease expires)."""
+    return {n: p for n, p in live_leases(refs).items() if (p.get("job") or {}).get("status") not in FINISHED_JOB}
+
+
+def queue_entries(refs: dict) -> dict[int, dict]:
+    """Queued daemon jobs waiting for a busy node: ``{block: payload}``."""
+    return {int(r.rsplit("-", 1)[1]): s.payload for r, s in live(refs, "refs/queue/block-").items()}
+
+
+def node_backlog(refs: dict) -> dict[str, int]:
+    """Jobs running or queued per node (where a new queued job would wait the least)."""
+    out: dict[str, int] = {}
+    for n in busy_leases(refs):
+        out[n] = out.get(n, 0) + 1
+    for p in queue_entries(refs).values():
+        out[p.get("node")] = out.get(p.get("node"), 0) + 1
+    return out
+
+
+def results_branches(s: RefStore) -> dict[int, list[str]]:
+    """Daemon results branches on the remote, by block (``autoresearch/results/block-N-<stamp>``). They outlive
+    locks and leases, so a block whose holder vanished still shows that its job already ran (friction #24)."""
+    try:
+        out = s._git("ls-remote", s.remote, "refs/heads/autoresearch/results/*", check=False).stdout
+    except Exception:  # noqa: BLE001
+        return {}
+    found: dict[int, list[str]] = {}
+    for line in out.splitlines():
+        ref = line.partition(chr(9))[2]
+        m = re.match(r"refs/heads/(autoresearch/results/block-(\d+)-.+)$", ref)
+        if m:
+            found.setdefault(int(m.group(2)), []).append(m.group(1))
+    return {k: sorted(v) for k, v in found.items()}
 
 
 def locked_blocks(refs: dict) -> dict[int, dict]:
@@ -233,6 +271,9 @@ def cmd_status(args) -> int:
                 + (f" job={job.get('status')}" if job else "")) if lp else "idle"
         print(f"  {n.id:<18} {n.vram_gb:>5g} GB {n.cost_tier:<10} {n.access:<11} "
               f"{'certified' if n.canonical_certified else '':<9} {what}")
+    for b_no, qp in sorted(queue_entries(refs).items(),
+                           key=lambda kv: (kv[1].get("node", ""), -int(kv[1].get("priority", 50)))):
+        print(f"  QUEUED #{b_no} for {qp.get('node')} by {qp.get('owner')} (priority {qp.get('priority', 50)})")
     pre = live(refs, "refs/preempt/")
     for r, s in pre.items():
         print(f"  PREEMPT {r} for #{s.payload.get('for_block')} (priority {s.payload.get('priority')})")
@@ -315,34 +356,38 @@ def _maybe_auto_evolve(s: RefStore, blocks: list[dagmod.Block], refs: dict, stee
     return n
 
 
-PROMISING_PRIORITY = 85   # a held block at or above this (or pinned by humans) is worth waiting on
-MAX_HELD_BLOCKS = 2       # a parked GPU block + one CPU block taken meanwhile
-
-
-def is_promising(b: dagmod.Block, steer: dict) -> bool:
-    """Worth an agent's idle wait: pinned by humans (block or hypothesis) or priority >= PROMISING_PRIORITY."""
-    pinned = {int(str(x).lstrip("#")) for x in steer.get("pinned_blocks") or [] if str(x).lstrip("#").isdigit()}
-    return (b.number in pinned or b.hypothesis in set(steer.get("pinned_hypotheses") or [])
-            or effective_priority(b, steer) >= PROMISING_PRIORITY)
+MAX_JOBS_IN_FLIGHT = 3    # daemon jobs (running or queued) one agent may have at once; beyond, it takes CPU work
 
 
 def _job_in_flight(refs: dict, block: int) -> str | None:
-    """Node id whose lease runs (or queues) a daemon job for ``block``, else None."""
+    """Where ``block``'s daemon job is pending: the node whose lease runs it, ``"<node> (queued)"`` if it waits in
+    the node queue, else None (no job, or it finished)."""
     for node, p in live_leases(refs).items():
         job = p.get("job") or {}
         if p.get("block") == block and job.get("status") in ("queued", "running"):
             return node
-    return None
+    q = queue_entries(refs).get(block)
+    return f"{q.get('node')} (queued)" if q else None
 
 
-def _resume_own(args, s: RefStore, steer: dict | None = None) -> tuple[dict | None, list]:
+def _results_note(block: int, results: dict[int, list[str]]) -> str:
+    rb = results.get(block) or []
+    if not rb:
+        return ""
+    return (f"; its daemon job already ran: results branch {rb[-1]} (fetch: git fetch origin {rb[-1]} && git checkout "
+            "FETCH_HEAD -- experiments runs/autoresearch .research/baselines); record it, do not rerun")
+
+
+def _resume_own(args, s: RefStore, steer: dict | None = None,
+                results: dict[int, list[str]] | None = None) -> tuple[dict | None, list]:
     """Agents come and go (laptops sleep, sessions end). On (re)connect, first hand back an open block this same
     agent still holds on this machine, renewing its lock, instead of starting a new one.
 
-    A held block whose GPU job is in flight on a daemon is *parked* (returned in the second value, its lock renewed)
-    unless it is promising (``is_promising``): then the agent waits on it as before. With a parked block and fewer
-    than ``MAX_HELD_BLOCKS`` held, the caller may claim one more CPU block instead of idling."""
-    steer = steer or {}
+    A held block whose GPU job is still pending on a daemon (running or queued) is *parked*: returned in the second
+    value with its lock renewed, never handed back while the job runs. Waiting on your own job wastes the agent and
+    leaves compute unscheduled, so the caller gives other work meanwhile (CPU blocks, or GPU blocks queued behind
+    busy nodes). Blocks whose job finished come back first, with their results branch."""
+    results = results or {}
     refs = s.list()
     mine = {n: p for n, p in locked_blocks(refs).items()
             if p.get("owner") == me()["owner"] and p.get("host") == me()["host"] and p.get("agent") == agent_name(args)}
@@ -350,18 +395,17 @@ def _resume_own(args, s: RefStore, steer: dict | None = None) -> tuple[dict | No
         return None, []
     parked = []
     held = [b for b in dagmod.backend().list() if b.number in mine and b.is_open]
-    # resume a block that is not waiting on a GPU job first (e.g. the CPU block taken while another one runs)
-    held.sort(key=lambda b: _job_in_flight(refs, b.number) is not None)
+    # finished jobs first (results to record), then blocks with no job
+    held.sort(key=lambda b: (b.number not in results, b.number))
     for b in held:
         s.renew(lock_ref(b.number), ttl("lock"))
         node = _job_in_flight(refs, b.number)
-        if node and not is_promising(b, steer) and len(held) < MAX_HELD_BLOCKS:
+        if node:
             parked.append((b, node))
             continue
         payload = {**mine[b.number], "expires_at": now() + ttl("lock")}
-        note = "RESUMED: you already held this block (check your branch and the card for partial work)"
-        if node:
-            note += f"; its job is still in flight on {node}: wait for it (promising card or block limit reached)"
+        note = ("RESUMED: you already held this block (check your branch and the card for partial work)"
+                + _results_note(b.number, results))
         prompt = context_prompt(b, payload["expires_at"], note)
         return {"block": b, "prompt": prompt, "path": save_session(b, prompt, payload), "payload": payload,
                 "resumed": True}, parked
@@ -377,12 +421,13 @@ def try_claim(args, s: RefStore, *, verbose: bool = True) -> tuple[dict | None, 
         return None, info
     family = family_of(args)
     cpu_only = bool(args.cpu_only)
+    results = results_branches(s)
     if not args.dry_run:
-        resumed, info["parked"] = _resume_own(args, s, steer)
+        resumed, info["parked"] = _resume_own(args, s, steer, results)
         if resumed:
             return resumed, info
-        if info["parked"]:
-            cpu_only = True          # your GPU job runs elsewhere: take one CPU block meanwhile, never a 2nd GPU one
+        if len(info["parked"]) >= MAX_JOBS_IN_FLIGHT:
+            cpu_only = True          # enough of your jobs queued on the GPUs: take CPU work meanwhile
     for attempt in range(2):
         info["gpu_wait"], info["ineligible"] = [], []
         refs = s.list()
@@ -390,7 +435,8 @@ def try_claim(args, s: RefStore, *, verbose: bool = True) -> tuple[dict | None, 
         dead = dead_hypotheses(steer)
         vetoed = {int(str(v).lstrip("#")) for v in steer.get("vetoes") or [] if str(v).lstrip("#").isdigit()}
         locks = locked_blocks(refs)
-        leases = live_leases(refs)
+        leases = busy_leases(refs)
+        backlog = node_backlog(refs)
         who = me()["owner"]
         pinned = {int(str(x).lstrip("#")) for x in steer.get("pinned_blocks") or []}
         pinned_h = set(steer.get("pinned_hypotheses") or [])
@@ -401,7 +447,8 @@ def try_claim(args, s: RefStore, *, verbose: bool = True) -> tuple[dict | None, 
         if args.block_type:
             cands = [b for b in cands if b.block in args.block_type]
         canonical_waiting = any(b.needs_gpu and b.requires.get("validity_mode") == "canonical" for b in cands)
-        cands.sort(key=lambda b: (b.number not in pinned, b.hypothesis not in pinned_h,
+        # a block whose daemon job already ran (holder gone, friction #24) goes first: its results only need recording
+        cands.sort(key=lambda b: (b.number not in results, b.number not in pinned, b.hypothesis not in pinned_h,
                                   -effective_priority(b, steer), b.number))
         for b in cands:
             if (b.needs_gpu and cpu_only) or (not b.needs_gpu and args.gpu_only):
@@ -414,9 +461,17 @@ def try_claim(args, s: RefStore, *, verbose: bool = True) -> tuple[dict | None, 
             if b.needs_gpu:
                 m = compute.match(b.requires, nodes(), leases, who, canonical_waiting=canonical_waiting)
                 if m.action == "wait":
-                    info["gpu_wait"].append((b, m.reason, m.hints))
-                    continue
-                note = f"{m.action}: {m.reason}. Lease it only while running: board.py run {b.number} -- <cmd>"
+                    tgt = compute.queue_target(b.requires, nodes(), who, backlog)
+                    if tgt is None:
+                        info["gpu_wait"].append((b, m.reason, m.hints))
+                        continue
+                    note = (f"queue: no idle node fits, so prepare the job now and queue it behind {tgt.id} "
+                            f"({backlog.get(tgt.id, 0)} job(s) ahead, served by priority): push, then "
+                            f"board.py run --detach {b.number} -- <cmd>. Its daemon starts it when the node frees; "
+                            "`next` gives you other work meanwhile and hands this block back with its results")
+                else:
+                    note = f"{m.action}: {m.reason}. Lease it only while running: board.py run {b.number} -- <cmd>"
+            note += _results_note(b.number, results)
             payload = s.make_payload("lock", ttl("lock"), block=b.number, hypothesis=b.hypothesis, blocktype=b.block,
                                      agent=agent_name(args), family=family)
             if args.dry_run:
@@ -428,8 +483,8 @@ def try_claim(args, s: RefStore, *, verbose: bool = True) -> tuple[dict | None, 
                 continue
             if info["parked"]:
                 pb, pnode = info["parked"][0]
-                note += (f"; meanwhile your #{pb.number} [{pb.block}] {pb.hypothesis} keeps running on {pnode} "
-                         f"(not promising enough to wait on); finish this one, then `next` hands #{pb.number} back")
+                note += (f"; meanwhile your #{pb.number} [{pb.block}] {pb.hypothesis} keeps running on {pnode}; "
+                         f"`next` hands #{pb.number} back once its job finished")
             prompt = context_prompt(b, payload["expires_at"], note)
             return {"block": b, "prompt": prompt, "path": save_session(b, prompt, payload), "payload": payload}, info
         starved = attempt == 0 and not args.dry_run and not args.block_type and not args.gpu_only
@@ -689,7 +744,7 @@ def cmd_match(args) -> int:
     else:
         req = {"gpu": True, "min_vram_gb": args.min_vram_gb or 0, "validity_mode": args.validity_mode or "proxy",
                "priority": args.priority or 50}
-    m = compute.match(req, nodes(), live_leases(refs), me()["owner"])
+    m = compute.match(req, nodes(), busy_leases(refs), me()["owner"])
     print(f"{m.action}: {m.reason}")
     for h in m.hints:
         print(f"  - {h}")
@@ -729,11 +784,14 @@ def cmd_run(args) -> int:
     excluded: set[str] = set()
     attempts = 0
     while True:
-        leases = live_leases(refs)
+        leases = busy_leases(refs)
         all_nodes = [n for n in nodes() if n.id not in excluded]
-        m = compute.match(b.requires if b.needs_gpu else {**b.requires, "gpu": True}, all_nodes, leases, who,
-                          only=args.node)
+        req = b.requires if b.needs_gpu else {**b.requires, "gpu": True}
+        m = compute.match(req, all_nodes, leases, who, only=args.node)
         if m.action == "wait":
+            tgt = compute.queue_target(req, all_nodes, who, node_backlog(refs), only=args.node)
+            if tgt is not None and not is_local(tgt, who):
+                return _queue_job(s, b, tgt, argv, lock, refs)
             print(f"no node available: {m.reason}")
             for h in m.hints:
                 print(f"  - {h}")
@@ -755,18 +813,10 @@ def cmd_run(args) -> int:
                                  priority=b.priority, checkpointable=bool(b.requires.get("checkpointable")),
                                  agent=lock.payload.get("agent"), validity_mode=b.requires.get("validity_mode"))
         if not local:
-            check_argv(argv)
-            head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
-            branch = subprocess.run(["git", "rev-parse", "--abbrev-ref", "HEAD"], cwd=ROOT, capture_output=True,
-                                    text=True).stdout.strip()
-            pushed = subprocess.run(["git", "branch", "-r", "--contains", head], cwd=ROOT, capture_output=True,
-                                    text=True).stdout.strip()
-            if not pushed:
-                print(f"{node.id} is a remote {node.access} node: push your branch first (HEAD {head[:10]} is not on "
-                      "the remote) so its daemon can check it out.")
+            job = _daemon_job(b, argv, node)
+            if job is None:
                 return 2
-            payload["job"] = {"commit": head, "branch": branch, "argv": argv, "block": b.number,
-                              "hypothesis": b.hypothesis, "status": "queued", "submitted_at": now()}
+            payload["job"] = job
         lock_payload = {**lock.payload, "expires_at": now() + ttl("lock")}
         items = [(lease_ref(node.id), payload), (lock_ref(b.number), lock_payload)]
         ok, blockers = s.acquire(items, current=refs)
@@ -816,6 +866,43 @@ def cmd_run(args) -> int:
                 print("[board] migrating: re-matching on another node ...")
                 continue
         return res.returncode
+
+
+def _daemon_job(b: dagmod.Block, argv: list[str], node: compute.Node) -> dict | None:
+    """The job a remote node's daemon runs: your pushed HEAD + argv. None (with a message) if HEAD is unpushed."""
+    check_argv(argv)
+    head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    branch = subprocess.run(["git", "rev-parse", "--abbrev-ref", "HEAD"], cwd=ROOT, capture_output=True,
+                            text=True).stdout.strip()
+    pushed = subprocess.run(["git", "branch", "-r", "--contains", head], cwd=ROOT, capture_output=True,
+                            text=True).stdout.strip()
+    if not pushed:
+        print(f"{node.id} is a remote {node.access} node: push your branch first (HEAD {head[:10]} is not on "
+              "the remote) so its daemon can check it out.")
+        return None
+    return {"commit": head, "branch": branch, "argv": argv, "block": b.number, "hypothesis": b.hypothesis,
+            "status": "queued", "submitted_at": now()}
+
+
+def _queue_job(s: RefStore, b: dagmod.Block, node: compute.Node, argv: list[str], lock, refs: dict) -> int:
+    """No idle node: put the job in ``refs/queue/block-N`` for ``node``'s daemon, which starts it (highest priority
+    first) as soon as the node frees. The agent goes on with other work; ``next`` hands the block back after."""
+    job = _daemon_job(b, argv, node)
+    if job is None:
+        return 2
+    ahead = node_backlog(refs).get(node.id, 0)
+    payload = s.make_payload("queue", ttl("queue"), block=b.number, hypothesis=b.hypothesis, node=node.id,
+                             priority=b.priority, checkpointable=bool(b.requires.get("checkpointable")),
+                             agent=lock.payload.get("agent"), validity_mode=b.requires.get("validity_mode"), job=job)
+    lock_payload = {**lock.payload, "expires_at": now() + ttl("lock")}
+    ok, blockers = s.acquire([(queue_ref(b.number), payload), (lock_ref(b.number), lock_payload)], current=refs)
+    if not ok:
+        print(f"[board] could not queue #{b.number}: {', '.join(blockers) or 'lost a race'}; try again")
+        return 3
+    print(f"[board] no idle node: #{b.number} queued for the {node.id} daemon behind {ahead} job(s) "
+          f"(priority {b.priority}, commit {job['commit'][:10]}). Go on with `board.py next`; it hands #{b.number} "
+          "back once the job finished, with its results branch.")
+    return 0
 
 
 def cmd_daemon(args) -> int:
