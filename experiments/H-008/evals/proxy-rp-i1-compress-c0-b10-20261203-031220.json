@@ -1,0 +1,153 @@
+{
+  "schema": 1,
+  "validity_mode": "proxy",
+  "hypothesis": "H-008",
+  "block": 10,
+  "node": "shared-1",
+  "created_at": "2026-12-03T03:12:20Z",
+  "git_commit": "4c4b5a09e0c48545d6e9efe73bafde55e0448ee2",
+  "git_dirty": false,
+  "eval_sha256": "1effebb8d1843b5980928151fbdb5feb3c449acc7e5a31d6372973922c999a80",
+  "skill_id": "rp-i1-compress-c0",
+  "skill_path": "results/rep_pareto_4b_all9/rounds/001/skills/rp-i1-compress-c0.json",
+  "split": "val",
+  "limit": 10,
+  "benchmarks": [
+    "gsm8k",
+    "math500",
+    "folio",
+    "lsat_ar",
+    "musr"
+  ],
+  "reference": "gepa-i1-c0",
+  "baseline_cache": ".research/baselines/shared-1/1bd91d63da3d78fc.json",
+  "run_dir": "runs/autoresearch/20261203-022519-proxy-b10-d6040b/20261203-022521_proxy-b10_eval",
+  "summary": {
+    "skill_id": "rp-i1-compress-c0",
+    "split": "val",
+    "benchmarks": {
+      "gsm8k": {
+        "skill_id": "rp-i1-compress-c0",
+        "benchmark": "gsm8k",
+        "split": "val",
+        "n": 10,
+        "accuracy": 1.0,
+        "avg_input_tokens": 120.5,
+        "avg_output_tokens": 270.9,
+        "avg_reasoning_tokens": 216.3,
+        "avg_total_tokens": 391.4,
+        "avg_latency": 9.095048956386744,
+        "num_truncated": 0,
+        "truncation_rate": 0.0
+      },
+      "math500": {
+        "skill_id": "rp-i1-compress-c0",
+        "benchmark": "math500",
+        "split": "val",
+        "n": 10,
+        "accuracy": 0.8,
+        "avg_input_tokens": 171.9,
+        "avg_output_tokens": 1737.8,
+        "avg_reasoning_tokens": 1649.1,
+        "avg_total_tokens": 1909.7,
+        "avg_latency": 9.095048956386744,
+        "num_truncated": 1,
+        "truncation_rate": 0.1
+      },
+      "musr": {
+        "skill_id": "rp-i1-compress-c0",
+        "benchmark": "musr",
+        "split": "val",
+        "n": 10,
+        "accuracy": 0.7,
+        "avg_input_tokens": 1224.8,
+        "avg_output_tokens": 601.2,
+        "avg_reasoning_tokens": 558.5,
+        "avg_total_tokens": 1826.0,
+        "avg_latency": 9.095048956386744,
+        "num_truncated": 0,
+        "truncation_rate": 0.0
+      },
+      "folio": {
+        "skill_id": "rp-i1-compress-c0",
+        "benchmark": "folio",
+        "split": "val",
+        "n": 10,
+        "accuracy": 0.8,
+        "avg_input_tokens": 163.1,
+        "avg_output_tokens": 448.1,
+        "avg_reasoning_tokens": 391.5,
+        "avg_total_tokens": 611.2,
+        "avg_latency": 9.095048956386744,
+        "num_truncated": 0,
+        "truncation_rate": 0.0
+      },
+      "lsat_ar": {
+        "skill_id": "rp-i1-compress-c0",
+        "benchmark": "lsat_ar",
+        "split": "val",
+        "n": 10,
+        "accuracy": 0.8,
+        "avg_input_tokens": 287.8,
+        "avg_output_tokens": 3322.1,
+        "avg_reasoning_tokens": 3265.8,
+        "avg_total_tokens": 3609.9,
+        "avg_latency": 9.095048956386744,
+        "num_truncated": 1,
+        "truncation_rate": 0.1
+      }
+    }
+  },
+  "E_vs_reference": {
+    "skill_id": "rp-i1-compress-c0",
+    "benchmarks": [
+      "gsm8k",
+      "math500",
+      "musr",
+      "folio",
+      "lsat_ar"
+    ],
+    "n_items": 50,
+    "macro_acc": 0.82,
+    "micro_acc": 0.82,
+    "macro_cost": 1276.02,
+    "norm_cost": 1.203834,
+    "anchor_skill_id": "gepa-i1-c0",
+    "anchor_macro_acc": 0.82,
+    "delta_acc": 0.0,
+    "feasible": true,
+    "truncation_rate": 0.04,
+    "per_benchmark": {
+      "gsm8k": {
+        "accuracy": 1.0,
+        "cost": 270.9,
+        "n": 10
+      },
+      "math500": {
+        "accuracy": 0.8,
+        "cost": 1737.8,
+        "n": 10
+      },
+      "musr": {
+        "accuracy": 0.7,
+        "cost": 601.2,
+        "n": 10
+      },
+      "folio": {
+        "accuracy": 0.8,
+        "cost": 448.1,
+        "n": 10
+      },
+      "lsat_ar": {
+        "accuracy": 0.8,
+        "cost": 3322.1,
+        "n": 10
+      }
+    }
+  },
+  "delta_pct": {
+    "cost": 20.38,
+    "macro_acc_pp": 0.0,
+    "latency_node_bound": 0.0
+  }
+}
