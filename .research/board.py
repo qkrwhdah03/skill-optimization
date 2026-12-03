@@ -36,7 +36,7 @@ from boardlib.common import (ROOT, SESSION, agents_cfg, block_spec, budgets_for,
                              save_state, state, steering, write_json)
 from boardlib.gitrefs import (FINISHED_JOB, GitError, RefStore, identity, lease_ref, lock_ref, now, preempt_ref,
                               queue_ref)  # noqa: E402
-from boardlib.runner import check_argv, daemon_loop, is_local, queued_jobs, run_with_lease  # noqa: E402
+from boardlib.runner import check_argv, daemon_loop, is_local, queue_pump, queued_jobs, run_with_lease  # noqa: E402
 
 OUTCOMES = ("good", "bad", "engineer", "done", "pruned", "superseded")
 
@@ -906,10 +906,16 @@ def _queue_job(s: RefStore, b: dagmod.Block, node: compute.Node, argv: list[str]
 
 
 def cmd_daemon(args) -> int:
-    node = {n.id: n for n in nodes()}.get(args.node)
-    if node is None:
-        raise SystemExit(f"unknown node {args.node}")
-    daemon_loop(store(), node.id, ttl("lease"), interval=args.interval, once=args.once)
+    known = {n.id for n in nodes()}
+    for nid in args.node:
+        if nid not in known:
+            raise SystemExit(f"unknown node {nid}")
+    if args.promote_only:
+        queue_pump(store(), args.node, ttl("lease"), interval=args.interval, once=args.once)
+        return 0
+    if len(args.node) != 1:
+        raise SystemExit("a daemon serves one node (several --node only with --promote-only)")
+    daemon_loop(store(), args.node[0], ttl("lease"), interval=args.interval, once=args.once)
     return 0
 
 
@@ -1210,9 +1216,12 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("cmd", nargs=argparse.REMAINDER)
 
     sp = add("daemon", cmd_daemon, "pull daemon for a shared_pool node")
-    sp.add_argument("--node", required=True)
+    sp.add_argument("--node", required=True, action="append", help="node id (repeat with --promote-only)")
     sp.add_argument("--interval", type=float, default=30)
     sp.add_argument("--once", action="store_true")
+    sp.add_argument("--promote-only", action="store_true",
+                    help="only move queued jobs onto free node leases (runs anywhere; the node's daemon, even an "
+                         "older one, then runs them). Lets the queue work without restarting a busy daemon")
 
     sp = add("preempt", cmd_preempt, "send a soft preemption signal to a node")
     sp.add_argument("--node", required=True)

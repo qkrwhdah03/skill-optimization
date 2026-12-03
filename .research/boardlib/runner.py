@@ -168,6 +168,20 @@ def promote_queued(store: RefStore, node_id: str, lease_ttl: float, current=None
     return False
 
 
+def queue_pump(store: RefStore, node_ids: list[str], lease_ttl: float, interval: float = 30.0, once: bool = False,
+               log=print) -> None:
+    """Promote queued jobs onto free leases of ``node_ids`` and nothing else (CAS-safe next to real daemons)."""
+    log(f"[queue] promoting queued jobs for {', '.join(node_ids)} (poll {interval:g}s)")
+    while True:
+        for nid in node_ids:
+            st = store.get(lease_ref(nid))
+            if lease_is_free(st):
+                promote_queued(store, nid, lease_ttl, current=st, log=log)
+        if once:
+            return
+        time.sleep(interval)
+
+
 def daemon_loop(store: RefStore, node_id: str, lease_ttl: float, interval: float = 30.0, once: bool = False,
                 log=print) -> None:
     log(f"[daemon] serving node {node_id} as {identity()['owner']}@{socket.gethostname()} (poll {interval:g}s)")

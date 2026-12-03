@@ -432,8 +432,10 @@ def test_busy_gpus_queue_jobs_and_the_daemon_starts_them(remote_pair, tmp_path, 
     assert "QUEUED #1 for shared-" in r.stdout, r.stdout
     node = "shared-0" if "QUEUED #1 for shared-0" in r.stdout else "shared-1"
     st = gitrefs.RefStore(alice)
+    runner.queue_pump(st, ["shared-0", "shared-1"], 600, once=True, log=lambda *_: None)   # node busy: no-op
+    assert st.get(gitrefs.queue_ref(1)) is not None
     assert st.update(gitrefs.lease_ref(node), job={"status": "done"})
-    assert runner.promote_queued(st, node, 600, current=st.get(gitrefs.lease_ref(node)), log=lambda *_: None)
+    runner.queue_pump(st, ["shared-0", "shared-1"], 600, once=True, log=lambda *_: None)
     lease = st.get(gitrefs.lease_ref(node)).payload
     assert lease["block"] == 1 and lease["job"]["status"] == "queued" and lease["owner"] == "alice"
     assert st.get(gitrefs.queue_ref(1)) is None
