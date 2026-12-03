@@ -1,0 +1,11 @@
+{
+  "id": "budget-1000",
+  "instruction": "Think in at most 1000 words. End with the exact final answer.",
+  "few_shot": [],
+  "parent_id": "brief-only",
+  "metadata": {
+    "hypothesis": "H-015"
+  },
+  "origin": null,
+  "num_tokens": 18
+}
