@@ -95,8 +95,10 @@ than the hypothesis author's). Idle agents wait instead of re-planning, in one o
 | Terminal loop | `AUTORESEARCH_FAMILY=anthropic board.py work --agent claude` (fresh session per block) | none |
 
 Agents can be switched on and off at any time: there is no coordinator process. Whoever connects runs the checks
-(resume my held block → best eligible block → if the DAG is drained, spawn one `idea_evolver`, guarded by
-`refs/locks/auto-evolve` so two agents connecting at the same moment don't both plan). Locks of agents that went
+(resume my held block, unless its GPU job is in flight and the block is not promising, in which case take one CPU
+block meanwhile → best eligible block → if nothing is claimable, spawn one `idea_evolver`, guarded by
+`refs/locks/auto-evolve` so two agents connecting at the same moment don't both plan, and skipped while a planning
+block is open or ≥ 2 ready GPU blocks wait for a GPU). Locks of agents that went
 offline expire after 2 h and their blocks return to the pool.
 The agent then follows `AGENTS.md`: does the block, runs GPU work through `board.py run N -- <cmd>`, appends
 evidence to the card, spawns the next blocks, pushes, and closes the block with `board.py done`.

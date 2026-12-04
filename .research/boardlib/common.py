@@ -18,7 +18,7 @@ SESSION = RESEARCH / ".session"          # gitignored per-machine scratch (what 
 
 BASE_BLOCKS: tuple[str, ...] = (
     "limitation_extract", "subset_experiment", "critic_triage", "engineering_fix", "causal_ablation",
-    "cross_review", "rebuttal", "canonical_eval", "idea_evolver",
+    "cross_review", "rebuttal", "canonical_eval", "idea_evolver", "board_improvement",
 )
 
 _eval_module = None

@@ -259,7 +259,9 @@ def test_board_cli_spawn_next_race_done_gate(remote_pair, tmp_path):
     r = board("next", "--cpu-only")
     assert r.returncode == 0 and "claimed #1" in r.stdout, r.stdout + r.stderr
     assert "AGENTS.md" in r.stdout and ".research/blocks/base/critic_triage.md" in r.stdout
-    r = board("next", "--cpu-only", user="bob")            # #1 locked, #2 blocked by #1
+    r = board("next", "--cpu-only", user="bob")            # #1 locked, #2 blocked by #1: bob is starved
+    assert r.returncode == 0 and "spawned #3 [idea_evolver]" in r.stdout and "claimed #3" in r.stdout, r.stdout
+    r = board("next", "--cpu-only", user="carol")          # a planner is already open: carol waits
     assert r.returncode == 1 and "No block for you" in r.stdout
     r = board("claim", "1", user="bob")
     assert r.returncode == 1 and "held" in r.stdout
@@ -331,7 +333,7 @@ def test_cross_review_goes_to_the_other_family(remote_pair, tmp_path):
     r = _board(env, "spawn", "--block", "cross_review", "--hypothesis", "H-007", "--goal", "review")
     assert r.returncode == 0, r.stdout + r.stderr
     r = _board(env, "next")                                   # claude = anthropic = author family of H-007
-    assert r.returncode == 1 and "needs a reviewer" in r.stdout, r.stdout + r.stderr
+    assert r.returncode == 0 and "claimed #2 [idea_evolver]" in r.stdout, r.stdout + r.stderr  # plans instead
     r = _board(env, "claim", "1")
     assert r.returncode == 2
     r = _board(env, "next", agent="antigravity", family="anthropic")   # Antigravity running a Claude model
@@ -361,3 +363,63 @@ def test_drained_dag_first_agent_gets_one_idea_evolver(remote_pair, tmp_path):
     assert r.returncode == 1 and "spawned" not in r.stdout     # bob waits; no second planner
     r = _board(env, "next", "--wait", "--timeout", "1", "--interval", "0.3", user="bob", agent="antigravity")
     assert r.returncode == 3 and "NO_WORK_YET" in r.stdout
+
+
+def test_starved_agent_gets_one_idea_evolver_while_others_work(remote_pair, tmp_path):
+    """Not drained, but nothing claimable: alice holds the only open block. bob must not idle forever."""
+    bare, _ = remote_pair
+    env = _board_env(tmp_path, bare)
+    assert _board(env, "spawn", "--block", "critic_triage", "--hypothesis", "H-007", "--goal", "x").returncode == 0
+    assert "claimed #1" in _board(env, "next").stdout                          # alice works on #1
+    r = _board(env, "next", user="bob", agent="antigravity")
+    assert r.returncode == 0 and "spawned #2 [idea_evolver]" in r.stdout and "claimed #2" in r.stdout, r.stdout
+    r = _board(env, "next", user="carol", agent="codex")
+    assert r.returncode == 1 and "spawned" not in r.stdout                     # one planner at a time
+
+
+def _fake_daemon_job(clone, monkeypatch, block, node="shared-0", status="running"):
+    monkeypatch.setenv("AUTORESEARCH_USER", "alice")
+    st = gitrefs.RefStore(clone)
+    ok, _ = st.acquire([(gitrefs.lease_ref(node), st.make_payload("lease", 600, node=node, block=block,
+                                                                  job={"status": status}))])
+    assert ok
+
+
+@pytest.mark.parametrize("priority, expect", [("50", "claimed #2"), ("90", "resumed your #1")])
+def test_agent_waits_only_on_a_promising_in_flight_block(remote_pair, tmp_path, monkeypatch, priority, expect):
+    """While its GPU job runs on a daemon, an agent takes one CPU block unless the held block is promising."""
+    bare, (alice, _) = remote_pair
+    env = _board_env(tmp_path, bare)
+    assert _board(env, "spawn", "--block", "subset_experiment", "--hypothesis", "H-007", "--goal", "gpu",
+                  "--priority", priority).returncode == 0
+    assert _board(env, "spawn", "--block", "critic_triage", "--hypothesis", "H-007", "--goal", "cpu").returncode == 0
+    assert _board(env, "claim", "1").returncode == 0
+    _fake_daemon_job(alice, monkeypatch, block=1)
+    r = _board(env, "next")
+    assert r.returncode == 0 and expect in r.stdout, r.stdout + r.stderr
+    if priority == "50":
+        assert "keeps running on shared-0" in r.stdout
+        r = _board(env, "next")                                # working on the CPU block: it comes back first
+        assert "resumed your #2" in r.stdout, r.stdout
+
+
+def test_friction_reports_are_deduplicated_into_one_board_improvement(remote_pair, tmp_path):
+    """Two agents hitting the same board problem produce one fix block, not two parallel investigations."""
+    bare, _ = remote_pair
+    env = _board_env(tmp_path, bare)
+    r = _board(env, "friction", "--key", "Starved agents", "--what", "idle 20 min while #7 was held")
+    assert r.returncode == 0 and "filed friction [starved-agents] as #1" in r.stdout, r.stdout + r.stderr
+    r = _board(env, "friction", "--key", "starved-agents", "--what", "same here", user="bob", agent="antigravity")
+    assert r.returncode == 0 and "already tracked by #1" in r.stdout, r.stdout + r.stderr
+    r = _board(env, "friction", "--key", "lost-results", "--what", "lock expired before recording")
+    assert "as #2" in r.stdout, r.stdout
+    status = _board(env, "status").stdout
+    assert "board_improvement" in status and "H-000" in status
+
+
+def test_no_planning_while_gpu_blocks_queue():
+    """When ready GPU blocks already wait for a GPU, compute is the bottleneck: wait instead of planning more."""
+    import board as board_mod
+
+    # returns before touching the ref store (None) or the DAG backend
+    assert board_mod._maybe_auto_evolve(None, [], {}, {}, None, gpu_backlog=board_mod.MAX_GPU_BACKLOG) is None
