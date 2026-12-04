@@ -1,0 +1,14 @@
+{
+  "skill_id": "rep-state",
+  "benchmark": "musr",
+  "split": "val",
+  "n": 30,
+  "accuracy": 0.5333333333333333,
+  "avg_input_tokens": 1048.6333333333334,
+  "avg_output_tokens": 1330.7666666666667,
+  "avg_reasoning_tokens": 1217.5666666666666,
+  "avg_total_tokens": 2379.4,
+  "avg_latency": 6.3061105901336605,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

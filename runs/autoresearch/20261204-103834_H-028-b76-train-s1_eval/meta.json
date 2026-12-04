@@ -1,0 +1,13 @@
+{
+  "seed": 0,
+  "created_at": "2026-12-04T10:38:34.920362",
+  "argv": [
+    "/tmp/autoresearch-b76-iviiqmlc/experiments/H-028/repeat_parents.py",
+    "--phase",
+    "0"
+  ],
+  "python": "3.12.16",
+  "scoring": {
+    "math_verify": "0.9.0"
+  }
+}

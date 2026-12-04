@@ -1,0 +1,14 @@
+{
+  "skill_id": "rep-state",
+  "benchmark": "bbeh",
+  "split": "val",
+  "n": 46,
+  "accuracy": 0.21739130434782608,
+  "avg_input_tokens": 1212.9347826086957,
+  "avg_output_tokens": 4194.565217391304,
+  "avg_reasoning_tokens": 4165.326086956522,
+  "avg_total_tokens": 5407.5,
+  "avg_latency": 6.3061105901336605,
+  "num_truncated": 10,
+  "truncation_rate": 0.21739130434782608
+}

@@ -1,0 +1,14 @@
+{
+  "skill_id": "rep-state",
+  "benchmark": "gsm8k",
+  "split": "val",
+  "n": 200,
+  "accuracy": 0.955,
+  "avg_input_tokens": 147.36,
+  "avg_output_tokens": 506.87,
+  "avg_reasoning_tokens": 431.695,
+  "avg_total_tokens": 654.23,
+  "avg_latency": 6.820332883052063,
+  "num_truncated": 1,
+  "truncation_rate": 0.005
+}

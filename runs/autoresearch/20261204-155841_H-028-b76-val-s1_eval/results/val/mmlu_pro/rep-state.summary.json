@@ -1,0 +1,14 @@
+{
+  "skill_id": "rep-state",
+  "benchmark": "mmlu_pro",
+  "split": "val",
+  "n": 52,
+  "accuracy": 0.6923076923076923,
+  "avg_input_tokens": 321.1923076923077,
+  "avg_output_tokens": 1986.576923076923,
+  "avg_reasoning_tokens": 1911.4807692307693,
+  "avg_total_tokens": 2307.769230769231,
+  "avg_latency": 6.820332883052062,
+  "num_truncated": 2,
+  "truncation_rate": 0.038461538461538464
+}

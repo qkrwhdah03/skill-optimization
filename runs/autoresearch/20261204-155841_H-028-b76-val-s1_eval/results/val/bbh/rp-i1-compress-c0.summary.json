@@ -1,0 +1,14 @@
+{
+  "skill_id": "rp-i1-compress-c0",
+  "benchmark": "bbh",
+  "split": "val",
+  "n": 260,
+  "accuracy": 0.8692307692307693,
+  "avg_input_tokens": 172.66923076923078,
+  "avg_output_tokens": 734.2153846153847,
+  "avg_reasoning_tokens": 682.8384615384615,
+  "avg_total_tokens": 906.8846153846154,
+  "avg_latency": 6.820332883052063,
+  "num_truncated": 2,
+  "truncation_rate": 0.007692307692307693
+}
