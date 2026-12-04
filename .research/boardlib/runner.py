@@ -116,17 +116,30 @@ def _git(*args: str, cwd: Path = ROOT, check: bool = True) -> str:
     return proc.stdout.strip()
 
 
-def _git_retry(*args: str, cwd: Path = ROOT, tries: int = 4, wait: float = 60.0, log=print) -> str:
-    """Network git with retries (a short GitHub outage must not fail a job or lose its pushed results)."""
-    for i in range(tries):
+def git_retry_window() -> float:
+    """Seconds during which the daemon keeps retrying a failed network git command (AUTORESEARCH_GIT_RETRY_WINDOW)."""
+    return float(os.environ.get("AUTORESEARCH_GIT_RETRY_WINDOW", 900))
+
+
+def _git_retry(*args: str, cwd: Path = ROOT, window: float | None = None, wait: float = 60.0, log=print) -> str:
+    """Network git, retried every ``wait`` s until ``window`` s have elapsed since the first attempt.
+
+    Guarantee: an outage shorter than ``window - wait`` (default 900 - 60 = 840 s, i.e. > 5 min with margin) never
+    fails the job fetch nor the results push, whether git errors out at once or hangs until its own timeout
+    (each attempt is bounded by ``git_timeout``). Past the window the last error propagates; for a results push the
+    committed local branch ``autoresearch/results/block-N-*`` stays in the daemon checkout, and the log says how to
+    publish it (``git push <remote> <branch>``)."""
+    window = git_retry_window() if window is None else window
+    start, attempt = time.monotonic(), 0
+    while True:
+        attempt += 1
         try:
             return _git(*args, cwd=cwd)
         except RuntimeError as exc:
-            if i == tries - 1:
+            if time.monotonic() - start + wait > window:
                 raise
-            log(f"[daemon] {exc}; retry {i + 1}/{tries - 1} in {wait:g}s")
+            log(f"[daemon] {exc}; retry {attempt} in {wait:g}s (gives up {window:g}s after the first attempt)")
             time.sleep(wait)
-    raise AssertionError("unreachable")
 
 
 def execute_job(store: RefStore, node_id: str, job: dict, lease_ttl: float, log=print) -> dict:
@@ -153,7 +166,12 @@ def execute_job(store: RefStore, node_id: str, job: dict, lease_ttl: float, log=
         if _git("status", "--porcelain", cwd=work, check=False):
             _git("-c", f"user.name=autoresearch-daemon-{node_id}", "-c", "user.email=daemon@autoresearch.invalid",
                  "commit", "--quiet", "-m", f"[daemon {node_id}] results of block #{block}", cwd=work)
-            _git_retry("push", "--quiet", store.remote, f"HEAD:refs/heads/{branch}", cwd=work, log=log)
+            try:
+                _git_retry("push", "--quiet", store.remote, f"HEAD:refs/heads/{branch}", cwd=work, log=log)
+            except RuntimeError:
+                log(f"[daemon] results of #{block} committed locally but not pushed; publish them with: "
+                    f"git -C {ROOT} push {store.remote} {branch}")
+                raise
         else:
             branch = ""
         status = "preempted" if res.preempted else ("done" if res.returncode == 0 else "failed")

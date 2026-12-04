@@ -597,21 +597,30 @@ def test_git_network_calls_time_out_instead_of_hanging(module, monkeypatch, tmp_
     assert timeouts["status"] is None
 
 
-def test_daemon_git_retry_survives_a_short_outage(monkeypatch):
+def test_daemon_git_retry_survives_a_five_minute_outage(monkeypatch):
+    """Review #70: immediate network errors for 300 s (simulated clock) must not exhaust the retries,
+    for the job fetch nor the results push; only an outage longer than the window propagates."""
     from boardlib import runner as rn
 
-    calls = []
+    clock = [0.0]
+    monkeypatch.setattr(rn.time, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(rn.time, "sleep", lambda s: clock.__setitem__(0, clock[0] + s))
 
-    def flaky(*args, cwd=None, check=True):
-        calls.append(args[0])
-        if len(calls) < 3:
-            raise RuntimeError("git fetch timed out after 180s")
-        return "ok"
+    def outage(until):
+        def fake(*args, cwd=None, check=True):
+            clock[0] += 1.0  # an immediate failure still costs a little time
+            if clock[0] < until:
+                raise RuntimeError(f"git {args[0]}: ssh: connect to host github.com port 22: Connection timed out")
+            return f"{args[0]} ok"
+        return fake
 
-    monkeypatch.setattr(rn, "_git", flaky)
-    monkeypatch.setattr(rn.time, "sleep", lambda s: None)
-    assert rn._git_retry("fetch", "origin", "x", log=lambda m: None) == "ok" and calls == ["fetch"] * 3
-    calls.clear()
-    monkeypatch.setattr(rn, "_git", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("down")))
-    with pytest.raises(RuntimeError, match="down"):
-        rn._git_retry("push", "origin", "x", tries=2, log=lambda m: None)
+    for cmd in ("fetch", "push"):
+        clock[0] = 0.0
+        monkeypatch.setattr(rn, "_git", outage(300.0))
+        assert rn._git_retry(cmd, "origin", "x", log=lambda m: None) == f"{cmd} ok"
+        assert 300.0 <= clock[0] < 400.0
+    clock[0] = 0.0
+    monkeypatch.setattr(rn, "_git", outage(1e9))
+    with pytest.raises(RuntimeError, match="Connection timed out"):
+        rn._git_retry("push", "origin", "x", log=lambda m: None)
+    assert rn.git_retry_window() - 60.0 <= clock[0] <= rn.git_retry_window() + 1.0
