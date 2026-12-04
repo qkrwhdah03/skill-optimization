@@ -454,6 +454,24 @@ def test_unrecorded_results_go_first_to_whoever_takes_the_block(remote_pair, tmp
     assert "claimed #2" in r.stdout and "do not rerun" in r.stdout, r.stdout + r.stderr
 
 
+def test_block_with_a_running_job_is_not_handed_out_after_its_lock_lapsed(remote_pair, tmp_path, monkeypatch):
+    """Friction #77: the holder's lock on #1 lapsed while its daemon job still ran; next gave #1 to another agent,
+    who would have rerun ~4.5 GPU-h. A live running or queued job holds the block; once it finished, the block
+    goes first to whoever asks, with its results branch."""
+    bare, (alice, _) = remote_pair
+    env = _board_env(tmp_path, bare)
+    for goal in ("a", "b"):
+        assert _board(env, "spawn", "--block", "critic_triage", "--hypothesis", "H-007", "--goal", goal,
+                      "--priority", "90" if goal == "a" else "40").returncode == 0
+    _fake_daemon_job(alice, monkeypatch, 1)
+    r = _board(env, "next", user="bob", agent="codex")
+    assert "claimed #2" in r.stdout and "#1" not in r.stdout.split("claimed")[1][:4], r.stdout + r.stderr
+    _board(env, "release", "2", user="bob", agent="codex")
+    assert gitrefs.RefStore(alice).update(gitrefs.lease_ref("shared-0"), job={"status": "done"})
+    _push_results_branch(bare, alice, 1)
+    r = _board(env, "next", user="bob", agent="codex")
+    assert "claimed #1" in r.stdout and "do not rerun" in r.stdout, r.stdout + r.stderr
+
 def test_friction_reports_are_deduplicated_into_one_board_improvement(remote_pair, tmp_path):
     """Two agents hitting the same board problem produce one fix block, not two parallel investigations."""
     bare, _ = remote_pair
