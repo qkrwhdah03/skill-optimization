@@ -1,0 +1,371 @@
+{
+ "run_dir": "runs/autoresearch/20261204-045153-proxy-b61-a8cb03/20261204-045155_proxy-b61_eval",
+ "block": 61,
+ "split": "val",
+ "skills": {
+  "brief-only": {
+   "n": 180,
+   "accuracy": {
+    "est": 0.7278,
+    "lo": 0.6611,
+    "hi": 0.7944
+   },
+   "saving_vs_cot": {
+    "est": 0.4537,
+    "lo": 0.3868,
+    "hi": 0.5171
+   },
+   "think_words": 926.7,
+   "rules": {}
+  },
+  "budget-100": {
+   "n": 180,
+   "accuracy": {
+    "est": 0.7111,
+    "lo": 0.6444,
+    "hi": 0.7778
+   },
+   "saving_vs_cot": {
+    "est": 0.5051,
+    "lo": 0.4439,
+    "hi": 0.5651
+   },
+   "think_words": 825.8,
+   "rules": {
+    "total_words<=100": {
+     "think": {
+      "est": 0.1833,
+      "lo": 0.1333,
+      "hi": 0.2389
+     },
+     "think_cot": {
+      "est": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "think_gain_pp": 18.3,
+     "visible": {
+      "est": 0.9278,
+      "lo": 0.8889,
+      "hi": 0.9611
+     },
+     "visible_cot": {
+      "est": 0.6889,
+      "lo": 0.6167,
+      "hi": 0.7556
+     },
+     "visible_gain_pp": 23.9
+    }
+   }
+  },
+  "budget-30": {
+   "n": 180,
+   "accuracy": {
+    "est": 0.7222,
+    "lo": 0.6611,
+    "hi": 0.7889
+   },
+   "saving_vs_cot": {
+    "est": 0.5009,
+    "lo": 0.4303,
+    "hi": 0.5598
+   },
+   "think_words": 848.5,
+   "rules": {
+    "total_words<=30": {
+     "think": {
+      "est": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "think_cot": {
+      "est": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "think_gain_pp": 0.0,
+     "visible": {
+      "est": 0.7611,
+      "lo": 0.7056,
+      "hi": 0.8222
+     },
+     "visible_cot": {
+      "est": 0.2722,
+      "lo": 0.2056,
+      "hi": 0.3389
+     },
+     "visible_gain_pp": 48.9
+    }
+   }
+  },
+  "cod2-direct": {
+   "n": 180,
+   "accuracy": {
+    "est": 0.7,
+    "lo": 0.6278,
+    "hi": 0.7667
+   },
+   "saving_vs_cot": {
+    "est": 0.5366,
+    "lo": 0.4683,
+    "hi": 0.5923
+   },
+   "think_words": 818.3,
+   "rules": {
+    "step_words<=2": {
+     "think": {
+      "est": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "think_cot": {
+      "est": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "think_gain_pp": 0.0,
+     "visible": {
+      "est": 0.0611,
+      "lo": 0.0278,
+      "hi": 0.0944
+     },
+     "visible_cot": {
+      "est": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "visible_gain_pp": 6.1
+    }
+   }
+  },
+  "cot": {
+   "n": 180,
+   "accuracy": {
+    "est": 0.7278,
+    "lo": 0.6611,
+    "hi": 0.7889
+   },
+   "saving_vs_cot": {
+    "est": 0.0,
+    "lo": -0.109,
+    "hi": 0.0969
+   },
+   "think_words": 1498.9,
+   "rules": {}
+  },
+  "direct": {
+   "n": 180,
+   "accuracy": {
+    "est": 0.7333,
+    "lo": 0.6611,
+    "hi": 0.7944
+   },
+   "saving_vs_cot": {
+    "est": 0.3544,
+    "lo": 0.2778,
+    "hi": 0.4282
+   },
+   "think_words": 1045.8,
+   "rules": {}
+  },
+  "gepa-i1-c0": {
+   "n": 180,
+   "accuracy": {
+    "est": 0.6778,
+    "lo": 0.6111,
+    "hi": 0.7444
+   },
+   "saving_vs_cot": {
+    "est": 0.5748,
+    "lo": 0.5145,
+    "hi": 0.6311
+   },
+   "think_words": 762.0,
+   "rules": {
+    "step_words<=5": {
+     "think": {
+      "est": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "think_cot": {
+      "est": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "think_gain_pp": 0.0,
+     "visible": {
+      "est": 0.7611,
+      "lo": 0.6944,
+      "hi": 0.8222
+     },
+     "visible_cot": {
+      "est": 0.1944,
+      "lo": 0.1389,
+      "hi": 0.2556
+     },
+     "visible_gain_pp": 56.7
+    }
+   }
+  },
+  "gepa-no-recheck": {
+   "n": 180,
+   "accuracy": {
+    "est": 0.6833,
+    "lo": 0.6111,
+    "hi": 0.75
+   },
+   "saving_vs_cot": {
+    "est": 0.5645,
+    "lo": 0.4991,
+    "hi": 0.6257
+   },
+   "think_words": 789.9,
+   "rules": {
+    "step_words<=5": {
+     "think": {
+      "est": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "think_cot": {
+      "est": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "think_gain_pp": 0.0,
+     "visible": {
+      "est": 0.8444,
+      "lo": 0.7889,
+      "hi": 0.8944
+     },
+     "visible_cot": {
+      "est": 0.1944,
+      "lo": 0.1389,
+      "hi": 0.2556
+     },
+     "visible_gain_pp": 65.0
+    },
+    "no_recheck": {
+     "think": {
+      "est": 0.2278,
+      "lo": 0.1722,
+      "hi": 0.2889
+     },
+     "think_cot": {
+      "est": 0.0222,
+      "lo": 0.0056,
+      "hi": 0.0444
+     },
+     "think_gain_pp": 20.6,
+     "visible": {
+      "est": 0.9556,
+      "lo": 0.9222,
+      "hi": 0.9833
+     },
+     "visible_cot": {
+      "est": 0.9111,
+      "lo": 0.8667,
+      "hi": 0.95
+     },
+     "visible_gain_pp": 4.4
+    }
+   }
+  },
+  "nothink-plain": {
+   "n": 180,
+   "accuracy": {
+    "est": 0.6444,
+    "lo": 0.5722,
+    "hi": 0.7167
+   },
+   "saving_vs_cot": {
+    "est": 0.8687,
+    "lo": 0.8546,
+    "hi": 0.8828
+   },
+   "think_words": 0.0,
+   "rules": {}
+  },
+  "rep-equations": {
+   "n": 180,
+   "accuracy": {
+    "est": 0.6944,
+    "lo": 0.6167,
+    "hi": 0.7611
+   },
+   "saving_vs_cot": {
+    "est": 0.2745,
+    "lo": 0.1837,
+    "hi": 0.3589
+   },
+   "think_words": 1137.8,
+   "rules": {
+    "equations": {
+     "think": {
+      "est": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "think_cot": {
+      "est": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "think_gain_pp": 0.0,
+     "visible": {
+      "est": 0.0167,
+      "lo": 0.0,
+      "hi": 0.0389
+     },
+     "visible_cot": {
+      "est": 0.0056,
+      "lo": 0.0,
+      "hi": 0.0167
+     },
+     "visible_gain_pp": 1.1
+    }
+   }
+  },
+  "rep-state": {
+   "n": 180,
+   "accuracy": {
+    "est": 0.6889,
+    "lo": 0.6222,
+    "hi": 0.7556
+   },
+   "saving_vs_cot": {
+    "est": 0.3139,
+    "lo": 0.2222,
+    "hi": 0.3939
+   },
+   "think_words": 1079.9,
+   "rules": {
+    "state": {
+     "think": {
+      "est": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "think_cot": {
+      "est": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "think_gain_pp": 0.0,
+     "visible": {
+      "est": 0.7778,
+      "lo": 0.7111,
+      "hi": 0.8389
+     },
+     "visible_cot": {
+      "est": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "visible_gain_pp": 77.8
+    }
+   }
+  }
+ }
+}
