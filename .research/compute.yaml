@@ -20,6 +20,7 @@ ttl:
   lock_min: 120      # refs/locks/block-N  (survives a 5 h subscription quota stop when renewed; reclaimable after)
   lease_min: 30      # refs/leases/node-X  (renewed every ttl/3 while a job runs)
   preempt_min: 60    # refs/preempt/node-X
+  queue_min: 1440    # refs/queue/block-N  (a job waiting for a busy node; its daemon starts it when the node frees)
 
 nodes:
   - id: shared-0

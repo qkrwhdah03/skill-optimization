@@ -5,6 +5,8 @@ Each lock is a ref pointing at a parentless commit whose message is a JSON paylo
     refs/locks/block-<N>      exclusive ownership of DAG block #N        (TTL ~2 h, survives a 5 h quota stop)
     refs/leases/node-<id>     exclusive physical ownership of a GPU node  (TTL 15-30 min, renewed while running)
     refs/preempt/node-<id>    soft "please yield" signal on a shared GPU
+    refs/queue/block-<N>      a daemon job for block #N waiting for its (busy) node; the daemon promotes it to the
+                              node's lease when the node frees up, so agents never wait on a busy GPU
 
 Every mutation is ``git push --force-with-lease=<ref>:<expected>``: the remote applies it only if the ref still
 has the expected value (empty = must not exist), so two teammates racing for the same block are serialized by the
@@ -21,7 +23,7 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
-NAMESPACES: tuple[str, ...] = ("refs/locks/", "refs/leases/", "refs/preempt/")
+NAMESPACES: tuple[str, ...] = ("refs/locks/", "refs/leases/", "refs/preempt/", "refs/queue/")
 CACHE_PREFIX = "refs/board-cache/"
 
 
@@ -39,6 +41,20 @@ def lease_ref(node: str) -> str:
 
 def preempt_ref(node: str) -> str:
     return f"refs/preempt/node-{node}"
+
+
+def queue_ref(block: int) -> str:
+    return f"refs/queue/block-{int(block)}"
+
+
+FINISHED_JOB = ("done", "failed", "preempted")
+
+
+def lease_is_free(st: "RefState | None") -> bool:
+    """A node is free when it has no lease, the lease expired, or its daemon job already finished."""
+    if st is None or st.expired:
+        return True
+    return ((st.payload.get("job") or {}).get("status") in FINISHED_JOB)
 
 
 def now() -> float:
@@ -130,7 +146,14 @@ class RefStore:
                    if self._git("cat-file", "-e", f"{sha}^{{commit}}", check=False).returncode != 0]
         if missing:
             specs = [f"+{ref}:{CACHE_PREFIX}{ref[len('refs/'):]}" for ref in missing]
-            self._git("fetch", "--no-tags", "--quiet", self.remote, *specs)
+            for attempt in range(3):   # two board processes on one machine may update the same cache ref at once
+                try:
+                    self._git("fetch", "--no-tags", "--quiet", self.remote, *specs)
+                    break
+                except GitError:
+                    if attempt == 2:
+                        raise
+                    time.sleep(1.0 + attempt)
         return {ref: RefState(ref, sha, self._read_payload(sha)) for ref, sha in found.items()}
 
     def get(self, ref: str) -> RefState | None:
@@ -177,7 +200,8 @@ class RefStore:
             st = current.get(ref)
             if st is None:
                 changes.append(Change(ref, payload, ""))
-            elif st.held_by(me) or (steal_expired and st.expired):
+            elif st.held_by(me) or (steal_expired and st.expired) or (ref.startswith("refs/leases/")
+                                                                       and lease_is_free(st)):
                 if st.held_by(me) and "acquired_at" in st.payload:
                     payload = {**payload, "acquired_at": st.payload["acquired_at"]}
                 changes.append(Change(ref, {**payload, "replaced": st.sha[:12]}, st.sha))

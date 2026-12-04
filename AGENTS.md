@@ -76,9 +76,14 @@ best block you are eligible for. If you have **nothing claimable** (the DAG is d
 someone else, blocked, or reserved for another family), the first agent to ask gets a single auto-spawned
 `idea_evolver` block, unless a planning block is already open or ≥ 2 ready GPU blocks are queued (then compute is
 the bottleneck and waiting is right); agents asking at the same moment are serialized by a lock. While your own GPU
-job runs on a daemon, `next` hands that block back only if it is **promising** (pinned in `HUMAN_STEERING.md` or
-priority ≥ 85); otherwise you take one CPU block meanwhile (at most 2 held) and get the GPU block back after. Locks of agents that
-disappeared expire (2 h) and the block goes back to the pool. After `done`, ask the board again:
+job runs (or waits) on a daemon, **never wait on it**: `next` parks that block (renewing its lock) and gives you other
+work, CPU blocks and GPU blocks alike. When every fitting GPU is busy, a GPU block is still handed out: prepare the
+job, push, and `board.py run --detach N -- ...` queues it (`refs/queue/block-N`); the node's daemon starts queued
+jobs by priority as soon as the node frees, so the GPUs never idle between jobs. Up to 3 of your jobs may be in
+flight; beyond that you get CPU work. Once a job finished, `next` hands its block back first, with the results branch.
+A block whose holder vanished after its job ran goes first to whoever asks next, told to record the existing results
+branch, not to rerun. Locks of agents that disappeared expire (2 h) and the block goes back to the pool. After
+`done`, ask the board again:
 
 - `next` exit code **0**: a block was claimed. Do it.
 - exit code **1** (nothing for you now) or **3** (`--wait` timed out): **stop and wait; do not invent work or
@@ -120,8 +125,8 @@ human), since a request left on an `h/*` branch is invisible to them.
   whether a daemon is alive: if `status` still shows `job=queued` after ~15 min, write it under "Requests to
   humans" in `HUMAN_STEERING.md` (node id, block, commit) and tell the human in your session.
 - Push your branch before `run`: the daemon checks out your exact commit.
-- While your job is queued or running, keep the block lock (`board.py renew N`, locks expire after 2 h) and do not
-  claim another GPU block. You may claim one CPU-only block meanwhile (`next --cpu-only`) if you can finish it.
+- While your job is queued or running, do not wait on it: run `board.py next` and work on what it gives you (each
+  `next` renews the locks of your parked blocks; otherwise `board.py renew N`, locks expire after 2 h).
 - When the job finishes, `run`/`status` prints a results branch; fetch the outputs with
   `git fetch origin <results_branch> && git checkout FETCH_HEAD -- <paths>`, then finish the block as usual.
 

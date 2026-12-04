@@ -77,6 +77,17 @@ def rank(nodes: list[Node]) -> list[Node]:
     return sorted(nodes, key=lambda n: (_tier(n), n.vram_gb, n.id))
 
 
+def queue_target(req: dict, nodes: list[Node], user: str, backlog: dict[str, int], *,
+                 only: str | None = None) -> Node | None:
+    """Node to queue a GPU job on when none is idle: a fitting node with a daemon (not a teammate's own machine),
+    shortest backlog (running + queued) first, then best fit. None when no node could ever run it."""
+    fitting = [n for n in nodes if can_use(n, user) and _fits(n, req) and n.access == "shared_pool"
+               and only in (None, n.id)]
+    if not fitting:
+        return None
+    return sorted(fitting, key=lambda n: (backlog.get(n.id, 0), _tier(n), n.vram_gb, n.id))[0]
+
+
 def match(req: dict, nodes: list[Node], leases: dict[str, dict], user: str, *,
           canonical_waiting: bool = False, allowed_tiers: tuple[str, ...] = TIERS,
           only: str | None = None) -> Match:

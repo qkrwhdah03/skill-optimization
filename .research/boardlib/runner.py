@@ -24,7 +24,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .common import ROOT, SESSION
-from .gitrefs import RefStore, identity, lease_ref, lock_ref, now, preempt_ref
+from .gitrefs import Change, RefStore, identity, lease_is_free, lease_ref, lock_ref, now, preempt_ref
 
 ALLOWED_SCRIPTS = ("run.py", "experiments/eval.py")
 POLL_S = 5.0
@@ -143,11 +143,55 @@ def execute_job(store: RefStore, node_id: str, job: dict, lease_ttl: float, log=
         _git("worktree", "remove", "--force", str(work), check=False)
 
 
+def queued_jobs(store: RefStore, node_id: str | None = None) -> list:
+    """Live queue entries (``refs/queue/block-N``), optionally for one node, in service order:
+    highest priority first, then first submitted."""
+    entries = [st for st in store.list("refs/queue/").values()
+               if not st.expired and (node_id is None or st.payload.get("node") == node_id)]
+    return sorted(entries, key=lambda st: (-int(st.payload.get("priority", 50)),
+                                           float((st.payload.get("job") or {}).get("submitted_at", 0))))
+
+
+def promote_queued(store: RefStore, node_id: str, lease_ttl: float, current=None, log=print) -> bool:
+    """Move the next queued job for ``node_id`` onto its (free) lease, in one atomic push. The lease keeps the
+    submitter's identity, so ``run``/``status``/``next`` treat it exactly like a job they queued directly."""
+    for q in queued_jobs(store, node_id):
+        t = now()
+        payload = {**q.payload, "kind": "lease", "acquired_at": t, "expires_at": t + lease_ttl, "ttl_s": lease_ttl,
+                   "job": {**(q.payload.get("job") or {}), "status": "queued", "dequeued_at": t}}
+        expect = current.sha if current is not None else ""
+        if store.apply([Change(lease_ref(node_id), payload, expect), Change(q.ref, None, q.sha)]):
+            log(f"[daemon] {node_id} free: took queued #{q.payload.get('block')} "
+                f"(priority {q.payload.get('priority', 50)}, by {q.payload.get('owner')})")
+            return True
+        return False          # lost a race (an agent leased the node meanwhile): retry at the next poll
+    return False
+
+
+def queue_pump(store: RefStore, node_ids: list[str], lease_ttl: float, interval: float = 30.0, once: bool = False,
+               log=print) -> None:
+    """Promote queued jobs onto free leases of ``node_ids`` and nothing else (CAS-safe next to real daemons)."""
+    log(f"[queue] promoting queued jobs for {', '.join(node_ids)} (poll {interval:g}s)")
+    while True:
+        for nid in node_ids:
+            try:
+                st = store.get(lease_ref(nid))
+                if lease_is_free(st):
+                    promote_queued(store, nid, lease_ttl, current=st, log=log)
+            except Exception as exc:  # noqa: BLE001  (network / ref races: retry at the next poll, never die)
+                log(f"[queue] {nid}: {str(exc)[:200]}; retrying next poll")
+        if once:
+            return
+        time.sleep(interval)
+
+
 def daemon_loop(store: RefStore, node_id: str, lease_ttl: float, interval: float = 30.0, once: bool = False,
                 log=print) -> None:
     log(f"[daemon] serving node {node_id} as {identity()['owner']}@{socket.gethostname()} (poll {interval:g}s)")
     while True:
         st = store.get(lease_ref(node_id))
+        if lease_is_free(st) and promote_queued(store, node_id, lease_ttl, current=st, log=log):
+            st = store.get(lease_ref(node_id))
         job = (st.payload.get("job") if st else None) or {}
         if st and not st.expired and job.get("status") == "queued":
             if not store.update(lease_ref(node_id), job={**job, "status": "running", "started_at": now()},
