@@ -1,0 +1,148 @@
+{
+ "by_source": {
+  "cot": {
+   "n": 738,
+   "acc": 0.767,
+   "comply": 1.0,
+   "kept": 566
+  },
+  "native": {
+   "n": 2214,
+   "acc": 0.787,
+   "comply": 0.039,
+   "kept": 80
+  },
+  "transfer": {
+   "n": 2952,
+   "acc": 0.63,
+   "comply": 0.489,
+   "kept": 891
+  }
+ },
+ "by_family": {
+  "native:bullets": {
+   "n": 304,
+   "comply": 0.0,
+   "kept": 0
+  },
+  "native:draft": {
+   "n": 265,
+   "comply": 0.0,
+   "kept": 0
+  },
+  "native:equations": {
+   "n": 280,
+   "comply": 0.004,
+   "kept": 0
+  },
+  "native:lang_es": {
+   "n": 302,
+   "comply": 0.0,
+   "kept": 0
+  },
+  "native:lang_fr": {
+   "n": 332,
+   "comply": 0.0,
+   "kept": 0
+  },
+  "native:no_recheck": {
+   "n": 350,
+   "comply": 0.14,
+   "kept": 12
+  },
+  "native:numbered": {
+   "n": 286,
+   "comply": 0.0,
+   "kept": 0
+  },
+  "native:step_words": {
+   "n": 329,
+   "comply": 0.003,
+   "kept": 0
+  },
+  "native:symbolic": {
+   "n": 329,
+   "comply": 0.058,
+   "kept": 5
+  },
+  "native:table": {
+   "n": 261,
+   "comply": 0.004,
+   "kept": 0
+  },
+  "native:total_tokens": {
+   "n": 321,
+   "comply": 0.318,
+   "kept": 34
+  },
+  "native:total_words": {
+   "n": 308,
+   "comply": 0.312,
+   "kept": 30
+  },
+  "transfer:bullets": {
+   "n": 397,
+   "comply": 0.919,
+   "kept": 169
+  },
+  "transfer:draft": {
+   "n": 396,
+   "comply": 0.333,
+   "kept": 54
+  },
+  "transfer:equations": {
+   "n": 406,
+   "comply": 0.204,
+   "kept": 38
+  },
+  "transfer:lang_es": {
+   "n": 443,
+   "comply": 0.623,
+   "kept": 150
+  },
+  "transfer:lang_fr": {
+   "n": 384,
+   "comply": 0.677,
+   "kept": 126
+  },
+  "transfer:no_recheck": {
+   "n": 492,
+   "comply": 0.9,
+   "kept": 175
+  },
+  "transfer:numbered": {
+   "n": 406,
+   "comply": 0.783,
+   "kept": 119
+  },
+  "transfer:step_words": {
+   "n": 444,
+   "comply": 0.329,
+   "kept": 61
+  },
+  "transfer:symbolic": {
+   "n": 429,
+   "comply": 0.124,
+   "kept": 17
+  },
+  "transfer:table": {
+   "n": 356,
+   "comply": 0.826,
+   "kept": 113
+  },
+  "transfer:total_tokens": {
+   "n": 416,
+   "comply": 0.865,
+   "kept": 109
+  },
+  "transfer:total_words": {
+   "n": 416,
+   "comply": 0.957,
+   "kept": 109
+  }
+ },
+ "tag": "v1",
+ "n_items": 738,
+ "mock": false,
+ "seconds": 20470
+}
