@@ -445,3 +445,28 @@ def test_card_ids_are_allocated_across_remote_branches(tmp_path):
     assert ledger.remote_card_numbers(repo) >= {7, 20}
     assert ledger.next_id(repo / "ledger", repo=repo) == "H-021"
     assert ledger.next_id(repo / "ledger") == "H-008"       # working tree only (old behaviour, still available)
+
+
+def test_cross_review_family_check_reads_cards_on_remote_branches(tmp_path, monkeypatch):
+    """A cross_review must never reach the author's family just because the card is not in this checkout."""
+    import board as board_mod
+
+    repo = tmp_path / "repo"
+    _git("init", "-q", str(repo), cwd=tmp_path)
+    _git("config", "user.email", "t@t", cwd=repo)
+    _git("config", "user.name", "t", cwd=repo)
+    (repo / "README").write_text("x", encoding="utf-8")
+    _git("add", ".", cwd=repo)
+    _git("commit", "-qm", "main", cwd=repo)
+    _git("switch", "-q", "-c", "h/H-099-x", cwd=repo)
+    (repo / "ledger").mkdir()
+    (repo / "ledger" / "H-099.md").write_text("---\nid: H-099\nfamily: anthropic\n---\n", encoding="utf-8")
+    _git("add", ".", cwd=repo)
+    _git("commit", "-qm", "card", cwd=repo)
+    _git("update-ref", "refs/remotes/origin/h/H-099-x", "HEAD", cwd=repo)
+    monkeypatch.setattr(ledger, "ROOT", repo)
+    review = dag.Block(number=1, title="t", state="open", block="cross_review", hypothesis="H-099")
+    assert "other than the author's (anthropic)" in board_mod.ineligible_reason(review, "anthropic")
+    assert board_mod.ineligible_reason(review, "google") is None
+    unknown = dag.Block(number=2, title="t", state="open", block="cross_review", hypothesis="H-098")
+    assert "unknown" in board_mod.ineligible_reason(unknown, "anthropic")    # no card anywhere: refuse

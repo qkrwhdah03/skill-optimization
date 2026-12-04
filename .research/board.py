@@ -32,8 +32,8 @@ from boardlib import atlas, compute, ledger  # noqa: E402
 from boardlib import dag as dagmod  # noqa: E402
 from boardlib import invariants as inv  # noqa: E402
 from boardlib.common import (ROOT, SESSION, agents_cfg, block_spec, budgets_for, compute_cfg,  # noqa: E402
-                             eval_module, list_block_specs, model_family, protocol, read_json, save_state, state,
-                             steering, write_json)
+                             eval_module, front_matter, list_block_specs, model_family, protocol, read_json,
+                             save_state, state, steering, write_json)
 from boardlib.gitrefs import (GitError, RefStore, identity, lease_ref, lock_ref, now, preempt_ref)  # noqa: E402
 from boardlib.runner import check_argv, daemon_loop, is_local, run_with_lease  # noqa: E402
 
@@ -253,10 +253,26 @@ def ineligible_reason(b: dagmod.Block, family: str) -> str | None:
     from the hypothesis author's (Invariant 1). Every other block is open to every agent."""
     spec = block_spec(b.block)
     if spec.get("independent_of_author"):
-        author = inv.author_family(b.hypothesis)
-        if author and author not in ("unknown", "human") and author == family:
+        author = _author_family_anywhere(b.hypothesis)
+        if author is None:
+            return (f"author family of {b.hypothesis} is unknown here (card neither in this checkout nor on a remote "
+                    f"branch): fetch, or leave it to an agent that has the card")
+        if author not in ("unknown", "human") and author == family:
             return f"needs a reviewer from a family other than the author's ({author})"
     return None
+
+
+def _author_family_anywhere(hid: str) -> str | None:
+    """Author family from the card in this checkout, else from the card on any remote branch (cards live on h/
+    branches until merged). Used for routing only; the promotion gate keeps its own check (Invariant 1)."""
+    fam = inv.author_family(hid)
+    if fam:
+        return fam
+    text = ledger.remote_card_text(hid, ledger.ROOT)
+    if not text:
+        return None
+    meta, _ = front_matter(text)
+    return model_family(meta.get("family") or None) or meta.get("family") or None
 
 
 PLANNING_BLOCKS = ("idea_evolver", "limitation_extract")

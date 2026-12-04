@@ -82,6 +82,24 @@ def remote_card_numbers(repo: Path = ROOT) -> set[int]:
         return set()
 
 
+def remote_card_text(hid: str, repo: Path | None = None) -> str | None:
+    """Text of ``ledger/<hid>.md`` from the first remote-tracking branch that has it (None if none)."""
+    repo = ROOT if repo is None else repo
+    try:
+        refs = subprocess.run(["git", "for-each-ref", "--format=%(refname)", "refs/remotes/"], cwd=repo,
+                              capture_output=True, text=True, timeout=30).stdout.split()
+        for ref in refs:
+            if ref.endswith("/HEAD"):
+                continue
+            r = subprocess.run(["git", "show", f"{ref}:ledger/{hid}.md"], cwd=repo, capture_output=True,
+                               text=True, encoding="utf-8", timeout=30)
+            if r.returncode == 0 and r.stdout:
+                return r.stdout
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return None
+
+
 def next_id(ledger: Path = LEDGER, repo: Path | None = None) -> str:
     """Next free card id. With ``repo``, also count cards that exist only on remote branches."""
     nums = {int(p.stem.split("-")[1]) for p in ledger.glob("H-*.md") if p.stem.split("-")[1].isdigit()}
