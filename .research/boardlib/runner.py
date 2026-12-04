@@ -26,7 +26,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .common import ROOT, SESSION
-from .gitrefs import Change, RefStore, git_timeout, identity, lease_is_free, lease_ref, lock_ref, now, preempt_ref
+from .gitrefs import Change, GitError, RefStore, git_timeout, identity, lease_is_free, lease_ref, lock_ref, now, preempt_ref
 
 ALLOWED_SCRIPTS = ("run.py", "experiments/eval.py")
 # Research scripts of a hypothesis (mutable research code, AGENTS.md): experiments/H-xxx/<name>.py, nothing deeper.
@@ -77,24 +77,38 @@ def run_with_lease(store: RefStore, *, node_id: str, block: int, argv: list[str]
             time.sleep(POLL_S)
             t = time.time()
             if t - last_renew >= lease_ttl / 3:
-                ok = (store.update(lease_ref(node_id), expires_at=now() + lease_ttl, renewed_at=now())
-                      if owner_agnostic else store.renew(lease_ref(node_id), lease_ttl))
-                if renew_lock and lock_ttl:
-                    store.renew(lock_ref(block), lock_ttl)
-                if not ok:
-                    log(f"[board] WARNING: could not renew lease on {node_id}")
-                last_renew = t
+                # a transient git/GitHub failure must not kill a running job (friction #83): warn, retry next poll
+                try:
+                    ok = (store.update(lease_ref(node_id), expires_at=now() + lease_ttl, renewed_at=now())
+                          if owner_agnostic else store.renew(lease_ref(node_id), lease_ttl))
+                    if renew_lock and lock_ttl:
+                        store.renew(lock_ref(block), lock_ttl)
+                except (GitError, RuntimeError, OSError) as exc:
+                    log(f"[board] WARNING: lease renewal on {node_id} failed ({exc}); retrying, job keeps running")
+                else:
+                    if not ok:
+                        log(f"[board] WARNING: could not renew lease on {node_id}")
+                    last_renew = t
             if not preempted and t - last_preempt >= PREEMPT_POLL_S:
                 last_preempt = t
-                sig = store.get(preempt_ref(node_id))
+                try:
+                    sig = store.get(preempt_ref(node_id))
+                except (GitError, RuntimeError, OSError) as exc:
+                    log(f"[board] WARNING: preemption check on {node_id} failed ({exc}); retrying, job keeps running")
+                    sig = None
                 if sig is not None and int(sig.payload.get("for_block", -1)) != int(block) and not sig.expired:
                     preempted = True
                     flag.write_text(str(sig.payload), encoding="utf-8")
                     log(f"[board] preemption requested by block #{sig.payload.get('for_block')} "
                         f"(priority {sig.payload.get('priority')}): job will stop at the next round boundary")
-    except KeyboardInterrupt:
+    except BaseException:
+        # never leave an orphaned job behind (its worktree is removed next): stop it, then propagate
         proc.terminate()
-        proc.wait()
+        try:
+            proc.wait(timeout=60)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            proc.wait()
         raise
     finally:
         flag.unlink(missing_ok=True)
