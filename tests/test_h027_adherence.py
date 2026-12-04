@@ -93,3 +93,42 @@ def test_mock_sampling_end_to_end(tmp_path, monkeypatch):
     tr = [r for r in rows if r["source"] == "transfer"]
     assert all(r["train_prompt"].startswith(ins.THINK) for r in tr)  # trained under the <think>-addressed wording
     assert all(r["correct"] for r in rows)
+
+
+def _fake_items(st, monkeypatch, n=6):
+    class Ex:
+        def __init__(self, i):
+            self.id, self.question, self.answer = f"q{i}", "What is 1+1?", "2"
+
+    class Bench:
+        def build_prompt(self, skill, ex):
+            return f"{skill.instruction}\n\nQ: {ex.question}\nA:"
+
+        def extract_answer_for(self, text, ex):
+            return "2" if "answer is 2" in text else None
+
+        def score(self, pred, gold):
+            return pred == gold
+
+    monkeypatch.setattr(st, "load_items", lambda *a, **k: [(b, Bench(), Ex(i)) for i in range(n) for b in ("gsm8k", "bbh")])
+
+
+def test_mock_adherence_gate_and_sft_build(tmp_path, monkeypatch):
+    common = importlib.import_module("common")
+    ev = importlib.import_module("eval_adherence")
+    tr = importlib.import_module("train_lora")
+    _fake_items(ev, monkeypatch)
+    monkeypatch.setattr(common, "preset", lambda: {})
+    monkeypatch.setattr(ev, "HERE", tmp_path)
+    monkeypatch.setattr(sys, "argv", ["eval_adherence.py", "--mock", "--tag", "t"])
+    assert ev.main() == 0
+    out = next((tmp_path / "evals").glob("adherence-t-*.json"))
+    summ = __import__("json").loads(out.read_text(encoding="utf-8"))
+    assert set(summ["results"]) == {"base", "lora"}
+    assert summ["results"]["base"]["cot"]["accuracy"]["est"] == 1.0
+    assert summ["results"]["lora"]["heldout"]["n"] == 2 * 6 * 2
+    assert ev.spearman([1, 2, 3, 4], [10, 20, 30, 40]) == 1.0
+    rows = [{"keep": True, "source": s, "bench": "b", "item": f"q{i}", "families": [] if s == "cot" else ["bullets"]}
+            for i in range(10) for s in ("cot", "transfer", "transfer", "transfer")]
+    data, stats = tr.build_sft(rows, per_item=2, cot_frac=0.25, seed=0)
+    assert stats["instructed"] == 20 and stats["cot"] == 7 and len(data) == 27

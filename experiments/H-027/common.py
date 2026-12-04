@@ -29,7 +29,7 @@ FORBIDDEN_SPLITS = ("test", "heldout")
 
 
 def load_items(split: str, benches=BENCHES, per_bench: int | None = None, seed: int = 0) -> list[tuple]:
-    """[(bench_key, benchmark, example)] of ``split``; ``per_bench`` keeps a seeded sample (first items of val)."""
+    """[(bench_key, benchmark, example)] of ``split``; ``per_bench`` keeps a seeded sample per benchmark."""
     if split in FORBIDDEN_SPLITS:
         raise SystemExit(f"H-027 scripts never read split '{split}'")
     cfg = load_config(ROOT / "configs" / "config.yaml")
@@ -41,7 +41,7 @@ def load_items(split: str, benches=BENCHES, per_bench: int | None = None, seed: 
             continue
         exs = b.load(split)
         if per_bench is not None:
-            exs = exs[:per_bench] if split == "val" else random.Random(seed).sample(exs, min(per_bench, len(exs)))
+            exs = random.Random(seed).sample(exs, min(per_bench, len(exs)))  # seeded: spans every task
         out += [(key, b, ex) for ex in exs]
     return out
 
