@@ -692,6 +692,27 @@ def test_running_job_survives_git_errors_in_lease_renewal_and_preempt_checks(tmp
     assert calls["n"] >= 3 and any("job keeps running" in m for m in logs)
 
 
+def test_daemon_survives_git_errors_between_jobs(monkeypatch):
+    """Friction #83: shared-1's daemon died on 'couldn't find remote ref refs/leases/node-shared-1' (lease released
+    between listing and fetching) and on a GitHub connect timeout, leaving the node unserved. The loop logs and
+    polls again."""
+    from boardlib import runner as rn
+
+    calls, logs = {"n": 0}, []
+
+    class FlakyStore:
+        def get(self, ref):
+            calls["n"] += 1
+            if calls["n"] < 3:
+                raise gitrefs.GitError("git fetch origin +refs/leases/node-shared-1 failed: couldn't find remote ref")
+            raise KeyboardInterrupt  # third poll: stop the test loop
+
+    monkeypatch.setattr(rn.time, "sleep", lambda s: None)
+    with pytest.raises(KeyboardInterrupt):
+        rn.daemon_loop(FlakyStore(), "shared-1", 600, interval=0.0, log=logs.append)
+    assert calls["n"] == 3 and sum("polling again" in m for m in logs) == 2
+
+
 def test_monitor_crash_never_leaves_an_orphaned_job(tmp_path, monkeypatch):
     """If anything else escapes the monitor loop, the child is stopped before the error propagates."""
     from boardlib import runner as rn
