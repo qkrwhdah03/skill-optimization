@@ -26,7 +26,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .common import ROOT, SESSION
-from .gitrefs import Change, RefStore, identity, lease_is_free, lease_ref, lock_ref, now, preempt_ref
+from .gitrefs import Change, RefStore, git_timeout, identity, lease_is_free, lease_ref, lock_ref, now, preempt_ref
 
 ALLOWED_SCRIPTS = ("run.py", "experiments/eval.py")
 # Research scripts of a hypothesis (mutable research code, AGENTS.md): experiments/H-xxx/<name>.py, nothing deeper.
@@ -106,11 +106,27 @@ def run_with_lease(store: RefStore, *, node_id: str, block: int, argv: list[str]
 # ---------------------------------------------------------------------------------------------------------------
 
 def _git(*args: str, cwd: Path = ROOT, check: bool = True) -> str:
-    proc = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, encoding="utf-8",
-                          errors="replace")
+    try:
+        proc = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, encoding="utf-8",
+                              errors="replace", timeout=git_timeout(args))
+    except subprocess.TimeoutExpired:
+        raise RuntimeError(f"git {' '.join(args)} timed out after {git_timeout(args):g}s") from None
     if check and proc.returncode != 0:
         raise RuntimeError(f"git {' '.join(args)}: {proc.stderr.strip()}")
     return proc.stdout.strip()
+
+
+def _git_retry(*args: str, cwd: Path = ROOT, tries: int = 4, wait: float = 60.0, log=print) -> str:
+    """Network git with retries (a short GitHub outage must not fail a job or lose its pushed results)."""
+    for i in range(tries):
+        try:
+            return _git(*args, cwd=cwd)
+        except RuntimeError as exc:
+            if i == tries - 1:
+                raise
+            log(f"[daemon] {exc}; retry {i + 1}/{tries - 1} in {wait:g}s")
+            time.sleep(wait)
+    raise AssertionError("unreachable")
 
 
 def execute_job(store: RefStore, node_id: str, job: dict, lease_ttl: float, log=print) -> dict:
@@ -118,7 +134,7 @@ def execute_job(store: RefStore, node_id: str, job: dict, lease_ttl: float, log=
     argv = check_argv(list(job["argv"]))
     commit = str(job["commit"])
     block = int(job["block"])
-    _git("fetch", "--quiet", store.remote, str(job.get("branch") or commit))
+    _git_retry("fetch", "--quiet", store.remote, str(job.get("branch") or commit), log=log)
     work = Path(tempfile.mkdtemp(prefix=f"autoresearch-b{block}-"))
     shutil.rmtree(work)
     _git("worktree", "add", "--detach", str(work), commit)
@@ -137,7 +153,7 @@ def execute_job(store: RefStore, node_id: str, job: dict, lease_ttl: float, log=
         if _git("status", "--porcelain", cwd=work, check=False):
             _git("-c", f"user.name=autoresearch-daemon-{node_id}", "-c", "user.email=daemon@autoresearch.invalid",
                  "commit", "--quiet", "-m", f"[daemon {node_id}] results of block #{block}", cwd=work)
-            _git("push", "--quiet", store.remote, f"HEAD:refs/heads/{branch}", cwd=work)
+            _git_retry("push", "--quiet", store.remote, f"HEAD:refs/heads/{branch}", cwd=work, log=log)
         else:
             branch = ""
         status = "preempted" if res.preempted else ("done" if res.returncode == 0 else "failed")

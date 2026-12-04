@@ -565,3 +565,53 @@ def test_daemon_whitelist_accepts_hypothesis_research_scripts(script, ok):
     else:
         with pytest.raises(ValueError):
             check_argv(["python", script])
+
+
+@pytest.mark.parametrize("module", ["gitrefs", "runner"])
+def test_git_network_calls_time_out_instead_of_hanging(module, monkeypatch, tmp_path):
+    """A dead connection must not block the daemon forever (friction #64: GitHub outage, fetch never returned):
+    network git commands get a timeout and a timeout becomes an ordinary git error; local commands get none."""
+    import subprocess as sp
+
+    from boardlib import gitrefs as gr
+    from boardlib import runner as rn
+
+    seen = []
+
+    def fake_run(cmd, **kw):
+        seen.append((cmd[1], kw.get("timeout")))
+        if cmd[1] in ("fetch", "push", "ls-remote"):
+            raise sp.TimeoutExpired(cmd, kw.get("timeout"))
+        return sp.CompletedProcess(cmd, 0, stdout="", stderr="")
+
+    monkeypatch.setattr(gr.subprocess, "run", fake_run)
+    monkeypatch.setattr(rn.subprocess, "run", fake_run)
+    call = (lambda *a: gr.RefStore(tmp_path, "origin")._git(*a)) if module == "gitrefs" else \
+        (lambda *a: rn._git(*a, cwd=tmp_path))
+    for net in (("fetch", "origin", "x"), ("push", "origin", "x"), ("ls-remote", "origin")):
+        with pytest.raises((gr.GitError, RuntimeError), match="timed out"):
+            call(*net)
+    call("status")
+    timeouts = dict(seen)
+    assert all(timeouts[c] and timeouts[c] <= 600 for c in ("fetch", "push", "ls-remote"))
+    assert timeouts["status"] is None
+
+
+def test_daemon_git_retry_survives_a_short_outage(monkeypatch):
+    from boardlib import runner as rn
+
+    calls = []
+
+    def flaky(*args, cwd=None, check=True):
+        calls.append(args[0])
+        if len(calls) < 3:
+            raise RuntimeError("git fetch timed out after 180s")
+        return "ok"
+
+    monkeypatch.setattr(rn, "_git", flaky)
+    monkeypatch.setattr(rn.time, "sleep", lambda s: None)
+    assert rn._git_retry("fetch", "origin", "x", log=lambda m: None) == "ok" and calls == ["fetch"] * 3
+    calls.clear()
+    monkeypatch.setattr(rn, "_git", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("down")))
+    with pytest.raises(RuntimeError, match="down"):
+        rn._git_retry("push", "origin", "x", tries=2, log=lambda m: None)
