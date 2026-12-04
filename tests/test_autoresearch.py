@@ -423,3 +423,25 @@ def test_no_planning_while_gpu_blocks_queue():
 
     # returns before touching the ref store (None) or the DAG backend
     assert board_mod._maybe_auto_evolve(None, [], {}, {}, None, gpu_backlog=board_mod.MAX_GPU_BACKLOG) is None
+
+
+def test_card_ids_are_allocated_across_remote_branches(tmp_path):
+    """Cards created on h/ branches must reserve their id: main's ledger alone would reissue H-008."""
+    repo = tmp_path / "repo"
+    _git("init", "-q", str(repo), cwd=tmp_path)
+    _git("config", "user.email", "t@t", cwd=repo)
+    _git("config", "user.name", "t", cwd=repo)
+    (repo / "ledger").mkdir()
+    (repo / "ledger" / "H-007.md").write_text("x", encoding="utf-8")
+    _git("add", ".", cwd=repo)
+    _git("commit", "-qm", "main", cwd=repo)
+    _git("switch", "-q", "-c", "h/H-020-x", cwd=repo)
+    (repo / "ledger" / "H-020.md").write_text("x", encoding="utf-8")
+    _git("add", ".", cwd=repo)
+    _git("commit", "-qm", "card on a branch", cwd=repo)
+    _git("update-ref", "refs/remotes/origin/h/H-020-x", "HEAD", cwd=repo)
+    _git("switch", "-q", "-", cwd=repo)                     # back on main: H-020 is not in the working tree
+    assert not (repo / "ledger" / "H-020.md").exists()
+    assert ledger.remote_card_numbers(repo) >= {7, 20}
+    assert ledger.next_id(repo / "ledger", repo=repo) == "H-021"
+    assert ledger.next_id(repo / "ledger") == "H-008"       # working tree only (old behaviour, still available)

@@ -836,6 +836,9 @@ def cmd_card_new(args) -> int:
             print(f"  {hid}  similarity {j}  ({ledger.load(ledger.card_path(hid)).meta.get('title')})")
         print("Read those cards first. If this really is new, re-run with --force and say how it differs.")
         return 2
+    # ids must not collide with cards that so far live only on other agents' h/ branches (ledger.next_id)
+    subprocess.run(["git", "fetch", "-q", "--prune", os.environ.get("AUTORESEARCH_REMOTE", "origin")], cwd=ROOT,
+                   capture_output=True, timeout=120)
     path = ledger.new_card(args.title, args.concept, math=args.math or "", parents=args.parents or [],
                            author=me()["owner"], family=family_of(args), status="proposed")
     print(path.relative_to(ROOT).as_posix())

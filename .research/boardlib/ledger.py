@@ -2,13 +2,14 @@
 from __future__ import annotations
 
 import re
+import subprocess
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 
 import yaml
 
-from .common import LEDGER, front_matter
+from .common import LEDGER, ROOT, front_matter
 
 SECTIONS: tuple[str, ...] = (
     "## 1. High-Level Concept",
@@ -60,8 +61,32 @@ def all_cards(ledger: Path = LEDGER) -> list[Card]:
     return [load(p) for p in sorted(ledger.glob("H-*.md"))]
 
 
-def next_id(ledger: Path = LEDGER) -> str:
-    nums = [int(p.stem.split("-")[1]) for p in ledger.glob("H-*.md") if p.stem.split("-")[1].isdigit()]
+_CARD_FILE = re.compile(r"(?:^|/)H-(\d+)\.md$")
+
+
+def remote_card_numbers(repo: Path = ROOT) -> set[int]:
+    """Card numbers present on any remote-tracking branch (``refs/remotes/*``). Cards are created on ``h/`` branches
+    and reach ``main`` only when merged, so the working tree alone under-counts and would reissue ids."""
+    try:
+        refs = subprocess.run(["git", "for-each-ref", "--format=%(refname)", "refs/remotes/"], cwd=repo,
+                              capture_output=True, text=True, timeout=30).stdout.split()
+        nums: set[int] = set()
+        for ref in refs:
+            if ref.endswith("/HEAD"):
+                continue
+            out = subprocess.run(["git", "ls-tree", "--name-only", ref, "ledger/"], cwd=repo,
+                                 capture_output=True, text=True, timeout=30).stdout
+            nums.update(int(m.group(1)) for m in map(_CARD_FILE.search, out.split()) if m)
+        return nums
+    except (OSError, subprocess.SubprocessError):
+        return set()
+
+
+def next_id(ledger: Path = LEDGER, repo: Path | None = None) -> str:
+    """Next free card id. With ``repo``, also count cards that exist only on remote branches."""
+    nums = {int(p.stem.split("-")[1]) for p in ledger.glob("H-*.md") if p.stem.split("-")[1].isdigit()}
+    if repo is not None:
+        nums |= remote_card_numbers(repo)
     return f"H-{max(nums, default=0) + 1:03d}"
 
 
@@ -96,7 +121,7 @@ def validate(card: Card) -> list[str]:
 
 def new_card(title: str, concept: str, *, math: str = "", parents: list[str] | None = None, author: str = "",
              family: str = "", status: str = "proposed", hid: str | None = None, ledger: Path = LEDGER) -> Path:
-    hid = hid or next_id(ledger)
+    hid = hid or next_id(ledger, repo=ROOT if ledger == LEDGER else None)
     meta = {"id": hid, "title": title, "status": status, "created": date.today().isoformat(),
             "author": author, "family": family, "parents": parents or [], "tags": []}
     body = "\n\n".join([
