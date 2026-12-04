@@ -1,0 +1,14 @@
+{
+  "skill_id": "nt-thorough-cot",
+  "benchmark": "gsm8k",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.95,
+  "avg_input_tokens": 129.55,
+  "avg_output_tokens": 316.1,
+  "avg_reasoning_tokens": 0.0,
+  "avg_total_tokens": 445.65,
+  "avg_latency": 4.866304843860497,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

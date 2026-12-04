@@ -1,0 +1,14 @@
+{
+  "skill_id": "nt-thorough-cot",
+  "benchmark": "lsat_ar",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.55,
+  "avg_input_tokens": 289.85,
+  "avg_output_tokens": 3392.6,
+  "avg_reasoning_tokens": 0.0,
+  "avg_total_tokens": 3682.45,
+  "avg_latency": 4.866304843860497,
+  "num_truncated": 3,
+  "truncation_rate": 0.15
+}

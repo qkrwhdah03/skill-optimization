@@ -1,0 +1,14 @@
+{
+  "skill_id": "nt-plan-solve-check",
+  "benchmark": "folio",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.65,
+  "avg_input_tokens": 205.15,
+  "avg_output_tokens": 638.25,
+  "avg_reasoning_tokens": 0.0,
+  "avg_total_tokens": 843.4,
+  "avg_latency": 4.866304843860497,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

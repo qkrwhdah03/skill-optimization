@@ -1,0 +1,33 @@
+{
+  "seed": 0,
+  "created_at": "2026-12-04T01:57:44.766210",
+  "argv": [
+    "run.py",
+    "--config",
+    "/tmp/autoresearch-b52-jdte968j/configs/.eval-subset-acca1c39.yml",
+    "--eval-only",
+    "--split",
+    "val",
+    "--skills",
+    "experiments/H-025/skills/nt-thorough-cot.json",
+    "experiments/H-025/skills/nt-verify-elim.json",
+    "experiments/H-025/skills/nt-plan-solve-check.json",
+    "experiments/H-025/skills/nt-post-thorough.json",
+    "--set",
+    "seed=0",
+    "--set",
+    "run.root=/tmp/autoresearch-b52-jdte968j/runs/autoresearch/20261204-015742-proxy-b52-080f19",
+    "--set",
+    "run.name=proxy-b52",
+    "--set",
+    "llm.target.preset=qwen3-4b-fp16-vllm",
+    "--set",
+    "llm.target.generation.max_tokens=8192",
+    "--limit",
+    "20"
+  ],
+  "python": "3.12.3",
+  "scoring": {
+    "math_verify": "0.9.0"
+  }
+}
