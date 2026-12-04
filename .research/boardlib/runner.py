@@ -9,13 +9,15 @@ Remote jobs (``board.py run`` on a node that is not this machine): the job spec 
 (``job: {commit, argv, block, hypothesis, status: queued}``). The node's daemon checks out that commit in a
 throw-away worktree, runs it, pushes ``runs/autoresearch`` + new ``experiments/`` records to
 ``autoresearch/results/block-<N>-<stamp>`` and marks the job done in the payload. Only ``python run.py ...`` and
-``python experiments/eval.py ...`` are ever executed by a daemon.
+``python experiments/eval.py ...`` and ``python experiments/H-xxx/<name>.py ...`` (research scripts of a hypothesis)
+are ever executed by a daemon.
 """
 from __future__ import annotations
 
 import os
 import shutil
 import socket
+import re
 import subprocess
 import sys
 import tempfile
@@ -27,6 +29,8 @@ from .common import ROOT, SESSION
 from .gitrefs import Change, RefStore, identity, lease_is_free, lease_ref, lock_ref, now, preempt_ref
 
 ALLOWED_SCRIPTS = ("run.py", "experiments/eval.py")
+# Research scripts of a hypothesis (mutable research code, AGENTS.md): experiments/H-xxx/<name>.py, nothing deeper.
+RESEARCH_SCRIPT_RE = re.compile(r"^experiments/H-\d{3}/[a-z][a-z0-9_]*\.py$")
 POLL_S = 5.0
 PREEMPT_POLL_S = 20.0
 
@@ -47,12 +51,12 @@ def is_local(node, user: str) -> bool:
 
 
 def check_argv(argv: list[str]) -> list[str]:
-    """Whitelist for daemon-executed jobs: python run.py ... | python experiments/eval.py ..."""
+    """Whitelist for daemon-executed jobs: run.py, experiments/eval.py, or experiments/H-xxx/<name>.py."""
     if len(argv) < 2 or Path(argv[0]).name.lower() not in ("python", "python3", "python.exe", "py"):
         raise ValueError("job must start with `python <script>`")
     script = Path(argv[1]).as_posix()
-    if script not in ALLOWED_SCRIPTS:
-        raise ValueError(f"job script must be one of {ALLOWED_SCRIPTS}, got {script}")
+    if script not in ALLOWED_SCRIPTS and not RESEARCH_SCRIPT_RE.match(script):
+        raise ValueError(f"job script must be one of {ALLOWED_SCRIPTS} or experiments/H-xxx/<name>.py, got {script}")
     return [sys.executable, script, *argv[2:]]
 
 
