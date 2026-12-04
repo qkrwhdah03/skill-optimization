@@ -1,0 +1,31 @@
+{
+  "key": "75cdea1d4be5b13f",
+  "node": null,
+  "split": "train",
+  "limit": 30,
+  "benchmarks": [
+    "musr"
+  ],
+  "reference": "gepa-i1-c0",
+  "created_at": "2026-12-04T23:19:19Z",
+  "summary": {
+    "skill_id": "gepa-i1-c0",
+    "split": "train",
+    "benchmarks": {
+      "musr": {
+        "skill_id": "gepa-i1-c0",
+        "benchmark": "musr",
+        "split": "train",
+        "n": 30,
+        "accuracy": 0.43333333333333335,
+        "avg_input_tokens": 1029.0,
+        "avg_output_tokens": 911.1333333333333,
+        "avg_reasoning_tokens": 899.4666666666667,
+        "avg_total_tokens": 1940.1333333333334,
+        "avg_latency": 9.64066087233627,
+        "num_truncated": 0,
+        "truncation_rate": 0.0
+      }
+    }
+  }
+}

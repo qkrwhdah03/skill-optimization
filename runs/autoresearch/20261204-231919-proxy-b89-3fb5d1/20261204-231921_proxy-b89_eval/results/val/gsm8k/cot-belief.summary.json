@@ -1,0 +1,14 @@
+{
+  "skill_id": "cot-belief",
+  "benchmark": "gsm8k",
+  "split": "val",
+  "n": 20,
+  "accuracy": 1.0,
+  "avg_input_tokens": 135.55,
+  "avg_output_tokens": 586.1,
+  "avg_reasoning_tokens": 483.05,
+  "avg_total_tokens": 721.65,
+  "avg_latency": 4.589984357225476,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

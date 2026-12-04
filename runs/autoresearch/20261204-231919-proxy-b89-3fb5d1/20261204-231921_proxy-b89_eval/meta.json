@@ -1,0 +1,33 @@
+{
+  "seed": 0,
+  "created_at": "2026-12-04T23:19:21.770153",
+  "argv": [
+    "run.py",
+    "--config",
+    "/tmp/autoresearch-b89-babukr5n/configs/.eval-subset-4eb0507b.yml",
+    "--eval-only",
+    "--split",
+    "val",
+    "--skills",
+    "results/methods_4b_test_all12/skills/gepa-i1-c0.json",
+    "cot",
+    "experiments/H-030/skills/cot-belief.json",
+    "experiments/H-030/skills/gepa-i1-c0-belief.json",
+    "--set",
+    "seed=0",
+    "--set",
+    "run.root=/tmp/autoresearch-b89-babukr5n/runs/autoresearch/20261204-231919-proxy-b89-3fb5d1",
+    "--set",
+    "run.name=proxy-b89",
+    "--set",
+    "llm.target.preset=qwen3-4b-fp16-vllm",
+    "--set",
+    "llm.target.generation.max_tokens=8192",
+    "--limit",
+    "20"
+  ],
+  "python": "3.12.3",
+  "scoring": {
+    "math_verify": "0.9.0"
+  }
+}

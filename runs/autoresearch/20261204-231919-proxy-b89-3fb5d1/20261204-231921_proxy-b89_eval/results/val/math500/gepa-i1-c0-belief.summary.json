@@ -1,0 +1,14 @@
+{
+  "skill_id": "gepa-i1-c0-belief",
+  "benchmark": "math500",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.95,
+  "avg_input_tokens": 208.05,
+  "avg_output_tokens": 1514.35,
+  "avg_reasoning_tokens": 1464.5,
+  "avg_total_tokens": 1722.4,
+  "avg_latency": 4.589984357225476,
+  "num_truncated": 1,
+  "truncation_rate": 0.05
+}

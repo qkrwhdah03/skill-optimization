@@ -1,0 +1,13 @@
+{
+  "id": "gepa-i1-c0-belief",
+  "instruction": "Think step by step, but only keep a minimum draft for each thinking step, with 5 words at most.\nAnswer the question directly. Do not explain.\nIf the question asks where someone would look for an object, list each move of the object and who saw it; the person looks where they themselves last saw it, not where it is now.",
+  "few_shot": [],
+  "parent_id": "gepa-i1-c0",
+  "metadata": {
+    "hypothesis": "H-030",
+    "block": 89,
+    "clause": "false-belief"
+  },
+  "origin": null,
+  "num_tokens": 71
+}

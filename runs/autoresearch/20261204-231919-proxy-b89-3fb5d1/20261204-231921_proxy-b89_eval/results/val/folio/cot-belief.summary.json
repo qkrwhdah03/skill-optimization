@@ -1,0 +1,14 @@
+{
+  "skill_id": "cot-belief",
+  "benchmark": "folio",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.75,
+  "avg_input_tokens": 181.15,
+  "avg_output_tokens": 1846.45,
+  "avg_reasoning_tokens": 1732.35,
+  "avg_total_tokens": 2027.6,
+  "avg_latency": 4.589984357225476,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}
