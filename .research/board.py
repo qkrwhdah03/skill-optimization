@@ -306,7 +306,7 @@ def ineligible_reason(b: dagmod.Block, family: str) -> str | None:
         if author not in ("unknown", "human") and author == family:
             return f"needs a reviewer from a family other than the author's ({author})"
         # friction #80: nor a family that produced the evidence under review, while another family is left to do it
-        ran = evidence_families(_card_text_anywhere(b.hypothesis) or "")
+        ran = set().union(*(evidence_families(t) for t in _card_texts_anywhere(b.hypothesis)))
         others = {f for f in set((agents_cfg().get("families") or {}).values()) if f not in (author, family)}
         if family in ran and others - ran:
             return (f"{family} produced evidence rows of {b.hypothesis}; needs a reviewer from "
@@ -330,9 +330,12 @@ def evidence_families(card_text: str) -> set[str]:
     return fams
 
 
-def _card_text_anywhere(hid: str) -> str | None:
+def _card_texts_anywhere(hid: str) -> list[str]:
+    """Every copy of the card: this checkout's and each remote branch's. Rows live on whichever branch recorded
+    them (h/ branch, daemon results branches with stale copies), so evidence is the union of all copies."""
     path = ledger.card_path(hid)
-    return path.read_text(encoding="utf-8") if path.is_file() else ledger.remote_card_text(hid, ledger.ROOT)
+    local = [path.read_text(encoding="utf-8")] if path.is_file() else []
+    return local + ledger.remote_card_texts(hid, ledger.ROOT)
 
 
 def _author_family_anywhere(hid: str) -> str | None:

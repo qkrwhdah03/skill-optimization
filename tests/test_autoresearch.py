@@ -548,6 +548,32 @@ def test_cross_review_skips_the_family_that_ran_the_evidence(tmp_path, monkeypat
                                               encoding="utf-8")
     assert board_mod.ineligible_reason(review, "anthropic") is None
 
+
+def test_evidence_families_read_every_remote_copy_of_the_card(tmp_path, monkeypatch):
+    """Friction #80, second incident: the first remote branch with the card was a daemon results branch holding a
+    stale copy without rows (autoresearch/results/... sorts before h/...), so the check saw no evidence."""
+    import board as board_mod
+
+    repo = tmp_path / "repo"
+    _git("init", "-q", str(repo), cwd=tmp_path)
+    _git("config", "user.email", "t@t", cwd=repo)
+    _git("config", "user.name", "t", cwd=repo)
+    (repo / "ledger").mkdir()
+    head = "---\nid: H-099\nfamily: google\n---\n## 3. Block History & Evidence Table\n\n| Block | Issue | Agent (family) |\n|---|---|---|\n"
+    for branch, body in (("h/H-099-x", head + "| subset_experiment | #53 | claude (anthropic) |\n"),
+                         ("autoresearch/results/block-53-1", head)):
+        (repo / "ledger" / "H-099.md").write_text(body, encoding="utf-8")
+        _git("add", ".", cwd=repo)
+        _git("commit", "-qm", branch, cwd=repo)
+        _git("update-ref", f"refs/remotes/origin/{branch}", "HEAD", cwd=repo)
+    (repo / "ledger" / "H-099.md").unlink()                              # card not in this checkout
+    monkeypatch.setattr(ledger, "ROOT", repo)
+    assert len(ledger.remote_card_texts("H-099", repo)) == 2 and ledger.remote_card_text("H-099", repo) == head
+    review = dag.Block(number=1, title="t", state="open", block="cross_review", hypothesis="H-099")
+    assert "produced evidence" in board_mod.ineligible_reason(review, "anthropic")
+    assert board_mod.ineligible_reason(review, "openai") is None
+
+
 def test_spawn_with_missing_dependency_says_so_not_budget(remote_pair, tmp_path):
     """Friction #32: a dependency the issue list does not show yet must not be reported as Invariant 2."""
     bare, _ = remote_pair
