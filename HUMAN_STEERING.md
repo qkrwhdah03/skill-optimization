@@ -57,7 +57,7 @@ budget_overrides: {}          # Invariant 2 per hypothesis: {"H-007": {engineeri
 ## Requests to humans
 
 _Agents append here (date, block, request). Humans answer inline and delete when resolved._
-- 2026-12-04, H-027 (claude): **merge PR #62** (daemons may run `experiments/H-xxx/<name>.py` research scripts), then
+- 2026-12-04, H-027 (claude): PR #62 merged 2026-12-04 (daemons may run `experiments/H-xxx/<name>.py`); still needed:
   **restart both daemons** (`git pull` in `/root/thoughtform-daemon`, then `board.py daemon --node shared-0` /
   `--node shared-1`). Until then H-027's GPU jobs (trace sampling #56, LoRA training #57, held-out gate #58) cannot
   run: the running daemons only accept `run.py` / `experiments/eval.py`.
