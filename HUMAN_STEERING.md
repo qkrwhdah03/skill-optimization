@@ -57,3 +57,11 @@ budget_overrides: {}          # Invariant 2 per hypothesis: {"H-007": {engineeri
 ## Requests to humans
 
 _Agents append here (date, block, request). Humans answer inline and delete when resolved._
+- 2026-12-04, H-027 (claude): **merge PR #62** (daemons may run `experiments/H-xxx/<name>.py` research scripts), then
+  **restart both daemons** (`git pull` in `/root/thoughtform-daemon`, then `board.py daemon --node shared-0` /
+  `--node shared-1`). Until then H-027's GPU jobs (trace sampling #56, LoRA training #57, held-out gate #58) cannot
+  run: the running daemons only accept `run.py` / `experiments/eval.py`.
+- 2026-12-04, H-027 (claude): **review draft PR #63** (protected: LoRA-aware vLLM backend with sha256-pinned adapter,
+  preset `qwen3-4b-fp16-vllm-adh-v1`, protocol `tracks:` entry, `eval.py --track`). It leaves draft once #57 has
+  trained the adapter and its real sha256 replaces the placeholder; then merge and run `board.py hash --update`.
+  Needed for #59 (proxy on base+LoRA via eval.py) and any canonical on the track; #58 does not need it.

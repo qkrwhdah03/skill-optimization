@@ -551,3 +551,17 @@ def test_run_refuses_a_block_held_by_another_agent_of_the_same_human(remote_pair
     assert _board(env, "claim", "1", agent="antigravity", family="google").returncode == 0
     r = _board(env, "run", "--detach", "1", "--", "python", "experiments/eval.py", "proxy", "--skill", "x.json")
     assert r.returncode == 2 and "other agent 'antigravity'" in r.stdout, r.stdout + r.stderr
+
+
+@pytest.mark.parametrize("script,ok", [
+    ("run.py", True), ("experiments/eval.py", True), ("experiments/H-027/sample_traces.py", True),
+    ("experiments/H-027/sub/x.py", False), ("experiments/H-27/x.py", False), ("experiments/H-027/../../evil.py", False),
+    ("thoughtform/cli.py", False), ("experiments/H-027/X.py", False),
+])
+def test_daemon_whitelist_accepts_hypothesis_research_scripts(script, ok):
+    from boardlib.runner import check_argv
+    if ok:
+        assert check_argv(["python", script, "--x"])[1] == script
+    else:
+        with pytest.raises(ValueError):
+            check_argv(["python", script])
