@@ -1,0 +1,24 @@
+{
+  "id": "fs-bare-plain",
+  "instruction": "End with the exact final answer.",
+  "few_shot": [
+    {
+      "question": "A box holds 12 red pens and twice as many blue pens. How many pens in total?",
+      "answer": "36"
+    },
+    {
+      "question": "Can a penguin fly across the Pacific Ocean?",
+      "answer": "No"
+    },
+    {
+      "question": "Ana, Bo, and Cy stand in a line. Cy is last and Ana is not first. Who is first?",
+      "answer": "Bo"
+    }
+  ],
+  "parent_id": null,
+  "metadata": {
+    "hypothesis": "H-022"
+  },
+  "origin": null,
+  "num_tokens": 81
+}

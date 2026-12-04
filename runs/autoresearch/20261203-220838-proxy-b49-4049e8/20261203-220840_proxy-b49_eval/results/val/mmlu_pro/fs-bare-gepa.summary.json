@@ -1,0 +1,14 @@
+{
+  "skill_id": "fs-bare-gepa",
+  "benchmark": "mmlu_pro",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.7,
+  "avg_input_tokens": 357.65,
+  "avg_output_tokens": 806.1,
+  "avg_reasoning_tokens": 795.1,
+  "avg_total_tokens": 1163.75,
+  "avg_latency": 9.429683309514076,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

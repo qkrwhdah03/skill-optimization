@@ -1,0 +1,14 @@
+{
+  "skill_id": "fs-bare-gepa",
+  "benchmark": "lsat_ar",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.65,
+  "avg_input_tokens": 356.85,
+  "avg_output_tokens": 3519.1,
+  "avg_reasoning_tokens": 3508.5,
+  "avg_total_tokens": 3875.95,
+  "avg_latency": 9.429683309514076,
+  "num_truncated": 2,
+  "truncation_rate": 0.1
+}

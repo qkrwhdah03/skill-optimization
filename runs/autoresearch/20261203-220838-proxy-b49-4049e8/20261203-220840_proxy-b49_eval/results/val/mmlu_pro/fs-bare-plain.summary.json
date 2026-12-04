@@ -1,0 +1,14 @@
+{
+  "skill_id": "fs-bare-plain",
+  "benchmark": "mmlu_pro",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.6,
+  "avg_input_tokens": 332.65,
+  "avg_output_tokens": 1974.75,
+  "avg_reasoning_tokens": 1947.35,
+  "avg_total_tokens": 2307.4,
+  "avg_latency": 9.429683309514076,
+  "num_truncated": 1,
+  "truncation_rate": 0.05
+}

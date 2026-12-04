@@ -1,0 +1,14 @@
+{
+  "skill_id": "fs-bare-plain",
+  "benchmark": "musr",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.5,
+  "avg_input_tokens": 1197.5,
+  "avg_output_tokens": 1082.6,
+  "avg_reasoning_tokens": 1054.25,
+  "avg_total_tokens": 2280.1,
+  "avg_latency": 9.429683309514076,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

@@ -1,0 +1,20 @@
+{
+  "id": "fs-micro-gepa",
+  "instruction": "Think step by step, but only keep a minimum draft for each thinking step, with 5 words at most.\nAnswer the question directly. Do not explain.",
+  "few_shot": [
+    {
+      "question": "A box holds 12 red pens and twice as many blue pens. How many pens in total?",
+      "answer": "r=12; b=24; tot=36\n36"
+    },
+    {
+      "question": "Ana, Bo, and Cy stand in a line. Cy is last and Ana is not first. Who is first?",
+      "answer": "3=Cy; 1!=Ana => 2=Ana, 1=Bo\nBo"
+    }
+  ],
+  "parent_id": "gepa-i1-c0",
+  "metadata": {
+    "hypothesis": "H-022"
+  },
+  "origin": null,
+  "num_tokens": 124
+}

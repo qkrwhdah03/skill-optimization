@@ -1,0 +1,14 @@
+{
+  "skill_id": "fs-micro-gepa",
+  "benchmark": "bbeh",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.4,
+  "avg_input_tokens": 1286.2,
+  "avg_output_tokens": 3072.95,
+  "avg_reasoning_tokens": 3062.45,
+  "avg_total_tokens": 4359.15,
+  "avg_latency": 9.429683309514076,
+  "num_truncated": 4,
+  "truncation_rate": 0.2
+}
