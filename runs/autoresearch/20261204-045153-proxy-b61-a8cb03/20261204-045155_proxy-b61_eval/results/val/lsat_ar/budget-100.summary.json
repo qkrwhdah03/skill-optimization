@@ -1,0 +1,14 @@
+{
+  "skill_id": "budget-100",
+  "benchmark": "lsat_ar",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.6,
+  "avg_input_tokens": 266.85,
+  "avg_output_tokens": 4153.0,
+  "avg_reasoning_tokens": 4063.2,
+  "avg_total_tokens": 4419.85,
+  "avg_latency": 11.019433664549094,
+  "num_truncated": 3,
+  "truncation_rate": 0.15
+}

@@ -1,0 +1,14 @@
+{
+  "skill_id": "gepa-no-recheck",
+  "benchmark": "lsat_ar",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.75,
+  "avg_input_tokens": 287.85,
+  "avg_output_tokens": 3306.8,
+  "avg_reasoning_tokens": 3295.0,
+  "avg_total_tokens": 3594.65,
+  "avg_latency": 11.019433664549094,
+  "num_truncated": 1,
+  "truncation_rate": 0.05
+}

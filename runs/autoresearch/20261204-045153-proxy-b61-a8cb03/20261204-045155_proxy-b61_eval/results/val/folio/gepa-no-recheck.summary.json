@@ -1,0 +1,14 @@
+{
+  "skill_id": "gepa-no-recheck",
+  "benchmark": "folio",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.65,
+  "avg_input_tokens": 173.15,
+  "avg_output_tokens": 437.45,
+  "avg_reasoning_tokens": 427.35,
+  "avg_total_tokens": 610.6,
+  "avg_latency": 11.019433664549094,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

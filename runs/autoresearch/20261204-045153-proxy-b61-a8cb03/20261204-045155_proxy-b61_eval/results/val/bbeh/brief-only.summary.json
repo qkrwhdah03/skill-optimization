@@ -1,0 +1,14 @@
+{
+  "skill_id": "brief-only",
+  "benchmark": "bbeh",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.3,
+  "avg_input_tokens": 1173.2,
+  "avg_output_tokens": 3305.45,
+  "avg_reasoning_tokens": 3291.35,
+  "avg_total_tokens": 4478.65,
+  "avg_latency": 11.019433664549094,
+  "num_truncated": 3,
+  "truncation_rate": 0.15
+}
