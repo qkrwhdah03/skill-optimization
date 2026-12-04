@@ -1,0 +1,9 @@
+{
+  "id": "budget30",
+  "instruction": "Think in at most 30 words. End with the exact final answer.",
+  "few_shot": [],
+  "parent_id": "brief-only",
+  "metadata": {
+    "hypothesis": "H-015"
+  }
+}
