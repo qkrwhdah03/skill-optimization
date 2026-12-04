@@ -1,0 +1,9 @@
+{
+  "id": "nt-thorough-cot",
+  "instruction": "/no_think\nWork through the problem carefully and thoroughly step by step in your response. Show all intermediate steps and calculations, double-check your reasoning before concluding, and end with the exact final answer.",
+  "few_shot": [],
+  "parent_id": "nothink-plain",
+  "metadata": {
+    "hypothesis": "H-025"
+  }
+}

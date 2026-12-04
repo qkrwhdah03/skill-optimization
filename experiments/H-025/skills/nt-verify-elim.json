@@ -1,0 +1,9 @@
+{
+  "id": "nt-verify-elim",
+  "instruction": "/no_think\nSolve carefully step by step. For logic, puzzle, or multiple-choice problems, list the rules or constraints explicitly and test each option or case systematically to eliminate contradictions. Verify your final result against every condition in the question, then end with the exact final answer.",
+  "few_shot": [],
+  "parent_id": "nothink-plain",
+  "metadata": {
+    "hypothesis": "H-025"
+  }
+}
