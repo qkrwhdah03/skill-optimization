@@ -446,8 +446,12 @@ def try_claim(args, s: RefStore, *, verbose: bool = True) -> tuple[dict | None, 
         pinned = {int(str(x).lstrip("#")) for x in steer.get("pinned_blocks") or []}
         pinned_h = set(steer.get("pinned_hypotheses") or [])
         ready = [b for b in dagmod.ready(blocks, dead) if b.number not in vetoed]
-        info["busy"] = len(locks)
-        cands = [b for b in ready if b.number not in locks]
+        # a block whose daemon job is still pending (running or queued) is held by that job even when its agent's
+        # lock lapsed (friction #77): handing it out would rerun the job; once the job finished, its results branch
+        # sends the block first to whoever asks next (friction #24)
+        in_flight = {b.number for b in ready if b.number not in locks and _job_in_flight(refs, b.number)}
+        info["busy"] = len(locks) + len(in_flight)
+        cands = [b for b in ready if b.number not in locks and b.number not in in_flight]
         info["ready"] = len(cands)
         if args.block_type:
             cands = [b for b in cands if b.block in args.block_type]
