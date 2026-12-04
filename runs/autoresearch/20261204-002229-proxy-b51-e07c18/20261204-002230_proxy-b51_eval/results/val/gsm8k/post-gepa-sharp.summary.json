@@ -1,0 +1,14 @@
+{
+  "skill_id": "post-gepa-sharp",
+  "benchmark": "gsm8k",
+  "split": "val",
+  "n": 20,
+  "accuracy": 1.0,
+  "avg_input_tokens": 120.55,
+  "avg_output_tokens": 275.9,
+  "avg_reasoning_tokens": 225.85,
+  "avg_total_tokens": 396.45,
+  "avg_latency": 10.288070585084885,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

@@ -1,0 +1,14 @@
+{
+  "skill_id": "sandwich-gepa",
+  "benchmark": "mmlu_pro",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.6,
+  "avg_input_tokens": 293.65,
+  "avg_output_tokens": 1357.4,
+  "avg_reasoning_tokens": 1325.35,
+  "avg_total_tokens": 1651.05,
+  "avg_latency": 10.288070585084885,
+  "num_truncated": 1,
+  "truncation_rate": 0.05
+}

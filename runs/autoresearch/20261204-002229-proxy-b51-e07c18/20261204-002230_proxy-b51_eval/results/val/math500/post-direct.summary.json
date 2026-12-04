@@ -1,0 +1,14 @@
+{
+  "skill_id": "post-direct",
+  "benchmark": "math500",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.9,
+  "avg_input_tokens": 146.05,
+  "avg_output_tokens": 3012.7,
+  "avg_reasoning_tokens": 2568.55,
+  "avg_total_tokens": 3158.75,
+  "avg_latency": 10.288070585084885,
+  "num_truncated": 2,
+  "truncation_rate": 0.1
+}

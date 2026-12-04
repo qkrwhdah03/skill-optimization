@@ -1,0 +1,14 @@
+{
+  "skill_id": "post-direct",
+  "benchmark": "bbeh",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.2,
+  "avg_input_tokens": 1170.25,
+  "avg_output_tokens": 4443.15,
+  "avg_reasoning_tokens": 4432.25,
+  "avg_total_tokens": 5613.4,
+  "avg_latency": 10.288070585084885,
+  "num_truncated": 5,
+  "truncation_rate": 0.25
+}

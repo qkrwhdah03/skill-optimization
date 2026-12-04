@@ -1,0 +1,14 @@
+{
+  "skill_id": "post-direct",
+  "benchmark": "lsat_ar",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.75,
+  "avg_input_tokens": 258.85,
+  "avg_output_tokens": 4475.25,
+  "avg_reasoning_tokens": 4464.55,
+  "avg_total_tokens": 4734.1,
+  "avg_latency": 10.288070585084885,
+  "num_truncated": 4,
+  "truncation_rate": 0.2
+}

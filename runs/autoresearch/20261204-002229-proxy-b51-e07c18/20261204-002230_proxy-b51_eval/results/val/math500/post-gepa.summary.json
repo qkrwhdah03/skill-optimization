@@ -1,0 +1,14 @@
+{
+  "skill_id": "post-gepa",
+  "benchmark": "math500",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.95,
+  "avg_input_tokens": 169.05,
+  "avg_output_tokens": 1867.75,
+  "avg_reasoning_tokens": 1656.35,
+  "avg_total_tokens": 2036.8,
+  "avg_latency": 10.288070585084885,
+  "num_truncated": 1,
+  "truncation_rate": 0.05
+}

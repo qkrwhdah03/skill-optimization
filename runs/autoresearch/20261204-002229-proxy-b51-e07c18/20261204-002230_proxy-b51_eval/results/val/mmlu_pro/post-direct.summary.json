@@ -1,0 +1,14 @@
+{
+  "skill_id": "post-direct",
+  "benchmark": "mmlu_pro",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.65,
+  "avg_input_tokens": 259.65,
+  "avg_output_tokens": 1802.65,
+  "avg_reasoning_tokens": 1785.65,
+  "avg_total_tokens": 2062.3,
+  "avg_latency": 10.288070585084885,
+  "num_truncated": 1,
+  "truncation_rate": 0.05
+}

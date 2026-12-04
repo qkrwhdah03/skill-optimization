@@ -1,0 +1,14 @@
+{
+  "skill_id": "sandwich-gepa",
+  "benchmark": "folio",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.7,
+  "avg_input_tokens": 178.15,
+  "avg_output_tokens": 328.35,
+  "avg_reasoning_tokens": 318.25,
+  "avg_total_tokens": 506.5,
+  "avg_latency": 10.288070585084885,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

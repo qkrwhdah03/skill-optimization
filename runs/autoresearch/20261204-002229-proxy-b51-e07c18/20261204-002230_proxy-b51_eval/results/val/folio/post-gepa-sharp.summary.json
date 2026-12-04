@@ -1,0 +1,14 @@
+{
+  "skill_id": "post-gepa-sharp",
+  "benchmark": "folio",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.8,
+  "avg_input_tokens": 166.15,
+  "avg_output_tokens": 592.35,
+  "avg_reasoning_tokens": 582.15,
+  "avg_total_tokens": 758.5,
+  "avg_latency": 10.288070585084885,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}
