@@ -1,0 +1,14 @@
+{
+  "skill_id": "budget30-direct",
+  "benchmark": "strategyqa",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.7,
+  "avg_input_tokens": 59.5,
+  "avg_output_tokens": 168.3,
+  "avg_reasoning_tokens": 157.85,
+  "avg_total_tokens": 227.8,
+  "avg_latency": 9.139324576371129,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

@@ -1,0 +1,14 @@
+{
+  "skill_id": "one-line-direct",
+  "benchmark": "folio",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.75,
+  "avg_input_tokens": 154.15,
+  "avg_output_tokens": 733.4,
+  "avg_reasoning_tokens": 723.2,
+  "avg_total_tokens": 887.55,
+  "avg_latency": 9.139324576371129,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

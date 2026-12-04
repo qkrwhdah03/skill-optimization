@@ -1,0 +1,14 @@
+{
+  "skill_id": "cod10-direct",
+  "benchmark": "math500",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.9,
+  "avg_input_tokens": 170.05,
+  "avg_output_tokens": 1547.3,
+  "avg_reasoning_tokens": 1461.65,
+  "avg_total_tokens": 1717.35,
+  "avg_latency": 9.139324576371129,
+  "num_truncated": 1,
+  "truncation_rate": 0.05
+}

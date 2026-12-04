@@ -1,0 +1,14 @@
+{
+  "skill_id": "cod10-direct",
+  "benchmark": "folio",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.7,
+  "avg_input_tokens": 168.15,
+  "avg_output_tokens": 406.05,
+  "avg_reasoning_tokens": 395.85,
+  "avg_total_tokens": 574.2,
+  "avg_latency": 9.139324576371129,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

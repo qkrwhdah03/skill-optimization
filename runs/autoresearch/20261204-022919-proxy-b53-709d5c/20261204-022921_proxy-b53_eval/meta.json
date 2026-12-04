@@ -1,0 +1,33 @@
+{
+  "seed": 0,
+  "created_at": "2026-12-04T02:29:21.360011",
+  "argv": [
+    "run.py",
+    "--config",
+    "/tmp/autoresearch-b53-u_0pr6pc/configs/.eval-subset-483ffe70.yml",
+    "--eval-only",
+    "--split",
+    "val",
+    "--skills",
+    "experiments/H-026/skills/cod10-direct.json",
+    "experiments/H-026/skills/budget30-direct.json",
+    "experiments/H-026/skills/no-cot-direct.json",
+    "experiments/H-026/skills/one-line-direct.json",
+    "--set",
+    "seed=0",
+    "--set",
+    "run.root=/tmp/autoresearch-b53-u_0pr6pc/runs/autoresearch/20261204-022919-proxy-b53-709d5c",
+    "--set",
+    "run.name=proxy-b53",
+    "--set",
+    "llm.target.preset=qwen3-4b-fp16-vllm",
+    "--set",
+    "llm.target.generation.max_tokens=8192",
+    "--limit",
+    "20"
+  ],
+  "python": "3.12.16",
+  "scoring": {
+    "math_verify": "0.9.0"
+  }
+}

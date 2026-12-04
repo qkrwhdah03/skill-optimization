@@ -1,0 +1,11 @@
+{
+  "id": "no-cot-direct",
+  "instruction": "Do not think step by step. Do not deliberate or double-check.\nAnswer the question directly. Do not explain.",
+  "few_shot": [],
+  "parent_id": "gepa-i1-c0",
+  "metadata": {
+    "hypothesis": "H-026"
+  },
+  "origin": null,
+  "num_tokens": 23
+}
