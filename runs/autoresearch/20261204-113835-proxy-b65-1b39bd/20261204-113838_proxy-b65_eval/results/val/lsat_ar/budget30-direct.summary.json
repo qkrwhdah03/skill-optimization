@@ -1,0 +1,14 @@
+{
+  "skill_id": "budget30-direct",
+  "benchmark": "lsat_ar",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.65,
+  "avg_input_tokens": 268.85,
+  "avg_output_tokens": 3102.5,
+  "avg_reasoning_tokens": 3086.25,
+  "avg_total_tokens": 3371.35,
+  "avg_latency": 8.235765564972017,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

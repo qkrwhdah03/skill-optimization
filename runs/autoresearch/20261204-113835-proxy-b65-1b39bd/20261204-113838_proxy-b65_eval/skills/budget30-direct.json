@@ -1,0 +1,11 @@
+{
+  "id": "budget30-direct",
+  "instruction": "Keep your thinking under 30 words total.\nAnswer the question directly. Do not explain.",
+  "few_shot": [],
+  "parent_id": "gepa-i1-c0",
+  "metadata": {
+    "hypothesis": "H-026"
+  },
+  "origin": null,
+  "num_tokens": 19
+}
