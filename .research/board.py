@@ -49,6 +49,11 @@ def store() -> RefStore:
     return RefStore(ROOT, os.environ.get("AUTORESEARCH_REMOTE", "origin"))
 
 
+def reachable_nodes(who: str, keep: str | None = None) -> list:
+    """Nodes a job can actually start on from this machine (``keep``: a node the user named explicitly)."""
+    return [n for n in nodes() if compute.reachable(n, is_local(n, who)) or n.id == keep]
+
+
 def ttl(kind: str) -> float:
     t = compute_cfg().get("ttl") or {}
     minutes = {"lock": t.get("lock_min", 120), "lease": t.get("lease_min", 30), "preempt": t.get("preempt_min", 60),
@@ -459,9 +464,9 @@ def try_claim(args, s: RefStore, *, verbose: bool = True) -> tuple[dict | None, 
                 continue
             note = "CPU only (no GPU lease needed)"
             if b.needs_gpu:
-                m = compute.match(b.requires, nodes(), leases, who, canonical_waiting=canonical_waiting)
+                m = compute.match(b.requires, reachable_nodes(who), leases, who, canonical_waiting=canonical_waiting)
                 if m.action == "wait":
-                    tgt = compute.queue_target(b.requires, nodes(), who, backlog)
+                    tgt = compute.queue_target(b.requires, reachable_nodes(who), who, backlog)
                     if tgt is None:
                         info["gpu_wait"].append((b, m.reason, m.hints))
                         continue
@@ -770,7 +775,7 @@ def cmd_match(args) -> int:
     else:
         req = {"gpu": True, "min_vram_gb": args.min_vram_gb or 0, "validity_mode": args.validity_mode or "proxy",
                "priority": args.priority or 50}
-    m = compute.match(req, nodes(), busy_leases(refs), me()["owner"])
+    m = compute.match(req, reachable_nodes(me()["owner"]), busy_leases(refs), me()["owner"])
     print(f"{m.action}: {m.reason}")
     for h in m.hints:
         print(f"  - {h}")
@@ -817,7 +822,7 @@ def cmd_run(args) -> int:
     attempts = 0
     while True:
         leases = busy_leases(refs)
-        all_nodes = [n for n in nodes() if n.id not in excluded]
+        all_nodes = [n for n in reachable_nodes(who, keep=args.node) if n.id not in excluded]
         req = b.requires if b.needs_gpu else {**b.requires, "gpu": True}
         m = compute.match(req, all_nodes, leases, who, only=args.node)
         if m.action == "wait":

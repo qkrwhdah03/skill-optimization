@@ -58,6 +58,13 @@ def can_use(node: Node, user: str) -> bool:
     return node.access == "shared_pool" or node.owner in (None, user)
 
 
+def reachable(node: Node, local: bool) -> bool:
+    """Can a job for ``node`` start from here? Shared nodes run a daemon; an owner's machine listed with ``hosts``
+    is expected to run one; an owner_only node without hosts (e.g. a Colab notebook) only from that machine itself
+    (``AUTORESEARCH_NODE``). Leasing an unreachable node would park the job forever (friction #68)."""
+    return local or node.access == "shared_pool" or bool(node.hosts)
+
+
 def _tier(node: Node) -> int:
     return TIERS.index(node.cost_tier) if node.cost_tier in TIERS else len(TIERS)
 
