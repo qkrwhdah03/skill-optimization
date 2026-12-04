@@ -1,0 +1,14 @@
+{
+  "skill_id": "gepa-no-recheck",
+  "benchmark": "gsm8k",
+  "split": "val",
+  "n": 20,
+  "accuracy": 1.0,
+  "avg_input_tokens": 127.55,
+  "avg_output_tokens": 186.6,
+  "avg_reasoning_tokens": 152.7,
+  "avg_total_tokens": 314.15,
+  "avg_latency": 9.387651402761435,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

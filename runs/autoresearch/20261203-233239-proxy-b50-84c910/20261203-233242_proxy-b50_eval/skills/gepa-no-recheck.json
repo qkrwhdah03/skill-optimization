@@ -1,0 +1,11 @@
+{
+  "id": "gepa-no-recheck",
+  "instruction": "Think step by step, but only keep a minimum draft for each thinking step, with 5 words at most. Never double-check or revise.\nAnswer the question directly. Do not explain.",
+  "few_shot": [],
+  "parent_id": "gepa-i1-c0",
+  "metadata": {
+    "hypothesis": "H-023"
+  },
+  "origin": null,
+  "num_tokens": 38
+}

@@ -1,0 +1,14 @@
+{
+  "skill_id": "cod2-direct",
+  "benchmark": "strategyqa",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.5,
+  "avg_input_tokens": 72.5,
+  "avg_output_tokens": 306.65,
+  "avg_reasoning_tokens": 295.85,
+  "avg_total_tokens": 379.15,
+  "avg_latency": 9.387651402761435,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

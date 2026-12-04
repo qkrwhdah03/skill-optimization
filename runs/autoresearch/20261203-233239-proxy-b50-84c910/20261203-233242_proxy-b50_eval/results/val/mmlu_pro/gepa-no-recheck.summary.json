@@ -1,0 +1,14 @@
+{
+  "skill_id": "gepa-no-recheck",
+  "benchmark": "mmlu_pro",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.75,
+  "avg_input_tokens": 288.65,
+  "avg_output_tokens": 1296.65,
+  "avg_reasoning_tokens": 1284.15,
+  "avg_total_tokens": 1585.3,
+  "avg_latency": 9.387651402761435,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

@@ -1,0 +1,14 @@
+{
+  "skill_id": "cod2-direct",
+  "benchmark": "gsm8k",
+  "split": "val",
+  "n": 20,
+  "accuracy": 1.0,
+  "avg_input_tokens": 121.55,
+  "avg_output_tokens": 228.8,
+  "avg_reasoning_tokens": 197.4,
+  "avg_total_tokens": 350.35,
+  "avg_latency": 9.387651402761435,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

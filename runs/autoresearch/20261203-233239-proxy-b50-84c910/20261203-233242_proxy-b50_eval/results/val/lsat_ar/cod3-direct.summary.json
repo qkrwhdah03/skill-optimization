@@ -1,0 +1,14 @@
+{
+  "skill_id": "cod3-direct",
+  "benchmark": "lsat_ar",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.65,
+  "avg_input_tokens": 281.85,
+  "avg_output_tokens": 3550.65,
+  "avg_reasoning_tokens": 3535.25,
+  "avg_total_tokens": 3832.5,
+  "avg_latency": 9.387651402761435,
+  "num_truncated": 4,
+  "truncation_rate": 0.2
+}
