@@ -1,6 +1,6 @@
 # Scientific protocol of the autoresearch loop (read by board.py and experiments/eval.py).
 #
-# The `canonical`, `objective` and `protected_paths` sections are part of the eval SHA-256 recorded in
+# The `canonical`, `objective`, `protected_paths` and `tracks` sections are part of the eval SHA-256 recorded in
 # .research/state.json (Invariant 1). Changing them, or any protected file, changes the hash: only a human may do
 # that, with `python .research/board.py hash --update` in a commit that says why. Agents never edit them.
 # `budgets` is NOT hashed: these are the anti-rabbit-hole defaults (Invariant 2); humans raise them per hypothesis
@@ -32,6 +32,17 @@ protected_paths:
   - thoughtform/llm/*.py
   - configs/config.yaml
   - configs/models/*.yaml
+
+# Promotion tracks: the same protocol with another frozen model (human decision 2026-12-04, HUMAN_STEERING.md).
+# A track's skills are ranked by E vs the BASE-model anchor (cost: NormCost vs base cot = headline; accuracy:
+# within epsilon of base cot), and records also carry NormCost vs the anchor re-run on the track's model.
+# `experiments/eval.py proxy|canonical --track <name>`. The adapter's SHA-256 is pinned in the preset (protected).
+tracks:
+  adherence-lora-v1:
+    preset: qwen3-4b-fp16-vllm-adh-v1   # base preset + adherence LoRA v1 (H-027), loaded per request by vLLM
+    lora_version: v1
+    lora_path: experiments/H-027/lora/v1
+    lora_sha256: PENDING-H027-block-57  # set from experiments/H-027/lora/v1/manifest.json once trained
 
 # Proxy (non-canonical) evaluations used by subset_experiment / causal_ablation / engineering_fix.
 proxy:
