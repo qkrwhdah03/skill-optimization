@@ -567,6 +567,65 @@ def test_daemon_whitelist_accepts_hypothesis_research_scripts(script, ok):
             check_argv(["python", script])
 
 
+@pytest.mark.parametrize("module", ["gitrefs", "runner"])
+def test_git_network_calls_time_out_instead_of_hanging(module, monkeypatch, tmp_path):
+    """A dead connection must not block the daemon forever (friction #64: GitHub outage, fetch never returned):
+    network git commands get a timeout and a timeout becomes an ordinary git error; local commands get none."""
+    import subprocess as sp
+
+    from boardlib import gitrefs as gr
+    from boardlib import runner as rn
+
+    seen = []
+
+    def fake_run(cmd, **kw):
+        seen.append((cmd[1], kw.get("timeout")))
+        if cmd[1] in ("fetch", "push", "ls-remote"):
+            raise sp.TimeoutExpired(cmd, kw.get("timeout"))
+        return sp.CompletedProcess(cmd, 0, stdout="", stderr="")
+
+    monkeypatch.setattr(gr.subprocess, "run", fake_run)
+    monkeypatch.setattr(rn.subprocess, "run", fake_run)
+    call = (lambda *a: gr.RefStore(tmp_path, "origin")._git(*a)) if module == "gitrefs" else \
+        (lambda *a: rn._git(*a, cwd=tmp_path))
+    for net in (("fetch", "origin", "x"), ("push", "origin", "x"), ("ls-remote", "origin")):
+        with pytest.raises((gr.GitError, RuntimeError), match="timed out"):
+            call(*net)
+    call("status")
+    timeouts = dict(seen)
+    assert all(timeouts[c] and timeouts[c] <= 600 for c in ("fetch", "push", "ls-remote"))
+    assert timeouts["status"] is None
+
+
+def test_daemon_git_retry_survives_a_five_minute_outage(monkeypatch):
+    """Review #70: immediate network errors for 300 s (simulated clock) must not exhaust the retries,
+    for the job fetch nor the results push; only an outage longer than the window propagates."""
+    from boardlib import runner as rn
+
+    clock = [0.0]
+    monkeypatch.setattr(rn.time, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(rn.time, "sleep", lambda s: clock.__setitem__(0, clock[0] + s))
+
+    def outage(until):
+        def fake(*args, cwd=None, check=True):
+            clock[0] += 1.0  # an immediate failure still costs a little time
+            if clock[0] < until:
+                raise RuntimeError(f"git {args[0]}: ssh: connect to host github.com port 22: Connection timed out")
+            return f"{args[0]} ok"
+        return fake
+
+    for cmd in ("fetch", "push"):
+        clock[0] = 0.0
+        monkeypatch.setattr(rn, "_git", outage(300.0))
+        assert rn._git_retry(cmd, "origin", "x", log=lambda m: None) == f"{cmd} ok"
+        assert 300.0 <= clock[0] < 400.0
+    clock[0] = 0.0
+    monkeypatch.setattr(rn, "_git", outage(1e9))
+    with pytest.raises(RuntimeError, match="Connection timed out"):
+        rn._git_retry("push", "origin", "x", log=lambda m: None)
+    assert rn.git_retry_window() - 60.0 <= clock[0] <= rn.git_retry_window() + 1.0
+
+
 def test_never_lease_an_unreachable_owner_node_while_shared_gpus_can_queue():
     """Friction #68: with both shared GPUs busy, run leased the owner's Colab node (owner_only, no hosts, no daemon):
     the job could never start. An owner_only node without hosts is reachable only from that machine itself."""

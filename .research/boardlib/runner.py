@@ -26,7 +26,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .common import ROOT, SESSION
-from .gitrefs import Change, RefStore, identity, lease_is_free, lease_ref, lock_ref, now, preempt_ref
+from .gitrefs import Change, RefStore, git_timeout, identity, lease_is_free, lease_ref, lock_ref, now, preempt_ref
 
 ALLOWED_SCRIPTS = ("run.py", "experiments/eval.py")
 # Research scripts of a hypothesis (mutable research code, AGENTS.md): experiments/H-xxx/<name>.py, nothing deeper.
@@ -106,11 +106,40 @@ def run_with_lease(store: RefStore, *, node_id: str, block: int, argv: list[str]
 # ---------------------------------------------------------------------------------------------------------------
 
 def _git(*args: str, cwd: Path = ROOT, check: bool = True) -> str:
-    proc = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, encoding="utf-8",
-                          errors="replace")
+    try:
+        proc = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, encoding="utf-8",
+                              errors="replace", timeout=git_timeout(args))
+    except subprocess.TimeoutExpired:
+        raise RuntimeError(f"git {' '.join(args)} timed out after {git_timeout(args):g}s") from None
     if check and proc.returncode != 0:
         raise RuntimeError(f"git {' '.join(args)}: {proc.stderr.strip()}")
     return proc.stdout.strip()
+
+
+def git_retry_window() -> float:
+    """Seconds during which the daemon keeps retrying a failed network git command (AUTORESEARCH_GIT_RETRY_WINDOW)."""
+    return float(os.environ.get("AUTORESEARCH_GIT_RETRY_WINDOW", 900))
+
+
+def _git_retry(*args: str, cwd: Path = ROOT, window: float | None = None, wait: float = 60.0, log=print) -> str:
+    """Network git, retried every ``wait`` s until ``window`` s have elapsed since the first attempt.
+
+    Guarantee: an outage shorter than ``window - wait`` (default 900 - 60 = 840 s, i.e. > 5 min with margin) never
+    fails the job fetch nor the results push, whether git errors out at once or hangs until its own timeout
+    (each attempt is bounded by ``git_timeout``). Past the window the last error propagates; for a results push the
+    committed local branch ``autoresearch/results/block-N-*`` stays in the daemon checkout, and the log says how to
+    publish it (``git push <remote> <branch>``)."""
+    window = git_retry_window() if window is None else window
+    start, attempt = time.monotonic(), 0
+    while True:
+        attempt += 1
+        try:
+            return _git(*args, cwd=cwd)
+        except RuntimeError as exc:
+            if time.monotonic() - start + wait > window:
+                raise
+            log(f"[daemon] {exc}; retry {attempt} in {wait:g}s (gives up {window:g}s after the first attempt)")
+            time.sleep(wait)
 
 
 def execute_job(store: RefStore, node_id: str, job: dict, lease_ttl: float, log=print) -> dict:
@@ -118,7 +147,7 @@ def execute_job(store: RefStore, node_id: str, job: dict, lease_ttl: float, log=
     argv = check_argv(list(job["argv"]))
     commit = str(job["commit"])
     block = int(job["block"])
-    _git("fetch", "--quiet", store.remote, str(job.get("branch") or commit))
+    _git_retry("fetch", "--quiet", store.remote, str(job.get("branch") or commit), log=log)
     work = Path(tempfile.mkdtemp(prefix=f"autoresearch-b{block}-"))
     shutil.rmtree(work)
     _git("worktree", "add", "--detach", str(work), commit)
@@ -137,7 +166,12 @@ def execute_job(store: RefStore, node_id: str, job: dict, lease_ttl: float, log=
         if _git("status", "--porcelain", cwd=work, check=False):
             _git("-c", f"user.name=autoresearch-daemon-{node_id}", "-c", "user.email=daemon@autoresearch.invalid",
                  "commit", "--quiet", "-m", f"[daemon {node_id}] results of block #{block}", cwd=work)
-            _git("push", "--quiet", store.remote, f"HEAD:refs/heads/{branch}", cwd=work)
+            try:
+                _git_retry("push", "--quiet", store.remote, f"HEAD:refs/heads/{branch}", cwd=work, log=log)
+            except RuntimeError:
+                log(f"[daemon] results of #{block} committed locally but not pushed; publish them with: "
+                    f"git -C {ROOT} push {store.remote} {branch}")
+                raise
         else:
             branch = ""
         status = "preempted" if res.preempted else ("done" if res.returncode == 0 else "failed")

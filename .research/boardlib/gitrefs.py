@@ -27,6 +27,17 @@ NAMESPACES: tuple[str, ...] = ("refs/locks/", "refs/leases/", "refs/preempt/", "
 CACHE_PREFIX = "refs/board-cache/"
 
 
+# Network git commands get a timeout: a dead connection (e.g. a GitHub outage seen from the GPU servers) must fail
+# like any git error instead of blocking a daemon forever (friction #64). Local commands keep no timeout.
+NETWORK_GIT = ("fetch", "push", "ls-remote", "pull", "clone")
+
+
+def git_timeout(args) -> float | None:
+    if not args or args[0] not in NETWORK_GIT:
+        return None
+    return float(os.environ.get("AUTORESEARCH_GIT_TIMEOUT", "180"))
+
+
 class GitError(RuntimeError):
     pass
 
@@ -111,8 +122,11 @@ class RefStore:
         env.setdefault("GIT_COMMITTER_NAME", "autoresearch-board")
         env.setdefault("GIT_COMMITTER_EMAIL", "board@autoresearch.invalid")
         env["GIT_TERMINAL_PROMPT"] = "0"
-        proc = subprocess.run(["git", *args], cwd=self.repo, input=input, capture_output=True, text=True,
-                              encoding="utf-8", errors="replace", env=env)
+        try:
+            proc = subprocess.run(["git", *args], cwd=self.repo, input=input, capture_output=True, text=True,
+                                  encoding="utf-8", errors="replace", env=env, timeout=git_timeout(args))
+        except subprocess.TimeoutExpired:
+            raise GitError(f"git {' '.join(args)} timed out after {git_timeout(args):g}s") from None
         if check and proc.returncode != 0:
             raise GitError(f"git {' '.join(args)} failed: {proc.stderr.strip() or proc.stdout.strip()}")
         return proc
