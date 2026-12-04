@@ -305,7 +305,37 @@ def ineligible_reason(b: dagmod.Block, family: str) -> str | None:
                     f"branch): fetch, or leave it to an agent that has the card")
         if author not in ("unknown", "human") and author == family:
             return f"needs a reviewer from a family other than the author's ({author})"
+        # friction #80: nor a family that produced the evidence under review, while another family is left to do it
+        ran = set().union(*(evidence_families(t) for t in _card_texts_anywhere(b.hypothesis)))
+        others = {f for f in set((agents_cfg().get("families") or {}).values()) if f not in (author, family)}
+        if family in ran and others - ran:
+            return (f"{family} produced evidence rows of {b.hypothesis}; needs a reviewer from "
+                    f"{'/'.join(sorted(others - ran))}")
     return None
+
+
+def evidence_families(card_text: str) -> set[str]:
+    """Model families of the agents that wrote evidence rows (section 3), review rows excluded."""
+    fams, in_table = set(), False
+    for line in card_text.splitlines():
+        if line.startswith("## "):
+            in_table = line.startswith("## 3.")
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")] if in_table and line.startswith("|") else []
+        if len(cells) < 3 or cells[0] in ("Block", "cross_review") or set(cells[0]) <= set("-: "):
+            continue
+        m = re.search(r"\(([a-z]+)\)", cells[2])
+        if m:
+            fams.add(model_family(m.group(1)) or m.group(1))
+    return fams
+
+
+def _card_texts_anywhere(hid: str) -> list[str]:
+    """Every copy of the card: this checkout's and each remote branch's. Rows live on whichever branch recorded
+    them (h/ branch, daemon results branches with stale copies), so evidence is the union of all copies."""
+    path = ledger.card_path(hid)
+    local = [path.read_text(encoding="utf-8")] if path.is_file() else []
+    return local + ledger.remote_card_texts(hid, ledger.ROOT)
 
 
 def _author_family_anywhere(hid: str) -> str | None:

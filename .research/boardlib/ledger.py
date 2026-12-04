@@ -84,20 +84,34 @@ def remote_card_numbers(repo: Path = ROOT) -> set[int]:
 
 def remote_card_text(hid: str, repo: Path | None = None) -> str | None:
     """Text of ``ledger/<hid>.md`` from the first remote-tracking branch that has it (None if none)."""
+    texts = remote_card_texts(hid, repo, first_only=True)
+    return texts[0] if texts else None
+
+
+def remote_card_texts(hid: str, repo: Path | None = None, first_only: bool = False) -> list[str]:
+    """Distinct texts of ``ledger/<hid>.md`` on remote-tracking branches (one blob read per distinct version)."""
     repo = ROOT if repo is None else repo
+    out: list[str] = []
     try:
-        refs = subprocess.run(["git", "for-each-ref", "--format=%(refname)", "refs/remotes/"], cwd=repo,
-                              capture_output=True, text=True, timeout=30).stdout.split()
-        for ref in refs:
-            if ref.endswith("/HEAD"):
-                continue
-            r = subprocess.run(["git", "show", f"{ref}:ledger/{hid}.md"], cwd=repo, capture_output=True,
-                               text=True, encoding="utf-8", timeout=30)
+        listing = subprocess.run(["git", "for-each-ref", "--format=%(refname)", "refs/remotes/"], cwd=repo,
+                                 capture_output=True, text=True, timeout=30).stdout.split()
+        refs = [f"{ref}:ledger/{hid}.md" for ref in listing if not ref.endswith("/HEAD")]
+        if not refs:
+            return out
+        # one batch call resolves every branch's blob id; identical copies are read once
+        check = subprocess.run(["git", "cat-file", "--batch-check"], cwd=repo, input="\n".join(refs) + "\n",
+                               capture_output=True, text=True, timeout=30).stdout.splitlines()
+        blobs = list(dict.fromkeys(ln.split()[0] for ln in check if ln.split()[1:2] == ["blob"]))
+        for blob in blobs:
+            r = subprocess.run(["git", "cat-file", "blob", blob], cwd=repo, capture_output=True, text=True,
+                               encoding="utf-8", timeout=30)
             if r.returncode == 0 and r.stdout:
-                return r.stdout
+                out.append(r.stdout)
+                if first_only:
+                    break
     except (OSError, subprocess.SubprocessError):
         pass
-    return None
+    return out
 
 
 def next_id(ledger: Path = LEDGER, repo: Path | None = None) -> str:
