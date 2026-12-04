@@ -666,6 +666,78 @@ def test_git_network_calls_time_out_instead_of_hanging(module, monkeypatch, tmp_
     assert timeouts["status"] is None
 
 
+def test_running_job_survives_git_errors_in_lease_renewal_and_preempt_checks(tmp_path, monkeypatch):
+    """Friction #83: #58 ran 2.8 h, then one 'git ls-remote refs/preempt/* timed out' escaped run_with_lease, the
+    daemon marked it failed and removed its worktree while the child still ran. Transient git errors in the
+    monitor loop must be logged and retried; the job must finish with its own return code."""
+    from boardlib import runner as rn
+
+    monkeypatch.setattr(rn, "POLL_S", 0.05)
+    monkeypatch.setattr(rn, "PREEMPT_POLL_S", 0.05)
+    monkeypatch.setattr(rn, "SESSION", tmp_path)
+    calls = {"n": 0}
+
+    class FlakyStore:
+        def _boom(self, *a, **k):
+            calls["n"] += 1
+            raise gitrefs.GitError("git ls-remote origin refs/preempt/* timed out after 180s")
+        update = renew = get = _boom
+
+    logs = []
+    res = rn.run_with_lease(FlakyStore(), node_id="shared-1", block=58,
+                            argv=[sys.executable, "-c", "import time; time.sleep(1.0); raise SystemExit(0)"],
+                            cwd=tmp_path, lease_ttl=0.3, lock_ttl=None, renew_lock=False, owner_agnostic=True,
+                            log=logs.append)
+    assert res.returncode == 0 and not res.preempted
+    assert calls["n"] >= 3 and any("job keeps running" in m for m in logs)
+
+
+def test_daemon_survives_git_errors_between_jobs(monkeypatch):
+    """Friction #83: shared-1's daemon died on 'couldn't find remote ref refs/leases/node-shared-1' (lease released
+    between listing and fetching) and on a GitHub connect timeout, leaving the node unserved. The loop logs and
+    polls again."""
+    from boardlib import runner as rn
+
+    calls, logs = {"n": 0}, []
+
+    class FlakyStore:
+        def get(self, ref):
+            calls["n"] += 1
+            if calls["n"] < 3:
+                raise gitrefs.GitError("git fetch origin +refs/leases/node-shared-1 failed: couldn't find remote ref")
+            raise KeyboardInterrupt  # third poll: stop the test loop
+
+    monkeypatch.setattr(rn.time, "sleep", lambda s: None)
+    with pytest.raises(KeyboardInterrupt):
+        rn.daemon_loop(FlakyStore(), "shared-1", 600, interval=0.0, log=logs.append)
+    assert calls["n"] == 3 and sum("polling again" in m for m in logs) == 2
+
+
+def test_monitor_crash_never_leaves_an_orphaned_job(tmp_path, monkeypatch):
+    """If anything else escapes the monitor loop, the child is stopped before the error propagates."""
+    from boardlib import runner as rn
+
+    monkeypatch.setattr(rn, "POLL_S", 0.05)
+    monkeypatch.setattr(rn, "SESSION", tmp_path)
+    started = []
+    real_popen = subprocess.Popen
+
+    def popen(*a, **k):
+        started.append(real_popen(*a, **k))
+        return started[-1]
+
+    class BrokenStore:
+        def update(self, *a, **k):
+            raise ValueError("bug")
+
+    monkeypatch.setattr(rn.subprocess, "Popen", popen)
+    with pytest.raises(ValueError):
+        rn.run_with_lease(BrokenStore(), node_id="n", block=1, argv=[sys.executable, "-c", "import time; time.sleep(60)"],
+                          cwd=tmp_path, lease_ttl=0.1, lock_ttl=None, renew_lock=False, owner_agnostic=True,
+                          log=lambda m: None)
+    assert started and started[0].poll() is not None
+
+
 def test_daemon_git_retry_survives_a_five_minute_outage(monkeypatch):
     """Review #70: immediate network errors for 300 s (simulated clock) must not exhaust the retries,
     for the job fetch nor the results push; only an outage longer than the window propagates."""
