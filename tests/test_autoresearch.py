@@ -624,3 +624,18 @@ def test_daemon_git_retry_survives_a_five_minute_outage(monkeypatch):
     with pytest.raises(RuntimeError, match="Connection timed out"):
         rn._git_retry("push", "origin", "x", log=lambda m: None)
     assert rn.git_retry_window() - 60.0 <= clock[0] <= rn.git_retry_window() + 1.0
+
+
+def test_never_lease_an_unreachable_owner_node_while_shared_gpus_can_queue():
+    """Friction #68: with both shared GPUs busy, run leased the owner's Colab node (owner_only, no hosts, no daemon):
+    the job could never start. An owner_only node without hosts is reachable only from that machine itself."""
+    colab = compute.Node("virgile-colab", 16, "cloud_paid", "owner_only", owner="alice")
+    home = compute.Node("alice-pc", 8, "free_local", "owner_only", owner="alice", hosts=["alice-pc"])
+    shared = compute.Node("shared-0", 24, "shared", "shared_pool", canonical_certified=True)
+    assert not compute.reachable(colab, local=False)
+    assert compute.reachable(colab, local=True)            # running on Colab itself (AUTORESEARCH_NODE)
+    assert compute.reachable(home, local=False) and compute.reachable(shared, local=False)
+    req = {"gpu": True, "min_vram_gb": 16, "validity_mode": "proxy", "priority": 80}
+    pool = [n for n in (colab, shared) if compute.reachable(n, local=False)]
+    m = compute.match(req, pool, {"shared-0": {"block": 9}}, "alice")
+    assert m.action == "wait" and compute.queue_target(req, pool, "alice", {"shared-0": 1}).id == "shared-0"
