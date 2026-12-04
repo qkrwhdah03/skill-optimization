@@ -132,3 +132,25 @@ def test_mock_adherence_gate_and_sft_build(tmp_path, monkeypatch):
             for i in range(10) for s in ("cot", "transfer", "transfer", "transfer")]
     data, stats = tr.build_sft(rows, per_item=2, cot_frac=0.25, seed=0)
     assert stats["instructed"] == 20 and stats["cot"] == 7 and len(data) == 27
+
+
+def test_adherence_before_on_fake_run(tmp_path, monkeypatch):
+    import json as _json
+    ab = importlib.import_module("adherence_before")
+    run = tmp_path / "run" / "results"
+    for bench in ("gsm8k", "bbh"):
+        (run / bench).mkdir(parents=True)
+        for sid, think, vis, tok in (("cot", "Okay so first I compute the long sum of things here.", "We add one and one together, which gives two. The answer is 2.", 100),
+                                     ("gepa-i1-c0", "Okay so first I compute the long sum.", "a = 1\nb = 1\nThe answer is 2.", 50)):
+            rows = [{"example_id": f"q{i}", "correct": True, "reasoning_text": think, "response_text": vis,
+                     "usage": {"output_tokens": tok}} for i in range(5)]
+            (run / bench / f"{sid}.jsonl").write_text("\n".join(_json.dumps(r) for r in rows), encoding="utf-8")
+    monkeypatch.setattr(ab, "ROOT", tmp_path)
+    monkeypatch.setattr(ab, "HERE", tmp_path)
+    monkeypatch.setattr(sys, "argv", ["adherence_before.py", "--run-dir", "run"])
+    assert ab.main() == 0
+    res = _json.loads((tmp_path / "evals" / "adherence-before.json").read_text(encoding="utf-8"))
+    g = res["skills"]["gepa-i1-c0"]
+    assert abs(g["saving_vs_cot"]["est"] - 0.5) < 1e-9
+    r = g["rules"]["step_words<=5"]
+    assert r["think"]["est"] == 0.0 and r["visible"]["est"] == 1.0 and r["visible_gain_pp"] == 100.0
