@@ -1,0 +1,14 @@
+{
+  "skill_id": "sandwich-full",
+  "benchmark": "musr",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.55,
+  "avg_input_tokens": 1179.5,
+  "avg_output_tokens": 484.5,
+  "avg_reasoning_tokens": 473.3,
+  "avg_total_tokens": 1664.0,
+  "avg_latency": 8.223060354848469,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

@@ -1,0 +1,14 @@
+{
+  "skill_id": "sandwich-full",
+  "benchmark": "mmlu_pro",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.65,
+  "avg_input_tokens": 314.65,
+  "avg_output_tokens": 1515.15,
+  "avg_reasoning_tokens": 1500.5,
+  "avg_total_tokens": 1829.8,
+  "avg_latency": 8.223060354848469,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}
