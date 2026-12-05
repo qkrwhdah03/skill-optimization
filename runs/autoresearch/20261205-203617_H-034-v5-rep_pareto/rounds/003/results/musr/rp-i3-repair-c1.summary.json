@@ -1,0 +1,14 @@
+{
+  "skill_id": "rp-i3-repair-c1",
+  "benchmark": "musr",
+  "split": "train",
+  "n": 30,
+  "accuracy": 0.5,
+  "avg_input_tokens": 1038.0,
+  "avg_output_tokens": 303.53333333333336,
+  "avg_reasoning_tokens": 263.43333333333334,
+  "avg_total_tokens": 1341.5333333333333,
+  "avg_latency": 0.2971825006090788,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

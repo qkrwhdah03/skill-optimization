@@ -1,0 +1,21 @@
+{
+  "id": "rp-i3-repair-c1",
+  "instruction": "Use symbols (=, !=, ->, =>, &, |, ~) only in internal thinking and output. Define variables for all entities mentioned in the problem. End with the exact final answer format requested.",
+  "few_shot": [],
+  "parent_id": "rp-i1-compress-c0",
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "iteration": 3,
+    "operation": "repair",
+    "edit_budget": 2,
+    "optimizer_model": "/tmp/h034-merged/v5"
+  },
+  "origin": {
+    "parents": [
+      "rp-i1-compress-c0"
+    ],
+    "operation": "repair",
+    "note": "Add a requirement to explicitly define variables for all entities mentioned in the problem to prevent information loss. [repair from rp-i1-compress-c0]"
+  },
+  "num_tokens": 41
+}
