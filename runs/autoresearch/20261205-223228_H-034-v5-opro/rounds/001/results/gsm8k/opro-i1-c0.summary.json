@@ -1,0 +1,14 @@
+{
+  "skill_id": "opro-i1-c0",
+  "benchmark": "gsm8k",
+  "split": "train",
+  "n": 200,
+  "accuracy": 0.935,
+  "avg_input_tokens": 101.15,
+  "avg_output_tokens": 565.785,
+  "avg_reasoning_tokens": 531.565,
+  "avg_total_tokens": 666.935,
+  "avg_latency": 0.7044750957303545,
+  "num_truncated": 2,
+  "truncation_rate": 0.01
+}

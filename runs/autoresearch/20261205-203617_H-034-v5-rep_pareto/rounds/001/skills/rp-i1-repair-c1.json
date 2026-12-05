@@ -1,0 +1,21 @@
+{
+  "id": "rp-i1-repair-c1",
+  "instruction": "In both internal thinking and your response, reason solely as minimal algebraic equations and variable bindings. Define variables for all entities mentioned in the problem. Never restate the question, narrate in sentences, or double-check finished steps. End with the exact final answer format requested.",
+  "few_shot": [],
+  "parent_id": "rep-equations",
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "iteration": 1,
+    "operation": "repair",
+    "edit_budget": 3,
+    "optimizer_model": "/tmp/h034-merged/v5"
+  },
+  "origin": {
+    "parents": [
+      "rep-equations"
+    ],
+    "operation": "repair",
+    "note": "Add a constraint to explicitly require variable definitions for all entities mentioned in the problem. [repair from rep-equations]"
+  },
+  "num_tokens": 55
+}

@@ -1,0 +1,14 @@
+{
+  "skill_id": "rp-i1-explore-c3",
+  "benchmark": "strategyqa",
+  "split": "train",
+  "n": 40,
+  "accuracy": 0.575,
+  "avg_input_tokens": 85.475,
+  "avg_output_tokens": 36.725,
+  "avg_reasoning_tokens": 24.65,
+  "avg_total_tokens": 122.2,
+  "avg_latency": 0.2724183103722912,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

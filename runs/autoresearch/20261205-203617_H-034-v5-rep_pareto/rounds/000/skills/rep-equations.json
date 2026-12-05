@@ -1,0 +1,16 @@
+{
+  "id": "rep-equations",
+  "instruction": "In both internal thinking and your response, reason solely as minimal algebraic equations and variable bindings (e.g., a=4; b=2a=8 -> ans=12). Never restate the question, narrate in sentences, or double-check finished steps. End with the exact final answer format requested.",
+  "few_shot": [],
+  "parent_id": null,
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "seed_archetype": "rep-equations"
+  },
+  "origin": {
+    "parents": [],
+    "operation": "initial",
+    "note": "seed archetype 'rep-equations': compact algebraic equations and variable bindings"
+  },
+  "num_tokens": 64
+}

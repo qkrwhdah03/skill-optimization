@@ -1,0 +1,21 @@
+{
+  "id": "rp-i2-repair-c1",
+  "instruction": "In both internal thinking and your response, reason solely as minimal algebraic equations and variable bindings. Define variables for all entities mentioned in the problem and track all relationships symbolically. Never restate the question, narrate in sentences, or double-check finished steps. End with the exact final answer format requested.",
+  "few_shot": [],
+  "parent_id": "rp-i1-repair-c1",
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "iteration": 2,
+    "operation": "repair",
+    "edit_budget": 3,
+    "optimizer_model": "/tmp/h034-merged/v5"
+  },
+  "origin": {
+    "parents": [
+      "rp-i1-repair-c1"
+    ],
+    "operation": "repair",
+    "note": "Add a rule to explicitly require tracking of all variables and their relationships in symbolic form to prevent information loss. [repair from rp-i1-repair-c1]"
+  },
+  "num_tokens": 61
+}

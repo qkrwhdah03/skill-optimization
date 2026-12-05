@@ -1,0 +1,14 @@
+{
+  "skill_id": "cot",
+  "benchmark": "bbh",
+  "split": "train",
+  "n": 260,
+  "accuracy": 0.8692307692307693,
+  "avg_input_tokens": 142.86153846153846,
+  "avg_output_tokens": 1248.246153846154,
+  "avg_reasoning_tokens": 1123.0115384615385,
+  "avg_total_tokens": 1391.1076923076923,
+  "avg_latency": 0.40673415338888746,
+  "num_truncated": 1,
+  "truncation_rate": 0.0038461538461538464
+}

@@ -1,0 +1,22 @@
+{
+  "id": "rp-i2-explore-c3",
+  "instruction": "In both internal thinking and your response, use a constraint-ledger format (C1: ...; elim X; => Y). Log only constraints, eliminations, and derived truths; omit prose, explanations, and re-verification. Stop at the goal and output the requested final answer.",
+  "few_shot": [],
+  "parent_id": "rep-state",
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "iteration": 2,
+    "operation": "explore",
+    "edit_budget": 3,
+    "optimizer_model": "/tmp/h034-merged/v5",
+    "paradigm": "constraint-ledger"
+  },
+  "origin": {
+    "parents": [
+      "rep-state"
+    ],
+    "operation": "explore",
+    "note": "Introduce a constraint-ledger approach where each step is a constraint or elimination, tracked in a compact ledger format. [explore from rep-state (paradigm: constraint-ledger)]"
+  },
+  "num_tokens": 58
+}

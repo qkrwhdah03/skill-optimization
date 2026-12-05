@@ -1,0 +1,14 @@
+{
+  "skill_id": "opro-i4-c0",
+  "benchmark": "bbh",
+  "split": "train",
+  "n": 260,
+  "accuracy": 0.8461538461538461,
+  "avg_input_tokens": 147.86153846153846,
+  "avg_output_tokens": 1067.5,
+  "avg_reasoning_tokens": 916.5923076923077,
+  "avg_total_tokens": 1215.3615384615384,
+  "avg_latency": 0.8521246480880756,
+  "num_truncated": 3,
+  "truncation_rate": 0.011538461538461539
+}

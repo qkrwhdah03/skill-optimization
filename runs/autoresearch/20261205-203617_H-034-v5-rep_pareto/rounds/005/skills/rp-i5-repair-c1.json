@@ -1,0 +1,21 @@
+{
+  "id": "rp-i5-repair-c1",
+  "instruction": "Use symbols (=, !=, ->, =>, &, |, ~) in internal thinking and output. Represent reasoning as state transitions with minimal equations. For sequence problems, explicitly track and close all parentheses. End with the exact final answer format requested.",
+  "few_shot": [],
+  "parent_id": "rp-i4-crossover-c2",
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "iteration": 5,
+    "operation": "repair",
+    "edit_budget": 1,
+    "optimizer_model": "/tmp/h034-merged/v5"
+  },
+  "origin": {
+    "parents": [
+      "rp-i4-crossover-c2"
+    ],
+    "operation": "repair",
+    "note": "Add a rule to explicitly track and close all parentheses in sequence problems to prevent truncation errors. [repair from rp-i4-crossover-c2]"
+  },
+  "num_tokens": 50
+}

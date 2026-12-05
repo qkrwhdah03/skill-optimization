@@ -1,0 +1,14 @@
+{
+  "skill_id": "mipro-i4-c0",
+  "benchmark": "folio",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.7,
+  "avg_input_tokens": 235.15,
+  "avg_output_tokens": 77.05,
+  "avg_reasoning_tokens": 56.55,
+  "avg_total_tokens": 312.2,
+  "avg_latency": 0.5030453843444411,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

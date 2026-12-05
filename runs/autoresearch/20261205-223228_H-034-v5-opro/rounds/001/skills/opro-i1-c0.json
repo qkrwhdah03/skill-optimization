@@ -1,0 +1,21 @@
+{
+  "id": "opro-i1-c0",
+  "instruction": "Think step by step, but only state the final answer clearly.",
+  "few_shot": [],
+  "parent_id": "cot",
+  "metadata": {
+    "optimizer": "opro",
+    "iteration": 1,
+    "optimizer_model": "/tmp/h034-merged/v5"
+  },
+  "origin": {
+    "parents": [
+      "cot",
+      "direct",
+      "cod"
+    ],
+    "operation": "opro",
+    "note": "rewritten from the top 3 instructions in the meta-prompt (this optimizer's ranking: mean accuracy desc, then mean output tokens asc); few-shot and failure examples from cot"
+  },
+  "num_tokens": 13
+}

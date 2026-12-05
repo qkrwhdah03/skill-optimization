@@ -1,0 +1,22 @@
+{
+  "id": "rp-i5-crossover-c2",
+  "instruction": "Use symbols (=, !=, ->, =>, &, |, ~) in internal thinking and output. Represent reasoning as state transitions with minimal algebraic equations (e.g., S0: a=4; b=2a=8 -> S1: ans=12). End with the exact final answer format requested.",
+  "few_shot": [],
+  "parent_id": "cot",
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "iteration": 5,
+    "operation": "crossover",
+    "edit_budget": 1,
+    "optimizer_model": "/tmp/h034-merged/v5"
+  },
+  "origin": {
+    "parents": [
+      "cot",
+      "rp-i1-crossover-c2"
+    ],
+    "operation": "crossover",
+    "note": "Combine step-by-step reasoning with symbolic state transitions to balance accuracy and token efficiency. [crossover from cot, rp-i1-crossover-c2]"
+  },
+  "num_tokens": 66
+}

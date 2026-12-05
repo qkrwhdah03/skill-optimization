@@ -1,0 +1,14 @@
+{
+  "skill_id": "opro-i1-c0",
+  "benchmark": "math500",
+  "split": "train",
+  "n": 50,
+  "accuracy": 0.88,
+  "avg_input_tokens": 105.2,
+  "avg_output_tokens": 2643.46,
+  "avg_reasoning_tokens": 2213.04,
+  "avg_total_tokens": 2748.66,
+  "avg_latency": 0.7044750957303545,
+  "num_truncated": 3,
+  "truncation_rate": 0.06
+}

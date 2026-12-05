@@ -1,0 +1,14 @@
+{
+  "skill_id": "cot",
+  "benchmark": "strategyqa",
+  "split": "train",
+  "n": 40,
+  "accuracy": 0.65,
+  "avg_input_tokens": 48.475,
+  "avg_output_tokens": 597.55,
+  "avg_reasoning_tokens": 571.375,
+  "avg_total_tokens": 646.025,
+  "avg_latency": 0.5157605401526655,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}
