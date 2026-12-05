@@ -1,0 +1,14 @@
+{
+  "skill_id": "nothink-plain",
+  "benchmark": "math500",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.9,
+  "avg_input_tokens": 148.05,
+  "avg_output_tokens": 871.1,
+  "avg_reasoning_tokens": 0.0,
+  "avg_total_tokens": 1019.15,
+  "avg_latency": 5.392106921361113,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}
