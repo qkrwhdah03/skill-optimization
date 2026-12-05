@@ -52,6 +52,7 @@ def main() -> int:
     ap.add_argument("--traces", default="v3", help="comma-separated trace tags; missing ones (not v3) are sampled here")
     ap.add_argument("--per-bench", type=int, default=120)
     ap.add_argument("--sample-seed", type=int, default=1)
+    ap.add_argument("--cot-frac", type=float, default=0.5, help="share of plain-cot rows in the SFT mix")
     ap.add_argument("--no-length-filter", action="store_true", help="v3b: ignore the stop rule and the length filter")
     a = ap.parse_args()
     ckpt.restore(KEEP)
@@ -75,7 +76,7 @@ def main() -> int:
     lora = HERE / "lora" / a.tag
     if not (lora / "adapter_model.safetensors").exists():
         step("train", [str(HERE / "train_lora.py"), "--traces", a.traces, "--tag", a.tag]
-             + (["--no-length-filter"] if a.no_length_filter else []))
+             + (["--no-length-filter"] if a.no_length_filter else []) + ["--cot-frac", str(a.cot_frac)])
         ckpt.push(KEEP, "lora trained")
     for s in [int(x) for x in a.seeds.split(",")]:
         gate(f"lora-{a.tag}-g{s}", lora, s)
