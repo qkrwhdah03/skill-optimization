@@ -26,6 +26,7 @@ from pathlib import Path
 
 from common import HERE, preset, read_jsonl_gz, sha256_file
 
+NO_LENGTH_FILTER = False
 TARGETS = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
 
 
@@ -41,6 +42,10 @@ def ensure_peft():
 
 def build_sft(rows: list[dict], per_item: int, cot_frac: float, seed: int) -> tuple[list[dict], dict]:
     rng = random.Random(seed)
+    if NO_LENGTH_FILTER:  # H-034 v3b: keep compliant + correct prefill traces whatever their length ratio
+        for r in rows:
+            if r["source"] == "prefill":
+                r["keep"] = bool(r["correct"] and r["comply"]["all"] and not r["truncated"] and r["think"].strip())
     inst = [r for r in rows if r["keep"] and r["source"] in ("native", "transfer", "prefill")]
     rng.shuffle(inst)
     seen, chosen = Counter(), []
@@ -86,7 +91,10 @@ def main() -> int:
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--merged-dir", default=os.environ.get("H027_MERGED_DIR"))
     ap.add_argument("--mock", action="store_true", help="build the SFT set and stop (no GPU)")
+    ap.add_argument("--no-length-filter", action="store_true")
     args = ap.parse_args()
+    global NO_LENGTH_FILTER
+    NO_LENGTH_FILTER = args.no_length_filter
 
     rows = read_jsonl_gz(HERE / "data" / f"traces-{args.traces}.jsonl.gz")
     data, stats = build_sft(rows, args.per_item, args.cot_frac, args.seed)

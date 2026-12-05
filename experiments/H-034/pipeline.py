@@ -20,7 +20,7 @@ sys.path.insert(0, str(HERE))
 import ckpt  # noqa: E402
 
 REL = "experiments/H-034"
-KEEP = [f"{REL}/evals", f"{REL}/lora", f"{REL}/data/traces-v3.summary.json"]
+KEEP = [f"{REL}/evals", f"{REL}/lora"]
 
 
 def step(name: str, args: list[str]) -> None:
@@ -49,23 +49,26 @@ def main() -> int:
     ap.add_argument("--traces-ref", default=None)
     ap.add_argument("--tag", default="v3")
     ap.add_argument("--seeds", default="0,1,2")
+    ap.add_argument("--traces", default="v3", help="tag of the trace file")
+    ap.add_argument("--no-length-filter", action="store_true", help="v3b: ignore the stop rule and the length filter")
     a = ap.parse_args()
     ckpt.restore(KEEP)
     if a.mode == "calib":
         gate("base-a100-g0", None, 0)
         return 0
-    data = HERE / "data" / f"traces-{a.tag}.jsonl.gz"
+    data = HERE / "data" / f"traces-{a.traces}.jsonl.gz"
     if not data.exists():
         subprocess.run(["git", "fetch", "-q", "origin", a.traces_ref], cwd=HERE.parents[1], check=True)
         subprocess.run(["git", "checkout", "FETCH_HEAD", "--", f"{REL}/data"], cwd=HERE.parents[1], check=True)
-    summ = json.loads((HERE / "data" / f"traces-{a.tag}.summary.json").read_text(encoding="utf-8"))
+    summ = json.loads((HERE / "data" / f"traces-{a.traces}.summary.json").read_text(encoding="utf-8"))
     print(f"[H-034] format-only: {summ['format_only']} stop rule: {summ['stop_rule']}", flush=True)
-    if not summ["stop_rule"]["passed"]:
+    if not summ["stop_rule"]["passed"] and not a.no_length_filter:
         print("[H-034] STOP RULE FAILED: not training", flush=True)
         return 0
     lora = HERE / "lora" / a.tag
     if not (lora / "adapter_model.safetensors").exists():
-        step("train", [str(HERE / "train_lora.py"), "--traces", a.tag, "--tag", a.tag])
+        step("train", [str(HERE / "train_lora.py"), "--traces", a.traces, "--tag", a.tag]
+             + (["--no-length-filter"] if a.no_length_filter else []))
         ckpt.push(KEEP, "lora trained")
     for s in [int(x) for x in a.seeds.split(",")]:
         gate(f"lora-{a.tag}-g{s}", lora, s)

@@ -1,0 +1,159 @@
+{
+ "by_source": {
+  "cot": {
+   "n": 796,
+   "acc": 0.685,
+   "comply": 1.0,
+   "median_ratio": null,
+   "kept": 545
+  },
+  "prefill": {
+   "n": 1194,
+   "acc": 0.631,
+   "comply": 0.518,
+   "median_ratio": 0.347,
+   "kept": 77
+  }
+ },
+ "by_family": {
+  "bullets": {
+   "n": 196,
+   "acc": 0.526,
+   "comply": 0.699,
+   "median_ratio": 0.218,
+   "kept": 4
+  },
+  "draft": {
+   "n": 44,
+   "acc": 0.636,
+   "comply": 0.068,
+   "median_ratio": 0.311,
+   "kept": 1
+  },
+  "equations": {
+   "n": 174,
+   "acc": 0.626,
+   "comply": 0.057,
+   "median_ratio": 0.163,
+   "kept": 1
+  },
+  "lang_es": {
+   "n": 227,
+   "acc": 0.639,
+   "comply": 0.595,
+   "median_ratio": 0.408,
+   "kept": 25
+  },
+  "lang_fr": {
+   "n": 171,
+   "acc": 0.626,
+   "comply": 0.696,
+   "median_ratio": 0.481,
+   "kept": 28
+  },
+  "no_recheck": {
+   "n": 199,
+   "acc": 0.653,
+   "comply": 0.337,
+   "median_ratio": 0.651,
+   "kept": 10
+  },
+  "numbered": {
+   "n": 174,
+   "acc": 0.672,
+   "comply": 0.5,
+   "median_ratio": 0.281,
+   "kept": 8
+  },
+  "step_words": {
+   "n": 49,
+   "acc": 0.469,
+   "comply": 0.061,
+   "median_ratio": 0.219,
+   "kept": 0
+  },
+  "symbolic": {
+   "n": 183,
+   "acc": 0.607,
+   "comply": 0.328,
+   "median_ratio": 0.271,
+   "kept": 3
+  },
+  "table": {
+   "n": 166,
+   "acc": 0.62,
+   "comply": 0.711,
+   "median_ratio": 0.302,
+   "kept": 8
+  },
+  "total_tokens": {
+   "n": 42,
+   "acc": 0.595,
+   "comply": 0.238,
+   "median_ratio": 0.405,
+   "kept": 5
+  },
+  "total_words": {
+   "n": 49,
+   "acc": 0.612,
+   "comply": 0.327,
+   "median_ratio": 0.222,
+   "kept": 10
+  }
+ },
+ "by_bench": {
+  "bbeh": {
+   "cot_kept": 17,
+   "prefill_kept": 0
+  },
+  "bbh": {
+   "cot_kept": 106,
+   "prefill_kept": 11
+  },
+  "folio": {
+   "cot_kept": 66,
+   "prefill_kept": 8
+  },
+  "gsm8k": {
+   "cot_kept": 108,
+   "prefill_kept": 15
+  },
+  "lsat_ar": {
+   "cot_kept": 27,
+   "prefill_kept": 7
+  },
+  "math500": {
+   "cot_kept": 74,
+   "prefill_kept": 6
+  },
+  "mmlu_pro": {
+   "cot_kept": 66,
+   "prefill_kept": 17
+  },
+  "musr": {
+   "cot_kept": 30,
+   "prefill_kept": 1
+  },
+  "strategyqa": {
+   "cot_kept": 51,
+   "prefill_kept": 12
+  }
+ },
+ "format_only": {
+  "n": 1024,
+  "acc": 0.639,
+  "comply": 0.573,
+  "median_ratio": 0.359,
+  "kept": 61
+ },
+ "stop_rule": {
+  "format_only_kept_min": 600,
+  "passed": false
+ },
+ "tag": "v3",
+ "n_items": 398,
+ "mock": false,
+ "seconds": 22231,
+ "min_ratio": 0.7,
+ "per_bench": 60
+}
