@@ -1,6 +1,6 @@
 """H-034: run a skill search (run.py) whose target model is Qwen3-4B + the adherence LoRA, merged into fp16 weights.
 
-The framework has no LoRA support and its LLM code is protected, so the adapter is merged (peft merge_and_unload,
+The framework has no LoRA support and its LLM code is protected, so the adapter is merged (W += alpha/r B A,
 fp16) into a local model directory and run.py gets ``llm.target.model=<dir>`` (and the optimizer the same dir, so
 both roles share one vLLM engine, as in the H-016 base run). Search settings default to H-016 (#22: rep_pareto,
 seed_mode=length, 3 candidates, 3 iterations, same train sizes), whose finding was the base model's <think> brevity
@@ -28,19 +28,42 @@ H016 = ["optimizer.name=rep_pareto", "optimizer.seed_mode=length", "optimizer.nu
 
 
 def merge(lora: Path, out: Path) -> Path:
+    """W <- W + (alpha/r) B A for every adapted Linear, applied to the base safetensors shards (no peft needed)."""
     if (out / "config.json").exists():
         print(f"[H-034] merged model cached at {out}", flush=True)
         return out
+    import json
+    import shutil
     import torch
-    from peft import PeftModel
-    from transformers import AutoModelForCausalLM, AutoTokenizer
-    print(f"[H-034] merging {lora} into {BASE} -> {out}", flush=True)
-    model = AutoModelForCausalLM.from_pretrained(BASE, torch_dtype=torch.float16, device_map="cpu")
-    model = PeftModel.from_pretrained(model, str(lora)).merge_and_unload()
+    from huggingface_hub import snapshot_download
+    from safetensors.torch import load_file, save_file
+    src = Path(snapshot_download(BASE))
+    cfg = json.loads((lora / "adapter_config.json").read_text())
+    scale = cfg["lora_alpha"] / cfg["r"]
+    ad = load_file(str(lora / "adapter_model.safetensors"))
+    pairs = {}
+    for k, v in ad.items():  # base_model.model.<name>.lora_A.weight -> <name>.weight
+        name = k.replace("base_model.model.", "", 1)
+        for tag in (".lora_A.weight", ".lora_B.weight"):
+            if name.endswith(tag):
+                pairs.setdefault(name[: -len(tag)] + ".weight", {})[tag[6]] = v
+    print(f"[H-034] merging {len(pairs)} LoRA pairs (scale {scale}) into {src} -> {out}", flush=True)
     out.mkdir(parents=True, exist_ok=True)
-    model.save_pretrained(out, safe_serialization=True)
-    AutoTokenizer.from_pretrained(BASE).save_pretrained(out)
-    del model
+    done = 0
+    for f in sorted(src.iterdir()):
+        if f.suffix == ".safetensors":
+            sd = load_file(str(f))
+            for k in list(sd):
+                if k in pairs:
+                    w = sd[k].float() + scale * (pairs[k]["B"].float() @ pairs[k]["A"].float())
+                    sd[k] = w.to(sd[k].dtype)
+                    done += 1
+            save_file(sd, str(out / f.name), metadata={"format": "pt"})
+        elif f.is_file():
+            shutil.copy(f, out / f.name)
+    if done != len(pairs):
+        raise SystemExit(f"merged {done}/{len(pairs)} LoRA pairs: key mismatch")
+    print(f"[H-034] merged {done} weights", flush=True)
     return out
 
 
