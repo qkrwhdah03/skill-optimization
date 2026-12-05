@@ -1,0 +1,14 @@
+{
+  "skill_id": "gepa-i1-c0",
+  "benchmark": "mmlu_pro",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.6,
+  "avg_input_tokens": 282.65,
+  "avg_output_tokens": 183.3,
+  "avg_reasoning_tokens": 167.85,
+  "avg_total_tokens": 465.95,
+  "avg_latency": 9.565705464169538,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

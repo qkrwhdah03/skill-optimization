@@ -1,0 +1,18 @@
+{
+  "id": "tgd-i2-c1",
+  "instruction": "Think step by step, keep each thought to 5 words. Focus on core steps. Avoid extra details. Ensure constraints are met. Minimize tokens. Maintain accuracy.",
+  "few_shot": [],
+  "parent_id": "tgd-i1-c0",
+  "metadata": {
+    "num_gradients": 3,
+    "parent_cost": 0.5695
+  },
+  "origin": {
+    "parents": [
+      "tgd-i1-c0"
+    ],
+    "operation": "textgrad_step",
+    "note": "TGD step on tgd-i1-c0 with 3 abstracted gradient cluster(s)"
+  },
+  "num_tokens": 34
+}

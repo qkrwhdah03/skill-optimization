@@ -1,0 +1,14 @@
+{
+  "skill_id": "cod",
+  "benchmark": "strategyqa",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.75,
+  "avg_input_tokens": 63.5,
+  "avg_output_tokens": 145.45,
+  "avg_reasoning_tokens": 101.7,
+  "avg_total_tokens": 208.95,
+  "avg_latency": 9.565705464169538,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}
