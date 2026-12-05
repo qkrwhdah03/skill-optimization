@@ -1,0 +1,71 @@
+seed: 0
+run:
+  root: runs
+  name: run
+hardware:
+  vram_gb: 24
+llm:
+  target:
+    preset: qwen3-8b-fp16-vllm
+  optimizer:
+    preset: qwen3-8b-fp16-vllm
+    generation:
+      temperature: 0.8
+      enable_thinking: false
+      max_tokens: 1024
+benchmarks:
+  gsm8k:
+    source: hf
+    train: 200
+    val: 200
+  bbh:
+    source: hf
+    tasks: all
+    heldout:
+    - web_of_lies
+    train: 10
+    val: 10
+  math500:
+    source: hf
+    train: 50
+    val: 50
+  bbeh:
+    source: hf
+    tasks: all
+    mini: false
+    train: 2
+    val: 2
+  musr:
+    source: hf
+    tasks: all
+    train: 10
+    val: 10
+  folio:
+    source: hf
+    train: 40
+    val: 40
+  lsat_ar:
+    source: hf
+    train: 20
+    val: 20
+  strategyqa:
+    source: hf
+    train: 40
+    val: 40
+  mmlu_pro:
+    source: hf
+    categories: non_math
+    train: 4
+    val: 4
+evaluator:
+  batch_size: 64
+optimizer:
+  name: my_optimizer
+max_iterations: 5
+eval:
+  skills:
+  - direct
+  - cot
+  - cod
+  split: test
+  limit: null
