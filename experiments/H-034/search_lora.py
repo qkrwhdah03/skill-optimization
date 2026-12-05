@@ -6,8 +6,12 @@ both roles share one vLLM engine, as in the H-016 base run). Search settings def
 seed_mode=length, 3 candidates, 3 iterations, same train sizes), whose finding was the base model's <think> brevity
 floor (~1.2k think tokens); the LoRA is meant to break it.
 
-    python experiments/H-034/search_lora.py --lora experiments/H-034/lora/v4 --name H-034-rp-length-v4 [--base]
-    (--base: same search on the plain base model, the paired control on the same GPU)
+    python experiments/H-034/search_lora.py --lora experiments/H-034/lora/v4 --tag v4 --mode eval    # finalists, val
+    python experiments/H-034/search_lora.py --lora experiments/H-034/lora/v4 --tag v4 --mode search  # 6 optimizers
+    python experiments/H-034/search_lora.py --base --tag base --mode eval                             # control
+Modes: eval (base-run finalist skills, run.py --eval-only, val, --limit per benchmark), search (each optimizer with
+the exact argv of its base reference run results/<opt>_4b_all9, target swapped), h016 (H-016 rep_pareto length).
+Finished runs (restored from the partial branch) are skipped, so a restarted Colab job resumes at run granularity.
 """
 from __future__ import annotations
 
@@ -67,23 +71,80 @@ def merge(lora: Path, out: Path) -> Path:
     return out
 
 
+SKILLS = ["cot", "direct", "cod"] + [f"results/{d}/skills/{s}.json" for d, s in [
+    ("methods_4b_test_all12", "gepa-i1-c0"), ("methods_4b_test_all12", "mipro-i4-c0"),
+    ("methods_4b_test_all12", "opro-i1-c0"), ("methods_4b_test_all12", "tgd-i2-c1"),
+    ("skillopt_4b_test_all12", "skillopt-i5-c1"), ("rep_pareto_4b_test_all12", "rp-i1-compress-c0"),
+    ("rep_pareto_4b_test_all12", "rp-i2-compress-c2")]]
+# exact argv of the base reference searches (results/<opt>_4b_all9/meta.json), minus run.name
+REF = ["llm.target.preset=qwen3-4b-fp16-vllm", "llm.optimizer.preset=qwen3-4b-fp16-vllm",
+       "llm.target.generation.max_tokens=8192", "run.root=runs/autoresearch"]
+REF_EXTRA = {"rep_pareto": ["max_iterations=5"], "skillopt": [], "gepa": [], "mipro": [], "opro": [], "textgrad": []}
+RUNS = "runs/autoresearch"
+
+
+def done(name: str) -> bool:
+    return any((d / "summary.json").exists() or (d / "run.json").exists() and (d / "report.html").exists()
+               for d in (ROOT / RUNS).glob(f"*_{name}"))
+
+
+def run(sets: list[str], extra: list[str], name: str) -> int:
+    import threading
+    import ckpt
+    paths = [f"{RUNS}"]
+    stop = threading.Event()
+
+    def beat():  # push partial run dirs every 10 min (preemptible GPU)
+        while not stop.wait(600):
+            ckpt.push(paths, f"partial {name}")
+    th = threading.Thread(target=beat, daemon=True)
+    th.start()
+    cmd = [sys.executable, str(ROOT / "run.py")] + extra + [x for s in sets + [f"run.name={name}"] for x in ("--set", s)]
+    print("[H-034]", " ".join(cmd), flush=True)
+    rc = subprocess.run(cmd, cwd=ROOT).returncode
+    stop.set()
+    ckpt.push(paths, f"done {name} rc={rc}")
+    return rc
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--lora", default=None)
+    ap.add_argument("--lora", default=None, help="adapter dir (repo-relative); omit with --base")
     ap.add_argument("--base", action="store_true", help="control: plain base model")
-    ap.add_argument("--name", required=True)
+    ap.add_argument("--tag", required=True, help="run-name tag, e.g. base, v3d, v4")
+    ap.add_argument("--mode", choices=("eval", "search", "h016"), default="eval")
+    ap.add_argument("--optimizers", default="rep_pareto,gepa,opro,textgrad,mipro,skillopt")
+    ap.add_argument("--split", default="val")
+    ap.add_argument("--limit", type=int, default=20)
     ap.add_argument("--merged-root", default="/tmp/h034-merged")
     ap.add_argument("--set", action="append", default=[], help="extra run.py overrides")
     a = ap.parse_args()
-    sets = H016 + [f"run.name={a.name}"]
+    sys.path.insert(0, str(HERE))
+    import ckpt
+    ckpt.restore([RUNS])
+    model = []
     if not a.base:
         lora = (ROOT / a.lora).resolve()
         m = merge(lora, Path(a.merged_root) / lora.name)
-        sets += [f"llm.target.model={m}", f"llm.optimizer.model={m}"]
-    sets += a.set
-    cmd = [sys.executable, str(ROOT / "run.py")] + [x for s in sets for x in ("--set", s)]
-    print("[H-034]", " ".join(cmd), flush=True)
-    return subprocess.run(cmd, cwd=ROOT).returncode
+        model = [f"llm.target.model={m}", f"llm.optimizer.model={m}"]
+    rc = 0
+    if a.mode == "eval":
+        name = f"H-034-{a.tag}-eval-{a.split}{a.limit}"
+        if not done(name):
+            extra = ["--eval-only", "--skills", *SKILLS, "--split", a.split, "--limit", str(a.limit)]
+            rc |= run(REF + model + a.set, extra, name)
+    elif a.mode == "h016":
+        name = f"H-034-{a.tag}-rp-length"
+        if not done(name):
+            rc |= run(H016 + model + a.set, [], name)
+    else:
+        for opt in a.optimizers.split(","):
+            name = f"H-034-{a.tag}-{opt}"
+            if done(name):
+                print(f"[H-034] {name} already done", flush=True)
+                continue
+            rc |= run(REF + [f"optimizer.name={opt}"] + REF_EXTRA[opt] + model + a.set, [], name)
+    return rc
 
 
 if __name__ == "__main__":
