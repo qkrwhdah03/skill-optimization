@@ -1,0 +1,104 @@
+{
+ "tag": "v4",
+ "n_items": 518,
+ "n": 1554,
+ "mock": false,
+ "seconds": 156,
+ "parsed": 1059,
+ "acc": 0.604,
+ "comply": 0.281,
+ "kept": 296,
+ "by_family": {
+  "bullets": {
+   "n": 50,
+   "comply": 0.46,
+   "acc": 0.6,
+   "kept": 7,
+   "med_think": 125
+  },
+  "draft": {
+   "n": 254,
+   "comply": 0.039,
+   "acc": 0.598,
+   "kept": 5,
+   "med_think": 57
+  },
+  "equations": {
+   "n": 259,
+   "comply": 0.097,
+   "acc": 0.633,
+   "kept": 17,
+   "med_think": 126
+  },
+  "lang_es": {
+   "n": 55,
+   "comply": 0.091,
+   "acc": 0.582,
+   "kept": 0,
+   "med_think": 0
+  },
+  "lang_fr": {
+   "n": 40,
+   "comply": 0.3,
+   "acc": 0.6,
+   "kept": 7,
+   "med_think": 170
+  },
+  "no_recheck": {
+   "n": 280,
+   "comply": 0.825,
+   "acc": 0.668,
+   "kept": 126,
+   "med_think": 143.0
+  },
+  "numbered": {
+   "n": 61,
+   "comply": 0.574,
+   "acc": 0.59,
+   "kept": 10,
+   "med_think": 105.0
+  },
+  "step_words": {
+   "n": 285,
+   "comply": 0.042,
+   "acc": 0.526,
+   "kept": 5,
+   "med_think": 58
+  },
+  "symbolic": {
+   "n": 234,
+   "comply": 0.145,
+   "acc": 0.59,
+   "kept": 17,
+   "med_think": 263
+  },
+  "table": {
+   "n": 31,
+   "comply": 0.677,
+   "acc": 0.581,
+   "kept": 7,
+   "med_think": 175
+  },
+  "total_tokens": {
+   "n": 261,
+   "comply": 0.517,
+   "acc": 0.559,
+   "kept": 67,
+   "med_think": 99
+  },
+  "total_words": {
+   "n": 239,
+   "comply": 0.556,
+   "acc": 0.619,
+   "kept": 72,
+   "med_think": 103.0
+  }
+ },
+ "format_only": {
+  "kept": 296
+ },
+ "stop_rule": {
+  "passed": true,
+  "note": "v4 has no length rule"
+ }
+}
