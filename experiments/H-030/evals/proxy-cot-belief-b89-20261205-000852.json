@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "validity_mode": "proxy",
+  "hypothesis": "H-030",
+  "block": 89,
+  "node": null,
+  "created_at": "2026-12-05T00:08:52Z",
+  "git_commit": "db26408b35c6498516ebe78138bee48654502f19",
+  "git_dirty": false,
+  "eval_sha256": "1effebb8d1843b5980928151fbdb5feb3c449acc7e5a31d6372973922c999a80",
+  "skill_id": "cot-belief",
+  "skill_path": "experiments/H-030/skills/cot-belief.json",
+  "split": "val",
+  "limit": 50,
+  "benchmarks": [
+    "musr"
+  ],
+  "reference": "gepa-i1-c0",
+  "baseline_cache": ".research/baselines/unknown/8e9caa43a55c034e.json",
+  "run_dir": "runs/autoresearch/20261204-235406-proxy-b89-6b01fc/20261204-235408_proxy-b89_eval",
+  "summary": {
+    "skill_id": "cot-belief",
+    "split": "val",
+    "benchmarks": {
+      "musr": {
+        "skill_id": "cot-belief",
+        "benchmark": "musr",
+        "split": "val",
+        "n": 30,
+        "accuracy": 0.5666666666666667,
+        "avg_input_tokens": 1034.6333333333334,
+        "avg_output_tokens": 2026.2666666666667,
+        "avg_reasoning_tokens": 1886.6333333333334,
+        "avg_total_tokens": 3060.9,
+        "avg_latency": 6.7489865994236125,
+        "num_truncated": 0,
+        "truncation_rate": 0.0
+      }
+    }
+  },
+  "E_vs_reference": {
+    "skill_id": "cot-belief",
+    "benchmarks": [
+      "musr"
+    ],
+    "n_items": 30,
+    "macro_acc": 0.566667,
+    "micro_acc": 0.566667,
+    "macro_cost": 2026.267,
+    "norm_cost": 2.917031,
+    "anchor_skill_id": "gepa-i1-c0",
+    "anchor_macro_acc": 0.566667,
+    "delta_acc": 0.0,
+    "feasible": true,
+    "truncation_rate": 0.0,
+    "per_benchmark": {
+      "musr": {
+        "accuracy": 0.5666666666666667,
+        "cost": 2026.2666666666667,
+        "n": 30
+      }
+    }
+  },
+  "delta_pct": {
+    "cost": 191.7,
+    "macro_acc_pp": 0.0,
+    "latency_node_bound": 0.0
+  }
+}
