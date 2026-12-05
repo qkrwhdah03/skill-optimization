@@ -982,11 +982,13 @@ def cmd_daemon(args) -> int:
         if nid not in known:
             raise SystemExit(f"unknown node {nid}")
     if args.promote_only:
-        queue_pump(store(), args.node, ttl("lease"), interval=args.interval, once=args.once)
+        queue_pump(store(), args.node, ttl("lease"), interval=args.interval, once=args.once,
+                   adopt={nid: compute.stand_in_for(nodes(), nid) for nid in args.node})
         return 0
     if len(args.node) != 1:
         raise SystemExit("a daemon serves one node (several --node only with --promote-only)")
-    daemon_loop(store(), args.node[0], ttl("lease"), interval=args.interval, once=args.once)
+    daemon_loop(store(), args.node[0], ttl("lease"), interval=args.interval, once=args.once,
+                adopt=compute.stand_in_for(nodes(), args.node[0]))
     return 0
 
 

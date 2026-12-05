@@ -441,6 +441,35 @@ def test_busy_gpus_queue_jobs_and_the_daemon_starts_them(remote_pair, tmp_path, 
     assert st.get(gitrefs.queue_ref(1)) is None
 
 
+def test_a_free_shared_gpu_takes_a_job_queued_for_another_busy_one(remote_pair, tmp_path, monkeypatch):
+    """Friction #109: #105 and #103 waited 5 h in shared-0's queue while shared-1 (same 24 GB TITAN) sat idle,
+    because a daemon only promoted entries queued for its own node. A free shared_pool node now also takes a job
+    queued for another shared_pool node it can stand in for (enough VRAM and compute capability, certified if the
+    original is); the lease is rewritten to the node that runs it and the queue entry is consumed, so no double run.
+    A job pinned with --node in its argv stays where it was queued."""
+    from boardlib import compute, runner
+    bare, (alice, _) = remote_pair
+    st = gitrefs.RefStore(alice)
+    big = compute.Node(id="big", vram_gb=24, access="shared_pool", canonical_certified=True, compute_capability=7.5)
+    small = compute.Node(id="small", vram_gb=8, access="shared_pool", compute_capability=7.5)
+    mine = compute.Node(id="mine", vram_gb=40, access="owner_only", owner="bob", compute_capability=8.0)
+    twin = compute.Node(id="twin", vram_gb=24, access="shared_pool", canonical_certified=True, compute_capability=7.5)
+    pool = [big, small, mine, twin]
+    assert compute.stand_in_for(pool, "twin") == frozenset({"big", "small"})
+    assert compute.stand_in_for(pool, "small") == frozenset()          # too little VRAM for the 24 GB nodes
+    assert compute.stand_in_for(pool, "mine") == frozenset()           # owner_only nodes never adopt others' jobs
+    job = lambda n, argv: {"commit": "c", "argv": argv, "block": n, "status": "queued", "submitted_at": float(n)}
+    for n, node, argv in ((1, "big", ["python", "run.py", "--node", "big"]), (2, "big", ["python", "run.py"])):
+        assert st.acquire([(gitrefs.queue_ref(n), st.make_payload("queue", 600, block=n, node=node, priority=50,
+                                                                 job=job(n, argv)))])[0]
+    runner.queue_pump(st, ["twin"], 600, once=True, log=lambda *_: None)       # no stand-in rule: nothing moves
+    assert gitrefs.lease_is_free(st.get(gitrefs.lease_ref("twin")))
+    runner.queue_pump(st, ["twin"], 600, once=True, log=lambda *_: None, adopt={"twin": compute.stand_in_for(pool, "twin")})
+    lease = st.get(gitrefs.lease_ref("twin")).payload
+    assert lease["block"] == 2 and lease["node"] == "twin" and lease["job"]["status"] == "queued"
+    assert st.get(gitrefs.queue_ref(2)) is None and st.get(gitrefs.queue_ref(1)) is not None
+
+
 def test_unrecorded_results_go_first_to_whoever_takes_the_block(remote_pair, tmp_path):
     """Friction #24: the holder's lock expired after its job ran; the next agent gets the block first, told to
     record the existing results branch instead of rerunning."""

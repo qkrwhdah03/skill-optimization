@@ -195,25 +195,31 @@ def execute_job(store: RefStore, node_id: str, job: dict, lease_ttl: float, log=
         _git("worktree", "remove", "--force", str(work), check=False)
 
 
-def queued_jobs(store: RefStore, node_id: str | None = None) -> list:
+def queued_jobs(store: RefStore, node_id: str | None = None, adopt: frozenset = frozenset()) -> list:
     """Live queue entries (``refs/queue/block-N``), optionally for one node, in service order:
-    highest priority first, then first submitted."""
-    entries = [st for st in store.list("refs/queue/").values()
-               if not st.expired and (node_id is None or st.payload.get("node") == node_id)]
+    highest priority first, then first submitted. ``adopt``: other nodes whose entries ``node_id`` may also take
+    (``compute.stand_in_for``), except jobs pinned to their node by ``--node`` in their argv."""
+    def mine(p: dict) -> bool:
+        if node_id is None or p.get("node") == node_id:
+            return True
+        return p.get("node") in adopt and "--node" not in ((p.get("job") or {}).get("argv") or [])
+    entries = [st for st in store.list("refs/queue/").values() if not st.expired and mine(st.payload)]
     return sorted(entries, key=lambda st: (-int(st.payload.get("priority", 50)),
                                            float((st.payload.get("job") or {}).get("submitted_at", 0))))
 
 
-def promote_queued(store: RefStore, node_id: str, lease_ttl: float, current=None, log=print) -> bool:
+def promote_queued(store: RefStore, node_id: str, lease_ttl: float, current=None, log=print,
+                   adopt: frozenset = frozenset()) -> bool:
     """Move the next queued job for ``node_id`` onto its (free) lease, in one atomic push. The lease keeps the
     submitter's identity, so ``run``/``status``/``next`` treat it exactly like a job they queued directly."""
-    for q in queued_jobs(store, node_id):
+    for q in queued_jobs(store, node_id, adopt):
         t = now()
-        payload = {**q.payload, "kind": "lease", "acquired_at": t, "expires_at": t + lease_ttl, "ttl_s": lease_ttl,
+        payload = {**q.payload, "kind": "lease", "node": node_id, "acquired_at": t, "expires_at": t + lease_ttl, "ttl_s": lease_ttl,
                    "job": {**(q.payload.get("job") or {}), "status": "queued", "dequeued_at": t}}
         expect = current.sha if current is not None else ""
         if store.apply([Change(lease_ref(node_id), payload, expect), Change(q.ref, None, q.sha)]):
-            log(f"[daemon] {node_id} free: took queued #{q.payload.get('block')} "
+            moved = "" if q.payload.get("node") == node_id else f" (queued for {q.payload.get('node')})"
+            log(f"[daemon] {node_id} free: took queued #{q.payload.get('block')}{moved} "
                 f"(priority {q.payload.get('priority', 50)}, by {q.payload.get('owner')})")
             return True
         return False          # lost a race (an agent leased the node meanwhile): retry at the next poll
@@ -221,7 +227,7 @@ def promote_queued(store: RefStore, node_id: str, lease_ttl: float, current=None
 
 
 def queue_pump(store: RefStore, node_ids: list[str], lease_ttl: float, interval: float = 30.0, once: bool = False,
-               log=print) -> None:
+               log=print, adopt: dict | None = None) -> None:
     """Promote queued jobs onto free leases of ``node_ids`` and nothing else (CAS-safe next to real daemons)."""
     log(f"[queue] promoting queued jobs for {', '.join(node_ids)} (poll {interval:g}s)")
     while True:
@@ -229,7 +235,7 @@ def queue_pump(store: RefStore, node_ids: list[str], lease_ttl: float, interval:
             try:
                 st = store.get(lease_ref(nid))
                 if lease_is_free(st):
-                    promote_queued(store, nid, lease_ttl, current=st, log=log)
+                    promote_queued(store, nid, lease_ttl, current=st, log=log, adopt=(adopt or {}).get(nid, frozenset()))
             except Exception as exc:  # noqa: BLE001  (network / ref races: retry at the next poll, never die)
                 log(f"[queue] {nid}: {str(exc)[:200]}; retrying next poll")
         if once:
@@ -238,13 +244,13 @@ def queue_pump(store: RefStore, node_ids: list[str], lease_ttl: float, interval:
 
 
 def daemon_loop(store: RefStore, node_id: str, lease_ttl: float, interval: float = 30.0, once: bool = False,
-                log=print) -> None:
+                log=print, adopt: frozenset = frozenset()) -> None:
     log(f"[daemon] serving node {node_id} as {identity()['owner']}@{socket.gethostname()} (poll {interval:g}s)")
     while True:
         # a transient git/GitHub error (timeout, a lease ref deleted between listing and fetching) must not kill the
         # daemon: friction #83, shared-1's daemon died on one and left its node unserved. Log and poll again.
         try:
-            _daemon_step(store, node_id, lease_ttl, log)
+            _daemon_step(store, node_id, lease_ttl, log, adopt)
         except (GitError, RuntimeError, OSError) as exc:
             log(f"[daemon] WARNING: {exc}; polling again in {interval:g}s")
         if once:
@@ -252,10 +258,10 @@ def daemon_loop(store: RefStore, node_id: str, lease_ttl: float, interval: float
         time.sleep(interval)
 
 
-def _daemon_step(store: RefStore, node_id: str, lease_ttl: float, log=print) -> None:
+def _daemon_step(store: RefStore, node_id: str, lease_ttl: float, log=print, adopt: frozenset = frozenset()) -> None:
     """One daemon poll: promote a queued job onto the free node, run it, record its outcome on the lease."""
     st = store.get(lease_ref(node_id))
-    if lease_is_free(st) and promote_queued(store, node_id, lease_ttl, current=st, log=log):
+    if lease_is_free(st) and promote_queued(store, node_id, lease_ttl, current=st, log=log, adopt=adopt):
         st = store.get(lease_ref(node_id))
     job = (st.payload.get("job") if st else None) or {}
     if st and not st.expired and job.get("status") == "queued":
