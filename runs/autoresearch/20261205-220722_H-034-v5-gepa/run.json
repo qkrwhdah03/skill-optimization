@@ -1,0 +1,5 @@
+{
+  "rounds": 2,
+  "stop_reason": "empty_update",
+  "max_iterations": 5
+}
