@@ -1,0 +1,14 @@
+{
+  "skill_id": "skillopt-i5-c1",
+  "benchmark": "folio",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.6,
+  "avg_input_tokens": 167.15,
+  "avg_output_tokens": 645.5,
+  "avg_reasoning_tokens": 631.85,
+  "avg_total_tokens": 812.65,
+  "avg_latency": 11.741336167397805,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

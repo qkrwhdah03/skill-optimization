@@ -1,0 +1,14 @@
+{
+  "skill_id": "direct",
+  "benchmark": "musr",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.7,
+  "avg_input_tokens": 1124.5,
+  "avg_output_tokens": 852.75,
+  "avg_reasoning_tokens": 841.75,
+  "avg_total_tokens": 1977.25,
+  "avg_latency": 11.741336167397805,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}
