@@ -89,21 +89,44 @@ def done(name: str) -> bool:
 
 
 def run(sets: list[str], extra: list[str], name: str) -> int:
+    return run_many([(sets, extra, name)], 1)
+
+
+def run_many(jobs: list[tuple[list[str], list[str], str]], parallel: int) -> int:
+    """Run run.py jobs, ``parallel`` at a time on one GPU (each engine gets 0.9/parallel of the memory), pushing
+    runs/autoresearch every 10 min and after each job."""
     import threading
+    import time
     import ckpt
     paths = [f"{RUNS}"]
     stop = threading.Event()
 
     def beat():  # push partial run dirs every 10 min (preemptible GPU)
         while not stop.wait(600):
-            ckpt.push(paths, f"partial {name}")
-    th = threading.Thread(target=beat, daemon=True)
-    th.start()
-    cmd = [sys.executable, str(ROOT / "run.py")] + extra + [x for s in sets + [f"run.name={name}"] for x in ("--set", s)]
-    print("[H-034]", " ".join(cmd), flush=True)
-    rc = subprocess.run(cmd, cwd=ROOT).returncode
+            ckpt.push(paths, "partial " + ",".join(j[2] for j in jobs))
+    threading.Thread(target=beat, daemon=True).start()
+    mem = [] if parallel <= 1 else [f"llm.{r}.engine.gpu_memory_utilization={0.9 / parallel:.3f}"
+                                    for r in ("target", "optimizer")]
+    (ROOT / RUNS).mkdir(parents=True, exist_ok=True)
+    todo, live, rc = list(jobs), {}, 0
+    while todo or live:
+        while todo and len(live) < parallel:
+            sets, extra, name = todo.pop(0)
+            cmd = [sys.executable, str(ROOT / "run.py")] + extra + [
+                x for s in sets + mem + [f"run.name={name}"] for x in ("--set", s)]
+            print("[H-034]", " ".join(cmd), flush=True)
+            log = open(ROOT / RUNS / f"{name}.log", "w") if parallel > 1 else None
+            live[name] = subprocess.Popen(cmd, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT if log else None)
+            if parallel > 1:
+                time.sleep(120)  # stagger engine start-ups (vLLM profiles free memory at init)
+        for name, pr in list(live.items()):
+            if pr.poll() is not None:
+                rc |= pr.returncode
+                print(f"[H-034] {name} rc={pr.returncode}", flush=True)
+                del live[name]
+                ckpt.push(paths, f"done {name} rc={pr.returncode}")
+        time.sleep(10)
     stop.set()
-    ckpt.push(paths, f"done {name} rc={rc}")
     return rc
 
 
@@ -117,6 +140,7 @@ def main() -> int:
     ap.add_argument("--split", default="val")
     ap.add_argument("--limit", type=int, default=20)
     ap.add_argument("--merged-root", default="/tmp/h034-merged")
+    ap.add_argument("--parallel", type=int, default=1, help="search mode: optimizer runs sharing the GPU at once")
     ap.add_argument("--set", action="append", default=[], help="extra run.py overrides")
     a = ap.parse_args()
     sys.path.insert(0, str(HERE))
@@ -138,12 +162,14 @@ def main() -> int:
         if not done(name):
             rc |= run(H016 + model + a.set, [], name)
     else:
+        jobs = []
         for opt in a.optimizers.split(","):
             name = f"H-034-{a.tag}-{opt}"
             if done(name):
                 print(f"[H-034] {name} already done", flush=True)
                 continue
-            rc |= run(REF + [f"optimizer.name={opt}"] + REF_EXTRA[opt] + model + a.set, [], name)
+            jobs.append((REF + [f"optimizer.name={opt}"] + REF_EXTRA[opt] + model + a.set, [], name))
+        rc |= run_many(jobs, a.parallel)
     return rc
 
 
