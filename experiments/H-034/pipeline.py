@@ -1,9 +1,10 @@
-"""H-034 on one GPU (Colab A100): sample v3 traces -> train LoRA v3 -> 3-seed gate, base and LoRA on the same GPU.
+"""H-034 on the Colab A100, checkpointed (a lost session costs at most one step; rerun the same command to resume).
 
-    python experiments/H-034/pipeline.py [--per-bench 60] [--seeds 0,1,2] [--skip-sample] [--skip-train]
+    python experiments/H-034/pipeline.py calib                 # base model, decoding seed 0, on this GPU
+    python experiments/H-034/pipeline.py train-gate --traces-ref <results branch of #97>
+        -> fetch traces-v3 from #97 -> train LoRA v3 -> LoRA gate, one decoding seed per step (0, 1, 2)
 
-Each step is a subprocess (frees the GPU between vLLM and training). Stops after sampling if the stop rule fails.
-Outputs: data/traces-v3a.*, lora/v3a/, evals/adherence-v3a-gate-*.json (base-g*, lora-g* in one record).
+Every step pushes its outputs to autoresearch/partial/block-<N> and is skipped if already there.
 """
 from __future__ import annotations
 
@@ -15,6 +16,11 @@ import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import ckpt  # noqa: E402
+
+REL = "experiments/H-034"
+KEEP = [f"{REL}/evals", f"{REL}/lora", f"{REL}/data/traces-v3.summary.json"]
 
 
 def step(name: str, args: list[str]) -> None:
@@ -24,26 +30,45 @@ def step(name: str, args: list[str]) -> None:
     print(f"[H-034] === {name} done in {time.time() - t:.0f}s", flush=True)
 
 
+def done(tag: str) -> bool:
+    return any((HERE / "evals").glob(f"adherence-{tag}-*.json"))
+
+
+def gate(tag: str, lora: Path | None, seed: int) -> None:
+    if done(tag):
+        print(f"[H-034] skip {tag} (already done)", flush=True)
+        return
+    extra = ["--base-only"] if lora is None else ["--lora", str(lora), "--no-base"]
+    step(tag, [str(HERE / "eval_adherence.py"), "--tag", tag, "--gen-seeds", str(seed), *extra])
+    ckpt.push(KEEP, tag)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--tag", default="v3a")
-    ap.add_argument("--per-bench", type=int, default=60)
+    ap.add_argument("mode", choices=("calib", "train-gate"))
+    ap.add_argument("--traces-ref", default=None)
+    ap.add_argument("--tag", default="v3")
     ap.add_argument("--seeds", default="0,1,2")
-    ap.add_argument("--skip-sample", action="store_true")
-    ap.add_argument("--skip-train", action="store_true")
     a = ap.parse_args()
-    if not a.skip_sample:
-        step("sample", [str(HERE / "sample_v3.py"), "--tag", a.tag, "--per-bench", str(a.per_bench),
-                        "--k-inst", "3", "--k-cot", "2"])
+    ckpt.restore(KEEP)
+    if a.mode == "calib":
+        gate("base-a100-g0", None, 0)
+        return 0
+    data = HERE / "data" / f"traces-{a.tag}.jsonl.gz"
+    if not data.exists():
+        subprocess.run(["git", "fetch", "-q", "origin", a.traces_ref], cwd=HERE.parents[1], check=True)
+        subprocess.run(["git", "checkout", "FETCH_HEAD", "--", f"{REL}/data"], cwd=HERE.parents[1], check=True)
     summ = json.loads((HERE / "data" / f"traces-{a.tag}.summary.json").read_text(encoding="utf-8"))
     print(f"[H-034] format-only: {summ['format_only']} stop rule: {summ['stop_rule']}", flush=True)
     if not summ["stop_rule"]["passed"]:
         print("[H-034] STOP RULE FAILED: not training", flush=True)
         return 0
-    if not a.skip_train:
+    lora = HERE / "lora" / a.tag
+    if not (lora / "adapter_model.safetensors").exists():
         step("train", [str(HERE / "train_lora.py"), "--traces", a.tag, "--tag", a.tag])
-    step("gate", [str(HERE / "eval_adherence.py"), "--lora", str(HERE / "lora" / a.tag), "--tag", f"{a.tag}-gate",
-                  "--gen-seeds", a.seeds])
+        ckpt.push(KEEP, "lora trained")
+    for s in [int(x) for x in a.seeds.split(",")]:
+        gate(f"lora-{a.tag}-g{s}", lora, s)
     return 0
 
 
