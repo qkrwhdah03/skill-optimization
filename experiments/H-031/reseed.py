@@ -9,8 +9,8 @@ import yaml
 NINE = ("gsm8k", "bbh", "math500", "bbeh", "musr", "folio", "lsat_ar", "strategyqa", "mmlu_pro")
 cfg = yaml.safe_load(open("configs/config.yaml", encoding="utf-8"))
 cfg["benchmarks"] = {k: v for k, v in cfg["benchmarks"].items() if k in NINE}
-CFG = Path("runs/autoresearch/H-031-config-9.yaml")
-CFG.parent.mkdir(parents=True, exist_ok=True)
+# same directory as configs/config.yaml so configs/models/ presets resolve (as eval.py does); .yml never matches *.yaml
+CFG = Path("configs/.H-031-reseed-9.yml")
 CFG.write_text(yaml.safe_dump(cfg, sort_keys=False), encoding="utf-8")
 
 for gs in (1, 2, 3):
