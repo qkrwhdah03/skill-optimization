@@ -1,0 +1,13 @@
+{
+  "id": "cot-belief",
+  "instruction": "Let's think step by step.\nIf the question asks where someone would look for an object, list each move of the object and who saw it; the person looks where they themselves last saw it, not where it is now.",
+  "few_shot": [],
+  "parent_id": "cot",
+  "metadata": {
+    "hypothesis": "H-030",
+    "block": 89,
+    "clause": "false-belief"
+  },
+  "origin": null,
+  "num_tokens": 46
+}
