@@ -1,0 +1,21 @@
+{
+  "id": "rp-i1-compress-c0",
+  "instruction": "Use symbols (=, !=, ->, =>, &, |, ~) only in internal thinking and output. End with the exact final answer format requested.",
+  "few_shot": [],
+  "parent_id": "cot",
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "iteration": 1,
+    "operation": "compress",
+    "edit_budget": 3,
+    "optimizer_model": "/tmp/h034-merged/v5"
+  },
+  "origin": {
+    "parents": [
+      "cot"
+    ],
+    "operation": "compress",
+    "note": "Replace the verbose 'step by step' with a symbolic instruction to reduce internal thinking tokens while maintaining accuracy. [compress from cot]"
+  },
+  "num_tokens": 31
+}
