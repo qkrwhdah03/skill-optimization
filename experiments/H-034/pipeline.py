@@ -62,8 +62,12 @@ def main() -> int:
     data = HERE / "data" / f"traces-{a.traces.split(',')[0]}.jsonl.gz"
     for tg in a.traces.split(","):
         if not (HERE / "data" / f"traces-{tg}.jsonl.gz").exists() and not a.traces_ref:
-            step(f"sample {tg}", [str(HERE / "sample_v3.py"), "--tag", tg, "--per-bench", str(a.per_bench),
-                                  "--k-inst", "3", "--k-cot", "1", "--seed", str(a.sample_seed)])
+            if tg.startswith("v4"):  # non-thinking format traces for the hard families
+                step(f"sample {tg}", [str(HERE / "sample_v4.py"), "--tag", tg, "--per-bench", str(a.per_bench),
+                                      "--seed", str(a.sample_seed)])
+            else:
+                step(f"sample {tg}", [str(HERE / "sample_v3.py"), "--tag", tg, "--per-bench", str(a.per_bench),
+                                      "--k-inst", "3", "--k-cot", "1", "--seed", str(a.sample_seed)])
             ckpt.push(KEEP + [f"{REL}/data/traces-{tg}.jsonl.gz", f"{REL}/data/traces-{tg}.summary.json"], f"traces {tg}")
     if not data.exists():
         subprocess.run(["git", "fetch", "-q", "origin", a.traces_ref], cwd=HERE.parents[1], check=True)

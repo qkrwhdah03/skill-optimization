@@ -46,7 +46,7 @@ def build_sft(rows: list[dict], per_item: int, cot_frac: float, seed: int) -> tu
         for r in rows:
             if r["source"] == "prefill":
                 r["keep"] = bool(r["correct"] and r["comply"]["all"] and not r["truncated"] and r["think"].strip())
-    inst = [r for r in rows if r["keep"] and r["source"] in ("native", "transfer", "prefill")]
+    inst = [r for r in rows if r["keep"] and r["source"] in ("native", "transfer", "prefill", "nothink")]
     rng.shuffle(inst)
     seen, chosen = Counter(), []
     for r in inst:
