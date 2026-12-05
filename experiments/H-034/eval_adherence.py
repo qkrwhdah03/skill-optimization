@@ -111,6 +111,9 @@ def main() -> int:
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--block", type=int, default=int(os.environ.get("AUTORESEARCH_BLOCK", 0)) or None)
     ap.add_argument("--no-base", action="store_true", help="evaluate only the LoRA model")
+    ap.add_argument("--base-only", action="store_true", help="evaluate only the base model (H-034)")
+    ap.add_argument("--gen-seeds", default=None,
+                    help="H-034: comma-separated DECODING seeds; items/instructions stay on --seed (default: --seed)")
     ap.add_argument("--mock", action="store_true")
     args = ap.parse_args()
 
@@ -136,12 +139,15 @@ def main() -> int:
         key, bench, ex = items[idx]
         prompts.append(build_prompt(bench, ex, "" if ins is None else ins.text("native", random.Random(len(prompts)))))
 
-    eng = Engine(lora=None if args.mock else str(lora), mock=args.mock)
-    models = ([] if args.no_base else [("base", False)]) + [("lora", True)]
+    eng = Engine(lora=None if (args.mock or args.base_only) else str(lora), mock=args.mock)
+    gseeds = [int(x) for x in args.gen_seeds.split(",")] if args.gen_seeds else [args.seed]
+    models = [(f"{m}-g{gs}" if args.gen_seeds else m, use, gs)
+              for gs in gseeds for m, use in (([] if args.no_base else [("base", False)])
+                                              + ([] if args.base_only else [("lora", True)]))]
     rows, t0 = [], time.time()
-    for name, use_lora in models:
+    for name, use_lora, gseed in models:
         gens = eng.generate(prompts, thinking=True, max_tokens=args.max_tokens, use_lora=use_lora and not args.mock,
-                            seed=args.seed)
+                            seed=gseed)
         for (cond, idx, ins), pr, g in zip(jobs, prompts, gens):
             key, bench, ex = items[idx]
             pred, ok = score(bench, ex, g.visible)
@@ -161,7 +167,7 @@ def main() -> int:
                "n_items": len(items), "lora": str(args.lora), "mock": args.mock,
                "adapter_sha256": None if args.mock or not (lora / "adapter_model.safetensors").exists()
                else sha256_file(lora / "adapter_model.safetensors"), "results": {}}
-    for name, _ in models:
+    for name, _, _ in models:
         summary["results"][name] = {c: metrics([r for r in rows if r["model"] == name and r["condition"] == c])
                                     for c in ("cot", "heldout", "unseen_n", "seen")}
         summary["results"][name]["cot_by_bench"] = {
