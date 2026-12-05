@@ -67,7 +67,30 @@ SEED_ARCHETYPES: dict[str, tuple[str, str]] = {
         "combining short labels with math or logic symbols. Skip question restatement, transition words, "
         "and self-checks. Finish immediately with the exact requested final answer.",
     ),
+    # Mild seeds (H-034 #108) for an instruction-following target (adherence LoRA): the strict archetypes above are
+    # obeyed there and cost 10-15 pp, so round 0 also needs feasible mid-cost points for ``compress`` to tighten.
+    # mild-equations / mild-direct are the base-run train finalists rp-i2-compress-c2 and opro-i1-c0.
+    "mild-equations": (
+        "plain algebraic equations, no prohibitions",
+        "In both internal thinking and your response, use minimal algebraic equations and variable bindings "
+        "(e.g., a=4; b=2a=8 -> ans=12). End with the exact final answer.",
+    ),
+    "mild-direct": (
+        "direct answer with minimal explanation",
+        "Answer the question directly with minimal explanation.",
+    ),
+    "mild-no-recheck": (
+        "full reasoning without re-verification loops",
+        "Think step by step, but once you reach an answer, do not re-check it or restart. "
+        "End with the exact final answer.",
+    ),
+    "mild-concise": (
+        "concise thinking without restatement or filler",
+        "Keep your thinking concise: do not restate the question and skip filler words. "
+        "End with the exact final answer.",
+    ),
 }
+MILD_INITIAL: tuple[str, ...] = ("cot", "mild-equations", "mild-direct", "mild-no-recheck", "mild-concise")
 
 _EXPLORE_PARADIGMS: tuple[tuple[str, str], ...] = (
     (

@@ -79,7 +79,10 @@ SKILLS = ["cot", "direct", "cod"] + [f"results/{d}/skills/{s}.json" for d, s in 
 # exact argv of the base reference searches (results/<opt>_4b_all9/meta.json), minus run.name
 REF = ["llm.target.preset=qwen3-4b-fp16-vllm", "llm.optimizer.preset=qwen3-4b-fp16-vllm",
        "llm.target.generation.max_tokens=8192", "run.root=runs/autoresearch"]
-REF_EXTRA = {"rep_pareto": ["max_iterations=5"], "skillopt": [], "gepa": [], "mipro": [], "opro": [], "textgrad": []}
+REF_EXTRA = {"rep_pareto": ["max_iterations=5"],
+             # ours with mild round-0 seeds (#108: strict seeds are obeyed by the LoRA and cost 10-15 pp)
+             "rep_pareto_mild": ["max_iterations=5",
+                                 "optimizer.initial=[cot,mild-equations,mild-direct,mild-no-recheck,mild-concise]"], "skillopt": [], "gepa": [], "mipro": [], "opro": [], "textgrad": []}
 RUNS = "runs/autoresearch"
 
 
@@ -169,7 +172,7 @@ def main() -> int:
             if done(name):
                 print(f"[H-034] {name} already done", flush=True)
                 continue
-            jobs.append((REF + [f"optimizer.name={opt}"] + REF_EXTRA[opt] + model + a.set, [], name))
+            jobs.append((REF + [f"optimizer.name={opt.removesuffix('_mild')}"] + REF_EXTRA[opt] + model + a.set, [], name))
         rc |= run_many(jobs, a.parallel)
     return rc
 
