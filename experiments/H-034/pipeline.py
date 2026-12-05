@@ -49,18 +49,25 @@ def main() -> int:
     ap.add_argument("--traces-ref", default=None)
     ap.add_argument("--tag", default="v3")
     ap.add_argument("--seeds", default="0,1,2")
-    ap.add_argument("--traces", default="v3", help="tag of the trace file")
+    ap.add_argument("--traces", default="v3", help="comma-separated trace tags; missing ones (not v3) are sampled here")
+    ap.add_argument("--per-bench", type=int, default=120)
+    ap.add_argument("--sample-seed", type=int, default=1)
     ap.add_argument("--no-length-filter", action="store_true", help="v3b: ignore the stop rule and the length filter")
     a = ap.parse_args()
     ckpt.restore(KEEP)
     if a.mode == "calib":
         gate("base-a100-g0", None, 0)
         return 0
-    data = HERE / "data" / f"traces-{a.traces}.jsonl.gz"
+    data = HERE / "data" / f"traces-{a.traces.split(',')[0]}.jsonl.gz"
+    for tg in a.traces.split(","):
+        if not (HERE / "data" / f"traces-{tg}.jsonl.gz").exists() and not a.traces_ref:
+            step(f"sample {tg}", [str(HERE / "sample_v3.py"), "--tag", tg, "--per-bench", str(a.per_bench),
+                                  "--k-inst", "3", "--k-cot", "1", "--seed", str(a.sample_seed)])
+            ckpt.push(KEEP + [f"{REL}/data/traces-{tg}.jsonl.gz", f"{REL}/data/traces-{tg}.summary.json"], f"traces {tg}")
     if not data.exists():
         subprocess.run(["git", "fetch", "-q", "origin", a.traces_ref], cwd=HERE.parents[1], check=True)
         subprocess.run(["git", "checkout", "FETCH_HEAD", "--", f"{REL}/data"], cwd=HERE.parents[1], check=True)
-    summ = json.loads((HERE / "data" / f"traces-{a.traces}.summary.json").read_text(encoding="utf-8"))
+    summ = json.loads((HERE / "data" / f"traces-{a.traces.split(',')[0]}.summary.json").read_text(encoding="utf-8"))
     print(f"[H-034] format-only: {summ['format_only']} stop rule: {summ['stop_rule']}", flush=True)
     if not summ["stop_rule"]["passed"] and not a.no_length_filter:
         print("[H-034] STOP RULE FAILED: not training", flush=True)

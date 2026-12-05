@@ -96,7 +96,7 @@ def main() -> int:
     global NO_LENGTH_FILTER
     NO_LENGTH_FILTER = args.no_length_filter
 
-    rows = read_jsonl_gz(HERE / "data" / f"traces-{args.traces}.jsonl.gz")
+    rows = [r for tg in args.traces.split(",") for r in read_jsonl_gz(HERE / "data" / f"traces-{tg}.jsonl.gz")]
     data, stats = build_sft(rows, args.per_item, args.cot_frac, args.seed)
     print(f"[H-027] SFT set: {json.dumps(stats)}")
     out = HERE / "lora" / args.tag
