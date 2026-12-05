@@ -29,7 +29,22 @@ def git_show(ref: str, path: str) -> str:
                           check=True).stdout
 
 
-def load(ref: str) -> dict:
+EXTRA_REF = "origin/autoresearch/results/block-96-20261205-093050"
+EXTRA = {"nt1": "runs/autoresearch/20261205-084909_H-033-nt-g1_eval/results/val",
+         "nt2": "runs/autoresearch/20261205-091208_H-033-nt-g2_eval/results/val"}
+
+
+def _rows(ref: str, path: str) -> dict:
+    rows = {}
+    for line in git_show(ref, path).splitlines():
+        r = json.loads(line)
+        u = r["usage"] if isinstance(r["usage"], dict) else ast.literal_eval(r["usage"])
+        rows[r["example_id"]] = {"ok": r["correct"] in (True, "True", "true", 1), "cost": float(u["output_tokens"]),
+                                 "pred": str(r.get("prediction")), "trunc": r.get("truncated") in (True, "True", "true", 1)}
+    return rows
+
+
+def load(ref: str, extra_ref: str | None = None) -> dict:
     benches = [Path(p).name for p in subprocess.run(["git", "ls-tree", "--name-only", ref, RUN + "/"],
                                                      capture_output=True, text=True, check=True).stdout.split()]
     data = {}
@@ -45,8 +60,11 @@ def load(ref: str) -> dict:
                 rows[r["example_id"]] = {"ok": ok, "cost": float(u["output_tokens"]), "pred": str(r.get("prediction")),
                                          "trunc": trunc}
             per[s] = rows
+        if extra_ref:
+            for k, root in EXTRA.items():
+                per[k] = _rows(extra_ref, f"{root}/{b}/nothink-plain.jsonl")
         ids = sorted(set.intersection(*(set(v) for v in per.values())))
-        data[b] = [{s: per[s][i] for s in SKILLS} for i in ids]
+        data[b] = [{s: per[s][i] for s in per} for i in ids]
     return data
 
 
@@ -70,6 +88,12 @@ def gates(data: dict) -> dict:
     for k in (1.0, 1.5, 2.0):
         g[f"nt length > {k:g} x bench median"] = (
             lambda it, b, k=k: (it["nothink-plain"]["cost"] > k * nt_med[b] or blank(it["nothink-plain"]["pred"]), 0.0))
+    if "nt1" in next(iter(data.values()))[0]:
+        P = lambda it, k: norm(it[k]["pred"])  # noqa: E731
+        g["sc2: nt0 != nt1"] = lambda it, b: (P(it, "nothink-plain") != P(it, "nt1") or blank(it["nothink-plain"]["pred"]),
+                                             it["nt1"]["cost"])
+        g["sc3: not unanimous"] = lambda it, b: (len({P(it, "nothink-plain"), P(it, "nt1"), P(it, "nt2")}) > 1
+                                                 or blank(it["nothink-plain"]["pred"]), it["nt1"]["cost"] + it["nt2"]["cost"])
     for second in ("direct", "cod2-direct", "budget-30"):
         g[f"disagree nt vs {second}"] = (
             lambda it, b, s=second: (norm(it["nothink-plain"]["pred"]) != norm(it[s]["pred"])
@@ -110,8 +134,10 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--ref", default=REF)
     ap.add_argument("--boot", type=int, default=2000)
+    ap.add_argument("--extra-ref", default=None, help="results branch of #96 (extra no-think samples)")
+    ap.add_argument("--out", default="cascade-b95.json")
     args = ap.parse_args()
-    data = load(args.ref)
+    data = load(args.ref, args.extra_ref)
     rng = random.Random(0)
     boots = [{b: [rng.randrange(len(v)) for _ in v] for b, v in data.items()} for _ in range(args.boot)]
     out = {"ref": args.ref, "n_items": {b: len(v) for b, v in data.items()}, "skills": {}, "cascades": {}}
@@ -134,7 +160,7 @@ def main() -> int:
                                  "norm_cost_ci": [round(nc[int(.025 * len(nc))], 4), round(nc[int(.975 * len(nc)) - 1], 4)],
                                  "escalation": round(r["escalation"], 4),
                                  "per_bench_acc": dict(zip(data, [round(x, 3) for x in r["per_bench_acc"]]))}
-    (HERE / "cascade-b95.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+    (HERE / args.out).write_text(json.dumps(out, indent=1), encoding="utf-8")
     print(f"{'policy':34s} {'acc':>6s} {'dAcc':>6s} {'CI':>17s} {'Norm':>6s} {'esc':>5s}")
     for s, r in out["skills"].items():
         print(f"{'skill ' + s:34s} {r['acc']:6.3f} {r['acc'] - out['skills']['cot']['acc']:+6.3f} {str(r['d_acc_vs_cot_ci']):>17s} {r['norm_cost']:6.3f}")
