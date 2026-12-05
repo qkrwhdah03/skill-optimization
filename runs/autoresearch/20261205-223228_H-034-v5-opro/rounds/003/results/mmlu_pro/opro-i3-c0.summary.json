@@ -1,0 +1,14 @@
+{
+  "skill_id": "opro-i3-c0",
+  "benchmark": "mmlu_pro",
+  "split": "train",
+  "n": 52,
+  "accuracy": 0.7115384615384616,
+  "avg_input_tokens": 262.71153846153845,
+  "avg_output_tokens": 1438.8846153846155,
+  "avg_reasoning_tokens": 1369.3076923076924,
+  "avg_total_tokens": 1701.5961538461538,
+  "avg_latency": 0.6509808018075862,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}
