@@ -38,8 +38,11 @@ _HEAD = re.compile(r"^\s*\**REASONING:?\**\s*\n?", re.I)
 
 def split_reply(text: str) -> tuple[str, str] | None:
     parts = _SPLIT.split(text or "")
-    if len(parts) < 2:
-        return None
+    if len(parts) < 2:  # no FINAL marker: last paragraph is the answer, the rest the reasoning
+        paras = [x for x in re.split(r"\n\s*\n", (text or "").strip()) if x.strip()]
+        if len(paras) < 2:
+            return None
+        parts = ["\n\n".join(paras[:-1]), paras[-1]]
     reasoning, final = _HEAD.sub("", "FINAL:".join(parts[:-1]), count=1).strip(), parts[-1].strip()
     return (reasoning, final) if reasoning and final else None
 

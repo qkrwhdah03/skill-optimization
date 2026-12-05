@@ -62,7 +62,10 @@ def main() -> int:
     data = HERE / "data" / f"traces-{a.traces.split(',')[0]}.jsonl.gz"
     for tg in a.traces.split(","):
         if not (HERE / "data" / f"traces-{tg}.jsonl.gz").exists() and not a.traces_ref:
-            if tg.startswith("v4"):  # non-thinking format traces for the hard families
+            if tg.startswith("v5"):  # budget forcing + non-thinking rejection for the hard families
+                step(f"sample {tg}", [str(HERE / "sample_v5.py"), "--tag", tg, "--per-bench", str(a.per_bench),
+                                      "--seed", str(a.sample_seed)])
+            elif tg.startswith("v4"):  # non-thinking format traces for the hard families
                 step(f"sample {tg}", [str(HERE / "sample_v4.py"), "--tag", tg, "--per-bench", str(a.per_bench),
                                       "--seed", str(a.sample_seed)])
             else:
