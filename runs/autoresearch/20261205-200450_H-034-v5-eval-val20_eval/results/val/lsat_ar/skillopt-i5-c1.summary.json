@@ -1,0 +1,14 @@
+{
+  "skill_id": "skillopt-i5-c1",
+  "benchmark": "lsat_ar",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.4,
+  "avg_input_tokens": 281.85,
+  "avg_output_tokens": 411.2,
+  "avg_reasoning_tokens": 348.55,
+  "avg_total_tokens": 693.05,
+  "avg_latency": 0.5030453843444411,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

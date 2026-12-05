@@ -1,0 +1,14 @@
+{
+  "skill_id": "direct",
+  "benchmark": "bbeh",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.2,
+  "avg_input_tokens": 1170.2,
+  "avg_output_tokens": 2554.1,
+  "avg_reasoning_tokens": 2543.5,
+  "avg_total_tokens": 3724.3,
+  "avg_latency": 0.5030453843444411,
+  "num_truncated": 3,
+  "truncation_rate": 0.15
+}
