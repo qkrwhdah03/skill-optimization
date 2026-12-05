@@ -85,7 +85,7 @@ RUNS = "runs/autoresearch"
 
 def done(name: str) -> bool:
     return any((d / "summary.json").exists() or (d / "run.json").exists() and (d / "report.html").exists()
-               for d in (ROOT / RUNS).glob(f"*_{name}"))
+               for d in (ROOT / RUNS).glob(f"*_{name}*") if d.is_dir())
 
 
 def run(sets: list[str], extra: list[str], name: str) -> int:
@@ -140,7 +140,7 @@ def main() -> int:
     ap.add_argument("--split", default="val")
     ap.add_argument("--limit", type=int, default=20)
     ap.add_argument("--merged-root", default="/tmp/h034-merged")
-    ap.add_argument("--parallel", type=int, default=1, help="search mode: optimizer runs sharing the GPU at once")
+    ap.add_argument("--parallel", type=int, default=1, help="search mode: optimizer runs sharing the GPU at once. Slower on a 40 GB A100 (KV cache halves; #108)")
     ap.add_argument("--set", action="append", default=[], help="extra run.py overrides")
     a = ap.parse_args()
     sys.path.insert(0, str(HERE))
