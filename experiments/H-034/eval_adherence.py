@@ -100,6 +100,35 @@ def metrics(rows: list[dict]) -> dict:
     return out
 
 
+def generate_seeds(eng, prompts, grp, max_tokens, use_lora):
+    """One vLLM call for len(grp) decoding seeds x prompts (per-request SamplingParams)."""
+    from vllm import SamplingParams
+    from thoughtform.llm.thinking import render_chat_prompt, split_thinking
+    from common import Gen
+    g = eng.p["generation"]
+    rendered = [render_chat_prompt(eng.tok, p, True) for p in prompts]
+    reqs, sps = [], []
+    for _, s in grp:
+        for r in rendered:
+            reqs.append(r)
+            sps.append(SamplingParams(temperature=g["temperature"], top_p=g["top_p"], top_k=g["top_k"],
+                                      max_tokens=max_tokens, seed=s))
+    kw = {}
+    if use_lora:
+        from vllm.lora.request import LoRARequest
+        kw["lora_request"] = LoRARequest("adherence", 1, str(eng.lora))
+    outs = eng.llm.generate(reqs, sps, use_tqdm=True, **kw)
+    res, n = {}, len(prompts)
+    for k, (name, _) in enumerate(grp):
+        lst = []
+        for o in outs[k * n:(k + 1) * n]:
+            c = o.outputs[0]
+            think, vis = split_thinking(c.text)
+            lst.append(Gen(think, vis, eng.count(think), len(c.token_ids or []), c.finish_reason == "length"))
+        res[name] = lst
+    return res
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--lora", default="experiments/H-027/lora/v1")
@@ -145,9 +174,17 @@ def main() -> int:
               for gs in gseeds for m, use in (([] if args.no_base else [("base", False)])
                                               + ([] if args.base_only else [("lora", True)]))]
     rows, t0 = [], time.time()
+    all_gens = {}
+    for use_lora in sorted({u for _, u, _ in models}):
+        grp = [(n, s) for n, u, s in models if u == use_lora]
+        if args.mock or len(grp) == 1:
+            for n, s in grp:
+                all_gens[n] = eng.generate(prompts, thinking=True, max_tokens=args.max_tokens,
+                                           use_lora=use_lora and not args.mock, seed=s)
+        else:  # H-034: all decoding seeds in ONE vLLM batch, so the long-generation tail is paid once
+            all_gens.update(generate_seeds(eng, prompts, grp, args.max_tokens, use_lora))
     for name, use_lora, gseed in models:
-        gens = eng.generate(prompts, thinking=True, max_tokens=args.max_tokens, use_lora=use_lora and not args.mock,
-                            seed=gseed)
+        gens = all_gens[name]
         for (cond, idx, ins), pr, g in zip(jobs, prompts, gens):
             key, bench, ex = items[idx]
             pred, ok = score(bench, ex, g.visible)
