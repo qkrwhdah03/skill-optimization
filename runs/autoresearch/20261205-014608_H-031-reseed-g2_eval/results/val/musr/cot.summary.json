@@ -1,0 +1,14 @@
+{
+  "skill_id": "cot",
+  "benchmark": "musr",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.7,
+  "avg_input_tokens": 1122.5,
+  "avg_output_tokens": 1441.9,
+  "avg_reasoning_tokens": 1316.35,
+  "avg_total_tokens": 2564.4,
+  "avg_latency": 13.082731397095552,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

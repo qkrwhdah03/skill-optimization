@@ -1,0 +1,14 @@
+{
+  "skill_id": "gepa-i1-c0",
+  "benchmark": "gsm8k",
+  "split": "val",
+  "n": 20,
+  "accuracy": 1.0,
+  "avg_input_tokens": 121.55,
+  "avg_output_tokens": 215.65,
+  "avg_reasoning_tokens": 183.0,
+  "avg_total_tokens": 337.2,
+  "avg_latency": 13.557817187363332,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}
