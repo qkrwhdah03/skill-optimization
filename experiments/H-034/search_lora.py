@@ -135,7 +135,7 @@ def main() -> int:
     ap.add_argument("--lora", default=None, help="adapter dir (repo-relative); omit with --base")
     ap.add_argument("--base", action="store_true", help="control: plain base model")
     ap.add_argument("--tag", required=True, help="run-name tag, e.g. base, v3d, v4")
-    ap.add_argument("--mode", choices=("eval", "search", "h016"), default="eval")
+    ap.add_argument("--mode", default="eval", help="eval, search, h016, or a comma list run in order")
     ap.add_argument("--optimizers", default="rep_pareto,gepa,opro,textgrad,mipro,skillopt")
     ap.add_argument("--split", default="val")
     ap.add_argument("--limit", type=int, default=20)
@@ -152,16 +152,17 @@ def main() -> int:
         m = merge(lora, Path(a.merged_root) / lora.name)
         model = [f"llm.target.model={m}", f"llm.optimizer.model={m}"]
     rc = 0
-    if a.mode == "eval":
+    modes = a.mode.split(",")
+    if "eval" in modes:
         name = f"H-034-{a.tag}-eval-{a.split}{a.limit}"
         if not done(name):
             extra = ["--eval-only", "--skills", *SKILLS, "--split", a.split, "--limit", str(a.limit)]
             rc |= run(REF + model + a.set, extra, name)
-    elif a.mode == "h016":
+    if "h016" in modes:
         name = f"H-034-{a.tag}-rp-length"
         if not done(name):
             rc |= run(H016 + model + a.set, [], name)
-    else:
+    if "search" in modes:
         jobs = []
         for opt in a.optimizers.split(","):
             name = f"H-034-{a.tag}-{opt}"
