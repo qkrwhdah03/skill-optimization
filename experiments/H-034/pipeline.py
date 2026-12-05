@@ -69,6 +69,7 @@ def main() -> int:
         ckpt.push(KEEP, "lora trained")
     for s in [int(x) for x in a.seeds.split(",")]:
         gate(f"lora-{a.tag}-g{s}", lora, s)
+    gate("base-a100-g0", None, 0)   # same-GPU base reference (skipped if the calib job already ran it)
     return 0
 
 
