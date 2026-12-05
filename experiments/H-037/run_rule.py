@@ -21,7 +21,8 @@ def step(args: list[str]) -> None:
 def main() -> int:
     mock = ["--mock"] if "--mock" in sys.argv[1:] else []
     step([str(HERE / "train_lora.py"), "--traces", "rule", "--tag", "rule", "--cot-frac", "0.25",
-          "--per-item", "2", "--rank", "16", "--alpha", "32", "--epochs", "2", "--lr", "1e-4", *mock])
+          "--per-item", "2", "--rank", "16", "--alpha", "32", "--epochs", "2", "--lr", "1e-4",
+          "--max-len", "4096", *mock]  # v1 recipe; 8192 failed on a 24 GB TITAN (#103 first run))
     if mock:
         print("[H-037] mock: training stops after the SFT set, gate not run", flush=True)
         return 0
