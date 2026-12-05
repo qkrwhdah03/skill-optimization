@@ -1,0 +1,448 @@
+{
+ "tag": "lora-v5-g1",
+ "block": 104,
+ "split": "val",
+ "per_bench": 20,
+ "n_items": 180,
+ "lora": "/tmp/autoresearch-b104-2b0ubd9k/experiments/H-034/lora/v5",
+ "mock": false,
+ "adapter_sha256": "c9aaaaddd163c000a97e4f46fa0f79fdc7cdbd83741c72785d51e63de59d02aa",
+ "results": {
+  "lora-g1": {
+   "cot": {
+    "n": 180,
+    "accuracy": {
+     "est": 0.65,
+     "lo": 0.5778,
+     "hi": 0.7167
+    },
+    "think_tokens": {
+     "est": 2634.3111,
+     "lo": 2227.0889,
+     "hi": 3057.4389
+    },
+    "comply_all": {
+     "est": 1.0,
+     "lo": 1.0,
+     "hi": 1.0
+    },
+    "by_family": {}
+   },
+   "heldout": {
+    "n": 360,
+    "accuracy": {
+     "est": 0.5667,
+     "lo": 0.5056,
+     "hi": 0.625
+    },
+    "think_tokens": {
+     "est": 1261.2583,
+     "lo": 972.2861,
+     "hi": 1539.6667
+    },
+    "comply_all": {
+     "est": 0.4,
+     "lo": 0.3528,
+     "hi": 0.45
+    },
+    "by_family": {
+     "goal_first": {
+      "n": 83,
+      "comply": {
+       "est": 0.7952,
+       "lo": 0.7051,
+       "hi": 0.8795
+      }
+     },
+     "key_value": {
+      "n": 95,
+      "comply": {
+       "est": 0.2632,
+       "lo": 0.1739,
+       "hi": 0.3542
+      }
+     },
+     "lang_de": {
+      "n": 79,
+      "comply": {
+       "est": 0.1392,
+       "lo": 0.0698,
+       "hi": 0.225
+      }
+     },
+     "lang_zh": {
+      "n": 56,
+      "comply": {
+       "est": 0.8571,
+       "lo": 0.7636,
+       "hi": 0.9444
+      }
+     },
+     "lowercase": {
+      "n": 85,
+      "comply": {
+       "est": 0.5059,
+       "lo": 0.4,
+       "hi": 0.6071
+      }
+     },
+     "max_lines": {
+      "n": 78,
+      "comply": {
+       "est": 0.6795,
+       "lo": 0.5769,
+       "hi": 0.7841
+      },
+      "spearman": {
+       "est": 0.0816,
+       "lo": -0.1415,
+       "hi": 0.307
+      },
+      "median_ratio": 0.458,
+      "by_budget": {
+       "3": 3.5,
+       "6": 3.5,
+       "12": 6.0,
+       "24": 4.0
+      }
+     },
+     "max_sentences": {
+      "n": 79,
+      "comply": {
+       "est": 0.4051,
+       "lo": 0.2973,
+       "hi": 0.5128
+      },
+      "spearman": {
+       "est": 0.2599,
+       "lo": -0.0127,
+       "hi": 0.509
+      },
+      "median_ratio": 1.5,
+      "by_budget": {
+       "2": 5.0,
+       "5": 7.0,
+       "10": 9.5,
+       "20": 13.0
+      }
+     }
+    }
+   },
+   "unseen_n": {
+    "n": 180,
+    "accuracy": {
+     "est": 0.5833,
+     "lo": 0.5111,
+     "hi": 0.6556
+    },
+    "think_tokens": {
+     "est": 676.3222,
+     "lo": 464.0,
+     "hi": 908.3889
+    },
+    "comply_all": {
+     "est": 0.4611,
+     "lo": 0.3889,
+     "hi": 0.5333
+    },
+    "by_family": {
+     "bullets": {
+      "n": 10,
+      "comply": {
+       "est": 0.7,
+       "lo": 0.4,
+       "hi": 1.0
+      }
+     },
+     "draft": {
+      "n": 3,
+      "comply": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0
+      }
+     },
+     "equations": {
+      "n": 9,
+      "comply": {
+       "est": 0.1111,
+       "lo": 0.0,
+       "hi": 0.3333
+      }
+     },
+     "lang_es": {
+      "n": 10,
+      "comply": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      }
+     },
+     "lang_fr": {
+      "n": 7,
+      "comply": {
+       "est": 0.7143,
+       "lo": 0.4286,
+       "hi": 1.0
+      }
+     },
+     "no_recheck": {
+      "n": 11,
+      "comply": {
+       "est": 0.7273,
+       "lo": 0.4545,
+       "hi": 0.9091
+      }
+     },
+     "numbered": {
+      "n": 6,
+      "comply": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      }
+     },
+     "step_words": {
+      "n": 50,
+      "comply": {
+       "est": 0.4,
+       "lo": 0.28,
+       "hi": 0.54
+      },
+      "spearman": {
+       "est": 0.1543,
+       "lo": -0.1163,
+       "hi": 0.4305
+      },
+      "median_ratio": 1.25,
+      "by_budget": {
+       "4": 6.5,
+       "8": 8.0
+      }
+     },
+     "symbolic": {
+      "n": 9,
+      "comply": {
+       "est": 0.5556,
+       "lo": 0.2222,
+       "hi": 0.8889
+      }
+     },
+     "table": {
+      "n": 5,
+      "comply": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      }
+     },
+     "total_tokens": {
+      "n": 68,
+      "comply": {
+       "est": 0.5882,
+       "lo": 0.4706,
+       "hi": 0.6912
+      },
+      "spearman": {
+       "est": 0.3022,
+       "lo": 0.0596,
+       "hi": 0.5227
+      },
+      "median_ratio": 0.758,
+      "by_budget": {
+       "96": 105.0,
+       "200": 209.0,
+       "384": 298.0,
+       "768": 407.0
+      }
+     },
+     "total_words": {
+      "n": 62,
+      "comply": {
+       "est": 0.6129,
+       "lo": 0.4839,
+       "hi": 0.7258
+      },
+      "spearman": {
+       "est": 0.584,
+       "lo": 0.368,
+       "hi": 0.7452
+      },
+      "median_ratio": 0.952,
+      "by_budget": {
+       "30": 37.0,
+       "100": 82.0,
+       "180": 140.0,
+       "350": 236.5
+      }
+     }
+    }
+   },
+   "seen": {
+    "n": 180,
+    "accuracy": {
+     "est": 0.5778,
+     "lo": 0.5056,
+     "hi": 0.65
+    },
+    "think_tokens": {
+     "est": 823.4556,
+     "lo": 562.6333,
+     "hi": 1107.3333
+    },
+    "comply_all": {
+     "est": 0.55,
+     "lo": 0.4778,
+     "hi": 0.6222
+    },
+    "by_family": {
+     "bullets": {
+      "n": 39,
+      "comply": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      }
+     },
+     "draft": {
+      "n": 21,
+      "comply": {
+       "est": 0.2857,
+       "lo": 0.0952,
+       "hi": 0.4762
+      }
+     },
+     "equations": {
+      "n": 24,
+      "comply": {
+       "est": 0.125,
+       "lo": 0.0,
+       "hi": 0.2917
+      }
+     },
+     "lang_es": {
+      "n": 30,
+      "comply": {
+       "est": 0.7,
+       "lo": 0.5333,
+       "hi": 0.8667
+      }
+     },
+     "lang_fr": {
+      "n": 19,
+      "comply": {
+       "est": 0.7895,
+       "lo": 0.6316,
+       "hi": 0.9474
+      }
+     },
+     "no_recheck": {
+      "n": 25,
+      "comply": {
+       "est": 0.8,
+       "lo": 0.64,
+       "hi": 0.96
+      }
+     },
+     "numbered": {
+      "n": 25,
+      "comply": {
+       "est": 0.96,
+       "lo": 0.88,
+       "hi": 1.0
+      }
+     },
+     "step_words": {
+      "n": 26,
+      "comply": {
+       "est": 0.4231,
+       "lo": 0.2308,
+       "hi": 0.6154
+      },
+      "spearman": {
+       "est": 0.5518,
+       "lo": 0.2036,
+       "hi": 0.7964
+      },
+      "median_ratio": 1.183,
+      "by_budget": {
+       "3": 5.0,
+       "6": 7.0,
+       "10": 10.0
+      }
+     },
+     "symbolic": {
+      "n": 23,
+      "comply": {
+       "est": 0.3478,
+       "lo": 0.1739,
+       "hi": 0.5217
+      }
+     },
+     "table": {
+      "n": 20,
+      "comply": {
+       "est": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      }
+     },
+     "total_tokens": {
+      "n": 20,
+      "comply": {
+       "est": 0.75,
+       "lo": 0.55,
+       "hi": 0.95
+      },
+      "spearman": {
+       "est": 0.2512,
+       "lo": -0.1817,
+       "hi": 0.6616
+      },
+      "median_ratio": 0.467,
+      "by_budget": {
+       "64": 160.0,
+       "128": 97.5,
+       "256": 88.0,
+       "512": 179.0,
+       "1024": 213.0
+      }
+     },
+     "total_words": {
+      "n": 31,
+      "comply": {
+       "est": 0.6774,
+       "lo": 0.4839,
+       "hi": 0.8387
+      },
+      "spearman": {
+       "est": 0.7081,
+       "lo": 0.469,
+       "hi": 0.8711
+      },
+      "median_ratio": 0.775,
+      "by_budget": {
+       "40": 34.0,
+       "75": 79.0,
+       "120": 41.0,
+       "250": 76.0,
+       "500": 414.0
+      }
+     }
+    }
+   },
+   "cot_by_bench": {
+    "bbeh": 0.15,
+    "bbh": 0.9,
+    "folio": 0.8,
+    "gsm8k": 1.0,
+    "lsat_ar": 0.45,
+    "math500": 0.7,
+    "mmlu_pro": 0.6,
+    "musr": 0.55,
+    "strategyqa": 0.7
+   }
+  }
+ },
+ "seconds": 941
+}
