@@ -110,6 +110,28 @@ Pick per benchmark the cheapest skill within δ of cot on one seed, score it on 
 At 20 items per benchmark, routing is no better than the best single skill (gepa 0.42): per-benchmark selection
 overfits the noise. A fair test of task-adapted skills needs ≥ 50 items per benchmark for selection.
 
+**Cross-validated on the v5 search items** (`analysis/route_cv.py`): 58 candidates with per-item results on 738
+train items (bbh 260, gsm8k 200, math500 50, mmlu_pro 52, bbeh 46, folio 40, strategyqa 40, musr 30, lsat_ar 20).
+Each benchmark's items are split in random halves; the choice is made on one half and scored on the other; 20 splits.
+
+| δ | Routing, selection half | Routing, held-out half | Single skill, selection half | Single skill, held-out half |
+|---|---|---|---|---|
+| 0 | +2.6 pp at 0.26 | −7.3 pp (sd 4.0) at 0.31 | +1.5 at 0.45 | −1.9 (4.2) at 0.47 |
+| 2 pp | +2.2 at 0.22 | −7.7 (4.2) at 0.26 | −0.7 at 0.33 | −4.8 (5.1) at 0.35 |
+| 5 pp | −0.1 at 0.16 | −8.9 (3.6) at 0.21 | −3.4 at 0.21 | −7.1 (4.8) at 0.23 |
+| 10 pp | −3.4 at 0.12 | −9.7 (3.5) at 0.17 | −7.0 at 0.12 | −8.4 (4.7) at 0.13 |
+
+Routing looks best in-sample and loses about 10 pp out of sample (winner's curse: the minimum of 58 noisy
+per-benchmark estimates on 10–130 items). At equal held-out cost it is about 1–2 pp *below* the single-skill front.
+With this much data, per-task selection does not pay. A held-out val test with ~740 items (#123) is queued.
+
+**Per benchmark, representations vs vague skills on v5** (`analysis/per_bench_formats.py`): fit the trade-off per
+benchmark over all candidates. Representation skills sit below the curve on all 9 benchmarks (−0.7 to −7.8 pp mean
+residual) and vague ones above it on all 9 (+0.9 to +16 pp). One strong exception, on enough items to matter:
+**gsm8k, rep-symbolic: −4.5 pp at 0.12 of cot (200 items, CI −8.5 to −1.0)**, against cod −10.0 pp at 0.11. Paired,
+symbolic beats cod by +5.5 pp (CI 0 to +11) at nearly the same cost (104 vs 89 output tokens). For arithmetic word
+problems, a symbolic chain is a better *short* reasoning form than "draft" sentences. Pre-registered for #123.
+
 ## 4. Model side: adherence LoRAs (negative result, with the mechanism)
 
 | Model | No instruction (acc / think tok) | Format compliance (seen / held-out) | Representation formats vs same-item cot |
