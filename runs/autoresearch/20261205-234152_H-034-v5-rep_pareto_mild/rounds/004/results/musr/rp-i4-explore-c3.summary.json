@@ -1,0 +1,14 @@
+{
+  "skill_id": "rp-i4-explore-c3",
+  "benchmark": "musr",
+  "split": "train",
+  "n": 30,
+  "accuracy": 0.5,
+  "avg_input_tokens": 1027.0,
+  "avg_output_tokens": 2011.1,
+  "avg_reasoning_tokens": 1896.5333333333333,
+  "avg_total_tokens": 3038.1,
+  "avg_latency": 0.5029922972660342,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}
