@@ -1,0 +1,29 @@
+{
+  "id": "fmt-eq-demo",
+  "instruction": "Think in short equations, one step per line (pens = 4*3 = 12; total = pens + 10 = 22). Write words only where a step cannot be an equation. Do not restate the question or these instructions, do not write templates or lists of variables, and do not re-check finished steps. End with the exact final answer. Your thinking should look like the reasoning in the worked examples below.",
+  "few_shot": [
+    {
+      "question": "A shop sells pens at $3 each and notebooks at $5 each. Lena buys 4 pens and 2 notebooks and pays with a $50 bill. How much change does she get?",
+      "answer": "pens = 4*3 = 12\nnotebooks = 2*5 = 10\ntotal = 12 + 10 = 22\nchange = 50 - 22 = 28\nThe answer is 28."
+    },
+    {
+      "question": "Five runners A, B, C, D and E finish a race with no ties. A finishes before B. C finishes immediately after D. E finishes last. B finishes before D. Who finishes first?",
+      "answer": "A < B; B < D; C = D + 1; E = 5\nA < B < D < C < E\nfirst = A\nThe answer is A."
+    },
+    {
+      "question": "A person is allergic to cats because of the Fel d 1 protein. Could they safely adopt a hairless sphynx cat? Answer yes or no.",
+      "answer": "allergen = Fel d 1 (saliva, skin) != fur\nsphynx: fur = 0, Fel d 1 > 0\n=> allergy still triggered\nThe answer is no."
+    }
+  ],
+  "parent_id": null,
+  "metadata": {
+    "optimizer": "hand",
+    "hypothesis": "H-034"
+  },
+  "origin": {
+    "parents": [],
+    "operation": "initial",
+    "note": "fmt-concise-eq + 3 invented worked examples in equation form"
+  },
+  "num_tokens": 359
+}

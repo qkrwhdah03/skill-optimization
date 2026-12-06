@@ -1,0 +1,14 @@
+{
+  "skill_id": "fmt-adaptive",
+  "benchmark": "folio",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.5,
+  "avg_input_tokens": 239.15,
+  "avg_output_tokens": 1384.3,
+  "avg_reasoning_tokens": 1358.3,
+  "avg_total_tokens": 1623.45,
+  "avg_latency": 1.4062177355031742,
+  "num_truncated": 3,
+  "truncation_rate": 0.15
+}
