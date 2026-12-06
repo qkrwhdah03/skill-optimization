@@ -1,0 +1,14 @@
+{
+  "skill_id": "fmt-adaptive",
+  "benchmark": "bbeh",
+  "split": "train",
+  "n": 46,
+  "accuracy": 0.08695652173913043,
+  "avg_input_tokens": 1271.0217391304348,
+  "avg_output_tokens": 1820.9782608695652,
+  "avg_reasoning_tokens": 1778.8260869565217,
+  "avg_total_tokens": 3092.0,
+  "avg_latency": 0.33024802064092146,
+  "num_truncated": 7,
+  "truncation_rate": 0.15217391304347827
+}

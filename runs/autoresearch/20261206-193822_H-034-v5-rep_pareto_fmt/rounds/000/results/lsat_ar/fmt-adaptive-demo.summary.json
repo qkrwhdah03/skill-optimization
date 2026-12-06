@@ -1,0 +1,14 @@
+{
+  "skill_id": "fmt-adaptive-demo",
+  "benchmark": "lsat_ar",
+  "split": "train",
+  "n": 20,
+  "accuracy": 0.25,
+  "avg_input_tokens": 637.7,
+  "avg_output_tokens": 1710.45,
+  "avg_reasoning_tokens": 1681.5,
+  "avg_total_tokens": 2348.15,
+  "avg_latency": 0.33024802064092146,
+  "num_truncated": 3,
+  "truncation_rate": 0.15
+}

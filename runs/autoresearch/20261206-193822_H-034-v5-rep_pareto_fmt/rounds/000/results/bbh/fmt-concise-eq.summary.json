@@ -1,0 +1,14 @@
+{
+  "skill_id": "fmt-concise-eq",
+  "benchmark": "bbh",
+  "split": "train",
+  "n": 260,
+  "accuracy": 0.6538461538461539,
+  "avg_input_tokens": 214.86153846153846,
+  "avg_output_tokens": 192.30769230769232,
+  "avg_reasoning_tokens": 138.36153846153846,
+  "avg_total_tokens": 407.16923076923075,
+  "avg_latency": 0.33024802064092146,
+  "num_truncated": 3,
+  "truncation_rate": 0.011538461538461539
+}
