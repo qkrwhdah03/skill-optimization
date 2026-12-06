@@ -1,0 +1,22 @@
+{
+  "id": "rp-i2-explore-c3",
+  "instruction": "C1: 4*3=12; C2: 12+10=22; elim 12; => 22",
+  "few_shot": [],
+  "parent_id": "rp-i1-explore-c3",
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "iteration": 2,
+    "operation": "explore",
+    "edit_budget": 3,
+    "optimizer_model": "/tmp/h034-merged/v5",
+    "paradigm": "constraint-ledger"
+  },
+  "origin": {
+    "parents": [
+      "rp-i1-explore-c3"
+    ],
+    "operation": "explore",
+    "note": "Introduce a constraint-ledger system with symbolic constraints and eliminations to reduce token overhead while maintaining structured reasoning. [explore from rp-i1-explore-c3 (paradigm: constraint-ledger)]"
+  },
+  "num_tokens": 33
+}

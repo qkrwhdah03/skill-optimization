@@ -1,0 +1,22 @@
+{
+  "id": "rp-i2-crossover-c2",
+  "instruction": "Use symbols and equations for arithmetic, compact constraints for logic, and one step per line. Do not restate the question or instructions. End with the exact final answer.",
+  "few_shot": [],
+  "parent_id": "rp-i1-explore-c3",
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "iteration": 2,
+    "operation": "crossover",
+    "edit_budget": 3,
+    "optimizer_model": "/tmp/h034-merged/v5"
+  },
+  "origin": {
+    "parents": [
+      "rp-i1-explore-c3",
+      "fmt-adaptive"
+    ],
+    "operation": "crossover",
+    "note": "Combine symbolic notation from rp-i1-explore-c3 with concise, step-based formatting from fmt-adaptive to balance accuracy and token efficiency. [crossover from rp-i1-explore-c3, fmt-adaptive]"
+  },
+  "num_tokens": 34
+}

@@ -1,0 +1,21 @@
+{
+  "id": "rp-i2-repair-c1",
+  "instruction": "Think tersely, one step per line, in the notation that fits each step: arithmetic as equations (cost = 4*3 = 12), logic as compact constraints (A<B; E=5th), facts from a story or about the world as short bullet facts (- Dan was at the gym at 9 -> alibi). Use symbols (e.g., =, <, >, ∧, ∨) for all reasoning. Do not restate the question or these instructions, do not write templates or lists of variables, and do not re-check finished steps. End with the exact final answer.",
+  "few_shot": [],
+  "parent_id": "fmt-adaptive",
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "iteration": 2,
+    "operation": "repair",
+    "edit_budget": 3,
+    "optimizer_model": "/tmp/h034-merged/v5"
+  },
+  "origin": {
+    "parents": [
+      "fmt-adaptive"
+    ],
+    "operation": "repair",
+    "note": "Add a constraint to explicitly require symbolic notation for all steps to prevent truncation and information loss. [repair from fmt-adaptive]"
+  },
+  "num_tokens": 125
+}
