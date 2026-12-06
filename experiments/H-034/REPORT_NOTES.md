@@ -160,6 +160,24 @@ Last column: the 74 single-format rows (equations, symbolic, table, numbered, bu
 the same item's no-instruction cot, seed 0 unless stated. An earlier card row quoted −17.9 / −9.0 / −1.5 pp from a
 broader row selection; the direction and ranking are the same.
 
+**All gates on one metric** (`analysis/gate_metric.py`, `.txt`): the same 74 rows for every adapter and decoding seed.
+
+| Model (gate seeds) | rep dAcc pp, per seed | mean | median think ratio | compliance | truncation |
+|---|---|---|---|---|---|
+| base (g0) | +1.4 | +1.4 | 0.93 | 0.00 | 0.09 |
+| v3b (g0–g2) | −8.1, −17.6, −17.6 | −14.4 | 0.28–0.36 | 0.54–0.57 | 0.08–0.15 |
+| v3c (g0–g2) | −9.5, −16.2, −20.3 | −15.3 | 0.28–0.33 | 0.55–0.62 | 0.05–0.14 |
+| v3d (g0–g2) | −6.8, −21.6, −20.3 | −16.2 | 0.26–0.29 | 0.58–0.62 | 0.07–0.14 |
+| v5 (g0–g2) | −8.1, −10.8, −6.8 | **−8.6** | 0.24–0.26 | 0.58–0.65 | 0.00–0.08 |
+| v6b (g0, g1) | −13.5, −12.2 | −12.9 | 0.31–0.33 | 0.68–0.69 | 0.09–0.16 |
+
+Per-seed 95% CIs are about ±10 pp (74 paired rows), so differences between adapters below about 5 pp are noise;
+seed 0 is systematically the kindest seed for v3b–v3d. Read against §3: the v5 plug-in curve
+(dAcc = +0.4 + 6.1·ln cost) predicts −8 pp at 0.25× cost, and v5's format rows lose −8.6 pp at 0.25× think tokens.
+The adapter does not change the exchange rate; it lets the model reach the cheap end of the same curve on request
+(the base model, asked for the same formats, ignores them and stays at 0.93×). v6b sits about 6 pp below that line.
+Approximate: the gate ratio is a median think-token ratio, the curve uses NormCost (mean output-token ratio).
+
 **What the LoRAs achieve.** No-instruction accuracy is preserved within noise. Compliance goes from about 0 to 0.4–0.6
 (numbered and table 1.00, held-out key_value 0.58 for v6b). They also extend the reachable cost range (v5 plug-in down
 to 0.06).
@@ -202,5 +220,6 @@ rep_pareto 0.55.
 - `analysis/search_points.py`, `analysis/search_points.txt`, `analysis/search_points.json`: all 129 search candidates.
 - `analysis/fig_tradeoff.svg` (`plot_tradeoff.py`): Figure 1, the search candidates on both models with the fitted curves.
 - `analysis/route_cv.py`, `per_bench_formats.py` (+ `.txt`): routing cross-validation, per-benchmark residuals.
+- `analysis/gate_metric.py` (+ `.txt`, `.json`): every LoRA gate scored on the same 74 representation rows.
 - `evals/adherence-*.json(.items.jsonl.gz)`: LoRA gates. `data/traces-v*.summary.json`: training data per version.
 - `lora/v3c`, `lora/v3d`, `lora/v5`: adapters. v6b is on `autoresearch/partial/block-119`.
