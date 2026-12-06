@@ -40,13 +40,20 @@ def ensure_peft():
         sys.path.insert(0, str(target))
 
 
+REP_ONLY_FROM: set = set()
+
+
 def build_sft(rows: list[dict], per_item: int, cot_frac: float, seed: int) -> tuple[list[dict], dict]:
     rng = random.Random(seed)
     if NO_LENGTH_FILTER:  # H-034 v3b: keep compliant + correct prefill traces whatever their length ratio
         for r in rows:
             if r["source"] == "prefill":
                 r["keep"] = bool(r["correct"] and r["comply"]["all"] and not r["truncated"] and r["think"].strip())
-    inst = [r for r in rows if r["keep"] and r["source"] in ("native", "transfer", "prefill", "nothink", "budget", "reject")]
+    inst = [r for r in rows if r["keep"] and r["source"] in ("native", "transfer", "prefill", "nothink", "budget", "reject",
+                                                             "repfull")]
+    if REP_ONLY_FROM:  # H-034 v6: representation-format examples only from the natural-length traces
+        rep = {"equations", "symbolic", "table", "numbered", "bullets", "key_value"}
+        inst = [r for r in inst if not (rep & set(r["families"])) or r.get("_tag") in REP_ONLY_FROM]
     rng.shuffle(inst)
     seen, chosen = Counter(), []
     for r in inst:
@@ -92,11 +99,13 @@ def main() -> int:
     ap.add_argument("--merged-dir", default=os.environ.get("H027_MERGED_DIR"))
     ap.add_argument("--mock", action="store_true", help="build the SFT set and stop (no GPU)")
     ap.add_argument("--no-length-filter", action="store_true")
+    ap.add_argument("--rep-only-from", default="", help="trace tags allowed to supply representation-format examples")
     args = ap.parse_args()
-    global NO_LENGTH_FILTER
+    global NO_LENGTH_FILTER, REP_ONLY_FROM
     NO_LENGTH_FILTER = args.no_length_filter
+    REP_ONLY_FROM = set(filter(None, args.rep_only_from.split(",")))
 
-    rows = [r for tg in args.traces.split(",") for r in read_jsonl_gz(HERE / "data" / f"traces-{tg}.jsonl.gz")]
+    rows = [r | {"_tag": tg} for tg in args.traces.split(",") for r in read_jsonl_gz(HERE / "data" / f"traces-{tg}.jsonl.gz")]
     data, stats = build_sft(rows, args.per_item, args.cot_frac, args.seed)
     print(f"[H-027] SFT set: {json.dumps(stats)}")
     out = HERE / "lora" / args.tag
