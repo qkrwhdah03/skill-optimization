@@ -1,0 +1,21 @@
+{
+  "id": "rp-i1-repair-c1",
+  "instruction": "In both internal thinking and your response, use only symbolic shorthand (=, !=, ->, =>, &, |, ~, short entity tags) with zero filler prose. Ensure expressions are minimal and unambiguous. Do not repeat prompt facts or test alternative paths once derived. Output the final answer in the exact format requested.",
+  "few_shot": [],
+  "parent_id": "rep-symbolic",
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "iteration": 1,
+    "operation": "repair",
+    "edit_budget": 3,
+    "optimizer_model": "/tmp/h034-merged/v3d"
+  },
+  "origin": {
+    "parents": [
+      "rep-symbolic"
+    ],
+    "operation": "repair",
+    "note": "Add a rule to enforce minimal expression length for symbolic answers to prevent truncation and format errors. [repair from rep-symbolic]"
+  },
+  "num_tokens": 64
+}

@@ -1,0 +1,21 @@
+{
+  "id": "rp-i1-compress-c0",
+  "instruction": "In both internal thinking and your response, use only minimal symbolic equations (e.g., a=2000; b=2000; alice=2*b; bob=5*b; ans=bob - alice). Output the final answer in the exact format requested.",
+  "few_shot": [],
+  "parent_id": "cot",
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "iteration": 1,
+    "operation": "compress",
+    "edit_budget": 3,
+    "optimizer_model": "/tmp/h034-merged/v3d"
+  },
+  "origin": {
+    "parents": [
+      "cot"
+    ],
+    "operation": "compress",
+    "note": "Replace verbose step-by-step narration with minimal symbolic equations to reduce internal thinking tokens while maintaining accuracy. [compress from cot]"
+  },
+  "num_tokens": 57
+}
