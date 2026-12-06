@@ -259,8 +259,11 @@ def _daemon_step(store: RefStore, node_id: str, lease_ttl: float, log=print) -> 
         st = store.get(lease_ref(node_id))
     job = (st.payload.get("job") if st else None) or {}
     if st and not st.expired and job.get("status") == "queued":
-        if not store.update(lease_ref(node_id), job={**job, "status": "running", "started_at": now()},
-                            expires_at=now() + lease_ttl):
+        # CAS on the lease *as read above*, not a re-read: a second daemon on the same node may have run and finished
+        # this job in between, and re-reading would start it again (friction #115).
+        running = {**st.payload, "job": {**job, "status": "running", "started_at": now()},
+                   "expires_at": now() + lease_ttl}
+        if not store.apply([Change(lease_ref(node_id), running, st.sha)]):
             log("[daemon] lost the race to update the lease; retrying")
         else:
             try:

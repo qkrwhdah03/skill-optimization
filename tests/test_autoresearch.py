@@ -441,6 +441,29 @@ def test_busy_gpus_queue_jobs_and_the_daemon_starts_them(remote_pair, tmp_path, 
     assert st.get(gitrefs.queue_ref(1)) is None
 
 
+def test_a_second_daemon_on_the_same_node_does_not_rerun_a_finished_job(remote_pair, monkeypatch):
+    """Friction #115 (found in review #111): daemon A reads the lease while its job is queued; daemon B on the same
+    node runs and finishes it; A's queued->running transition must fail (CAS on what A read), not rerun the job."""
+    from boardlib import runner
+    _, (alice, _) = remote_pair
+    st = gitrefs.RefStore(alice)
+    job = {"commit": "c", "argv": ["python", "run.py"], "block": 7, "status": "queued"}
+    assert st.acquire([(gitrefs.lease_ref("shared-0"), st.make_payload("lease", 600, node="shared-0", block=7, job=job))])[0]
+    stale = st.get(gitrefs.lease_ref("shared-0"))                        # what daemon A saw
+    assert st.update(gitrefs.lease_ref("shared-0"), job={**job, "status": "done"})   # daemon B ran it meanwhile
+    calls, real_get = [], st.get
+    first = {"done": False}
+    def get(ref):
+        if ref == gitrefs.lease_ref("shared-0") and not first["done"]:
+            first["done"] = True
+            return stale
+        return real_get(ref)
+    monkeypatch.setattr(st, "get", get)
+    monkeypatch.setattr(runner, "execute_job", lambda *a, **k: calls.append(a) or {"status": "done"})
+    runner._daemon_step(st, "shared-0", 600, log=lambda *_: None)
+    assert calls == [] and real_get(gitrefs.lease_ref("shared-0")).payload["job"]["status"] == "done"
+
+
 def test_unrecorded_results_go_first_to_whoever_takes_the_block(remote_pair, tmp_path):
     """Friction #24: the holder's lock expired after its job ran; the next agent gets the block first, told to
     record the existing results branch instead of rerunning."""
