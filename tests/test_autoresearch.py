@@ -447,7 +447,8 @@ def test_argv_node_follows_argparse():
     from boardlib.runner import argv_node, pinned_argv
     ev = ["python", "experiments/eval.py", "proxy"]
     assert argv_node(ev + ["--nod", "shared-0"]) == "shared-0"
-    assert argv_node(ev + ["--no=shared-1"]) == "shared-1"
+    assert argv_node(ev + ["--nod=shared-1"]) == "shared-1"
+    assert argv_node(["python", "experiments/eval.py", "score", "--no=review-note"]) is None   # ambiguous with --note
     assert argv_node(ev + ["--node", "shared-0", "--node=shared-1"]) == "shared-1"      # last wins
     assert argv_node(ev + ["--no-base", "--nodes", "x"]) is None                        # not the flag
     assert pinned_argv(ev + ["--nod"]) and not pinned_argv(ev + ["--limit", "20"])
@@ -509,7 +510,7 @@ def test_board_run_node_pin_survives_queueing(remote_pair, tmp_path, monkeypatch
     st = gitrefs.RefStore(alice)
     assert st.get(gitrefs.queue_ref(1)).payload.get("pinned") is True
     assert "claimed #2" in _board(env, "next").stdout                # the job's own --node=X schedules and pins it
-    r = _board(env, "run", "--detach", "2", "--", *ev, "--node=shared-0")
+    r = _board(env, "run", "--detach", "2", "--", *ev, "--node=shared-1", "--nod", "shared-0")   # argparse: last wins
     assert r.returncode == 0 and "queued for the shared-0" in r.stdout, r.stdout + r.stderr
     assert st.get(gitrefs.queue_ref(2)).payload.get("pinned") is True
     r = _board(env, "run", "--detach", "--node", "shared-1", "2", "--", *ev, "--node=shared-0")

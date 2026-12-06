@@ -196,8 +196,9 @@ def execute_job(store: RefStore, node_id: str, job: dict, lease_ttl: float, log=
 
 
 def _is_node_flag(key: str) -> bool:
-    """argparse accepts unambiguous prefixes (``--nod X``), so any prefix of ``--node`` counts (review #116)."""
-    return len(key) >= 3 and "--node".startswith(key)
+    """argparse accepts unambiguous prefixes: ``--nod`` is eval.py's ``--node``; ``--no`` is ambiguous there (``--note``)
+    and is rejected by argparse, so it is not a node flag (review #116 re-check)."""
+    return len(key) >= 5 and "--node".startswith(key)
 
 
 def argv_node(argv) -> str | None:
