@@ -1,0 +1,14 @@
+{
+  "skill_id": "rep-sketch",
+  "benchmark": "musr",
+  "split": "train",
+  "n": 15,
+  "accuracy": 0.13333333333333333,
+  "avg_input_tokens": 1008.2,
+  "avg_output_tokens": 3895.4,
+  "avg_reasoning_tokens": 3871.733333333333,
+  "avg_total_tokens": 4903.6,
+  "avg_latency": 11.181239844639157,
+  "num_truncated": 7,
+  "truncation_rate": 0.4666666666666667
+}

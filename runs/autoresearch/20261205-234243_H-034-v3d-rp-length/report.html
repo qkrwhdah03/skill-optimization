@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><noscript><meta http-equiv="refresh" content="5"></noscript><title>20261205-234243_H-034-v3d-rp-length - run report</title><style>
+:root {
+  color-scheme: light dark;
+  --bg: #f6f7f9; --panel: #ffffff; --fg: #1f2328; --muted: #646c76; --border: #d9dee4; --soft: #eef1f4;
+  --accent: #3b6ea8; --bar: #7b8794; --track: #e4e8ed; --edge: #a3acb6; --edge-hl: #3b6ea8; --grid: #e6e9ed;
+  --ins: #d9e8fb; --del: #f6e3c6;
+  --c0: #4e79a7; --c1: #e08a3c; --c2: #5fa8a2; --c3: #a57298; --c4: #c9a93a;
+  --c5: #8f6f5a; --c6: #d78aa0; --c7: #6b8e4e; --none: #9aa1a9;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15181c; --panel: #1d2126; --fg: #e3e6ea; --muted: #9aa3ad; --border: #343a42; --soft: #252a30;
+    --accent: #7fa8d8; --bar: #8d99a6; --track: #2e343b; --edge: #5b6570; --edge-hl: #7fa8d8; --grid: #2a3037;
+    --ins: #1f3a5c; --del: #4d3b1d;
+    --c0: #7aa0cc; --c1: #e9a465; --c2: #7fc2bc; --c3: #c495b8; --c4: #dcc066;
+    --c5: #b39380; --c6: #e6a7b9; --c7: #93b277; --none: #7d858e;
+  }
+}
+.op-c0 { --op: var(--c0); } .op-c1 { --op: var(--c1); } .op-c2 { --op: var(--c2); } .op-c3 { --op: var(--c3); }
+.op-c4 { --op: var(--c4); } .op-c5 { --op: var(--c5); } .op-c6 { --op: var(--c6); } .op-c7 { --op: var(--c7); }
+.op-none { --op: var(--none); }
+[hidden] { display: none !important; }
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 20px 28px 40px; background: var(--bg); color: var(--fg);
+  font: 14.5px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+table, svg, .card-value, .num, dd { font-variant-numeric: tabular-nums; }
+a { color: var(--accent); text-decoration: none; } a:hover { text-decoration: underline; }
+h1 { font-size: 1.45em; margin: 0 0 2px; font-weight: 650; word-break: break-all; }
+h2 { font-size: 1.1em; margin: 0; font-weight: 600; }
+h3 { font-size: 1em; margin: 0 0 8px; font-weight: 600; }
+section { margin-top: 22px; }
+#header .meta { color: var(--muted); }
+.section-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-bottom: 10px; }
+.hint { color: var(--muted); font-size: 0.88em; }
+#legend { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 0; font-size: 0.9em; }
+#legend li { display: flex; align-items: center; gap: 6px; }
+#legend .swatch { width: 11px; height: 11px; border-radius: 3px; background: var(--op); display: inline-block; }
+.evo-body { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 16px; align-items: start; }
+#evolution.open .evo-body { grid-template-columns: minmax(0, 1fr) 420px; }
+@media (max-width: 900px) { .evo-body, #evolution.open .evo-body { grid-template-columns: minmax(0, 1fr); } }
+.tree-wrap {
+  position: relative; min-height: 280px; background: var(--panel);
+  border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+}
+#tree { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; user-select: none; }
+#tree.dragging { cursor: grabbing; }
+.zoom { position: absolute; top: 8px; right: 8px; display: flex; gap: 4px; }
+button {
+  font: inherit; font-size: 0.85em; color: var(--fg); background: var(--panel); cursor: pointer;
+  border: 1px solid var(--border); border-radius: 6px; padding: 2px 9px;
+}
+button:hover { background: var(--soft); }
+.tree-wrap .empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  margin: 0; color: var(--muted); pointer-events: none; }
+.round-label { fill: var(--muted); font-size: 12px; font-weight: 600; }
+.edge { fill: none; stroke: var(--edge); stroke-width: 1.6; }
+.edge.secondary { stroke-width: 1; stroke-dasharray: 4 3; }
+.edge.hl { stroke: var(--edge-hl); stroke-width: 2; }
+.edge.secondary.hl { stroke-width: 1.4; }
+.node { cursor: pointer; outline: none; }
+.node .box { fill: var(--panel); stroke: var(--border); stroke-width: 1; }
+.node .stripe { fill: var(--op); }
+.node:hover .box, .node:focus .box { stroke: var(--muted); }
+.node.selected .box { stroke: var(--accent); stroke-width: 2.2; }
+.node text { fill: var(--fg); }
+.node .node-id { font-size: 12px; font-weight: 600; }
+.node .bench-label, .node .acc, .node .tok { font-size: 10px; fill: var(--muted); }
+.bar .track { fill: var(--track); } .bar .fill { fill: var(--bar); }
+#tree.dim .node:not(.hl) { opacity: 0.28; }
+#tree.dim .edge:not(.hl) { opacity: 0.12; }
+#detail {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+  padding: 12px 14px; max-height: 80vh; overflow: auto;
+}
+.detail-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;
+  color: var(--muted); font-size: 0.85em; }
+#detail-empty { color: var(--muted); font-size: 0.92em; }
+.skill h3 { word-break: break-all; }
+.skill .meta { color: var(--muted); font-size: 0.88em; margin-bottom: 6px; }
+.skill .lbl { color: var(--muted); margin-right: 4px; }
+.skill > div { margin: 6px 0; }
+.op { display: inline-block; font-size: 0.78em; font-weight: 500; padding: 0 7px; border-radius: 9px;
+  border: 1px solid var(--op, var(--border)); color: var(--fg); margin-left: 6px; }
+.size { color: var(--muted); font-weight: 400; font-size: 0.85em; margin-left: 6px; }
+.unresolved { color: var(--muted); }
+.note { color: var(--muted); font-style: italic; }
+pre {
+  white-space: pre-wrap; word-break: break-word; margin: 6px 0; padding: 8px 10px; font-size: 0.86em;
+  background: var(--soft); border: 1px solid var(--border); border-radius: 6px;
+  font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+}
+details > summary { cursor: pointer; color: var(--muted); }
+.diff { font-size: 0.88em; line-height: 1.6; padding: 8px 10px; border: 1px dashed var(--border); border-radius: 6px; }
+ins { background: var(--ins); text-decoration: none; border-radius: 3px; padding: 0 2px; }
+del { background: var(--del); border-radius: 3px; padding: 0 2px; }
+table { border-collapse: collapse; font-size: 0.86em; }
+th, td { padding: 4px 8px; text-align: right; border-bottom: 1px solid var(--border); white-space: nowrap; }
+th { font-weight: 600; color: var(--muted); }
+th.l, td.l { text-align: left; }
+.metrics { width: 100%; margin: 6px 0; }
+.failures { margin: 6px 0; font-size: 0.9em; }
+.more { color: var(--muted); font-size: 0.9em; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+.card-label { color: var(--muted); font-size: 0.82em; text-transform: uppercase; letter-spacing: 0.04em; }
+.card-value { font-size: 1.45em; font-weight: 600; margin: 2px 0; word-break: break-word; }
+.card-sub { color: var(--muted); font-size: 0.85em; }
+.card dl { display: grid; grid-template-columns: auto 1fr; gap: 0 10px; margin: 6px 0 0; font-size: 0.85em; }
+.card dt { color: var(--muted); } .card dd { margin: 0; text-align: right; }
+.bench-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 12px; margin-top: 10px; }
+.bench { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+.charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+.chart { width: 100%; height: auto; }
+.chart text { fill: var(--muted); font-size: 10px; }
+.chart .chart-title { fill: var(--fg); font-size: 11px; font-weight: 600; }
+.chart .grid { stroke: var(--grid); stroke-width: 1; }
+.chart .axis { stroke: var(--border); stroke-width: 1; }
+.pt { fill: var(--op); fill-opacity: 0.85; stroke: var(--panel); stroke-width: 1; cursor: pointer; }
+.pt.hl { stroke: var(--fg); stroke-width: 1.5; fill-opacity: 1; }
+.pt.selected { stroke: var(--accent); stroke-width: 2; fill-opacity: 1; }
+.empty-note { color: var(--muted); }
+#table-details { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; }
+#table-details > summary { font-weight: 600; color: var(--fg); }
+.table-scroll { overflow: auto; margin-top: 10px; }
+#skill-table th[data-sort-col] { cursor: pointer; user-select: none; }
+#skill-table th[data-sort-col]::after { content: "\2195"; opacity: 0.3; margin-left: 4px; }
+#skill-table th[data-dir="asc"]::after { content: "\25B2"; opacity: 0.9; }
+#skill-table th[data-dir="desc"]::after { content: "\25BC"; opacity: 0.9; }
+#skill-table tbody tr:hover { background: var(--soft); }
+#skill-table th.group { text-align: center; color: var(--fg); }
+</style></head><body data-run="20261205-234243_H-034-v3d-rp-length" data-refresh-seconds="5"><header id="header"><h1>20261205-234243_H-034-v3d-rp-length</h1><div class="meta">optimizer: rep_pareto &middot; running</div></header><section id="evolution"><div class="section-head"><h2>Prompt evolution</h2><ul id="legend"><li data-op="initial" class="op-c0"><span class="swatch"></span>initial</li></ul><span class="hint">Drag to pan, scroll to zoom, click a node for details.</span></div><div class="evo-body"><div class="tree-wrap" style="height: min(72vh, 1042px)"><svg id="tree" data-width="288" data-height="1022" data-node-w="240" role="img" aria-label="Prompt evolution tree"><g id="viewport"><g class="labels"><text class="round-label" x="26" y="24">Round 0</text></g><g class="edges"></g><g class="nodes"><g class="node op-c0" data-node="r000-cot" data-round="0" data-skill="cot" data-op="initial" data-slot="0" data-x="24" data-y="40" data-h="178" tabindex="0" transform="translate(24,40)"><title>cot
+round 0, operation: initial
+gsm8k: acc 90.0%, avg out 1,048 tokens
+bbh: acc 88.5%, avg out 1,300 tokens
+math500: acc 85.0%, avg out 4,662 tokens
+bbeh: acc 26.1%, avg out 5,251 tokens
+musr: acc 46.7%, avg out 2,512 tokens
+folio: acc 95.0%, avg out 1,884 tokens
+lsat_ar: acc 80.0%, avg out 4,802 tokens
+strategyqa: acc 70.0%, avg out 654 tokens
+mmlu_pro: acc 69.2%, avg out 1,997 tokens</title><rect class="box" x="0.5" y="0.5" width="239" height="177" rx="6"/><path class="stripe" d="M6,0.5 A5.5,5.5 0 0 0 0.5,6 V172 A5.5,5.5 0 0 0 6,177.5 Z"/><text class="node-id" x="14" y="17">cot</text><g class="bar" data-benchmark="gsm8k" data-value="0.9"><text class="bench-label" x="14" y="36">gsm8k</text><rect class="track" x="78" y="29" width="70" height="8" rx="2"/><rect class="fill" x="78" y="29" width="63.0" height="8" rx="2"/><text class="acc" x="154" y="36">90.0%</text><text class="tok" x="232" y="36" text-anchor="end">1,048</text></g><g class="bar" data-benchmark="bbh" data-value="0.8846153846153846"><text class="bench-label" x="14" y="52">bbh</text><rect class="track" x="78" y="45" width="70" height="8" rx="2"/><rect class="fill" x="78" y="45" width="61.9" height="8" rx="2"/><text class="acc" x="154" y="52">88.5%</text><text class="tok" x="232" y="52" text-anchor="end">1,300</text></g><g class="bar" data-benchmark="math500" data-value="0.85"><text class="bench-label" x="14" y="68">math500</text><rect class="track" x="78" y="61" width="70" height="8" rx="2"/><rect class="fill" x="78" y="61" width="59.5" height="8" rx="2"/><text class="acc" x="154" y="68">85.0%</text><text class="tok" x="232" y="68" text-anchor="end">4,662</text></g><g class="bar" data-benchmark="bbeh" data-value="0.2608695652173913"><text class="bench-label" x="14" y="84">bbeh</text><rect class="track" x="78" y="77" width="70" height="8" rx="2"/><rect class="fill" x="78" y="77" width="18.3" height="8" rx="2"/><text class="acc" x="154" y="84">26.1%</text><text class="tok" x="232" y="84" text-anchor="end">5,251</text></g><g class="bar" data-benchmark="musr" data-value="0.4666666666666667"><text class="bench-label" x="14" y="100">musr</text><rect class="track" x="78" y="93" width="70" height="8" rx="2"/><rect class="fill" x="78" y="93" width="32.7" height="8" rx="2"/><text class="acc" x="154" y="100">46.7%</text><text class="tok" x="232" y="100" text-anchor="end">2,512</text></g><g class="bar" data-benchmark="folio" data-value="0.95"><text class="bench-label" x="14" y="116">folio</text><rect class="track" x="78" y="109" width="70" height="8" rx="2"/><rect class="fill" x="78" y="109" width="66.5" height="8" rx="2"/><text class="acc" x="154" y="116">95.0%</text><text class="tok" x="232" y="116" text-anchor="end">1,884</text></g><g class="bar" data-benchmark="lsat_ar" data-value="0.8"><text class="bench-label" x="14" y="132">lsat_ar</text><rect class="track" x="78" y="125" width="70" height="8" rx="2"/><rect class="fill" x="78" y="125" width="56.0" height="8" rx="2"/><text class="acc" x="154" y="132">80.0%</text><text class="tok" x="232" y="132" text-anchor="end">4,802</text></g><g class="bar" data-benchmark="strategyqa" data-value="0.7"><text class="bench-label" x="14" y="148">strategyqa</text><rect class="track" x="78" y="141" width="70" height="8" rx="2"/><rect class="fill" x="78" y="141" width="49.0" height="8" rx="2"/><text class="acc" x="154" y="148">70.0%</text><text class="tok" x="232" y="148" text-anchor="end">654</text></g><g class="bar" data-benchmark="mmlu_pro" data-value="0.6923076923076923"><text class="bench-label" x="14" y="164">mmlu_pro</text><rect class="track" x="78" y="157" width="70" height="8" rx="2"/><rect class="fill" x="78" y="157" width="48.5" height="8" rx="2"/><text class="acc" x="154" y="164">69.2%</text><text class="tok" x="232" y="164" text-anchor="end">1,997</text></g></g><g class="node op-c0" data-node="r000-rep-equations" data-round="0" data-skill="rep-equations" data-op="initial" data-slot="1" data-x="24" data-y="236" data-h="178" tabindex="0" transform="translate(24,236)"><title>rep-equations
+round 0, operation: initial
+gsm8k: acc 70.0%, avg out 131 tokens
+bbh: acc 38.5%, avg out 1,162 tokens
+math500: acc 35.0%, avg out 886 tokens
+bbeh: acc 8.7%, avg out 1,864 tokens
+musr: acc 33.3%, avg out 722 tokens
+folio: acc 70.0%, avg out 337 tokens
+lsat_ar: acc 40.0%, avg out 1,564 tokens
+strategyqa: acc 75.0%, avg out 177 tokens
+mmlu_pro: acc 42.3%, avg out 188 tokens</title><rect class="box" x="0.5" y="0.5" width="239" height="177" rx="6"/><path class="stripe" d="M6,0.5 A5.5,5.5 0 0 0 0.5,6 V172 A5.5,5.5 0 0 0 6,177.5 Z"/><text class="node-id" x="14" y="17">rep-equations</text><g class="bar" data-benchmark="gsm8k" data-value="0.7"><text class="bench-label" x="14" y="36">gsm8k</text><rect class="track" x="78" y="29" width="70" height="8" rx="2"/><rect class="fill" x="78" y="29" width="49.0" height="8" rx="2"/><text class="acc" x="154" y="36">70.0%</text><text class="tok" x="232" y="36" text-anchor="end">131</text></g><g class="bar" data-benchmark="bbh" data-value="0.38461538461538464"><text class="bench-label" x="14" y="52">bbh</text><rect class="track" x="78" y="45" width="70" height="8" rx="2"/><rect class="fill" x="78" y="45" width="26.9" height="8" rx="2"/><text class="acc" x="154" y="52">38.5%</text><text class="tok" x="232" y="52" text-anchor="end">1,162</text></g><g class="bar" data-benchmark="math500" data-value="0.35"><text class="bench-label" x="14" y="68">math500</text><rect class="track" x="78" y="61" width="70" height="8" rx="2"/><rect class="fill" x="78" y="61" width="24.5" height="8" rx="2"/><text class="acc" x="154" y="68">35.0%</text><text class="tok" x="232" y="68" text-anchor="end">886</text></g><g class="bar" data-benchmark="bbeh" data-value="0.08695652173913043"><text class="bench-label" x="14" y="84">bbeh</text><rect class="track" x="78" y="77" width="70" height="8" rx="2"/><rect class="fill" x="78" y="77" width="6.1" height="8" rx="2"/><text class="acc" x="154" y="84">8.7%</text><text class="tok" x="232" y="84" text-anchor="end">1,864</text></g><g class="bar" data-benchmark="musr" data-value="0.3333333333333333"><text class="bench-label" x="14" y="100">musr</text><rect class="track" x="78" y="93" width="70" height="8" rx="2"/><rect class="fill" x="78" y="93" width="23.3" height="8" rx="2"/><text class="acc" x="154" y="100">33.3%</text><text class="tok" x="232" y="100" text-anchor="end">722</text></g><g class="bar" data-benchmark="folio" data-value="0.7"><text class="bench-label" x="14" y="116">folio</text><rect class="track" x="78" y="109" width="70" height="8" rx="2"/><rect class="fill" x="78" y="109" width="49.0" height="8" rx="2"/><text class="acc" x="154" y="116">70.0%</text><text class="tok" x="232" y="116" text-anchor="end">337</text></g><g class="bar" data-benchmark="lsat_ar" data-value="0.4"><text class="bench-label" x="14" y="132">lsat_ar</text><rect class="track" x="78" y="125" width="70" height="8" rx="2"/><rect class="fill" x="78" y="125" width="28.0" height="8" rx="2"/><text class="acc" x="154" y="132">40.0%</text><text class="tok" x="232" y="132" text-anchor="end">1,564</text></g><g class="bar" data-benchmark="strategyqa" data-value="0.75"><text class="bench-label" x="14" y="148">strategyqa</text><rect class="track" x="78" y="141" width="70" height="8" rx="2"/><rect class="fill" x="78" y="141" width="52.5" height="8" rx="2"/><text class="acc" x="154" y="148">75.0%</text><text class="tok" x="232" y="148" text-anchor="end">177</text></g><g class="bar" data-benchmark="mmlu_pro" data-value="0.4230769230769231"><text class="bench-label" x="14" y="164">mmlu_pro</text><rect class="track" x="78" y="157" width="70" height="8" rx="2"/><rect class="fill" x="78" y="157" width="29.6" height="8" rx="2"/><text class="acc" x="154" y="164">42.3%</text><text class="tok" x="232" y="164" text-anchor="end">188</text></g></g><g class="node op-c0" data-node="r000-rep-state" data-round="0" data-skill="rep-state" data-op="initial" data-slot="2" data-x="24" data-y="432" data-h="178" tabindex="0" transform="translate(24,432)"><title>rep-state
+round 0, operation: initial
+gsm8k: acc 65.0%, avg out 191 tokens
+bbh: acc 57.7%, avg out 253 tokens
+math500: acc 35.0%, avg out 555 tokens
+bbeh: acc 17.4%, avg out 1,930 tokens
+musr: acc 26.7%, avg out 136 tokens
+folio: acc 75.0%, avg out 165 tokens
+lsat_ar: acc 53.3%, avg out 1,958 tokens
+strategyqa: acc 70.0%, avg out 97 tokens
+mmlu_pro: acc 53.8%, avg out 337 tokens</title><rect class="box" x="0.5" y="0.5" width="239" height="177" rx="6"/><path class="stripe" d="M6,0.5 A5.5,5.5 0 0 0 0.5,6 V172 A5.5,5.5 0 0 0 6,177.5 Z"/><text class="node-id" x="14" y="17">rep-state</text><g class="bar" data-benchmark="gsm8k" data-value="0.65"><text class="bench-label" x="14" y="36">gsm8k</text><rect class="track" x="78" y="29" width="70" height="8" rx="2"/><rect class="fill" x="78" y="29" width="45.5" height="8" rx="2"/><text class="acc" x="154" y="36">65.0%</text><text class="tok" x="232" y="36" text-anchor="end">191</text></g><g class="bar" data-benchmark="bbh" data-value="0.5769230769230769"><text class="bench-label" x="14" y="52">bbh</text><rect class="track" x="78" y="45" width="70" height="8" rx="2"/><rect class="fill" x="78" y="45" width="40.4" height="8" rx="2"/><text class="acc" x="154" y="52">57.7%</text><text class="tok" x="232" y="52" text-anchor="end">253</text></g><g class="bar" data-benchmark="math500" data-value="0.35"><text class="bench-label" x="14" y="68">math500</text><rect class="track" x="78" y="61" width="70" height="8" rx="2"/><rect class="fill" x="78" y="61" width="24.5" height="8" rx="2"/><text class="acc" x="154" y="68">35.0%</text><text class="tok" x="232" y="68" text-anchor="end">555</text></g><g class="bar" data-benchmark="bbeh" data-value="0.17391304347826086"><text class="bench-label" x="14" y="84">bbeh</text><rect class="track" x="78" y="77" width="70" height="8" rx="2"/><rect class="fill" x="78" y="77" width="12.2" height="8" rx="2"/><text class="acc" x="154" y="84">17.4%</text><text class="tok" x="232" y="84" text-anchor="end">1,930</text></g><g class="bar" data-benchmark="musr" data-value="0.26666666666666666"><text class="bench-label" x="14" y="100">musr</text><rect class="track" x="78" y="93" width="70" height="8" rx="2"/><rect class="fill" x="78" y="93" width="18.7" height="8" rx="2"/><text class="acc" x="154" y="100">26.7%</text><text class="tok" x="232" y="100" text-anchor="end">136</text></g><g class="bar" data-benchmark="folio" data-value="0.75"><text class="bench-label" x="14" y="116">folio</text><rect class="track" x="78" y="109" width="70" height="8" rx="2"/><rect class="fill" x="78" y="109" width="52.5" height="8" rx="2"/><text class="acc" x="154" y="116">75.0%</text><text class="tok" x="232" y="116" text-anchor="end">165</text></g><g class="bar" data-benchmark="lsat_ar" data-value="0.5333333333333333"><text class="bench-label" x="14" y="132">lsat_ar</text><rect class="track" x="78" y="125" width="70" height="8" rx="2"/><rect class="fill" x="78" y="125" width="37.3" height="8" rx="2"/><text class="acc" x="154" y="132">53.3%</text><text class="tok" x="232" y="132" text-anchor="end">1,958</text></g><g class="bar" data-benchmark="strategyqa" data-value="0.7"><text class="bench-label" x="14" y="148">strategyqa</text><rect class="track" x="78" y="141" width="70" height="8" rx="2"/><rect class="fill" x="78" y="141" width="49.0" height="8" rx="2"/><text class="acc" x="154" y="148">70.0%</text><text class="tok" x="232" y="148" text-anchor="end">97</text></g><g class="bar" data-benchmark="mmlu_pro" data-value="0.5384615384615384"><text class="bench-label" x="14" y="164">mmlu_pro</text><rect class="track" x="78" y="157" width="70" height="8" rx="2"/><rect class="fill" x="78" y="157" width="37.7" height="8" rx="2"/><text class="acc" x="154" y="164">53.8%</text><text class="tok" x="232" y="164" text-anchor="end">337</text></g></g><g class="node op-c0" data-node="r000-rep-symbolic" data-round="0" data-skill="rep-symbolic" data-op="initial" data-slot="3" data-x="24" data-y="628" data-h="178" tabindex="0" transform="translate(24,628)"><title>rep-symbolic
+round 0, operation: initial
+gsm8k: acc 85.0%, avg out 120 tokens
+bbh: acc 61.5%, avg out 1,077 tokens
+math500: acc 45.0%, avg out 1,172 tokens
+bbeh: acc 13.0%, avg out 2,789 tokens
+musr: acc 40.0%, avg out 780 tokens
+folio: acc 80.0%, avg out 277 tokens
+lsat_ar: acc 46.7%, avg out 1,930 tokens
+strategyqa: acc 55.0%, avg out 1,296 tokens
+mmlu_pro: acc 61.5%, avg out 940 tokens</title><rect class="box" x="0.5" y="0.5" width="239" height="177" rx="6"/><path class="stripe" d="M6,0.5 A5.5,5.5 0 0 0 0.5,6 V172 A5.5,5.5 0 0 0 6,177.5 Z"/><text class="node-id" x="14" y="17">rep-symbolic</text><g class="bar" data-benchmark="gsm8k" data-value="0.85"><text class="bench-label" x="14" y="36">gsm8k</text><rect class="track" x="78" y="29" width="70" height="8" rx="2"/><rect class="fill" x="78" y="29" width="59.5" height="8" rx="2"/><text class="acc" x="154" y="36">85.0%</text><text class="tok" x="232" y="36" text-anchor="end">120</text></g><g class="bar" data-benchmark="bbh" data-value="0.6153846153846154"><text class="bench-label" x="14" y="52">bbh</text><rect class="track" x="78" y="45" width="70" height="8" rx="2"/><rect class="fill" x="78" y="45" width="43.1" height="8" rx="2"/><text class="acc" x="154" y="52">61.5%</text><text class="tok" x="232" y="52" text-anchor="end">1,077</text></g><g class="bar" data-benchmark="math500" data-value="0.45"><text class="bench-label" x="14" y="68">math500</text><rect class="track" x="78" y="61" width="70" height="8" rx="2"/><rect class="fill" x="78" y="61" width="31.5" height="8" rx="2"/><text class="acc" x="154" y="68">45.0%</text><text class="tok" x="232" y="68" text-anchor="end">1,172</text></g><g class="bar" data-benchmark="bbeh" data-value="0.13043478260869565"><text class="bench-label" x="14" y="84">bbeh</text><rect class="track" x="78" y="77" width="70" height="8" rx="2"/><rect class="fill" x="78" y="77" width="9.1" height="8" rx="2"/><text class="acc" x="154" y="84">13.0%</text><text class="tok" x="232" y="84" text-anchor="end">2,789</text></g><g class="bar" data-benchmark="musr" data-value="0.4"><text class="bench-label" x="14" y="100">musr</text><rect class="track" x="78" y="93" width="70" height="8" rx="2"/><rect class="fill" x="78" y="93" width="28.0" height="8" rx="2"/><text class="acc" x="154" y="100">40.0%</text><text class="tok" x="232" y="100" text-anchor="end">780</text></g><g class="bar" data-benchmark="folio" data-value="0.8"><text class="bench-label" x="14" y="116">folio</text><rect class="track" x="78" y="109" width="70" height="8" rx="2"/><rect class="fill" x="78" y="109" width="56.0" height="8" rx="2"/><text class="acc" x="154" y="116">80.0%</text><text class="tok" x="232" y="116" text-anchor="end">277</text></g><g class="bar" data-benchmark="lsat_ar" data-value="0.4666666666666667"><text class="bench-label" x="14" y="132">lsat_ar</text><rect class="track" x="78" y="125" width="70" height="8" rx="2"/><rect class="fill" x="78" y="125" width="32.7" height="8" rx="2"/><text class="acc" x="154" y="132">46.7%</text><text class="tok" x="232" y="132" text-anchor="end">1,930</text></g><g class="bar" data-benchmark="strategyqa" data-value="0.55"><text class="bench-label" x="14" y="148">strategyqa</text><rect class="track" x="78" y="141" width="70" height="8" rx="2"/><rect class="fill" x="78" y="141" width="38.5" height="8" rx="2"/><text class="acc" x="154" y="148">55.0%</text><text class="tok" x="232" y="148" text-anchor="end">1,296</text></g><g class="bar" data-benchmark="mmlu_pro" data-value="0.6153846153846154"><text class="bench-label" x="14" y="164">mmlu_pro</text><rect class="track" x="78" y="157" width="70" height="8" rx="2"/><rect class="fill" x="78" y="157" width="43.1" height="8" rx="2"/><text class="acc" x="154" y="164">61.5%</text><text class="tok" x="232" y="164" text-anchor="end">940</text></g></g><g class="node op-c0" data-node="r000-rep-sketch" data-round="0" data-skill="rep-sketch" data-op="initial" data-slot="4" data-x="24" data-y="824" data-h="178" tabindex="0" transform="translate(24,824)"><title>rep-sketch
+round 0, operation: initial
+gsm8k: acc 85.0%, avg out 188 tokens
+bbh: acc 76.9%, avg out 560 tokens
+math500: acc 75.0%, avg out 2,159 tokens
+bbeh: acc 13.0%, avg out 2,308 tokens
+musr: acc 13.3%, avg out 3,895 tokens
+folio: acc 65.0%, avg out 630 tokens
+lsat_ar: acc 46.7%, avg out 2,650 tokens
+strategyqa: acc 55.0%, avg out 1,384 tokens
+mmlu_pro: acc 38.5%, avg out 1,890 tokens</title><rect class="box" x="0.5" y="0.5" width="239" height="177" rx="6"/><path class="stripe" d="M6,0.5 A5.5,5.5 0 0 0 0.5,6 V172 A5.5,5.5 0 0 0 6,177.5 Z"/><text class="node-id" x="14" y="17">rep-sketch</text><g class="bar" data-benchmark="gsm8k" data-value="0.85"><text class="bench-label" x="14" y="36">gsm8k</text><rect class="track" x="78" y="29" width="70" height="8" rx="2"/><rect class="fill" x="78" y="29" width="59.5" height="8" rx="2"/><text class="acc" x="154" y="36">85.0%</text><text class="tok" x="232" y="36" text-anchor="end">188</text></g><g class="bar" data-benchmark="bbh" data-value="0.7692307692307693"><text class="bench-label" x="14" y="52">bbh</text><rect class="track" x="78" y="45" width="70" height="8" rx="2"/><rect class="fill" x="78" y="45" width="53.8" height="8" rx="2"/><text class="acc" x="154" y="52">76.9%</text><text class="tok" x="232" y="52" text-anchor="end">560</text></g><g class="bar" data-benchmark="math500" data-value="0.75"><text class="bench-label" x="14" y="68">math500</text><rect class="track" x="78" y="61" width="70" height="8" rx="2"/><rect class="fill" x="78" y="61" width="52.5" height="8" rx="2"/><text class="acc" x="154" y="68">75.0%</text><text class="tok" x="232" y="68" text-anchor="end">2,159</text></g><g class="bar" data-benchmark="bbeh" data-value="0.13043478260869565"><text class="bench-label" x="14" y="84">bbeh</text><rect class="track" x="78" y="77" width="70" height="8" rx="2"/><rect class="fill" x="78" y="77" width="9.1" height="8" rx="2"/><text class="acc" x="154" y="84">13.0%</text><text class="tok" x="232" y="84" text-anchor="end">2,308</text></g><g class="bar" data-benchmark="musr" data-value="0.13333333333333333"><text class="bench-label" x="14" y="100">musr</text><rect class="track" x="78" y="93" width="70" height="8" rx="2"/><rect class="fill" x="78" y="93" width="9.3" height="8" rx="2"/><text class="acc" x="154" y="100">13.3%</text><text class="tok" x="232" y="100" text-anchor="end">3,895</text></g><g class="bar" data-benchmark="folio" data-value="0.65"><text class="bench-label" x="14" y="116">folio</text><rect class="track" x="78" y="109" width="70" height="8" rx="2"/><rect class="fill" x="78" y="109" width="45.5" height="8" rx="2"/><text class="acc" x="154" y="116">65.0%</text><text class="tok" x="232" y="116" text-anchor="end">630</text></g><g class="bar" data-benchmark="lsat_ar" data-value="0.4666666666666667"><text class="bench-label" x="14" y="132">lsat_ar</text><rect class="track" x="78" y="125" width="70" height="8" rx="2"/><rect class="fill" x="78" y="125" width="32.7" height="8" rx="2"/><text class="acc" x="154" y="132">46.7%</text><text class="tok" x="232" y="132" text-anchor="end">2,650</text></g><g class="bar" data-benchmark="strategyqa" data-value="0.55"><text class="bench-label" x="14" y="148">strategyqa</text><rect class="track" x="78" y="141" width="70" height="8" rx="2"/><rect class="fill" x="78" y="141" width="38.5" height="8" rx="2"/><text class="acc" x="154" y="148">55.0%</text><text class="tok" x="232" y="148" text-anchor="end">1,384</text></g><g class="bar" data-benchmark="mmlu_pro" data-value="0.38461538461538464"><text class="bench-label" x="14" y="164">mmlu_pro</text><rect class="track" x="78" y="157" width="70" height="8" rx="2"/><rect class="fill" x="78" y="157" width="26.9" height="8" rx="2"/><text class="acc" x="154" y="164">38.5%</text><text class="tok" x="232" y="164" text-anchor="end">1,890</text></g></g></g></g></svg><div class="zoom"><button type="button" data-zoom="in" title="Zoom in">+</button><button type="button" data-zoom="out" title="Zoom out">&minus;</button><button type="button" data-zoom="fit" title="Fit the whole tree">Fit</button></div></div><aside id="detail"><div class="detail-head"><span>Details</span><button type="button" id="detail-close" title="Close (Esc)">Close</button></div><div id="detail-empty">Click a node in the tree (or a chart point) to see its prompt, origin and results.</div><article class="skill" id="r000-cot" data-node="r000-cot" hidden><h3>cot<span class="op">initial</span><span class="size">7 tokens</span></h3><div class="meta">Round 0</div><div class="parents"><span class="lbl">parents:</span> -</div><div class="note">anchor baseline &#x27;cot&#x27;</div><pre class="instruction">Let&#x27;s think step by step.</pre><table class="metrics"><thead><tr><th class="l">benchmark</th><th>n</th><th>acc</th><th>in</th><th>out</th><th>think</th><th>trunc</th></tr></thead><tbody><tr data-benchmark="gsm8k"><td class="l">gsm8k</td><td>20</td><td>90.0%</td><td>93.6</td><td>1,047.5</td><td>923.6</td><td>0.0%</td></tr><tr data-benchmark="bbh"><td class="l">bbh</td><td>26</td><td>88.5%</td><td>137.0</td><td>1,299.5</td><td>1,143.8</td><td>0.0%</td></tr><tr data-benchmark="math500"><td class="l">math500</td><td>20</td><td>85.0%</td><td>96.8</td><td>4,662.1</td><td>4,009.9</td><td>10.0%</td></tr><tr data-benchmark="bbeh"><td class="l">bbeh</td><td>23</td><td>26.1%</td><td>1,261.6</td><td>5,250.9</td><td>5,236.8</td><td>39.1%</td></tr><tr data-benchmark="musr"><td class="l">musr</td><td>15</td><td>46.7%</td><td>965.2</td><td>2,512.2</td><td>2,385.3</td><td>0.0%</td></tr><tr data-benchmark="folio"><td class="l">folio</td><td>20</td><td>95.0%</td><td>162.3</td><td>1,884.0</td><td>1,756.2</td><td>0.0%</td></tr><tr data-benchmark="lsat_ar"><td class="l">lsat_ar</td><td>15</td><td>80.0%</td><td>265.5</td><td>4,802.3</td><td>4,107.9</td><td>13.3%</td></tr><tr data-benchmark="strategyqa"><td class="l">strategyqa</td><td>20</td><td>70.0%</td><td>48.6</td><td>653.7</td><td>633.3</td><td>0.0%</td></tr><tr data-benchmark="mmlu_pro"><td class="l">mmlu_pro</td><td>26</td><td>69.2%</td><td>257.6</td><td>1,996.6</td><td>1,693.8</td><td>0.0%</td></tr></tbody></table><details class="failures" data-benchmark="gsm8k"><summary>gsm8k: 2 incorrect</summary><pre>question: Amaya scored 20 marks fewer in Maths than she scored in Arts. She also got 10 marks more in Social Studies than she got in Music. If she scored 70 in Music and scored 1/10 less in Maths, what&#x27;s the total number of marks she scored in all the subjects?
+response: Amaya scored 70 in Music. Social Studies is 10 marks more than Music, so Social Studies = 70 + 10 = 80. 
+
+She scored 1/10 less in Maths than in Arts. Let Arts = A. Then Maths = A - (1/10)A = (9/10)A. Also, Maths = Arts - 20. Setting these equal:  
+(9/10)A = A - 20 → 10A - 200 = 9A → A = 200.  
+Thus,...
+prediction: 530
+gold: 296
+truncated: False</pre><pre>question: John needs to replace his shoes so he decides to buy a $150 pair of Nikes and a $120 pair of work boots.  Tax is 10%.  How much did he pay for everything?
+response: John first calculates the total cost of the shoes before tax: $150 (Nikes) + $120 (work boots) = $270. Next, he calculates the 10% tax: 10% of $270 is $27. Adding the tax to the original total gives $270 + $27 = $297. The answer is N.297.
+prediction: 0.297
+gold: 297
+truncated: False</pre></details><details class="failures" data-benchmark="bbh"><summary>bbh: 3 incorrect</summary><pre>question: True and not not ( not False ) is
+response: So the answer is False.
+prediction: false
+gold: true
+truncated: False</pre><pre>question: Complete the rest of the sequence, making sure that the parentheses are closed properly. Input: &lt; [ [
+response: So the answer is ] ].
+prediction: ] ]
+gold: ] ] &gt;
+truncated: False</pre><pre>question: The following translations from German to English contain a particular error. That error will be one of the following types: Named Entities: An entity (names, places, locations, etc.) is changed to a different entity. Numerical Values: Numerical values (ordinals or cardinals), dates, and/or units ar...
+response: The German sentence specifies &quot;der oberbayerischen Gemeinde Übersee,&quot; where &quot;Übersee&quot; is a proper noun (a specific place name). The translation incorrectly renders &quot;Übersee&quot; as &quot;mainland,&quot; which is not a named entity but a general term. This substitution changes the specific entity (&quot;Übersee&quot;) to a ...
+prediction: d
+gold: a
+truncated: False</pre></details><details class="failures" data-benchmark="math500"><summary>math500: 3 incorrect</summary><pre>question: In how many ways can $7$ people sit around a round table if no two of the $3$ people Pierre, Rosa, and Thomas can sit next to each other? (Seating arrangements which are rotations of each other are treated as the same.)
+response: 
+prediction: 
+gold: 144
+truncated: True</pre><pre>question: A set of three points is chosen randomly from the grid shown. Each three-point set has the same probability of being chosen. What is the probability that the points lie on the same straight line?
+
+[asy]
+size(50);
+for (int i=0; i&lt;3; ++i) {
+for (int j=0; j&lt;3; ++j) {
+dot((i,j));};}
+[/asy]
+response: 
+prediction: 
+gold: \frac{2}{21}
+truncated: True</pre><pre>question: Evaluate
+\[\sin (\arcsin 0.4 + \arcsin 0.5) \cdot \sin (\arcsin 0.5 - \arcsin 0.4).\]
+response: To evaluate the expression:
+
+$$
+\sin (\arcsin 0.4 + \arcsin 0.5) \cdot \sin (\arcsin 0.5 - \arcsin 0.4),
+$$
+
+we begin by letting:
+
+$$
+A = \arcsin 0.4, \quad B = \arcsin 0.5.
+$$
+
+This transforms the expression into:
+
+$$
+\sin(A + B) \cdot \sin(A - B).
+$$
+
+We can use the **trigonometric identity**:
+
+$$...
+prediction: -0.09
+gold: \frac{9}{100}
+truncated: False</pre></details><details class="failures" data-benchmark="bbeh"><summary>bbeh: 17 incorrect</summary><pre>question: I have a table with 29 rows (including the header) and 18 columns. The table was converted to markdown format as follows:
+
+| date |num_steps|study_minutes|exercise_minutes|sleep_minutes|bed_time|num_messages|num_emails|num_calls|calories_burned|weekday|calories_consumed|num_meetings|coding_minutes|n...
+response: 
+prediction: 
+gold: 4.5
+truncated: True</pre><pre>question: Question: Alice and Zoe work for the same company. They work in different rooms and both of them sometimes need to access the central computer of the company. Unbeknownst to everybody, if two people are logged in to the central computer at the same time, an empty email is immediately sent from the c...
+response: The answer is:Yes.  
+The answer is:Yes.
+prediction: yes
+gold: no
+truncated: False</pre><pre>question: Here is a sentence with pronoun(s) whose antecedent(s) can either be derived from the context or is ambiguous.
+Sentence: The nurse stayed away from the laborer because he was very busy. 12-hour night shifts at the hospital tend to make him feel unsociable. She doesn’t think it’s a valid excuse thoug...
+response: The sentence contains two pronouns: &quot;he&quot; and &quot;him&quot;. The first pronoun, &quot;he&quot;, refers to the person who was very busy, which is the laborer, as the laborer is the one working 12-hour night shifts. The second pronoun, &quot;him&quot;, refers to the same laborer, as the laborer is the one affected by the shifts. ...
+prediction: b
+gold: (c)
+truncated: False</pre><div class="more">+14 more</div></details><details class="failures" data-benchmark="musr"><summary>musr: 8 incorrect</summary><pre>question: In the glitzy, high-stakes world of casinos, Jamal meets a deadly end by frog poison, leaving Detective Winston to weave through a web of deceit with two prime suspects - Kimberly and Lillian.
+
+Winston took a moment to steady his thoughts as he pushed through the bustling casino crowd and headed tow...
+response: The answer is (A).  
+The answer is (A).
+prediction: a
+gold: b
+truncated: False</pre><pre>question: In the sweltering heat of the desert, Detective Winston finds himself amid the ashes of the flamethrower murder of Renee, with Paige and Marianne emerging as the prime suspects.
+
+With a sigh of empathy, Detective Winston glanced over at a picture of Renee, the victim in his current case. Renee, the ...
+response: The answer is (A).  
+The key clues point to Paige as the murderer. She was the last person seen with Renee, had access to a flamethrower (delivered to her workshop), and had a motive tied to her relationship with Renee. While Marianne had a motive (Renee testified against her), she was at the pawn s...
+prediction: a
+gold: b
+truncated: False</pre><pre>question: When Letti&#x27;s lifeless body is found horrifically mutilated by a machete at a secluded mountain cabin, gritty Detective Winston faces a chilling whodunit featuring suspects Delilah and Eddie.
+
+Gazing out at the tranquil scenery of the mountain cabin where Letti met her end, detective Winston pondered...
+response: The answer is (A).  
+Delilah is the most likely murderer. She had a clear motive: Letti was about to expose her illegal activities, which would have destroyed Delilah&#x27;s reputation. Delilah&#x27;s possession of a machete (a tool she practiced with and used in competitions) and her presence at the cabin al...
+prediction: a
+gold: b
+truncated: False</pre><div class="more">+5 more</div></details><details class="failures" data-benchmark="folio"><summary>folio: 1 incorrect</summary><pre>question: Premises:
+No trick-shot artist in Yale&#x27;s varsity team struggles with half court shots.
+Everyone on Yale&#x27;s varsity team is someone who struggles with half court shots or who successfully shoots a high percentage of 3-pointers.  
+Everyone on Yale&#x27;s varsity team who successfully shoots a high percentag...
+response: The answer is Uncertain.  
+The premises establish that Jack must be in the &quot;high 3-pointers&quot; group (H(J)) regardless of whether he is a trick-shot artist (T(J)). From H(J), it follows that Jack is solid at 2-pointers (S2(J)), and thus not bad at mid-range shots (¬M(J)). The conclusion requires Jack ...
+prediction: uncertain
+gold: false
+truncated: False</pre></details><details class="failures" data-benchmark="lsat_ar"><summary>lsat_ar: 3 incorrect</summary><pre>question: A realtor will show a prospective buyer seven houses—J, K, L, M, N, 0, and P—during a single day. The first and second houses to be shown will be shown in the morning; the third, fourth, and fifth houses to be shown will be shown in the afternoon; the sixth and seventh houses to be shown will be sho...
+response: To determine which of the answer choices could be true, we must carefully analyze the constraints and the structure of the scheduling.
+
+---
+
+### **Constraints Recap:**
+
+- **Houses to be shown:** J, K, L, M, N, O, P  
+- **Time slots:**
+  - **Morning (1, 2):** 2 houses
+  - **Afternoon (3, 4, 5):** 3 h...
+prediction: e
+gold: c
+truncated: False</pre><pre>question: In the Lifestyle, Metro, and Sports sections of tomorrow&#x27;s newspaper, a total of six different photographs are to appear, exactly two photographs per section. Each of the available photographs was taken by one of three photographers: Fuentes, Gagnon, and Hue. Selection of the photographs is constrai...
+response: To determine which of the answer choices could be true, we analyze the constraints and the given conditions step by step.
+
+---
+
+### **Key Constraints Recap:**
+
+1. **Total Photographs:** 6 (2 per section: Lifestyle, Metro, Sports).
+2. **Photographers:** Fuentes, Gagnon, Hue.
+3. **Each photographer mu...
+prediction: 
+gold: c
+truncated: True</pre><pre>question: Three real estate companies—RealProp, Southco, and Trustcorp—are considering trading buildings with one another. Each building they own is categorized as either class 1, class 2, or class 3, depending on its approximate value: RealProp owns the Garza Tower (class 1), the Yates House (class 3), and t...
+response: 
+prediction: 
+gold: d
+truncated: True</pre></details><details class="failures" data-benchmark="strategyqa"><summary>strategyqa: 6 incorrect</summary><pre>question: Would you be likely to see storks at a baby shower?
+response: The answer is No.
+prediction: no
+gold: yes
+truncated: False</pre><pre>question: Do the directors of The Matrix advocate for transgender rights?
+response: The answer is No.
+prediction: no
+gold: yes
+truncated: False</pre><pre>question: Were some people afraid of New Years Day coming in 1999?
+response: The answer is No.
+prediction: no
+gold: yes
+truncated: False</pre><div class="more">+3 more</div></details><details class="failures" data-benchmark="mmlu_pro"><summary>mmlu_pro: 8 incorrect</summary><pre>question: Suppose we like to calculate P(H|E, F) and we have no conditional independence information. Which of the following sets of numbers are sufficient for the calculation?
+
+Options:
+(A) P(E, F), P(H|E), P(F|H)
+(B) P(E, F), P(E|H), P(F|H)
+(C) P(E, F), P(H|E, F), P(E|H)
+(D) P(H), P(E, F), P(E|H)
+(E) P(E, F...
+response: The answer is (E). 
+
+To calculate $ P(H|E, F) $, Bayes&#x27; theorem requires the following components:  
+$$
+P(H|E, F) = \frac{P(E, F|H) \cdot P(H)}{P(E, F)}
+$$
+Thus, the necessary components are $ P(E, F) $, $ P(H) $, and $ P(E, F|H) $.  
+
+Among the options, **(E)** includes $ P(E, F) $, $ P(H) $, $ P(E...
+prediction: e
+gold: i
+truncated: False</pre><pre>question: This question refers to the following information.
+ARTICLE I: Germany, Austria-Hungary, Bulgaria and Turkey for the one part, and Russia for the other part, declare that the state of war between them has ceased. They are resolved to live henceforth in peace and amity with one another. …
+ARTICLE III:...
+response: The Treaty of Brest-Litovsk, signed in 1918, marked the end of hostilities between the Central Powers (Germany, Austria-Hungary, Bulgaria, and Turkey) and the Russian Empire. Article III of the treaty specifies that territories west of a line agreed upon by the contracting parties—formerly belonging...
+prediction: j
+gold: i
+truncated: False</pre><pre>question: Which of the following characteristics of modern humans is the most ancient, pre-dating the Late Stone Age, the Upper Paleolithic and even anatomically modern humans?
+
+Options:
+(A) establishment of permanent settlements
+(B) development of agriculture
+(C) domestication of animals
+(D) creation of writ...
+response: The answer is (E).
+prediction: e
+gold: h
+truncated: False</pre><div class="more">+5 more</div></details></article><article class="skill" id="r000-rep-equations" data-node="r000-rep-equations" hidden><h3>rep-equations<span class="op">initial</span><span class="size">64 tokens</span></h3><div class="meta">Round 0</div><div class="parents"><span class="lbl">parents:</span> -</div><div class="note">seed archetype &#x27;rep-equations&#x27;: compact algebraic equations and variable bindings</div><pre class="instruction">In both internal thinking and your response, reason solely as minimal algebraic equations and variable bindings (e.g., a=4; b=2a=8 -&gt; ans=12). Never restate the question, narrate in sentences, or double-check finished steps. End with the exact final answer format requested.</pre><table class="metrics"><thead><tr><th class="l">benchmark</th><th>n</th><th>acc</th><th>in</th><th>out</th><th>think</th><th>trunc</th></tr></thead><tbody><tr data-benchmark="gsm8k"><td class="l">gsm8k</td><td>20</td><td>70.0%</td><td>150.6</td><td>130.7</td><td>71.0</td><td>0.0%</td></tr><tr data-benchmark="bbh"><td class="l">bbh</td><td>26</td><td>38.5%</td><td>194.0</td><td>1,162.3</td><td>796.4</td><td>11.5%</td></tr><tr data-benchmark="math500"><td class="l">math500</td><td>20</td><td>35.0%</td><td>153.8</td><td>885.5</td><td>764.6</td><td>5.0%</td></tr><tr data-benchmark="bbeh"><td class="l">bbeh</td><td>23</td><td>8.7%</td><td>1,318.6</td><td>1,864.4</td><td>1,849.7</td><td>17.4%</td></tr><tr data-benchmark="musr"><td class="l">musr</td><td>15</td><td>33.3%</td><td>1,022.2</td><td>721.9</td><td>643.3</td><td>6.7%</td></tr><tr data-benchmark="folio"><td class="l">folio</td><td>20</td><td>70.0%</td><td>219.3</td><td>336.9</td><td>324.7</td><td>0.0%</td></tr><tr data-benchmark="lsat_ar"><td class="l">lsat_ar</td><td>15</td><td>40.0%</td><td>322.5</td><td>1,563.7</td><td>1,475.4</td><td>6.7%</td></tr><tr data-benchmark="strategyqa"><td class="l">strategyqa</td><td>20</td><td>75.0%</td><td>105.6</td><td>176.8</td><td>110.9</td><td>0.0%</td></tr><tr data-benchmark="mmlu_pro"><td class="l">mmlu_pro</td><td>26</td><td>42.3%</td><td>314.6</td><td>188.0</td><td>141.8</td><td>0.0%</td></tr></tbody></table><details class="failures" data-benchmark="gsm8k"><summary>gsm8k: 6 incorrect</summary><pre>question: Amaya scored 20 marks fewer in Maths than she scored in Arts. She also got 10 marks more in Social Studies than she got in Music. If she scored 70 in Music and scored 1/10 less in Maths, what&#x27;s the total number of marks she scored in all the subjects?
+response: a=70; m=20+a=90; s=10+m=100; total= a + m + s = 70 + 90 + 100 = 260. The answer is 260.
+prediction: 260
+gold: 296
+truncated: False</pre><pre>question: A tank contains 6000 liters of water, 2000 liters evaporated, and then 3500 liters were drained by Bob. How many liters are in the tank if it now rains for 30 minutes and every 10 minutes 350 liters of rain are added to the tank?
+response: a=6000; b=2000; c=3500; d=350*3=1050; e=a - b - c + d; The answer is 1050.
+prediction: 1050
+gold: 1550
+truncated: False</pre><pre>question: John takes 3 days off of streaming per week.  On the days he does stream, he streams for 4 hours at a time and makes $10 an hour.  How much does he make a week?
+response: a=3; b=4; c=10; d=7-3=4; e=4*10=40; f=4*40=160; g=3*40=120; h=160+120=280; The answer is 280.
+prediction: 280
+gold: 160
+truncated: False</pre><div class="more">+3 more</div></details><details class="failures" data-benchmark="bbh"><summary>bbh: 16 incorrect</summary><pre>question: True and not not ( not False ) is
+response: a=1; b=not not (not False); b=not (not (not False)); b=not (not False); b=not True; b=False; So the answer is False.
+prediction: false
+gold: true
+truncated: False</pre><pre>question: In the following sentences, explain the antecedent of the pronoun (which thing the pronoun refers to), or state that it is ambiguous.
+Sentence: The scientist collaborated with the artist, and he shared a story.
+Options:
+(A) The scientist shared a story
+(B) The artist shared a story
+(C) Ambiguous
+response: a=scientist
+b=artist
+he= a
+ans=A
+So the answer is (A).
+prediction: a
+gold: c
+truncated: False</pre><pre>question: Complete the rest of the sequence, making sure that the parentheses are closed properly. Input: &lt; [ [
+response: 
+prediction: 
+gold: ] ] &gt;
+truncated: True</pre><div class="more">+13 more</div></details><details class="failures" data-benchmark="math500"><summary>math500: 13 incorrect</summary><pre>question: Below is the graph of $y = a \sin (bx + c) + d$ for some positive constants $a,$ $b,$ $c,$ and $d.$  Find the smallest possible value of $c.$
+
+[asy]import TrigMacros;
+
+size(400);
+
+real f(real x)
+{
+	return 2*sin(3*x + pi) + 1;
+}
+
+draw(graph(f,-3*pi,3*pi,n=700,join=operator ..),red);
+trig_axes(-3*pi,3...
+response: a=2; b=3; d=1; c=pi; ans=pi
+prediction: 
+gold: \pi
+truncated: False</pre><pre>question: A worker receives an annual wage of $\$20{,}000$, which he always deposits into a savings account at the end of the year. By the end of the third year (when he makes the third deposit), he wants to have at least $\$66,200$ in the account to finance the purchase of a house. What is the minimal compou...
+response: 
+prediction: 
+gold: 10
+truncated: True</pre><pre>question: In how many ways can $7$ people sit around a round table if no two of the $3$ people Pierre, Rosa, and Thomas can sit next to each other? (Seating arrangements which are rotations of each other are treated as the same.)
+response: a=7; b=3; c=4; d=(c-1)!; e=(b-1)!; f=d*e; ans=f
+prediction: 
+gold: 144
+truncated: False</pre><div class="more">+10 more</div></details><details class="failures" data-benchmark="bbeh"><summary>bbeh: 21 incorrect</summary><pre>question: A few players are playing a boardgame. The current state of the game is as follows. The bee creates one castle for the mannikin. The bulldog has 66 dollars. The cobra has 100 dollars, and has 15 friends. The cobra is watching a movie from 2023. The german shepherd has a flute, is watching a movie fr...
+response: a=4; b=2a=8 -&gt; ans=12
+The answer is:proved
+prediction: proved
+gold: unknown
+truncated: False</pre><pre>question: I have a table with 29 rows (including the header) and 18 columns. The table was converted to markdown format as follows:
+
+| date |num_steps|study_minutes|exercise_minutes|sleep_minutes|bed_time|num_messages|num_emails|num_calls|calories_burned|weekday|calories_consumed|num_meetings|coding_minutes|n...
+response: 
+prediction: 
+gold: 4.5
+truncated: True</pre><pre>question: Question: Alice and Zoe work for the same company. They work in different rooms and both of them sometimes need to access the central computer of the company. Unbeknownst to everybody, if two people are logged in to the central computer at the same time, an empty email is immediately sent from the c...
+response: The answer is:Yes
+prediction: yes
+gold: no
+truncated: False</pre><div class="more">+18 more</div></details><details class="failures" data-benchmark="musr"><summary>musr: 10 incorrect</summary><pre>question: In the glitzy, high-stakes world of casinos, Jamal meets a deadly end by frog poison, leaving Detective Winston to weave through a web of deceit with two prime suspects - Kimberly and Lillian.
+
+Winston took a moment to steady his thoughts as he pushed through the bustling casino crowd and headed tow...
+response: 
+prediction: 
+gold: b
+truncated: True</pre><pre>question: In the sweltering heat of the desert, Detective Winston finds himself amid the ashes of the flamethrower murder of Renee, with Paige and Marianne emerging as the prime suspects.
+
+With a sigh of empathy, Detective Winston glanced over at a picture of Renee, the victim in his current case. Renee, the ...
+response: a=Paige; b=Marianne; c=4; d=2c=8 -&gt; ans=12  
+The answer is (A).
+prediction: a
+gold: b
+truncated: False</pre><pre>question: When Letti&#x27;s lifeless body is found horrifically mutilated by a machete at a secluded mountain cabin, gritty Detective Winston faces a chilling whodunit featuring suspects Delilah and Eddie.
+
+Gazing out at the tranquil scenery of the mountain cabin where Letti met her end, detective Winston pondered...
+response: a=4; b=2a=8; c=3b=24; d=5c=120; e=7d=840; f=9e=7560; g=11f=83160; h=13g=1081080; i=15h=16216200; j=17i=275675400; k=19j=5237832600; l=21k=110000000000; m=23l=2530000000000; n=25m=63250000000000; o=27n=1707750000000000; p=29o=49524750000000000; q=31p=1535267250000000000; r=33q=50663729250000000000; s...
+prediction: a
+gold: b
+truncated: False</pre><div class="more">+7 more</div></details><details class="failures" data-benchmark="folio"><summary>folio: 6 incorrect</summary><pre>question: Premises:
+There are no buildings in New Haven higher than 400 meters. 
+All buildings managed by Yale Housing are in New Haven. 
+All Manhattan skyscrapers are higher than 400 meters. 
+All buildings owned by Bloomberg are in Manhattan. 
+All buildings with the Bloomberg logo are buildings owned by Bloo...
+response: The answer is True.
+prediction: true
+gold: uncertain
+truncated: False</pre><pre>question: Premises:
+No professional tennis umpires are professional tennis players.
+If you are a World Tour player, then you are a professional tennis player.
+All Grand Slam champions are World Tour players.
+All Grand Slam umpires are professional tennis umpires.
+Nadal is a World Tour player or a Grand Slam c...
+response: 
+prediction: 
+gold: true
+truncated: False</pre><pre>question: Premises:
+All biodegradable things are environment-friendly. 
+All woodware is biodegradable.
+All paper is woodware. 
+Nothing is a good thing and also a bad thing.
+All environment-friendly things are good.
+A worksheet is either paper or environment-friendly.
+
+Conclusion:
+A worksheet is biodegradable....
+response: The answer is True.
+prediction: true
+gold: uncertain
+truncated: False</pre><div class="more">+3 more</div></details><details class="failures" data-benchmark="lsat_ar"><summary>lsat_ar: 9 incorrect</summary><pre>question: A panel of five scientists will be formed. The panelists will be selected from among three botanists—F, G, and H—three chemists—K, L, and M—and three zoologists—P, Q, and R. Selection is governed by the following conditions: The panel must include at least one scientist of each of the three types. I...
+response: a=4; b=2a=8 -&gt; ans=12  
+The answer is (A).
+prediction: a
+gold: e
+truncated: False</pre><pre>question: A chemistry class has six lab sessions scheduled over three days—Wednesday, Thursday, and Friday—one session heing held each morning and one each afternoon. Each session will be led by a different lab assistant—Julio, Kevin, Lan, Nessa, Olivia, or Rebecca. The assignment of lab assistants to session...
+response: a=3; b=2; c=1; d=4; e=5; f=6; g=7; h=8; i=9; j=10; k=11; l=12; m=13; n=14; o=15; p=16; q=17; r=18; s=19; t=20; u=21; v=22; w=23; x=24; y=25; z=26
+The answer is (A).
+prediction: a
+gold: e
+truncated: False</pre><pre>question: A concert promoter is filling the six slots at a benefit concert. The slots, from earliest to latest, are numbered slot one through slot six. The slots will be filled by six bands—Uneasy, Vegemite, Wellspring, Xpert, Yardsign, and Zircon. Each band will perform in just one slot. The order must meet ...
+response: 
+prediction: 
+gold: c
+truncated: False</pre><div class="more">+6 more</div></details><details class="failures" data-benchmark="strategyqa"><summary>strategyqa: 5 incorrect</summary><pre>question: Does Robert Downey Jr&#x27;s Marvel Cinematic Universe character survive the Infinity War?
+response: a=1; b=1; c=1; d=1; e=1; f=1; g=1; h=1; i=1; j=1; k=1; l=1; m=1; n=1; o=1; p=1; q=1; r=1; s=1; t=1; u=1; v=1; w=1; x=1; y=1; z=1;
+The answer is Yes.
+prediction: yes
+gold: no
+truncated: False</pre><pre>question: Would you be likely to see storks at a baby shower?
+response: a=1; b=1; c=1; d=1; e=1; f=1; g=1; h=1; i=1; j=1; k=1; l=1; m=1; n=1; o=1; p=1; q=1; r=1; s=1; t=1; u=1; v=1; w=1; x=1; y=1; z=1;
+The answer is No.
+prediction: no
+gold: yes
+truncated: False</pre><pre>question: Do the directors of The Matrix advocate for transgender rights?
+response: a=The Matrix directors; b=advocate for transgender rights; c=Do a advocate for b? -&gt; c=No
+The answer is No.
+prediction: no
+gold: yes
+truncated: False</pre><div class="more">+2 more</div></details><details class="failures" data-benchmark="mmlu_pro"><summary>mmlu_pro: 15 incorrect</summary><pre>question: Field and Co. purchased 100 dolls at $3.25 each. They sold 25 of them for $6 each. What is the minimum retail price that Field and Co. may charge for the rest of the dolls in order that the average retail markup is 35%?
+
+Options:
+(A) $4.38
+(B) $4.99
+(C) $7.00
+(D) $6.75
+(E) $4.67
+(F) $6.25
+(G) $5.00
+...
+response: a=100; b=3.25; c=25; d=6; e=35; f=100-25=75; g=25*6=150; h=100*3.25=325; i=325+150=475; j=475/75=6.333...; k=6.333...*1.35=8.555...; l=8.555.../75=1.1407...; The answer is (B).
+prediction: b
+gold: e
+truncated: False</pre><pre>question: For the 3 payments of $1000 each end-of-year, with 7% rate of return, what is the present value if the first payment is made at the end of fifth year?
+
+Options:
+(A) 1800.0000
+(B) 2500.0000
+(C) 2200.5678
+(D) 2300.4567
+(E) 2600.8910
+(F) 2100.9876
+(G) 2002.0781
+(H) 2700.1234
+(I) 1600.3210
+(J) 1900.6543
+response: a=1000; r=0.07; n=5; pv=0
+for i from 6 to 8:
+    pv += a / (1 + r)^i
+The answer is (C).
+prediction: c
+gold: g
+truncated: False</pre><pre>question: Assuming complete neutralization, calculate the number of milliliters of 0.025 M H_3PO_4 required to neutralize 25 ml of 0.030 M Ca(OH)_2.
+
+Options:
+(A) 10 ml
+(B) 30 ml
+(C) 55 ml
+(D) 40 ml
+(E) 25 ml
+(F) 15 ml
+(G) 35 ml
+(H) 20 ml
+(I) 45 ml
+(J) 50 ml
+response: a=0.025; b=0.030; c=25; d=3; e=2; f=1; g=3; h=2; i=1; j=1; k=(b*c*d)/(e*f); l=(k*h)/(i*j); The answer is (J).
+prediction: j
+gold: h
+truncated: False</pre><div class="more">+12 more</div></details></article><article class="skill" id="r000-rep-state" data-node="r000-rep-state" hidden><h3>rep-state<span class="op">initial</span><span class="size">60 tokens</span></h3><div class="meta">Round 0</div><div class="parents"><span class="lbl">parents:</span> -</div><div class="note">seed archetype &#x27;rep-state&#x27;: minimal key-value state transitions</div><pre class="instruction">In both internal thinking and your response, track reasoning only as compressed state transitions (S0: vars -&gt; S1: delta -&gt; S2: goal). Log only changing values or truth states; omit prose, explanations, and re-verification. Stop at the goal and output the requested final answer.</pre><table class="metrics"><thead><tr><th class="l">benchmark</th><th>n</th><th>acc</th><th>in</th><th>out</th><th>think</th><th>trunc</th></tr></thead><tbody><tr data-benchmark="gsm8k"><td class="l">gsm8k</td><td>20</td><td>65.0%</td><td>146.6</td><td>190.8</td><td>116.0</td><td>0.0%</td></tr><tr data-benchmark="bbh"><td class="l">bbh</td><td>26</td><td>57.7%</td><td>190.0</td><td>253.0</td><td>152.9</td><td>0.0%</td></tr><tr data-benchmark="math500"><td class="l">math500</td><td>20</td><td>35.0%</td><td>149.8</td><td>554.6</td><td>171.9</td><td>0.0%</td></tr><tr data-benchmark="bbeh"><td class="l">bbeh</td><td>23</td><td>17.4%</td><td>1,314.6</td><td>1,930.2</td><td>1,915.8</td><td>17.4%</td></tr><tr data-benchmark="musr"><td class="l">musr</td><td>15</td><td>26.7%</td><td>1,018.2</td><td>135.5</td><td>106.2</td><td>0.0%</td></tr><tr data-benchmark="folio"><td class="l">folio</td><td>20</td><td>75.0%</td><td>215.3</td><td>164.7</td><td>154.3</td><td>0.0%</td></tr><tr data-benchmark="lsat_ar"><td class="l">lsat_ar</td><td>15</td><td>53.3%</td><td>318.5</td><td>1,958.1</td><td>1,816.2</td><td>6.7%</td></tr><tr data-benchmark="strategyqa"><td class="l">strategyqa</td><td>20</td><td>70.0%</td><td>101.6</td><td>97.3</td><td>56.9</td><td>0.0%</td></tr><tr data-benchmark="mmlu_pro"><td class="l">mmlu_pro</td><td>26</td><td>53.8%</td><td>310.6</td><td>337.2</td><td>269.8</td><td>0.0%</td></tr></tbody></table><details class="failures" data-benchmark="gsm8k"><summary>gsm8k: 7 incorrect</summary><pre>question: The result from the 40-item Statistics exam Marion and Ella took already came out. Ella got 4 incorrect answers while Marion got 6 more than half the score of Ella. What is Marion&#x27;s score?
+response: S0: vars = {E: 4, M: ?}  
+S1: delta = {M: (E/2) + 6}  
+S2: goal = {M: (4/2) + 6 = 8}  
+The answer is 8.
+prediction: 8
+gold: 24
+truncated: False</pre><pre>question: Betty and Dora started making some cupcakes at the same time. Betty makes 10 cupcakes every hour and Dora makes 8 every hour. If Betty took a two-hour break, what is the difference between the number of cupcakes they made after 5 hours?
+response: S0: vars = {Betty: 0, Dora: 0, time: 0}
+S1: delta = {Betty: 10, Dora: 8} (after 1 hour)
+S2: goal = {Betty: 10, Dora: 8, time: 1}
+S0: vars = {Betty: 10, Dora: 8, time: 1}
+S1: delta = {Betty: 10, Dora: 8} (after 2 hours)
+S2: goal = {Betty: 20, Dora: 16, time: 2}
+S0: vars = {Betty: 20, Dora: 16, time: ...
+prediction: 2
+gold: 10
+truncated: False</pre><pre>question: Alice and Bob are each given $2000 to invest. Alice puts all of her money in the stock market and doubles her money. Bob invests in real estate and makes five times more money than he invested. How much more money does Bob have now than Alice?
+response: S0: A=2000, B=2000. S1: A=4000, B=10000. S2: B - A = 6000. The answer is 6000.
+prediction: 6000
+gold: 8000
+truncated: False</pre><div class="more">+4 more</div></details><details class="failures" data-benchmark="bbh"><summary>bbh: 11 incorrect</summary><pre>question: How would a typical person answer each of the following questions about causation?
+Suzy and Billy are working on a project that is very important for our nation&#x27;s security. The boss tells Suzy: &quot;Be sure that you are here at exactly 9 am. It is absolutely essential that you arrive at that time.&quot; Then...
+response: So the answer is Yes.
+prediction: yes
+gold: no
+truncated: False</pre><pre>question: Complete the rest of the sequence, making sure that the parentheses are closed properly. Input: &lt; [ [
+response: S0: vars = [ [ 
+S1: delta = [ [ 
+S2: goal = [ [ ] ] 
+So the answer is ] ]
+prediction: ] ]
+gold: ] ] &gt;
+truncated: False</pre><pre>question: The following paragraphs each describe a set of seven objects arranged in a fixed order. The statements are logically consistent within each paragraph. In an antique car show, there are seven vehicles: a bus, a motorcyle, a hatchback, a station wagon, a minivan, a truck, and a limousine. The station...
+response: S0: vars = [bus, motorcycle, hatchback, station wagon, minivan, truck, limousine], positions = [1, 2, 3, 4, 5, 6, 7], newness = [7, 6, 5, 4, 3, 2, 1]  
+S1: delta = {station wagon: 4, motorcycle: 2, station wagon: 3, minivan: 3, bus: 5, truck: 2}  
+S2: goal = {station wagon: 4, motorcycle: 2, minivan...
+prediction: d
+gold: b
+truncated: False</pre><div class="more">+8 more</div></details><details class="failures" data-benchmark="math500"><summary>math500: 13 incorrect</summary><pre>question: In how many ways can $7$ people sit around a round table if no two of the $3$ people Pierre, Rosa, and Thomas can sit next to each other? (Seating arrangements which are rotations of each other are treated as the same.)
+response: S0: vars = {n=7, k=3, people=P, R, T}
+S1: delta = {total_arrangements = (7-1)! = 720, valid_arrangements = 720 - 3*2*5! + 3*2! = 720 - 3*2*120 + 6 = 720 - 720 + 6 = 6}
+S2: goal = 6
+prediction: 
+gold: 144
+truncated: False</pre><pre>question: Let $F_1$ and $F_2$ be the foci of the ellipse $kx^2 + y^2 = 1,$ where $k &gt; 1$ is a constant. Suppose that there is a circle which passes through $F_1$ and $F_2$ and which lies tangent to the ellipse at two points on the $x$-axis. Compute $k.$
+response: S0: vars = {k, F1, F2, circle}
+S1: delta = {ellipse: kx² + y² = 1, k &gt; 1, circle passes through F1, F2, tangent to ellipse at two points on x-axis}
+S2: goal = {k = 2}
+prediction: 
+gold: 2
+truncated: False</pre><pre>question: Find the number of ordered pairs $(a,b)$ of integers such that $|a + bi| \le 5.$
+response: S0: a, b, a² + b² ≤ 25  
+S1: a ∈ [-5, 5], b ∈ [-5, 5]  
+S2: Count (a, b) with a² + b² ≤ 25  
+
+Final answer: \boxed{169}
+prediction: 169
+gold: 81
+truncated: False</pre><div class="more">+10 more</div></details><details class="failures" data-benchmark="bbeh"><summary>bbeh: 19 incorrect</summary><pre>question: From the following five expressions, only one evaluates to true. Which one is it?
+
+(A) not not not (not not (not ((True) or (-1 * 3 + -5 * 1 is greater than -10 * 7)) and (not (10 - (9 / 8) is greater than 4) or (10 - (10 / 1) &gt; 2))) or not not not ((not (2 * -4 + 4 * -5 &gt; 4 * 4) or (-1 * -2 + 4 * -...
+response: The answer is:E
+prediction: e
+gold: (b)
+truncated: False</pre><pre>question: I have a table with 29 rows (including the header) and 18 columns. The table was converted to markdown format as follows:
+
+| date |num_steps|study_minutes|exercise_minutes|sleep_minutes|bed_time|num_messages|num_emails|num_calls|calories_burned|weekday|calories_consumed|num_meetings|coding_minutes|n...
+response: The answer is:0
+prediction: 0
+gold: 4.5
+truncated: False</pre><pre>question: Question: Alice and Zoe work for the same company. They work in different rooms and both of them sometimes need to access the central computer of the company. Unbeknownst to everybody, if two people are logged in to the central computer at the same time, an empty email is immediately sent from the c...
+response: The answer is:Yes
+prediction: yes
+gold: no
+truncated: False</pre><div class="more">+16 more</div></details><details class="failures" data-benchmark="musr"><summary>musr: 11 incorrect</summary><pre>question: In the glitzy, high-stakes world of casinos, Jamal meets a deadly end by frog poison, leaving Detective Winston to weave through a web of deceit with two prime suspects - Kimberly and Lillian.
+
+Winston took a moment to steady his thoughts as he pushed through the bustling casino crowd and headed tow...
+response: The answer is (A).
+prediction: a
+gold: b
+truncated: False</pre><pre>question: In the sweltering heat of the desert, Detective Winston finds himself amid the ashes of the flamethrower murder of Renee, with Paige and Marianne emerging as the prime suspects.
+
+With a sigh of empathy, Detective Winston glanced over at a picture of Renee, the victim in his current case. Renee, the ...
+response: The answer is (A).
+prediction: a
+gold: b
+truncated: False</pre><pre>question: When Letti&#x27;s lifeless body is found horrifically mutilated by a machete at a secluded mountain cabin, gritty Detective Winston faces a chilling whodunit featuring suspects Delilah and Eddie.
+
+Gazing out at the tranquil scenery of the mountain cabin where Letti met her end, detective Winston pondered...
+response: The answer is (A).
+prediction: a
+gold: b
+truncated: False</pre><div class="more">+8 more</div></details><details class="failures" data-benchmark="folio"><summary>folio: 5 incorrect</summary><pre>question: Premises:
+No trick-shot artist in Yale&#x27;s varsity team struggles with half court shots.
+Everyone on Yale&#x27;s varsity team is someone who struggles with half court shots or who successfully shoots a high percentage of 3-pointers.  
+Everyone on Yale&#x27;s varsity team who successfully shoots a high percentag...
+response: The answer is True.
+prediction: true
+gold: false
+truncated: False</pre><pre>question: Premises:
+All biodegradable things are environment-friendly. 
+All woodware is biodegradable.
+All paper is woodware. 
+Nothing is a good thing and also a bad thing.
+All environment-friendly things are good.
+A worksheet is either paper or environment-friendly.
+
+Conclusion:
+A worksheet is biodegradable....
+response: The answer is True.
+prediction: true
+gold: uncertain
+truncated: False</pre><pre>question: Premises:
+No fish are birds.
+An osprey is a bird.
+A carp is a fish.
+All goldfish are carp.
+If Bubbles is either an osprey or a goldfish, then Bubbles is not also a fish.
+
+Conclusion:
+Bubbles is an Osprey.
+
+Based solely on the premises above, is the conclusion True, False, or Uncertain?
+response: The answer is True.
+prediction: true
+gold: uncertain
+truncated: False</pre><div class="more">+2 more</div></details><details class="failures" data-benchmark="lsat_ar"><summary>lsat_ar: 7 incorrect</summary><pre>question: On the first day of a two-day study for a cycling magazine, four riders—Reynaldo, Seamus, Theresa, and Yuki—will each test one of four bicycles—F, G, H, and J. Each rider will then test a different one of the bicycles on the second day. Each rider tests only one bicycle per day, and all four bicycle...
+response: A: 
+S0: vars = {R: ?, S: ?, T: ?, Y: ?}  
+S1: delta = {R: not F, Y: not J, T: must test H, Y&#x27;s first day bike must be tested by S on second day}  
+S2: goal = valid assignment.  
+
+Check options:  
+C: Y tests F on day1, S tests F on day2 (valid). T tests H on both days (valid). R not testing F (valid)...
+prediction: d
+gold: c
+truncated: False</pre><pre>question: A chemistry class has six lab sessions scheduled over three days—Wednesday, Thursday, and Friday—one session heing held each morning and one each afternoon. Each session will be led by a different lab assistant—Julio, Kevin, Lan, Nessa, Olivia, or Rebecca. The assignment of lab assistants to session...
+response: S0: vars = {K, R, L, O, N, J}  
+S1: delta = {K/R same day, L/O not same day, N afternoon, J before O}  
+S2: goal = if L not Wednesday → which must be Thursday?  
+
+Assume L not Wednesday → L is Thursday or Friday. If L is Friday, O can&#x27;t be Friday → O must be Thursday. J must be before O → J is Wedne...
+prediction: c
+gold: e
+truncated: False</pre><pre>question: A realtor will show a prospective buyer seven houses—J, K, L, M, N, 0, and P—during a single day. The first and second houses to be shown will be shown in the morning; the third, fourth, and fifth houses to be shown will be shown in the afternoon; the sixth and seventh houses to be shown will be sho...
+response: 
+prediction: 
+gold: c
+truncated: True</pre><div class="more">+4 more</div></details><details class="failures" data-benchmark="strategyqa"><summary>strategyqa: 6 incorrect</summary><pre>question: Does Robert Downey Jr&#x27;s Marvel Cinematic Universe character survive the Infinity War?
+response: S0: vars = {r: Robert Downey Jr, m: Marvel Cinematic Universe, c: character, s: survive, i: Infinity War}
+S1: delta = {c: Iron Man, s: True}
+S2: goal = {s: True}
+The answer is Yes.
+prediction: yes
+gold: no
+truncated: False</pre><pre>question: Did the first Duke of Valentinois play a key role in the Hundred Years&#x27; War?
+response: The answer is Yes.
+prediction: yes
+gold: no
+truncated: False</pre><pre>question: Did the founders of the biggest city in Orange County, California speak Italian?
+response: The answer is Yes.
+prediction: yes
+gold: no
+truncated: False</pre><div class="more">+3 more</div></details><details class="failures" data-benchmark="mmlu_pro"><summary>mmlu_pro: 12 incorrect</summary><pre>question: For the 3 payments of $1000 each end-of-year, with 7% rate of return, what is the present value if the first payment is made at the end of fifth year?
+
+Options:
+(A) 1800.0000
+(B) 2500.0000
+(C) 2200.5678
+(D) 2300.4567
+(E) 2600.8910
+(F) 2100.9876
+(G) 2002.0781
+(H) 2700.1234
+(I) 1600.3210
+(J) 1900.6543
+response: S0: vars = {n=5, pmt=1000, r=0.07, t=5, first_payment_at=5}  
+S1: delta = {PV=2200.5678}  
+S2: goal = {PV=2200.5678}  
+The answer is (C).
+prediction: c
+gold: g
+truncated: False</pre><pre>question: Consider the formation ofethylcyclohexane(C_8H_16) C_8H_10(l) + 3H_2(g) = C_8H_16\DeltaH298°K= - 48.3 kcal and C_8H_8(l) + 4H_2 (g) = C_8H_16\DeltaH_298°K = - 74.65 kcal . Given that at 298°K, the heats of combustion of C_8H_16 to water vapor and CO_2 is - 1238.23 kcal/mole, and the heats of formati...
+response: S0: vars = {C8H16: -48.3, C8H8: -74.65, combustion: -1238.23, H2O: -58.32, CO2: -94.05}
+S1: delta = {combustion: -1238.23, H2O: -58.32, CO2: -94.05}
+S2: goal = {a: -32.6, b: 64.1}
+The answer is (B).
+prediction: b
+gold: a
+truncated: False</pre><pre>question: Assuming complete neutralization, calculate the number of milliliters of 0.025 M H_3PO_4 required to neutralize 25 ml of 0.030 M Ca(OH)_2.
+
+Options:
+(A) 10 ml
+(B) 30 ml
+(C) 55 ml
+(D) 40 ml
+(E) 25 ml
+(F) 15 ml
+(G) 35 ml
+(H) 20 ml
+(I) 45 ml
+(J) 50 ml
+response: The answer is (B).
+prediction: b
+gold: h
+truncated: False</pre><div class="more">+9 more</div></details></article><article class="skill" id="r000-rep-symbolic" data-node="r000-rep-symbolic" hidden><h3>rep-symbolic<span class="op">initial</span><span class="size">56 tokens</span></h3><div class="meta">Round 0</div><div class="parents"><span class="lbl">parents:</span> -</div><div class="note">seed archetype &#x27;rep-symbolic&#x27;: compressed symbolic and logical shorthand</div><pre class="instruction">In both internal thinking and your response, use only symbolic shorthand (=, !=, -&gt;, =&gt;, &amp;, |, ~, short entity tags) with zero filler prose. Do not repeat prompt facts or test alternative paths once derived. Output the final answer in the exact format requested.</pre><table class="metrics"><thead><tr><th class="l">benchmark</th><th>n</th><th>acc</th><th>in</th><th>out</th><th>think</th><th>trunc</th></tr></thead><tbody><tr data-benchmark="gsm8k"><td class="l">gsm8k</td><td>20</td><td>85.0%</td><td>142.6</td><td>119.8</td><td>85.5</td><td>0.0%</td></tr><tr data-benchmark="bbh"><td class="l">bbh</td><td>26</td><td>61.5%</td><td>186.0</td><td>1,077.4</td><td>424.4</td><td>11.5%</td></tr><tr data-benchmark="math500"><td class="l">math500</td><td>20</td><td>45.0%</td><td>145.8</td><td>1,171.7</td><td>1,159.7</td><td>10.0%</td></tr><tr data-benchmark="bbeh"><td class="l">bbeh</td><td>23</td><td>13.0%</td><td>1,310.6</td><td>2,789.0</td><td>2,762.8</td><td>30.4%</td></tr><tr data-benchmark="musr"><td class="l">musr</td><td>15</td><td>40.0%</td><td>1,014.2</td><td>779.7</td><td>748.4</td><td>6.7%</td></tr><tr data-benchmark="folio"><td class="l">folio</td><td>20</td><td>80.0%</td><td>211.3</td><td>276.7</td><td>258.6</td><td>0.0%</td></tr><tr data-benchmark="lsat_ar"><td class="l">lsat_ar</td><td>15</td><td>46.7%</td><td>314.5</td><td>1,929.6</td><td>1,910.4</td><td>13.3%</td></tr><tr data-benchmark="strategyqa"><td class="l">strategyqa</td><td>20</td><td>55.0%</td><td>97.6</td><td>1,295.7</td><td>1,281.2</td><td>15.0%</td></tr><tr data-benchmark="mmlu_pro"><td class="l">mmlu_pro</td><td>26</td><td>61.5%</td><td>306.6</td><td>940.1</td><td>923.0</td><td>7.7%</td></tr></tbody></table><details class="failures" data-benchmark="gsm8k"><summary>gsm8k: 3 incorrect</summary><pre>question: Amaya scored 20 marks fewer in Maths than she scored in Arts. She also got 10 marks more in Social Studies than she got in Music. If she scored 70 in Music and scored 1/10 less in Maths, what&#x27;s the total number of marks she scored in all the subjects?
+response: A: Let M = Music = 70. Maths = M - 20 = 50. Social = Music + 10 = 80. Arts = Maths + 20 = 70. Total = 70 + 50 + 80 + 70 = 270. The answer is 270.
+prediction: 270
+gold: 296
+truncated: False</pre><pre>question: Billy is breeding mice for an experiment. He starts with 8 mice, who each have 6 pups. When the pups grow up, all the mice have another 6 pups. Then each adult mouse eats 2 of their pups due to the stress of overcrowding. How many mice are left?
+response: A: 8*6=48; 8+48=56; 56*6=336; 56+336=400; 400*2=800; 336-800= -464; 400-464= -64; 0. The answer is 0.
+prediction: 0
+gold: 280
+truncated: False</pre><pre>question: John needs to replace his shoes so he decides to buy a $150 pair of Nikes and a $120 pair of work boots.  Tax is 10%.  How much did he pay for everything?
+response: = (150 + 120) * 1.1  
+The answer is 300.1.
+prediction: 300.1
+gold: 297
+truncated: False</pre></details><details class="failures" data-benchmark="bbh"><summary>bbh: 10 incorrect</summary><pre>question: True and not not ( not False ) is
+response: True and not not ( not False ) =&gt; True and not not True =&gt; True and False =&gt; False.  
+So the answer is False.
+prediction: false
+gold: true
+truncated: False</pre><pre>question: Complete the rest of the sequence, making sure that the parentheses are closed properly. Input: &lt; [ [
+response: So the answer is ] ]
+prediction: ] ]
+gold: ] ] &gt;
+truncated: False</pre><pre>question: The following paragraphs each describe a set of seven objects arranged in a fixed order. The statements are logically consistent within each paragraph. In an antique car show, there are seven vehicles: a bus, a motorcyle, a hatchback, a station wagon, a minivan, a truck, and a limousine. The station...
+response: A: = (D) So the answer is (D).
+prediction: d
+gold: b
+truncated: False</pre><div class="more">+7 more</div></details><details class="failures" data-benchmark="math500"><summary>math500: 11 incorrect</summary><pre>question: A worker receives an annual wage of $\$20{,}000$, which he always deposits into a savings account at the end of the year. By the end of the third year (when he makes the third deposit), he wants to have at least $\$66,200$ in the account to finance the purchase of a house. What is the minimal compou...
+response: A: 10
+prediction: 
+gold: 10
+truncated: False</pre><pre>question: In how many ways can $7$ people sit around a round table if no two of the $3$ people Pierre, Rosa, and Thomas can sit next to each other? (Seating arrangements which are rotations of each other are treated as the same.)
+response: 
+prediction: 
+gold: 144
+truncated: True</pre><pre>question: Find the number of ordered pairs $(a,b)$ of integers such that $|a + bi| \le 5.$
+response: A: \boxed{79}
+prediction: 79
+gold: 81
+truncated: False</pre><div class="more">+8 more</div></details><details class="failures" data-benchmark="bbeh"><summary>bbeh: 20 incorrect</summary><pre>question: A few players are playing a boardgame. The current state of the game is as follows. The bee creates one castle for the mannikin. The bulldog has 66 dollars. The cobra has 100 dollars, and has 15 friends. The cobra is watching a movie from 2023. The german shepherd has a flute, is watching a movie fr...
+response: The answer is:proved
+prediction: proved
+gold: unknown
+truncated: False</pre><pre>question: I have a table with 29 rows (including the header) and 18 columns. The table was converted to markdown format as follows:
+
+| date |num_steps|study_minutes|exercise_minutes|sleep_minutes|bed_time|num_messages|num_emails|num_calls|calories_burned|weekday|calories_consumed|num_meetings|coding_minutes|n...
+response: The answer is:1737.33
+prediction: 1737.33
+gold: 4.5
+truncated: False</pre><pre>question: Here is a sentence with pronoun(s) whose antecedent(s) can either be derived from the context or is ambiguous.
+Sentence: The nurse stayed away from the laborer because he was very busy. 12-hour night shifts at the hospital tend to make him feel unsociable. She doesn’t think it’s a valid excuse thoug...
+response: The answer is:D
+prediction: d
+gold: (c)
+truncated: False</pre><div class="more">+17 more</div></details><details class="failures" data-benchmark="musr"><summary>musr: 9 incorrect</summary><pre>question: In an adrenaline inducing bungee jumping site, Mack&#x27;s thrill-seeking adventure came to a gruesome end by a nunchaku; now, it&#x27;s up to Detective Winston to unravel the deadly secrets between Mackenzie and Ana.
+
+Winston sat quietly in an unmarked Ford, parked a block away from Mackenzie&#x27;s downtown apar...
+response: 
+prediction: 
+gold: b
+truncated: True</pre><pre>question: In the glitzy, high-stakes world of casinos, Jamal meets a deadly end by frog poison, leaving Detective Winston to weave through a web of deceit with two prime suspects - Kimberly and Lillian.
+
+Winston took a moment to steady his thoughts as he pushed through the bustling casino crowd and headed tow...
+response: The answer is (A).
+prediction: a
+gold: b
+truncated: False</pre><pre>question: In the sweltering heat of the desert, Detective Winston finds himself amid the ashes of the flamethrower murder of Renee, with Paige and Marianne emerging as the prime suspects.
+
+With a sigh of empathy, Detective Winston glanced over at a picture of Renee, the victim in his current case. Renee, the ...
+response: The answer is (A).
+prediction: a
+gold: b
+truncated: False</pre><div class="more">+6 more</div></details><details class="failures" data-benchmark="folio"><summary>folio: 4 incorrect</summary><pre>question: Premises:
+Heptalogyy is a compound literary or narrative work that is made up of seven distinct works.
+The Harry Potter series consists of 7 distinct works.
+The Chronicles of Narnia consists of 7 distinct works.
+
+Conclusion:
+The Harry Potter series of books is Heptalogy.
+
+Based solely on the premise...
+response: The answer is Uncertain.
+prediction: uncertain
+gold: true
+truncated: False</pre><pre>question: Premises:
+Researchers present their work at the conference or provide a tutorial session there.
+Everyone who presents their work at the conference will attend in person. 
+Everyone providing a tutorial session at the conference will be invited to join the club. 
+Everyone who attends the conference in...
+response: The answer is False.
+prediction: false
+gold: true
+truncated: False</pre><pre>question: Premises:
+No fish are birds.
+An osprey is a bird.
+A carp is a fish.
+All goldfish are carp.
+If Bubbles is either an osprey or a goldfish, then Bubbles is not also a fish.
+
+Conclusion:
+Bubbles is an Osprey.
+
+Based solely on the premises above, is the conclusion True, False, or Uncertain?
+response: A: (F =&gt; ~B) &amp; (O =&gt; B) &amp; (C =&gt; F) &amp; (G =&gt; C) &amp; ((O | G) =&gt; ~F) =&gt; O  
+The answer is True.
+prediction: true
+gold: uncertain
+truncated: False</pre><div class="more">+1 more</div></details><details class="failures" data-benchmark="lsat_ar"><summary>lsat_ar: 8 incorrect</summary><pre>question: On the first day of a two-day study for a cycling magazine, four riders—Reynaldo, Seamus, Theresa, and Yuki—will each test one of four bicycles—F, G, H, and J. Each rider will then test a different one of the bicycles on the second day. Each rider tests only one bicycle per day, and all four bicycle...
+response: The answer is (A).
+prediction: a
+gold: c
+truncated: False</pre><pre>question: A realtor will show a prospective buyer seven houses—J, K, L, M, N, 0, and P—during a single day. The first and second houses to be shown will be shown in the morning; the third, fourth, and fifth houses to be shown will be shown in the afternoon; the sixth and seventh houses to be shown will be sho...
+response: 
+prediction: 
+gold: c
+truncated: True</pre><pre>question: A concert promoter is filling the six slots at a benefit concert. The slots, from earliest to latest, are numbered slot one through slot six. The slots will be filled by six bands—Uneasy, Vegemite, Wellspring, Xpert, Yardsign, and Zircon. Each band will perform in just one slot. The order must meet ...
+response: 
+prediction: 
+gold: d
+truncated: False</pre><div class="more">+5 more</div></details><details class="failures" data-benchmark="strategyqa"><summary>strategyqa: 9 incorrect</summary><pre>question: Does Robert Downey Jr&#x27;s Marvel Cinematic Universe character survive the Infinity War?
+response: A: The answer is Yes.
+prediction: yes
+gold: no
+truncated: False</pre><pre>question: Do sun bears stay active during winter?
+response: A: The answer is No.
+prediction: no
+gold: yes
+truncated: False</pre><pre>question: Did the first Duke of Valentinois play a key role in the Hundred Years&#x27; War?
+response: A: The answer is Yes.
+prediction: yes
+gold: no
+truncated: False</pre><div class="more">+6 more</div></details><details class="failures" data-benchmark="mmlu_pro"><summary>mmlu_pro: 10 incorrect</summary><pre>question: Consider the formation ofethylcyclohexane(C_8H_16) C_8H_10(l) + 3H_2(g) = C_8H_16\DeltaH298°K= - 48.3 kcal and C_8H_8(l) + 4H_2 (g) = C_8H_16\DeltaH_298°K = - 74.65 kcal . Given that at 298°K, the heats of combustion of C_8H_16 to water vapor and CO_2 is - 1238.23 kcal/mole, and the heats of formati...
+response: 
+prediction: 
+gold: a
+truncated: True</pre><pre>question: Assuming complete neutralization, calculate the number of milliliters of 0.025 M H_3PO_4 required to neutralize 25 ml of 0.030 M Ca(OH)_2.
+
+Options:
+(A) 10 ml
+(B) 30 ml
+(C) 55 ml
+(D) 40 ml
+(E) 25 ml
+(F) 15 ml
+(G) 35 ml
+(H) 20 ml
+(I) 45 ml
+(J) 50 ml
+response: The answer is (A).
+prediction: a
+gold: h
+truncated: False</pre><pre>question: Mrs. Johnson spends her entire daily budget on potato chips, at a price of $1 each, and onion dip at a price of $2 each. At her current consumption bundle, the marginal utility of chips is 12 and the marginal utility of dip is 30. Mrs. Johnson should
+
+Options:
+(A) do nothing; she is consuming her ut...
+response: The answer is (F).
+prediction: f
+gold: e
+truncated: False</pre><div class="more">+7 more</div></details></article><article class="skill" id="r000-rep-sketch" data-node="r000-rep-sketch" hidden><h3>rep-sketch<span class="op">initial</span><span class="size">50 tokens</span></h3><div class="meta">Round 0</div><div class="parents"><span class="lbl">parents:</span> -</div><div class="note">seed archetype &#x27;rep-sketch&#x27;: telegraphic hybrid math-and-label scratchpad</div><pre class="instruction">In both internal thinking and your response, write a telegraphic scratchpad of &lt;=6-token lines combining short labels with math or logic symbols. Skip question restatement, transition words, and self-checks. Finish immediately with the exact requested final answer.</pre><table class="metrics"><thead><tr><th class="l">benchmark</th><th>n</th><th>acc</th><th>in</th><th>out</th><th>think</th><th>trunc</th></tr></thead><tbody><tr data-benchmark="gsm8k"><td class="l">gsm8k</td><td>20</td><td>85.0%</td><td>136.6</td><td>187.7</td><td>128.6</td><td>0.0%</td></tr><tr data-benchmark="bbh"><td class="l">bbh</td><td>26</td><td>76.9%</td><td>180.0</td><td>560.2</td><td>477.2</td><td>3.8%</td></tr><tr data-benchmark="math500"><td class="l">math500</td><td>20</td><td>75.0%</td><td>139.8</td><td>2,159.0</td><td>2,067.6</td><td>10.0%</td></tr><tr data-benchmark="bbeh"><td class="l">bbeh</td><td>23</td><td>13.0%</td><td>1,304.6</td><td>2,308.3</td><td>2,213.5</td><td>21.7%</td></tr><tr data-benchmark="musr"><td class="l">musr</td><td>15</td><td>13.3%</td><td>1,008.2</td><td>3,895.4</td><td>3,871.7</td><td>46.7%</td></tr><tr data-benchmark="folio"><td class="l">folio</td><td>20</td><td>65.0%</td><td>205.3</td><td>630.1</td><td>550.2</td><td>5.0%</td></tr><tr data-benchmark="lsat_ar"><td class="l">lsat_ar</td><td>15</td><td>46.7%</td><td>308.5</td><td>2,649.5</td><td>2,592.6</td><td>26.7%</td></tr><tr data-benchmark="strategyqa"><td class="l">strategyqa</td><td>20</td><td>55.0%</td><td>91.6</td><td>1,384.0</td><td>1,317.8</td><td>15.0%</td></tr><tr data-benchmark="mmlu_pro"><td class="l">mmlu_pro</td><td>26</td><td>38.5%</td><td>300.6</td><td>1,889.6</td><td>1,824.7</td><td>19.2%</td></tr></tbody></table><details class="failures" data-benchmark="gsm8k"><summary>gsm8k: 3 incorrect</summary><pre>question: Amaya scored 20 marks fewer in Maths than she scored in Arts. She also got 10 marks more in Social Studies than she got in Music. If she scored 70 in Music and scored 1/10 less in Maths, what&#x27;s the total number of marks she scored in all the subjects?
+response: A = 200, M = 180, S = 80, Mu = 70. Total = 200 + 180 + 80 + 70. The answer is 530.
+prediction: 530
+gold: 296
+truncated: False</pre><pre>question: Alice and Bob are each given $2000 to invest. Alice puts all of her money in the stock market and doubles her money. Bob invests in real estate and makes five times more money than he invested. How much more money does Bob have now than Alice?
+response: - 2000  
+- 2000  
+- 2000×2=4000  
+- 2000×5=10000  
+- 10000−4000=6000  
+The answer is 6000.
+prediction: 6000
+gold: 8000
+truncated: False</pre><pre>question: Billy is breeding mice for an experiment. He starts with 8 mice, who each have 6 pups. When the pups grow up, all the mice have another 6 pups. Then each adult mouse eats 2 of their pups due to the stress of overcrowding. How many mice are left?
+response: 1: 8 mice  
+2: 8×6=48 pups  
+3: 48+8=56 mice  
+4: 56×6=336 pups  
+5: 336+56=392 mice  
+6: 392-2×392= -392  
+The answer is 0.
+prediction: 0
+gold: 280
+truncated: False</pre></details><details class="failures" data-benchmark="bbh"><summary>bbh: 6 incorrect</summary><pre>question: Complete the rest of the sequence, making sure that the parentheses are closed properly. Input: &lt; [ [
+response: [ [ ] ]
+So the answer is ] ]
+prediction: ] ]
+gold: ] ] &gt;
+truncated: False</pre><pre>question: &quot;Here comes a perfectly valid argument: First, being a cousin of Chris is sufficient for not being a son of Kermit. We may conclude that whoever is not a son of Kermit is a cousin of Chris.&quot;
+Is the argument, given the explicitly stated premises, deductively valid or invalid?
+Options:
+- valid 
+- inva...
+response: (1) C → ¬S  
+(2) ¬S → C  
+(3) C ↔ ¬S  
+(4) Therefore, the argument is valid.  
+So the answer is valid.
+prediction: valid
+gold: invalid
+truncated: False</pre><pre>question: This SVG path element &lt;path d=&quot;M 30.17,45.97 L 58.79,40.36 L 18.10,15.70 M 18.10,15.70 L 30.17,45.97&quot;/&gt; draws a
+Options:
+(A) circle
+(B) heptagon
+(C) hexagon
+(D) kite
+(E) line
+(F) octagon
+(G) pentagon
+(H) rectangle
+(I) sector
+(J) triangle
+response: M 30.17,45.97 L 58.79,40.36 L 18.10,15.70 M 18.10,15.70 L 30.17,45.97  
+Lines: 2 closed paths. First path: 3 points. Second path: 2 points. Total 5 points. 5 sides. Pentagon.  
+So the answer is (G).
+prediction: g
+gold: j
+truncated: False</pre><div class="more">+3 more</div></details><details class="failures" data-benchmark="math500"><summary>math500: 5 incorrect</summary><pre>question: Below is the graph of $y = a \sin (bx + c) + d$ for some positive constants $a,$ $b,$ $c,$ and $d.$  Find the smallest possible value of $c.$
+
+[asy]import TrigMacros;
+
+size(400);
+
+real f(real x)
+{
+	return 2*sin(3*x + pi) + 1;
+}
+
+draw(graph(f,-3*pi,3*pi,n=700,join=operator ..),red);
+trig_axes(-3*pi,3...
+response: A: π
+prediction: 
+gold: \pi
+truncated: False</pre><pre>question: A worker receives an annual wage of $\$20{,}000$, which he always deposits into a savings account at the end of the year. By the end of the third year (when he makes the third deposit), he wants to have at least $\$66,200$ in the account to finance the purchase of a house. What is the minimal compou...
+response: 
+prediction: 
+gold: 10
+truncated: True</pre><pre>question: In how many ways can $7$ people sit around a round table if no two of the $3$ people Pierre, Rosa, and Thomas can sit next to each other? (Seating arrangements which are rotations of each other are treated as the same.)
+response: 
+prediction: 
+gold: 144
+truncated: True</pre><div class="more">+2 more</div></details><details class="failures" data-benchmark="bbeh"><summary>bbeh: 20 incorrect</summary><pre>question: A few players are playing a boardgame. The current state of the game is as follows. The bee creates one castle for the mannikin. The bulldog has 66 dollars. The cobra has 100 dollars, and has 15 friends. The cobra is watching a movie from 2023. The german shepherd has a flute, is watching a movie fr...
+response: The answer is:proved
+prediction: proved
+gold: unknown
+truncated: False</pre><pre>question: From the following five expressions, only one evaluates to true. Which one is it?
+
+(A) not not not (not not (not ((True) or (-1 * 3 + -5 * 1 is greater than -10 * 7)) and (not (10 - (9 / 8) is greater than 4) or (10 - (10 / 1) &gt; 2))) or not not not ((not (2 * -4 + 4 * -5 &gt; 4 * 4) or (-1 * -2 + 4 * -...
+response: 1.  (A) 1.  (B) 0.  (C) 0.  (D) 0.  (E) 1.
+The answer is:E
+prediction: e
+gold: (b)
+truncated: False</pre><pre>question: I have a table with 29 rows (including the header) and 18 columns. The table was converted to markdown format as follows:
+
+| date |num_steps|study_minutes|exercise_minutes|sleep_minutes|bed_time|num_messages|num_emails|num_calls|calories_burned|weekday|calories_consumed|num_meetings|coding_minutes|n...
+response: 
+prediction: 
+gold: 4.5
+truncated: True</pre><div class="more">+17 more</div></details><details class="failures" data-benchmark="musr"><summary>musr: 13 incorrect</summary><pre>question: In an adrenaline inducing bungee jumping site, Mack&#x27;s thrill-seeking adventure came to a gruesome end by a nunchaku; now, it&#x27;s up to Detective Winston to unravel the deadly secrets between Mackenzie and Ana.
+
+Winston sat quietly in an unmarked Ford, parked a block away from Mackenzie&#x27;s downtown apar...
+response: 
+prediction: 
+gold: b
+truncated: True</pre><pre>question: In the glitzy, high-stakes world of casinos, Jamal meets a deadly end by frog poison, leaving Detective Winston to weave through a web of deceit with two prime suspects - Kimberly and Lillian.
+
+Winston took a moment to steady his thoughts as he pushed through the bustling casino crowd and headed tow...
+response: The answer is (A).
+prediction: a
+gold: b
+truncated: False</pre><pre>question: In the sweltering heat of the desert, Detective Winston finds himself amid the ashes of the flamethrower murder of Renee, with Paige and Marianne emerging as the prime suspects.
+
+With a sigh of empathy, Detective Winston glanced over at a picture of Renee, the victim in his current case. Renee, the ...
+response: 
+prediction: 
+gold: b
+truncated: True</pre><div class="more">+10 more</div></details><details class="failures" data-benchmark="folio"><summary>folio: 7 incorrect</summary><pre>question: Premises:
+No trick-shot artist in Yale&#x27;s varsity team struggles with half court shots.
+Everyone on Yale&#x27;s varsity team is someone who struggles with half court shots or who successfully shoots a high percentage of 3-pointers.  
+Everyone on Yale&#x27;s varsity team who successfully shoots a high percentag...
+response: | 1. T ∩ Y → ¬H  
+| 2. Y → H ∨ S  
+| 3. S → R  
+| 4. R → ¬M  
+| 5. Jack ∈ Y  
+| 6. Jack ∈ T ∨ S  
+| 7. (T ∩ Y) ∨ S → ¬M  
+| 8. ∴ Jack ∈ T ∨ M  
+The answer is True.
+prediction: true
+gold: false
+truncated: False</pre><pre>question: Premises:
+System 7 is a UK-based electronic dance music band.
+Steve Hillage and Miquette Giraudy formed System 7.
+Steve Hillage and Miquette Giraudy are former members of the band Gong.
+Electric dance music bands are bands.
+System 7 has released several club singles.
+Club singles are not singles.
+
+C...
+response: 1. System7: UK-based electronic dance music band  
+2. SteveHillage &amp; MiquetteGiraudy: formed System7  
+3. SteveHillage &amp; MiquetteGiraudy: former Gong members  
+4. Electric dance music bands: bands  
+5. System7: released club singles  
+6. Club singles: not singles  
+7. Electric dance music bands: ban...
+prediction: true
+gold: false
+truncated: False</pre><pre>question: Premises:
+All biodegradable things are environment-friendly. 
+All woodware is biodegradable.
+All paper is woodware. 
+Nothing is a good thing and also a bad thing.
+All environment-friendly things are good.
+A worksheet is either paper or environment-friendly.
+
+Conclusion:
+A worksheet is biodegradable....
+response: 1. All biodegradable → environment-friendly.  
+2. All woodware → biodegradable.  
+3. All paper → woodware.  
+4. Nothing is both good and bad.  
+5. All environment-friendly → good.  
+6. Worksheet → paper ∨ environment-friendly.  
+7. Paper → biodegradable.  
+8. Worksheet → biodegradable.  
+The answer ...
+prediction: true
+gold: uncertain
+truncated: False</pre><div class="more">+4 more</div></details><details class="failures" data-benchmark="lsat_ar"><summary>lsat_ar: 8 incorrect</summary><pre>question: A chemistry class has six lab sessions scheduled over three days—Wednesday, Thursday, and Friday—one session heing held each morning and one each afternoon. Each session will be led by a different lab assistant—Julio, Kevin, Lan, Nessa, Olivia, or Rebecca. The assignment of lab assistants to session...
+response: The answer is (C).
+prediction: c
+gold: e
+truncated: False</pre><pre>question: A realtor will show a prospective buyer seven houses—J, K, L, M, N, 0, and P—during a single day. The first and second houses to be shown will be shown in the morning; the third, fourth, and fifth houses to be shown will be shown in the afternoon; the sixth and seventh houses to be shown will be sho...
+response: 
+prediction: 
+gold: c
+truncated: True</pre><pre>question: A concert promoter is filling the six slots at a benefit concert. The slots, from earliest to latest, are numbered slot one through slot six. The slots will be filled by six bands—Uneasy, Vegemite, Wellspring, Xpert, Yardsign, and Zircon. Each band will perform in just one slot. The order must meet ...
+response: 
+prediction: 
+gold: c
+truncated: True</pre><div class="more">+5 more</div></details><details class="failures" data-benchmark="strategyqa"><summary>strategyqa: 9 incorrect</summary><pre>question: Can Paprika be made without a dehydrator?
+response: 
+prediction: 
+gold: yes
+truncated: True</pre><pre>question: Do sun bears stay active during winter?
+response: - 1. 2. 3. 4. 5. 6. 7. 8. 9. 10. 11. 12. 13. 14. 15. 16. 17. 18. 19. 20.
+prediction: 
+gold: yes
+truncated: False</pre><pre>question: Did the first Duke of Valentinois play a key role in the Hundred Years&#x27; War?
+response: - 1Duke: 1386
+- 100YrWar: 1337-1453
+- 1Duke: 1386
+- 100YrWar: 1337-1453
+The answer is Yes.
+prediction: yes
+gold: no
+truncated: False</pre><div class="more">+6 more</div></details><details class="failures" data-benchmark="mmlu_pro"><summary>mmlu_pro: 16 incorrect</summary><pre>question: Which of the following is a benefit that mycorrhizal fungi confer to many plants?
+
+Options:
+(A) They fix nitrogen, which is particularly important for plants in nitrogen-limited habitats.
+(B) They provide plants with access to unlimited water resources.
+(C) They provide carbon to plants in exchange ...
+response: 
+prediction: 
+gold: j
+truncated: True</pre><pre>question: Field and Co. purchased 100 dolls at $3.25 each. They sold 25 of them for $6 each. What is the minimum retail price that Field and Co. may charge for the rest of the dolls in order that the average retail markup is 35%?
+
+Options:
+(A) $4.38
+(B) $4.99
+(C) $7.00
+(D) $6.75
+(E) $4.67
+(F) $6.25
+(G) $5.00
+...
+response: | 100 dolls | 3.25 each | 325 cost  
+| 25 sold | 6 each | 150 rev  
+| 75 left | x | 75x rev  
+| total rev | 150 + 75x | 325 * 1.35 = 438.75  
+| 150 + 75x = 438.75 | 75x = 288.75 | x = 3.85  
+The answer is (J).
+prediction: j
+gold: e
+truncated: False</pre><pre>question: For the 3 payments of $1000 each end-of-year, with 7% rate of return, what is the present value if the first payment is made at the end of fifth year?
+
+Options:
+(A) 1800.0000
+(B) 2500.0000
+(C) 2200.5678
+(D) 2300.4567
+(E) 2600.8910
+(F) 2100.9876
+(G) 2002.0781
+(H) 2700.1234
+(I) 1600.3210
+(J) 1900.6543
+response: - 1000 / (1.07)^5 = 712.986  
+- 1000 / (1.07)^6 = 665.038  
+- 1000 / (1.07)^7 = 621.343  
+- 712.986 + 665.038 + 621.343 = 1999.367  
+The answer is (J).
+prediction: j
+gold: g
+truncated: False</pre><div class="more">+13 more</div></details></article></aside></div></section><section id="summary"><div class="cards"><div class="card" data-card="round"><div class="card-label">Round</div><div class="card-value">0 / 3</div><div class="card-sub">latest / max iterations</div></div><div class="card" data-card="status"><div class="card-label">Status</div><div class="card-value">running</div></div><div class="card" data-card="skills"><div class="card-label">Skills</div><div class="card-value">5</div><div class="card-sub">evaluated (round, skill) pairs &middot; 5 distinct skills</div></div><div class="card" data-card="target-usage"><div class="card-label">Target usage</div><div class="card-value">1,618,181</div><div class="card-sub">total tokens</div><dl><dt>calls</dt><dd>925</dd><dt>input</dt><dd>366,185</dd><dt>output</dt><dd>1,251,996</dd><dt>reasoning</dt><dd>1,139,267</dd><dt>time</dt><dd>10,342.6s</dd></dl></div><div class="card" data-card="optimizer-usage"><div class="card-label">Optimizer usage</div><div class="card-value">0</div><div class="card-sub">total tokens</div><dl><dt>calls</dt><dd>0</dd><dt>input</dt><dd>0</dd><dt>output</dt><dd>0</dd><dt>reasoning</dt><dd>0</dd><dt>time</dt><dd>0.0s</dd></dl></div><div class="card" data-card="scoring"><div class="card-label">Scoring</div><div class="card-value">math-verify: 0.9.0</div><div class="card-sub">symbolic math equivalence</div></div></div></section><section id="trends"><h2>Benchmarks by round</h2><div class="bench-grid"><div class="bench" data-benchmark="gsm8k"><h3>gsm8k</h3><div class="charts"><svg class="chart" data-metric="accuracy" viewBox="0 0 340 200" width="340" height="200" role="img" aria-label="gsm8k: accuracy"><text class="chart-title" x="48" y="14">accuracy</text><line class="grid" x1="48" y1="170.0" x2="326" y2="170.0"/><text x="42" y="173.0" text-anchor="end">0%</text><line class="grid" x1="48" y1="99.0" x2="326" y2="99.0"/><text x="42" y="102.0" text-anchor="end">50%</text><line class="grid" x1="48" y1="28.0" x2="326" y2="28.0"/><text x="42" y="31.0" text-anchor="end">100%</text><line class="axis" x1="48" y1="170" x2="326" y2="170"/><text x="187.0" y="184" text-anchor="middle">0</text><text x="187.0" y="197" text-anchor="middle">round</text><circle class="pt op-c0" data-node="r000-cot" data-round="0" data-skill="cot" cx="177.0" cy="42.2" r="4.5"><title>cot (round 0): 90.0%</title></circle><circle class="pt op-c0" data-node="r000-rep-equations" data-round="0" data-skill="rep-equations" cx="182.0" cy="70.6" r="4.5"><title>rep-equations (round 0): 70.0%</title></circle><circle class="pt op-c0" data-node="r000-rep-state" data-round="0" data-skill="rep-state" cx="187.0" cy="77.7" r="4.5"><title>rep-state (round 0): 65.0%</title></circle><circle class="pt op-c0" data-node="r000-rep-symbolic" data-round="0" data-skill="rep-symbolic" cx="192.0" cy="49.3" r="4.5"><title>rep-symbolic (round 0): 85.0%</title></circle><circle class="pt op-c0" data-node="r000-rep-sketch" data-round="0" data-skill="rep-sketch" cx="197.0" cy="49.3" r="4.5"><title>rep-sketch (round 0): 85.0%</title></circle></svg><svg class="chart" data-metric="avg_output_tokens" viewBox="0 0 340 200" width="340" height="200" role="img" aria-label="gsm8k: avg output tokens (thinking incl.)"><text class="chart-title" x="48" y="14">avg output tokens (thinking incl.)</text><line class="grid" x1="48" y1="170.0" x2="326" y2="170.0"/><text x="42" y="173.0" text-anchor="end">0</text><line class="grid" x1="48" y1="99.0" x2="326" y2="99.0"/><text x="42" y="102.0" text-anchor="end">1,000</text><line class="grid" x1="48" y1="28.0" x2="326" y2="28.0"/><text x="42" y="31.0" text-anchor="end">2,000</text><line class="axis" x1="48" y1="170" x2="326" y2="170"/><text x="187.0" y="184" text-anchor="middle">0</text><text x="187.0" y="197" text-anchor="middle">round</text><circle class="pt op-c0" data-node="r000-cot" data-round="0" data-skill="cot" cx="177.0" cy="95.6" r="4.5"><title>cot (round 0): 1,047.5 tokens</title></circle><circle class="pt op-c0" data-node="r000-rep-equations" data-round="0" data-skill="rep-equations" cx="182.0" cy="160.7" r="4.5"><title>rep-equations (round 0): 130.7 tokens</title></circle><circle class="pt op-c0" data-node="r000-rep-state" data-round="0" data-skill="rep-state" cx="187.0" cy="156.4" r="4.5"><title>rep-state (round 0): 190.8 tokens</title></circle><circle class="pt op-c0" data-node="r000-rep-symbolic" data-round="0" data-skill="rep-symbolic" cx="192.0" cy="161.5" r="4.5"><title>rep-symbolic (round 0): 119.8 tokens</title></circle><circle class="pt op-c0" data-node="r000-rep-sketch" data-round="0" data-skill="rep-sketch" cx="197.0" cy="156.7" r="4.5"><title>rep-sketch (round 0): 187.7 tokens</title></circle></svg></div></div><div class="bench" data-benchmark="bbh"><h3>bbh</h3><div class="charts"><svg class="chart" data-metric="accuracy" viewBox="0 0 340 200" width="340" height="200" role="img" aria-label="bbh: accuracy"><text class="chart-title" x="48" y="14">accuracy</text><line class="grid" x1="48" y1="170.0" x2="326" y2="170.0"/><text x="42" y="173.0" text-anchor="end">0%</text><line class="grid" x1="48" y1="99.0" x2="326" y2="99.0"/><text x="42" y="102.0" text-anchor="end">50%</text><line class="grid" x1="48" y1="28.0" x2="326" y2="28.0"/><text x="42" y="31.0" text-anchor="end">100%</text><line class="axis" x1="48" y1="170" x2="326" y2="170"/><text x="187.0" y="184" text-anchor="middle">0</text><text x="187.0" y="197" text-anchor="middle">round</text><circle class="pt op-c0" data-node="r000-cot" data-round="0" data-skill="cot" cx="177.0" cy="44.4" r="4.5"><title>cot (round 0): 88.5%</title></circle><circle class="pt op-c0" data-node="r000-rep-equations" data-round="0" data-skill="rep-equations" cx="182.0" cy="115.4" r="4.5"><title>rep-equations (round 0): 38.5%</title></circle><circle class="pt op-c0" data-node="r000-rep-state" data-round="0" data-skill="rep-state" cx="187.0" cy="88.1" r="4.5"><title>rep-state (round 0): 57.7%</title></circle><circle class="pt op-c0" data-node="r000-rep-symbolic" data-round="0" data-skill="rep-symbolic" cx="192.0" cy="82.6" r="4.5"><title>rep-symbolic (round 0): 61.5%</title></circle><circle class="pt op-c0" data-node="r000-rep-sketch" data-round="0" data-skill="rep-sketch" cx="197.0" cy="60.8" r="4.5"><title>rep-sketch (round 0): 76.9%</title></circle></svg><svg class="chart" data-metric="avg_output_tokens" viewBox="0 0 340 200" width="340" height="200" role="img" aria-label="bbh: avg output tokens (thinking incl.)"><text class="chart-title" x="48" y="14">avg output tokens (thinking incl.)</text><line class="grid" x1="48" y1="170.0" x2="326" y2="170.0"/><text x="42" y="173.0" text-anchor="end">0</text><line class="grid" x1="48" y1="99.0" x2="326" y2="99.0"/><text x="42" y="102.0" text-anchor="end">1,000</text><line class="grid" x1="48" y1="28.0" x2="326" y2="28.0"/><text x="42" y="31.0" text-anchor="end">2,000</text><line class="axis" x1="48" y1="170" x2="326" y2="170"/><text x="187.0" y="184" text-anchor="middle">0</text><text x="187.0" y="197" text-anchor="middle">round</text><circle class="pt op-c0" data-node="r000-cot" data-round="0" data-skill="cot" cx="177.0" cy="77.7" r="4.5"><title>cot (round 0): 1,299.5 tokens</title></circle><circle class="pt op-c0" data-node="r000-rep-equations" data-round="0" data-skill="rep-equations" cx="182.0" cy="87.5" r="4.5"><title>rep-equations (round 0): 1,162.3 tokens</title></circle><circle class="pt op-c0" data-node="r000-rep-state" data-round="0" data-skill="rep-state" cx="187.0" cy="152.0" r="4.5"><title>rep-state (round 0): 253.0 tokens</title></circle><circle class="pt op-c0" data-node="r000-rep-symbolic" data-round="0" data-skill="rep-symbolic" cx="192.0" cy="93.5" r="4.5"><title>rep-symbolic (round 0): 1,077.4 tokens</title></circle><circle class="pt op-c0" data-node="r000-rep-sketch" data-round="0" data-skill="rep-sketch" cx="197.0" cy="130.2" r="4.5"><title>rep-sketch (round 0): 560.2 tokens</title></circle></svg></div></div><div class="bench" data-benchmark="math500"><h3>math500</h3><div class="charts"><svg class="chart" data-metric="accuracy" viewBox="0 0 340 200" width="340" height="200" role="img" aria-label="math500: accuracy"><text class="chart-title" x="48" y="14">accuracy</text><line class="grid" x1="48" y1="170.0" x2="326" y2="170.0"/><text x="42" y="173.0" text-anchor="end">0%</text><line class="grid" x1="48" y1="99.0" x2="326" y2="99.0"/><text x="42" y="102.0" text-anchor="end">50%</text><line class="grid" x1="48" y1="28.0" x2="326" y2="28.0"/><text x="42" y="31.0" text-anchor="end">100%</text><line class="axis" x1="48" y1="170" x2="326" y2="170"/><text x="187.0" y="184" text-anchor="middle">0</text><text x="187.0" y="197" text-anchor="middle">round</text><circle class="pt op-c0" data-node="r000-cot" data-round="0" data-skill="cot" cx="177.0" cy="49.3" r="4.5"><title>cot (round 0): 85.0%</title></circle><circle class="pt op-c0" data-node="r000-rep-equations" data-round="0" data-skill="rep-equations" cx="182.0" cy="120.3" r="4.5"><title>rep-equations (round 0): 35.0%</title></circle><circle class="pt op-c0" data-node="r000-rep-state" data-round="0" data-skill="rep-state" cx="187.0" cy="120.3" r="4.5"><title>rep-state (round 0): 35.0%</title></circle><circle class="pt op-c0" data-node="r000-rep-symbolic" data-round="0" data-skill="rep-symbolic" cx="192.0" cy="106.1" r="4.5"><title>rep-symbolic (round 0): 45.0%</title></circle><circle class="pt op-c0" data-node="r000-rep-sketch" data-round="0" data-skill="rep-sketch" cx="197.0" cy="63.5" r="4.5"><title>rep-sketch (round 0): 75.0%</title></circle></svg><svg class="chart" data-metric="avg_output_tokens" viewBox="0 0 340 200" width="340" height="200" role="img" aria-label="math500: avg output tokens (thinking incl.)"><text class="chart-title" x="48" y="14">avg output tokens (thinking incl.)</text><line class="grid" x1="48" y1="170.0" x2="326" y2="170.0"/><text x="42" y="173.0" text-anchor="end">0</text><line class="grid" x1="48" y1="99.0" x2="326" y2="99.0"/><text x="42" y="102.0" text-anchor="end">2,500</text><line class="grid" x1="48" y1="28.0" x2="326" y2="28.0"/><text x="42" y="31.0" text-anchor="end">5,000</text><line class="axis" x1="48" y1="170" x2="326" y2="170"/><text x="187.0" y="184" text-anchor="middle">0</text><text x="187.0" y="197" text-anchor="middle">round</text><circle class="pt op-c0" data-node="r000-cot" data-round="0" data-skill="cot" cx="177.0" cy="37.6" r="4.5"><title>cot (round 0): 4,662.1 tokens</title></circle><circle class="pt op-c0" data-node="r000-rep-equations" data-round="0" data-skill="rep-equations" cx="182.0" cy="144.9" r="4.5"><title>rep-equations (round 0): 885.5 tokens</title></circle><circle class="pt op-c0" data-node="r000-rep-state" data-round="0" data-skill="rep-state" cx="187.0" cy="154.2" r="4.5"><title>rep-state (round 0): 554.6 tokens</title></circle><circle class="pt op-c0" data-node="r000-rep-symbolic" data-round="0" data-skill="rep-symbolic" cx="192.0" cy="136.7" r="4.5"><title>rep-symbolic (round 0): 1,171.7 tokens</title></circle><circle class="pt op-c0" data-node="r000-rep-sketch" data-round="0" data-skill="rep-sketch" cx="197.0" cy="108.7" r="4.5"><title>rep-sketch (round 0): 2,159.0 tokens</title></circle></svg></div></div><div class="bench" data-benchmark="bbeh"><h3>bbeh</h3><div class="charts"><svg class="chart" data-metric="accuracy" viewBox="0 0 340 200" width="340" height="200" role="img" aria-label="bbeh: accuracy"><text class="chart-title" x="48" y="14">accuracy</text><line class="grid" x1="48" y1="170.0" x2="326" y2="170.0"/><text x="42" y="173.0" text-anchor="end">0%</text><line class="grid" x1="48" y1="99.0" x2="326" y2="99.0"/><text x="42" y="102.0" text-anchor="end">50%</text><line class="grid" x1="48" y1="28.0" x2="326" y2="28.0"/><text x="42" y="31.0" text-anchor="end">100%</text><line class="axis" x1="48" y1="170" x2="326" y2="170"/><text x="187.0" y="184" text-anchor="middle">0</text><text x="187.0" y="197" text-anchor="middle">round</text><circle class="pt op-c0" data-node="r000-cot" data-round="0" data-skill="cot" cx="177.0" cy="133.0" r="4.5"><title>cot (round 0): 26.1%</title></circle><circle class="pt op-c0" data-node="r000-rep-equations" data-round="0" data-skill="rep-equations" cx="182.0" cy="157.7" r="4.5"><title>rep-equations (round 0): 8.7%</title></circle><circle class="pt op-c0" data-node="r000-rep-state" data-round="0" data-skill="rep-state" cx="187.0" cy="145.3" r="4.5"><title>rep-state (round 0): 17.4%</title></circle><circle class="pt op-c0" data-node="r000-rep-symbolic" data-round="0" data-skill="rep-symbolic" cx="192.0" cy="151.5" r="4.5"><title>rep-symbolic (round 0): 13.0%</title></circle><circle class="pt op-c0" data-node="r000-rep-sketch" data-round="0" data-skill="rep-sketch" cx="197.0" cy="151.5" r="4.5"><title>rep-sketch (round 0): 13.0%</title></circle></svg><svg class="chart" data-metric="avg_output_tokens" viewBox="0 0 340 200" width="340" height="200" role="img" aria-label="bbeh: avg output tokens (thinking incl.)"><text class="chart-title" x="48" y="14">avg output tokens (thinking incl.)</text><line class="grid" x1="48" y1="170.0" x2="326" y2="170.0"/><text x="42" y="173.0" text-anchor="end">0</text><line class="grid" x1="48" y1="99.0" x2="326" y2="99.0"/><text x="42" y="102.0" text-anchor="end">5,000</text><line class="grid" x1="48" y1="28.0" x2="326" y2="28.0"/><text x="42" y="31.0" text-anchor="end">10,000</text><line class="axis" x1="48" y1="170" x2="326" y2="170"/><text x="187.0" y="184" text-anchor="middle">0</text><text x="187.0" y="197" text-anchor="middle">round</text><circle class="pt op-c0" data-node="r000-cot" data-round="0" data-skill="cot" cx="177.0" cy="95.4" r="4.5"><title>cot (round 0): 5,250.9 tokens</title></circle><circle class="pt op-c0" data-node="r000-rep-equations" data-round="0" data-skill="rep-equations" cx="182.0" cy="143.5" r="4.5"><title>rep-equations (round 0): 1,864.4 tokens</title></circle><circle class="pt op-c0" data-node="r000-rep-state" data-round="0" data-skill="rep-state" cx="187.0" cy="142.6" r="4.5"><title>rep-state (round 0): 1,930.2 tokens</title></circle><circle class="pt op-c0" data-node="r000-rep-symbolic" data-round="0" data-skill="rep-symbolic" cx="192.0" cy="130.4" r="4.5"><title>rep-symbolic (round 0): 2,789.0 tokens</title></circle><circle class="pt op-c0" data-node="r000-rep-sketch" data-round="0" data-skill="rep-sketch" cx="197.0" cy="137.2" r="4.5"><title>rep-sketch (round 0): 2,308.3 tokens</title></circle></svg></div></div><div class="bench" data-benchmark="musr"><h3>musr</h3><div class="charts"><svg class="chart" data-metric="accuracy" viewBox="0 0 340 200" width="340" height="200" role="img" aria-label="musr: accuracy"><text class="chart-title" x="48" y="14">accuracy</text><line class="grid" x1="48" y1="170.0" x2="326" y2="170.0"/><text x="42" y="173.0" text-anchor="end">0%</text><line class="grid" x1="48" y1="99.0" x2="326" y2="99.0"/><text x="42" y="102.0" text-anchor="end">50%</text><line class="grid" x1="48" y1="28.0" x2="326" y2="28.0"/><text x="42" y="31.0" text-anchor="end">100%</text><line class="axis" x1="48" y1="170" x2="326" y2="170"/><text x="187.0" y="184" text-anchor="middle">0</text><text x="187.0" y="197" text-anchor="middle">round</text><circle class="pt op-c0" data-node="r000-cot" data-round="0" data-skill="cot" cx="177.0" cy="103.7" r="4.5"><title>cot (round 0): 46.7%</title></circle><circle class="pt op-c0" data-node="r000-rep-equations" data-round="0" data-skill="rep-equations" cx="182.0" cy="122.7" r="4.5"><title>rep-equations (round 0): 33.3%</title></circle><circle class="pt op-c0" data-node="r000-rep-state" data-round="0" data-skill="rep-state" cx="187.0" cy="132.1" r="4.5"><title>rep-state (round 0): 26.7%</title></circle><circle class="pt op-c0" data-node="r000-rep-symbolic" data-round="0" data-skill="rep-symbolic" cx="192.0" cy="113.2" r="4.5"><title>rep-symbolic (round 0): 40.0%</title></circle><circle class="pt op-c0" data-node="r000-rep-sketch" data-round="0" data-skill="rep-sketch" cx="197.0" cy="151.1" r="4.5"><title>rep-sketch (round 0): 13.3%</title></circle></svg><svg class="chart" data-metric="avg_output_tokens" viewBox="0 0 340 200" width="340" height="200" role="img" aria-label="musr: avg output tokens (thinking incl.)"><text class="chart-title" x="48" y="14">avg output tokens (thinking incl.)</text><line class="grid" x1="48" y1="170.0" x2="326" y2="170.0"/><text x="42" y="173.0" text-anchor="end">0</text><line class="grid" x1="48" y1="99.0" x2="326" y2="99.0"/><text x="42" y="102.0" text-anchor="end">2,500</text><line class="grid" x1="48" y1="28.0" x2="326" y2="28.0"/><text x="42" y="31.0" text-anchor="end">5,000</text><line class="axis" x1="48" y1="170" x2="326" y2="170"/><text x="187.0" y="184" text-anchor="middle">0</text><text x="187.0" y="197" text-anchor="middle">round</text><circle class="pt op-c0" data-node="r000-cot" data-round="0" data-skill="cot" cx="177.0" cy="98.7" r="4.5"><title>cot (round 0): 2,512.2 tokens</title></circle><circle class="pt op-c0" data-node="r000-rep-equations" data-round="0" data-skill="rep-equations" cx="182.0" cy="149.5" r="4.5"><title>rep-equations (round 0): 721.9 tokens</title></circle><circle class="pt op-c0" data-node="r000-rep-state" data-round="0" data-skill="rep-state" cx="187.0" cy="166.2" r="4.5"><title>rep-state (round 0): 135.5 tokens</title></circle><circle class="pt op-c0" data-node="r000-rep-symbolic" data-round="0" data-skill="rep-symbolic" cx="192.0" cy="147.9" r="4.5"><title>rep-symbolic (round 0): 779.7 tokens</title></circle><circle class="pt op-c0" data-node="r000-rep-sketch" data-round="0" data-skill="rep-sketch" cx="197.0" cy="59.4" r="4.5"><title>rep-sketch (round 0): 3,895.4 tokens</title></circle></svg></div></div><div class="bench" data-benchmark="folio"><h3>folio</h3><div class="charts"><svg class="chart" data-metric="accuracy" viewBox="0 0 340 200" width="340" height="200" role="img" aria-label="folio: accuracy"><text class="chart-title" x="48" y="14">accuracy</text><line class="grid" x1="48" y1="170.0" x2="326" y2="170.0"/><text x="42" y="173.0" text-anchor="end">0%</text><line class="grid" x1="48" y1="99.0" x2="326" y2="99.0"/><text x="42" y="102.0" text-anchor="end">50%</text><line class="grid" x1="48" y1="28.0" x2="326" y2="28.0"/><text x="42" y="31.0" text-anchor="end">100%</text><line class="axis" x1="48" y1="170" x2="326" y2="170"/><text x="187.0" y="184" text-anchor="middle">0</text><text x="187.0" y="197" text-anchor="middle">round</text><circle class="pt op-c0" data-node="r000-cot" data-round="0" data-skill="cot" cx="177.0" cy="35.1" r="4.5"><title>cot (round 0): 95.0%</title></circle><circle class="pt op-c0" data-node="r000-rep-equations" data-round="0" data-skill="rep-equations" cx="182.0" cy="70.6" r="4.5"><title>rep-equations (round 0): 70.0%</title></circle><circle class="pt op-c0" data-node="r000-rep-state" data-round="0" data-skill="rep-state" cx="187.0" cy="63.5" r="4.5"><title>rep-state (round 0): 75.0%</title></circle><circle class="pt op-c0" data-node="r000-rep-symbolic" data-round="0" data-skill="rep-symbolic" cx="192.0" cy="56.4" r="4.5"><title>rep-symbolic (round 0): 80.0%</title></circle><circle class="pt op-c0" data-node="r000-rep-sketch" data-round="0" data-skill="rep-sketch" cx="197.0" cy="77.7" r="4.5"><title>rep-sketch (round 0): 65.0%</title></circle></svg><svg class="chart" data-metric="avg_output_tokens" viewBox="0 0 340 200" width="340" height="200" role="img" aria-label="folio: avg output tokens (thinking incl.)"><text class="chart-title" x="48" y="14">avg output tokens (thinking incl.)</text><line class="grid" x1="48" y1="170.0" x2="326" y2="170.0"/><text x="42" y="173.0" text-anchor="end">0</text><line class="grid" x1="48" y1="99.0" x2="326" y2="99.0"/><text x="42" y="102.0" text-anchor="end">1,000</text><line class="grid" x1="48" y1="28.0" x2="326" y2="28.0"/><text x="42" y="31.0" text-anchor="end">2,000</text><line class="axis" x1="48" y1="170" x2="326" y2="170"/><text x="187.0" y="184" text-anchor="middle">0</text><text x="187.0" y="197" text-anchor="middle">round</text><circle class="pt op-c0" data-node="r000-cot" data-round="0" data-skill="cot" cx="177.0" cy="36.2" r="4.5"><title>cot (round 0): 1,884.0 tokens</title></circle><circle class="pt op-c0" data-node="r000-rep-equations" data-round="0" data-skill="rep-equations" cx="182.0" cy="146.1" r="4.5"><title>rep-equations (round 0): 336.9 tokens</title></circle><circle class="pt op-c0" data-node="r000-rep-state" data-round="0" data-skill="rep-state" cx="187.0" cy="158.3" r="4.5"><title>rep-state (round 0): 164.7 tokens</title></circle><circle class="pt op-c0" data-node="r000-rep-symbolic" data-round="0" data-skill="rep-symbolic" cx="192.0" cy="150.4" r="4.5"><title>rep-symbolic (round 0): 276.7 tokens</title></circle><circle class="pt op-c0" data-node="r000-rep-sketch" data-round="0" data-skill="rep-sketch" cx="197.0" cy="125.3" r="4.5"><title>rep-sketch (round 0): 630.1 tokens</title></circle></svg></div></div><div class="bench" data-benchmark="lsat_ar"><h3>lsat_ar</h3><div class="charts"><svg class="chart" data-metric="accuracy" viewBox="0 0 340 200" width="340" height="200" role="img" aria-label="lsat_ar: accuracy"><text class="chart-title" x="48" y="14">accuracy</text><line class="grid" x1="48" y1="170.0" x2="326" y2="170.0"/><text x="42" y="173.0" text-anchor="end">0%</text><line class="grid" x1="48" y1="99.0" x2="326" y2="99.0"/><text x="42" y="102.0" text-anchor="end">50%</text><line class="grid" x1="48" y1="28.0" x2="326" y2="28.0"/><text x="42" y="31.0" text-anchor="end">100%</text><line class="axis" x1="48" y1="170" x2="326" y2="170"/><text x="187.0" y="184" text-anchor="middle">0</text><text x="187.0" y="197" text-anchor="middle">round</text><circle class="pt op-c0" data-node="r000-cot" data-round="0" data-skill="cot" cx="177.0" cy="56.4" r="4.5"><title>cot (round 0): 80.0%</title></circle><circle class="pt op-c0" data-node="r000-rep-equations" data-round="0" data-skill="rep-equations" cx="182.0" cy="113.2" r="4.5"><title>rep-equations (round 0): 40.0%</title></circle><circle class="pt op-c0" data-node="r000-rep-state" data-round="0" data-skill="rep-state" cx="187.0" cy="94.3" r="4.5"><title>rep-state (round 0): 53.3%</title></circle><circle class="pt op-c0" data-node="r000-rep-symbolic" data-round="0" data-skill="rep-symbolic" cx="192.0" cy="103.7" r="4.5"><title>rep-symbolic (round 0): 46.7%</title></circle><circle class="pt op-c0" data-node="r000-rep-sketch" data-round="0" data-skill="rep-sketch" cx="197.0" cy="103.7" r="4.5"><title>rep-sketch (round 0): 46.7%</title></circle></svg><svg class="chart" data-metric="avg_output_tokens" viewBox="0 0 340 200" width="340" height="200" role="img" aria-label="lsat_ar: avg output tokens (thinking incl.)"><text class="chart-title" x="48" y="14">avg output tokens (thinking incl.)</text><line class="grid" x1="48" y1="170.0" x2="326" y2="170.0"/><text x="42" y="173.0" text-anchor="end">0</text><line class="grid" x1="48" y1="99.0" x2="326" y2="99.0"/><text x="42" y="102.0" text-anchor="end">2,500</text><line class="grid" x1="48" y1="28.0" x2="326" y2="28.0"/><text x="42" y="31.0" text-anchor="end">5,000</text><line class="axis" x1="48" y1="170" x2="326" y2="170"/><text x="187.0" y="184" text-anchor="middle">0</text><text x="187.0" y="197" text-anchor="middle">round</text><circle class="pt op-c0" data-node="r000-cot" data-round="0" data-skill="cot" cx="177.0" cy="33.6" r="4.5"><title>cot (round 0): 4,802.3 tokens</title></circle><circle class="pt op-c0" data-node="r000-rep-equations" data-round="0" data-skill="rep-equations" cx="182.0" cy="125.6" r="4.5"><title>rep-equations (round 0): 1,563.7 tokens</title></circle><circle class="pt op-c0" data-node="r000-rep-state" data-round="0" data-skill="rep-state" cx="187.0" cy="114.4" r="4.5"><title>rep-state (round 0): 1,958.1 tokens</title></circle><circle class="pt op-c0" data-node="r000-rep-symbolic" data-round="0" data-skill="rep-symbolic" cx="192.0" cy="115.2" r="4.5"><title>rep-symbolic (round 0): 1,929.6 tokens</title></circle><circle class="pt op-c0" data-node="r000-rep-sketch" data-round="0" data-skill="rep-sketch" cx="197.0" cy="94.8" r="4.5"><title>rep-sketch (round 0): 2,649.5 tokens</title></circle></svg></div></div><div class="bench" data-benchmark="strategyqa"><h3>strategyqa</h3><div class="charts"><svg class="chart" data-metric="accuracy" viewBox="0 0 340 200" width="340" height="200" role="img" aria-label="strategyqa: accuracy"><text class="chart-title" x="48" y="14">accuracy</text><line class="grid" x1="48" y1="170.0" x2="326" y2="170.0"/><text x="42" y="173.0" text-anchor="end">0%</text><line class="grid" x1="48" y1="99.0" x2="326" y2="99.0"/><text x="42" y="102.0" text-anchor="end">50%</text><line class="grid" x1="48" y1="28.0" x2="326" y2="28.0"/><text x="42" y="31.0" text-anchor="end">100%</text><line class="axis" x1="48" y1="170" x2="326" y2="170"/><text x="187.0" y="184" text-anchor="middle">0</text><text x="187.0" y="197" text-anchor="middle">round</text><circle class="pt op-c0" data-node="r000-cot" data-round="0" data-skill="cot" cx="177.0" cy="70.6" r="4.5"><title>cot (round 0): 70.0%</title></circle><circle class="pt op-c0" data-node="r000-rep-equations" data-round="0" data-skill="rep-equations" cx="182.0" cy="63.5" r="4.5"><title>rep-equations (round 0): 75.0%</title></circle><circle class="pt op-c0" data-node="r000-rep-state" data-round="0" data-skill="rep-state" cx="187.0" cy="70.6" r="4.5"><title>rep-state (round 0): 70.0%</title></circle><circle class="pt op-c0" data-node="r000-rep-symbolic" data-round="0" data-skill="rep-symbolic" cx="192.0" cy="91.9" r="4.5"><title>rep-symbolic (round 0): 55.0%</title></circle><circle class="pt op-c0" data-node="r000-rep-sketch" data-round="0" data-skill="rep-sketch" cx="197.0" cy="91.9" r="4.5"><title>rep-sketch (round 0): 55.0%</title></circle></svg><svg class="chart" data-metric="avg_output_tokens" viewBox="0 0 340 200" width="340" height="200" role="img" aria-label="strategyqa: avg output tokens (thinking incl.)"><text class="chart-title" x="48" y="14">avg output tokens (thinking incl.)</text><line class="grid" x1="48" y1="170.0" x2="326" y2="170.0"/><text x="42" y="173.0" text-anchor="end">0</text><line class="grid" x1="48" y1="99.0" x2="326" y2="99.0"/><text x="42" y="102.0" text-anchor="end">1,000</text><line class="grid" x1="48" y1="28.0" x2="326" y2="28.0"/><text x="42" y="31.0" text-anchor="end">2,000</text><line class="axis" x1="48" y1="170" x2="326" y2="170"/><text x="187.0" y="184" text-anchor="middle">0</text><text x="187.0" y="197" text-anchor="middle">round</text><circle class="pt op-c0" data-node="r000-cot" data-round="0" data-skill="cot" cx="177.0" cy="123.6" r="4.5"><title>cot (round 0): 653.7 tokens</title></circle><circle class="pt op-c0" data-node="r000-rep-equations" data-round="0" data-skill="rep-equations" cx="182.0" cy="157.4" r="4.5"><title>rep-equations (round 0): 176.8 tokens</title></circle><circle class="pt op-c0" data-node="r000-rep-state" data-round="0" data-skill="rep-state" cx="187.0" cy="163.1" r="4.5"><title>rep-state (round 0): 97.3 tokens</title></circle><circle class="pt op-c0" data-node="r000-rep-symbolic" data-round="0" data-skill="rep-symbolic" cx="192.0" cy="78.0" r="4.5"><title>rep-symbolic (round 0): 1,295.7 tokens</title></circle><circle class="pt op-c0" data-node="r000-rep-sketch" data-round="0" data-skill="rep-sketch" cx="197.0" cy="71.7" r="4.5"><title>rep-sketch (round 0): 1,384.0 tokens</title></circle></svg></div></div><div class="bench" data-benchmark="mmlu_pro"><h3>mmlu_pro</h3><div class="charts"><svg class="chart" data-metric="accuracy" viewBox="0 0 340 200" width="340" height="200" role="img" aria-label="mmlu_pro: accuracy"><text class="chart-title" x="48" y="14">accuracy</text><line class="grid" x1="48" y1="170.0" x2="326" y2="170.0"/><text x="42" y="173.0" text-anchor="end">0%</text><line class="grid" x1="48" y1="99.0" x2="326" y2="99.0"/><text x="42" y="102.0" text-anchor="end">50%</text><line class="grid" x1="48" y1="28.0" x2="326" y2="28.0"/><text x="42" y="31.0" text-anchor="end">100%</text><line class="axis" x1="48" y1="170" x2="326" y2="170"/><text x="187.0" y="184" text-anchor="middle">0</text><text x="187.0" y="197" text-anchor="middle">round</text><circle class="pt op-c0" data-node="r000-cot" data-round="0" data-skill="cot" cx="177.0" cy="71.7" r="4.5"><title>cot (round 0): 69.2%</title></circle><circle class="pt op-c0" data-node="r000-rep-equations" data-round="0" data-skill="rep-equations" cx="182.0" cy="109.9" r="4.5"><title>rep-equations (round 0): 42.3%</title></circle><circle class="pt op-c0" data-node="r000-rep-state" data-round="0" data-skill="rep-state" cx="187.0" cy="93.5" r="4.5"><title>rep-state (round 0): 53.8%</title></circle><circle class="pt op-c0" data-node="r000-rep-symbolic" data-round="0" data-skill="rep-symbolic" cx="192.0" cy="82.6" r="4.5"><title>rep-symbolic (round 0): 61.5%</title></circle><circle class="pt op-c0" data-node="r000-rep-sketch" data-round="0" data-skill="rep-sketch" cx="197.0" cy="115.4" r="4.5"><title>rep-sketch (round 0): 38.5%</title></circle></svg><svg class="chart" data-metric="avg_output_tokens" viewBox="0 0 340 200" width="340" height="200" role="img" aria-label="mmlu_pro: avg output tokens (thinking incl.)"><text class="chart-title" x="48" y="14">avg output tokens (thinking incl.)</text><line class="grid" x1="48" y1="170.0" x2="326" y2="170.0"/><text x="42" y="173.0" text-anchor="end">0</text><line class="grid" x1="48" y1="99.0" x2="326" y2="99.0"/><text x="42" y="102.0" text-anchor="end">1,000</text><line class="grid" x1="48" y1="28.0" x2="326" y2="28.0"/><text x="42" y="31.0" text-anchor="end">2,000</text><line class="axis" x1="48" y1="170" x2="326" y2="170"/><text x="187.0" y="184" text-anchor="middle">0</text><text x="187.0" y="197" text-anchor="middle">round</text><circle class="pt op-c0" data-node="r000-cot" data-round="0" data-skill="cot" cx="177.0" cy="28.2" r="4.5"><title>cot (round 0): 1,996.6 tokens</title></circle><circle class="pt op-c0" data-node="r000-rep-equations" data-round="0" data-skill="rep-equations" cx="182.0" cy="156.6" r="4.5"><title>rep-equations (round 0): 188.0 tokens</title></circle><circle class="pt op-c0" data-node="r000-rep-state" data-round="0" data-skill="rep-state" cx="187.0" cy="146.1" r="4.5"><title>rep-state (round 0): 337.2 tokens</title></circle><circle class="pt op-c0" data-node="r000-rep-symbolic" data-round="0" data-skill="rep-symbolic" cx="192.0" cy="103.3" r="4.5"><title>rep-symbolic (round 0): 940.1 tokens</title></circle><circle class="pt op-c0" data-node="r000-rep-sketch" data-round="0" data-skill="rep-sketch" cx="197.0" cy="35.8" r="4.5"><title>rep-sketch (round 0): 1,889.6 tokens</title></circle></svg></div></div></div></section><section id="table"><details id="table-details"><summary>All evaluated skills (5) &middot; click a column header to sort</summary><div class="table-scroll"><table id="skill-table"><thead><tr><th class="l" rowspan="2" data-sort-col="0" data-sort-type="num">Round</th><th class="l" rowspan="2" data-sort-col="1" data-sort-type="text">Skill</th><th class="l" rowspan="2" data-sort-col="2" data-sort-type="text">Operation</th><th rowspan="2" data-sort-col="3" data-sort-type="num">Size (tokens)</th><th class="group" colspan="5">gsm8k</th><th class="group" colspan="5">bbh</th><th class="group" colspan="5">math500</th><th class="group" colspan="5">bbeh</th><th class="group" colspan="5">musr</th><th class="group" colspan="5">folio</th><th class="group" colspan="5">lsat_ar</th><th class="group" colspan="5">strategyqa</th><th class="group" colspan="5">mmlu_pro</th></tr><tr><th data-sort-col="4" data-sort-type="num">acc</th><th data-sort-col="5" data-sort-type="num">in</th><th data-sort-col="6" data-sort-type="num">out</th><th data-sort-col="7" data-sort-type="num">think</th><th data-sort-col="8" data-sort-type="num">trunc rate</th><th data-sort-col="9" data-sort-type="num">acc</th><th data-sort-col="10" data-sort-type="num">in</th><th data-sort-col="11" data-sort-type="num">out</th><th data-sort-col="12" data-sort-type="num">think</th><th data-sort-col="13" data-sort-type="num">trunc rate</th><th data-sort-col="14" data-sort-type="num">acc</th><th data-sort-col="15" data-sort-type="num">in</th><th data-sort-col="16" data-sort-type="num">out</th><th data-sort-col="17" data-sort-type="num">think</th><th data-sort-col="18" data-sort-type="num">trunc rate</th><th data-sort-col="19" data-sort-type="num">acc</th><th data-sort-col="20" data-sort-type="num">in</th><th data-sort-col="21" data-sort-type="num">out</th><th data-sort-col="22" data-sort-type="num">think</th><th data-sort-col="23" data-sort-type="num">trunc rate</th><th data-sort-col="24" data-sort-type="num">acc</th><th data-sort-col="25" data-sort-type="num">in</th><th data-sort-col="26" data-sort-type="num">out</th><th data-sort-col="27" data-sort-type="num">think</th><th data-sort-col="28" data-sort-type="num">trunc rate</th><th data-sort-col="29" data-sort-type="num">acc</th><th data-sort-col="30" data-sort-type="num">in</th><th data-sort-col="31" data-sort-type="num">out</th><th data-sort-col="32" data-sort-type="num">think</th><th data-sort-col="33" data-sort-type="num">trunc rate</th><th data-sort-col="34" data-sort-type="num">acc</th><th data-sort-col="35" data-sort-type="num">in</th><th data-sort-col="36" data-sort-type="num">out</th><th data-sort-col="37" data-sort-type="num">think</th><th data-sort-col="38" data-sort-type="num">trunc rate</th><th data-sort-col="39" data-sort-type="num">acc</th><th data-sort-col="40" data-sort-type="num">in</th><th data-sort-col="41" data-sort-type="num">out</th><th data-sort-col="42" data-sort-type="num">think</th><th data-sort-col="43" data-sort-type="num">trunc rate</th><th data-sort-col="44" data-sort-type="num">acc</th><th data-sort-col="45" data-sort-type="num">in</th><th data-sort-col="46" data-sort-type="num">out</th><th data-sort-col="47" data-sort-type="num">think</th><th data-sort-col="48" data-sort-type="num">trunc rate</th></tr></thead><tbody><tr class="row" data-round="0" data-skill="cot" data-node="r000-cot" data-order="0"><td class="l" data-value="0">0</td><td class="l" data-value="cot"><a href="#r000-cot">cot</a></td><td class="l" data-value="initial">initial</td><td data-value="7">7</td><td data-value="0.9">90.0%</td><td data-value="93.6">93.6</td><td data-value="1047.55">1,047.5</td><td data-value="923.65">923.6</td><td data-value="0.0">0.0%</td><td data-value="0.8846153846153846">88.5%</td><td data-value="137.03846153846155">137.0</td><td data-value="1299.5384615384614">1,299.5</td><td data-value="1143.8461538461538">1,143.8</td><td data-value="0.0">0.0%</td><td data-value="0.85">85.0%</td><td data-value="96.75">96.8</td><td data-value="4662.1">4,662.1</td><td data-value="4009.9">4,009.9</td><td data-value="0.1">10.0%</td><td data-value="0.2608695652173913">26.1%</td><td data-value="1261.5652173913043">1,261.6</td><td data-value="5250.913043478261">5,250.9</td><td data-value="5236.782608695652">5,236.8</td><td data-value="0.391304347826087">39.1%</td><td data-value="0.4666666666666667">46.7%</td><td data-value="965.2">965.2</td><td data-value="2512.2">2,512.2</td><td data-value="2385.3333333333335">2,385.3</td><td data-value="0.0">0.0%</td><td data-value="0.95">95.0%</td><td data-value="162.35">162.3</td><td data-value="1884.05">1,884.0</td><td data-value="1756.25">1,756.2</td><td data-value="0.0">0.0%</td><td data-value="0.8">80.0%</td><td data-value="265.46666666666664">265.5</td><td data-value="4802.266666666666">4,802.3</td><td data-value="4107.866666666667">4,107.9</td><td data-value="0.13333333333333333">13.3%</td><td data-value="0.7">70.0%</td><td data-value="48.6">48.6</td><td data-value="653.7">653.7</td><td data-value="633.3">633.3</td><td data-value="0.0">0.0%</td><td data-value="0.6923076923076923">69.2%</td><td data-value="257.61538461538464">257.6</td><td data-value="1996.6153846153845">1,996.6</td><td data-value="1693.7692307692307">1,693.8</td><td data-value="0.0">0.0%</td></tr><tr class="row" data-round="0" data-skill="rep-equations" data-node="r000-rep-equations" data-order="1"><td class="l" data-value="0">0</td><td class="l" data-value="rep-equations"><a href="#r000-rep-equations">rep-equations</a></td><td class="l" data-value="initial">initial</td><td data-value="64">64</td><td data-value="0.7">70.0%</td><td data-value="150.6">150.6</td><td data-value="130.65">130.7</td><td data-value="71.05">71.0</td><td data-value="0.0">0.0%</td><td data-value="0.38461538461538464">38.5%</td><td data-value="194.03846153846155">194.0</td><td data-value="1162.3076923076924">1,162.3</td><td data-value="796.4230769230769">796.4</td><td data-value="0.11538461538461539">11.5%</td><td data-value="0.35">35.0%</td><td data-value="153.75">153.8</td><td data-value="885.55">885.5</td><td data-value="764.6">764.6</td><td data-value="0.05">5.0%</td><td data-value="0.08695652173913043">8.7%</td><td data-value="1318.5652173913043">1,318.6</td><td data-value="1864.391304347826">1,864.4</td><td data-value="1849.7391304347825">1,849.7</td><td data-value="0.17391304347826086">17.4%</td><td data-value="0.3333333333333333">33.3%</td><td data-value="1022.2">1,022.2</td><td data-value="721.9333333333333">721.9</td><td data-value="643.3333333333334">643.3</td><td data-value="0.06666666666666667">6.7%</td><td data-value="0.7">70.0%</td><td data-value="219.35">219.3</td><td data-value="336.9">336.9</td><td data-value="324.7">324.7</td><td data-value="0.0">0.0%</td><td data-value="0.4">40.0%</td><td data-value="322.46666666666664">322.5</td><td data-value="1563.6666666666667">1,563.7</td><td data-value="1475.4">1,475.4</td><td data-value="0.06666666666666667">6.7%</td><td data-value="0.75">75.0%</td><td data-value="105.6">105.6</td><td data-value="176.8">176.8</td><td data-value="110.9">110.9</td><td data-value="0.0">0.0%</td><td data-value="0.4230769230769231">42.3%</td><td data-value="314.61538461538464">314.6</td><td data-value="188.03846153846155">188.0</td><td data-value="141.76923076923077">141.8</td><td data-value="0.0">0.0%</td></tr><tr class="row" data-round="0" data-skill="rep-state" data-node="r000-rep-state" data-order="2"><td class="l" data-value="0">0</td><td class="l" data-value="rep-state"><a href="#r000-rep-state">rep-state</a></td><td class="l" data-value="initial">initial</td><td data-value="60">60</td><td data-value="0.65">65.0%</td><td data-value="146.6">146.6</td><td data-value="190.85">190.8</td><td data-value="116.0">116.0</td><td data-value="0.0">0.0%</td><td data-value="0.5769230769230769">57.7%</td><td data-value="190.03846153846155">190.0</td><td data-value="253.03846153846155">253.0</td><td data-value="152.8846153846154">152.9</td><td data-value="0.0">0.0%</td><td data-value="0.35">35.0%</td><td data-value="149.75">149.8</td><td data-value="554.6">554.6</td><td data-value="171.95">171.9</td><td data-value="0.0">0.0%</td><td data-value="0.17391304347826086">17.4%</td><td data-value="1314.5652173913043">1,314.6</td><td data-value="1930.1739130434783">1,930.2</td><td data-value="1915.8260869565217">1,915.8</td><td data-value="0.17391304347826086">17.4%</td><td data-value="0.26666666666666666">26.7%</td><td data-value="1018.2">1,018.2</td><td data-value="135.53333333333333">135.5</td><td data-value="106.2">106.2</td><td data-value="0.0">0.0%</td><td data-value="0.75">75.0%</td><td data-value="215.35">215.3</td><td data-value="164.65">164.7</td><td data-value="154.35">154.3</td><td data-value="0.0">0.0%</td><td data-value="0.5333333333333333">53.3%</td><td data-value="318.46666666666664">318.5</td><td data-value="1958.1333333333334">1,958.1</td><td data-value="1816.2">1,816.2</td><td data-value="0.06666666666666667">6.7%</td><td data-value="0.7">70.0%</td><td data-value="101.6">101.6</td><td data-value="97.35">97.3</td><td data-value="56.85">56.9</td><td data-value="0.0">0.0%</td><td data-value="0.5384615384615384">53.8%</td><td data-value="310.61538461538464">310.6</td><td data-value="337.15384615384613">337.2</td><td data-value="269.84615384615387">269.8</td><td data-value="0.0">0.0%</td></tr><tr class="row" data-round="0" data-skill="rep-symbolic" data-node="r000-rep-symbolic" data-order="3"><td class="l" data-value="0">0</td><td class="l" data-value="rep-symbolic"><a href="#r000-rep-symbolic">rep-symbolic</a></td><td class="l" data-value="initial">initial</td><td data-value="56">56</td><td data-value="0.85">85.0%</td><td data-value="142.6">142.6</td><td data-value="119.85">119.8</td><td data-value="85.45">85.5</td><td data-value="0.0">0.0%</td><td data-value="0.6153846153846154">61.5%</td><td data-value="186.03846153846155">186.0</td><td data-value="1077.423076923077">1,077.4</td><td data-value="424.38461538461536">424.4</td><td data-value="0.11538461538461539">11.5%</td><td data-value="0.45">45.0%</td><td data-value="145.75">145.8</td><td data-value="1171.65">1,171.7</td><td data-value="1159.65">1,159.7</td><td data-value="0.1">10.0%</td><td data-value="0.13043478260869565">13.0%</td><td data-value="1310.5652173913043">1,310.6</td><td data-value="2789.0">2,789.0</td><td data-value="2762.8260869565215">2,762.8</td><td data-value="0.30434782608695654">30.4%</td><td data-value="0.4">40.0%</td><td data-value="1014.2">1,014.2</td><td data-value="779.7333333333333">779.7</td><td data-value="748.4">748.4</td><td data-value="0.06666666666666667">6.7%</td><td data-value="0.8">80.0%</td><td data-value="211.35">211.3</td><td data-value="276.7">276.7</td><td data-value="258.6">258.6</td><td data-value="0.0">0.0%</td><td data-value="0.4666666666666667">46.7%</td><td data-value="314.46666666666664">314.5</td><td data-value="1929.6">1,929.6</td><td data-value="1910.4">1,910.4</td><td data-value="0.13333333333333333">13.3%</td><td data-value="0.55">55.0%</td><td data-value="97.6">97.6</td><td data-value="1295.7">1,295.7</td><td data-value="1281.15">1,281.2</td><td data-value="0.15">15.0%</td><td data-value="0.6153846153846154">61.5%</td><td data-value="306.61538461538464">306.6</td><td data-value="940.1153846153846">940.1</td><td data-value="923.0384615384615">923.0</td><td data-value="0.07692307692307693">7.7%</td></tr><tr class="row" data-round="0" data-skill="rep-sketch" data-node="r000-rep-sketch" data-order="4"><td class="l" data-value="0">0</td><td class="l" data-value="rep-sketch"><a href="#r000-rep-sketch">rep-sketch</a></td><td class="l" data-value="initial">initial</td><td data-value="50">50</td><td data-value="0.85">85.0%</td><td data-value="136.6">136.6</td><td data-value="187.65">187.7</td><td data-value="128.55">128.6</td><td data-value="0.0">0.0%</td><td data-value="0.7692307692307693">76.9%</td><td data-value="180.03846153846155">180.0</td><td data-value="560.1923076923077">560.2</td><td data-value="477.2307692307692">477.2</td><td data-value="0.038461538461538464">3.8%</td><td data-value="0.75">75.0%</td><td data-value="139.75">139.8</td><td data-value="2159.0">2,159.0</td><td data-value="2067.6">2,067.6</td><td data-value="0.1">10.0%</td><td data-value="0.13043478260869565">13.0%</td><td data-value="1304.5652173913043">1,304.6</td><td data-value="2308.2608695652175">2,308.3</td><td data-value="2213.478260869565">2,213.5</td><td data-value="0.21739130434782608">21.7%</td><td data-value="0.13333333333333333">13.3%</td><td data-value="1008.2">1,008.2</td><td data-value="3895.4">3,895.4</td><td data-value="3871.733333333333">3,871.7</td><td data-value="0.4666666666666667">46.7%</td><td data-value="0.65">65.0%</td><td data-value="205.35">205.3</td><td data-value="630.15">630.1</td><td data-value="550.25">550.2</td><td data-value="0.05">5.0%</td><td data-value="0.4666666666666667">46.7%</td><td data-value="308.46666666666664">308.5</td><td data-value="2649.5333333333333">2,649.5</td><td data-value="2592.6">2,592.6</td><td data-value="0.26666666666666666">26.7%</td><td data-value="0.55">55.0%</td><td data-value="91.6">91.6</td><td data-value="1383.95">1,384.0</td><td data-value="1317.85">1,317.8</td><td data-value="0.15">15.0%</td><td data-value="0.38461538461538464">38.5%</td><td data-value="300.61538461538464">300.6</td><td data-value="1889.6153846153845">1,889.6</td><td data-value="1824.6538461538462">1,824.7</td><td data-value="0.19230769230769232">19.2%</td></tr></tbody></table></div></details></section><script>
+(function () {
+  "use strict";
+  const body = document.body;
+  const storeKey = "thoughtform-report:" + (body.dataset.run || "");
+  const all = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+
+  function readState() {
+    try {
+      const raw = sessionStorage.getItem(storeKey);
+      const parsed = raw ? JSON.parse(raw) : null;
+      return parsed && typeof parsed === "object" ? parsed : {};
+    } catch (e) { return {}; }
+  }
+  function saveState() {
+    try { sessionStorage.setItem(storeKey, JSON.stringify(state)); } catch (e) { /* storage blocked */ }
+  }
+  const state = Object.assign(
+    { sel: null, view: null, scrollY: 0, panelScroll: 0, tableOpen: false, sort: null }, readState());
+  try { history.scrollRestoration = "manual"; } catch (e) { /* not supported */ }
+
+  const svg = document.getElementById("tree");
+  const viewport = document.getElementById("viewport");
+  const evolution = document.getElementById("evolution");
+  const detail = document.getElementById("detail");
+  const detailEmpty = document.getElementById("detail-empty");
+  const nodes = all("g.node", svg);
+  const edges = all("path.edge", svg);
+  const articles = all("article.skill", detail);
+  const points = all("circle.pt");
+  const nodeByKey = new Map(nodes.map((n) => [n.dataset.node, n]));
+  const ups = new Map();
+  const downs = new Map();
+  edges.forEach((e) => {
+    const src = e.dataset.src, dst = e.dataset.dst;
+    if (!ups.has(dst)) ups.set(dst, []);
+    if (!downs.has(src)) downs.set(src, []);
+    ups.get(dst).push(src);
+    downs.get(src).push(dst);
+  });
+
+  // ---- hover highlight: the node, all ancestors, all descendants and the edges between them
+  function reach(start, graph) {
+    const seen = new Set();
+    const stack = [start];
+    while (stack.length) {
+      (graph.get(stack.pop()) || []).forEach((k) => { if (!seen.has(k)) { seen.add(k); stack.push(k); } });
+    }
+    return seen;
+  }
+  function highlight(key) {
+    const lit = new Set([key, ...reach(key, ups), ...reach(key, downs)]);
+    svg.classList.add("dim");
+    nodes.forEach((n) => n.classList.toggle("hl", lit.has(n.dataset.node)));
+    edges.forEach((e) => e.classList.toggle("hl", lit.has(e.dataset.src) && lit.has(e.dataset.dst)));
+  }
+  function clearHighlight() {
+    svg.classList.remove("dim");
+    nodes.forEach((n) => n.classList.remove("hl"));
+    edges.forEach((e) => e.classList.remove("hl"));
+  }
+
+  // ---- pan / zoom
+  const contentW = parseFloat(svg.dataset.width) || 0;
+  const contentH = parseFloat(svg.dataset.height) || 0;
+  const nodeW = parseFloat(svg.dataset.nodeW) || 0;
+  let view = { x: 0, y: 0, k: 1 };
+  let drag = null;
+  const clampK = (k) => Math.min(3, Math.max(0.2, k));
+  function applyView() {
+    viewport.setAttribute("transform", "translate(" + view.x + "," + view.y + ") scale(" + view.k + ")");
+    state.view = { x: view.x, y: view.y, k: view.k };
+    saveState();
+  }
+  function box() { const r = svg.getBoundingClientRect(); return { w: r.width, h: r.height }; }
+  function fit() {
+    const s = box(), pad = 24;
+    if (!contentW || !contentH || !s.w) return;
+    const k = clampK(Math.min((s.w - 2 * pad) / contentW, (s.h - 2 * pad) / contentH, 1));
+    view = { x: (s.w - contentW * k) / 2, y: Math.max(8, (s.h - contentH * k) / 2), k: k };
+    applyView();
+  }
+  function defaultView() {
+    const s = box();
+    if (contentW > s.w - 24) {
+      view = { x: s.w - contentW - 12, y: 0, k: 1 };
+      applyView();
+    } else {
+      fit();
+    }
+  }
+  function zoomAt(px, py, factor) {
+    const k = clampK(view.k * factor);
+    view = { x: px - (px - view.x) * k / view.k, y: py - (py - view.y) * k / view.k, k: k };
+    applyView();
+  }
+  function reveal(key) {
+    const n = nodeByKey.get(key);
+    if (!n) return;
+    const x = parseFloat(n.dataset.x), y = parseFloat(n.dataset.y), h = parseFloat(n.dataset.h);
+    const s = box(), k = view.k;
+    const sx = view.x + x * k, sy = view.y + y * k;
+    if (sx < 0 || sy < 0 || sx + nodeW * k > s.w || sy + h * k > s.h) {
+      view = { x: s.w / 2 - (x + nodeW / 2) * k, y: s.h / 2 - (y + h / 2) * k, k: k };
+      applyView();
+    }
+  }
+  svg.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0 || e.target.closest("g.node")) return;
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, vx: view.x, vy: view.y };
+    svg.setPointerCapture(e.pointerId);
+    svg.classList.add("dragging");
+  });
+  svg.addEventListener("pointermove", (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    view = { x: drag.vx + e.clientX - drag.x, y: drag.vy + e.clientY - drag.y, k: view.k };
+    applyView();
+  });
+  const endDrag = (e) => {
+    if (drag && e.pointerId === drag.id) { drag = null; svg.classList.remove("dragging"); }
+  };
+  svg.addEventListener("pointerup", endDrag);
+  svg.addEventListener("pointercancel", endDrag);
+  svg.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    const r = svg.getBoundingClientRect();
+    zoomAt(e.clientX - r.left, e.clientY - r.top, Math.exp(-e.deltaY * 0.0015));
+  }, { passive: false });
+  all("button[data-zoom]").forEach((b) => b.addEventListener("click", () => {
+    const s = box();
+    if (b.dataset.zoom === "fit") fit();
+    else zoomAt(s.w / 2, s.h / 2, b.dataset.zoom === "in" ? 1.25 : 0.8);
+  }));
+
+  // ---- selection and the detail panel
+  function articleFor(key) {
+    const el = key ? document.getElementById(key) : null;
+    return el && el.matches("article.skill") ? el : null;
+  }
+  function select(key, opts) {
+    opts = opts || {};
+    const art = articleFor(key);
+    if (!art) return false;
+    articles.forEach((a) => { a.hidden = a !== art; });
+    detailEmpty.hidden = true;
+    evolution.classList.add("open");
+    nodes.forEach((n) => n.classList.toggle("selected", n.dataset.node === key));
+    points.forEach((p) => p.classList.toggle("selected", p.dataset.node === key));
+    state.sel = key;
+    if (!opts.keepHash) { try { history.replaceState(null, "", "#" + key); } catch (e) { /* ignore */ } }
+    if (!opts.restoring) detail.scrollTop = 0;
+    if (opts.reveal) reveal(key);
+    if (opts.scroll) evolution.scrollIntoView({ block: "start" });
+    saveState();
+    return true;
+  }
+  function clearSelection() {
+    articles.forEach((a) => { a.hidden = true; });
+    detailEmpty.hidden = false;
+    evolution.classList.remove("open");
+    nodes.forEach((n) => n.classList.remove("selected"));
+    points.forEach((p) => p.classList.remove("selected"));
+    state.sel = null;
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* ignore */ }
+    saveState();
+  }
+  function hashKey() {
+    const raw = location.hash.slice(1);
+    try { return decodeURIComponent(raw); } catch (e) { return raw; }
+  }
+  nodes.forEach((n) => {
+    const key = n.dataset.node;
+    n.addEventListener("mouseenter", () => highlight(key));
+    n.addEventListener("mouseleave", clearHighlight);
+    n.addEventListener("focus", () => highlight(key));
+    n.addEventListener("blur", clearHighlight);
+    n.addEventListener("click", () => select(key));
+    n.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(key); }
+    });
+  });
+  points.forEach((p) => {
+    const key = p.dataset.node;
+    p.addEventListener("mouseenter", () => points.forEach((q) => q.classList.toggle("hl", q.dataset.node === key)));
+    p.addEventListener("mouseleave", () => points.forEach((q) => q.classList.remove("hl")));
+    p.addEventListener("click", () => select(key, { reveal: true, scroll: true }));
+  });
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest ? e.target.closest("a[href^='#']") : null;
+    if (!a) return;
+    const key = a.getAttribute("href").slice(1);
+    if (!articleFor(key)) return;
+    e.preventDefault();
+    select(key, { reveal: true, scroll: !detail.contains(a) });
+  });
+  window.addEventListener("hashchange", () => { select(hashKey(), { reveal: true, keepHash: true }); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") clearSelection(); });
+  document.getElementById("detail-close").addEventListener("click", clearSelection);
+
+  // ---- table: user-only sorting (ascending -> descending -> saved order)
+  const tableDetails = document.getElementById("table-details");
+  const table = document.getElementById("skill-table");
+  const tbody = table.tBodies[0];
+  const heads = all("th[data-sort-col]", table);
+  function cellValue(row, col, type) {
+    const td = row.cells[col];
+    const raw = td ? td.dataset.value : "";
+    if (raw === undefined || raw === "") return null;
+    if (type === "num") { const v = parseFloat(raw); return isNaN(v) ? null : v; }
+    return raw.toLowerCase();
+  }
+  function applySort() {
+    const s = state.sort;
+    heads.forEach((h) => {
+      if (s && h.dataset.sortCol === String(s.col)) h.dataset.dir = s.dir;
+      else h.removeAttribute("data-dir");
+    });
+    const order = (a, b) => Number(a.dataset.order) - Number(b.dataset.order);
+    let cmp = order;
+    if (s) {
+      const head = heads.find((h) => h.dataset.sortCol === String(s.col));
+      const type = head ? head.dataset.sortType : "text";
+      const sign = s.dir === "desc" ? -1 : 1;
+      cmp = (a, b) => {
+        const va = cellValue(a, s.col, type), vb = cellValue(b, s.col, type);
+        if (va === null || vb === null) return va === vb ? order(a, b) : (va === null ? 1 : -1);
+        if (va < vb) return -sign;
+        if (va > vb) return sign;
+        return order(a, b);
+      };
+    }
+    Array.from(tbody.rows).sort(cmp).forEach((r) => tbody.appendChild(r));
+  }
+  heads.forEach((h) => h.addEventListener("click", () => {
+    const col = parseInt(h.dataset.sortCol, 10);
+    const s = state.sort;
+    if (!s || s.col !== col) state.sort = { col: col, dir: "asc" };
+    else if (s.dir === "asc") state.sort = { col: col, dir: "desc" };
+    else state.sort = null;
+    applySort();
+    saveState();
+  }));
+  tableDetails.addEventListener("toggle", () => { state.tableOpen = tableDetails.open; saveState(); });
+
+  // ---- restore state (hash wins over the stored selection), then keep saving it
+  const savedY = Number(state.scrollY) || 0;
+  const savedPanel = Number(state.panelScroll) || 0;
+  if (state.tableOpen) tableDetails.open = true;
+  if (state.sort && typeof state.sort.col === "number") applySort(); else state.sort = null;
+  const fromHash = hashKey();
+  if (!(fromHash && select(fromHash, { keepHash: true, restoring: true }))) {
+    if (!(state.sel && select(state.sel, { restoring: true }))) state.sel = null;
+  }
+  const v = state.view;
+  if (v && isFinite(v.x) && isFinite(v.y) && isFinite(v.k)) {
+    view = { x: Number(v.x), y: Number(v.y), k: clampK(Number(v.k)) };
+    applyView();
+  } else {
+    defaultView();
+  }
+  requestAnimationFrame(() => {
+    window.scrollTo(0, savedY);
+    detail.scrollTop = savedPanel;
+    state.scrollY = savedY;
+    state.panelScroll = savedPanel;
+    saveState();
+    let pending = false;
+    window.addEventListener("scroll", () => {
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(() => { pending = false; state.scrollY = window.scrollY; saveState(); });
+    });
+    detail.addEventListener("scroll", () => { state.panelScroll = detail.scrollTop; saveState(); });
+  });
+
+  // ---- auto reload while the run is in progress
+  const seconds = parseInt(body.dataset.refreshSeconds || "", 10);
+  if (seconds > 0) {
+    const reload = () => {
+      if (drag) { setTimeout(reload, 1000); return; }
+      state.scrollY = window.scrollY;
+      state.panelScroll = detail.scrollTop;
+      saveState();
+      location.reload();
+    };
+    setTimeout(reload, seconds * 1000);
+  }
+})();
+</script></body></html>

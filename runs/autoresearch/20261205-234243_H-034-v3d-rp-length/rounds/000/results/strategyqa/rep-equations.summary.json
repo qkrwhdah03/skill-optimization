@@ -1,0 +1,14 @@
+{
+  "skill_id": "rep-equations",
+  "benchmark": "strategyqa",
+  "split": "train",
+  "n": 20,
+  "accuracy": 0.75,
+  "avg_input_tokens": 105.6,
+  "avg_output_tokens": 176.8,
+  "avg_reasoning_tokens": 110.9,
+  "avg_total_tokens": 282.4,
+  "avg_latency": 11.181239844639157,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

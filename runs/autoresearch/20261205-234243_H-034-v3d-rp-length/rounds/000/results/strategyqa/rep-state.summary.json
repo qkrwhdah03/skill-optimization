@@ -1,0 +1,14 @@
+{
+  "skill_id": "rep-state",
+  "benchmark": "strategyqa",
+  "split": "train",
+  "n": 20,
+  "accuracy": 0.7,
+  "avg_input_tokens": 101.6,
+  "avg_output_tokens": 97.35,
+  "avg_reasoning_tokens": 56.85,
+  "avg_total_tokens": 198.95,
+  "avg_latency": 11.181239844639157,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

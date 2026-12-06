@@ -1,0 +1,14 @@
+{
+  "skill_id": "rep-symbolic",
+  "benchmark": "bbh",
+  "split": "train",
+  "n": 26,
+  "accuracy": 0.6153846153846154,
+  "avg_input_tokens": 186.03846153846155,
+  "avg_output_tokens": 1077.423076923077,
+  "avg_reasoning_tokens": 424.38461538461536,
+  "avg_total_tokens": 1263.4615384615386,
+  "avg_latency": 11.181239844639155,
+  "num_truncated": 3,
+  "truncation_rate": 0.11538461538461539
+}

@@ -1,0 +1,14 @@
+{
+  "skill_id": "rep-equations",
+  "benchmark": "bbh",
+  "split": "train",
+  "n": 26,
+  "accuracy": 0.38461538461538464,
+  "avg_input_tokens": 194.03846153846155,
+  "avg_output_tokens": 1162.3076923076924,
+  "avg_reasoning_tokens": 796.4230769230769,
+  "avg_total_tokens": 1356.3461538461538,
+  "avg_latency": 11.181239844639155,
+  "num_truncated": 3,
+  "truncation_rate": 0.11538461538461539
+}

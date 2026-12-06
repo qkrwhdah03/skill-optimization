@@ -1,0 +1,14 @@
+{
+  "skill_id": "rep-state",
+  "benchmark": "lsat_ar",
+  "split": "train",
+  "n": 15,
+  "accuracy": 0.5333333333333333,
+  "avg_input_tokens": 318.46666666666664,
+  "avg_output_tokens": 1958.1333333333334,
+  "avg_reasoning_tokens": 1816.2,
+  "avg_total_tokens": 2276.6,
+  "avg_latency": 11.181239844639157,
+  "num_truncated": 1,
+  "truncation_rate": 0.06666666666666667
+}

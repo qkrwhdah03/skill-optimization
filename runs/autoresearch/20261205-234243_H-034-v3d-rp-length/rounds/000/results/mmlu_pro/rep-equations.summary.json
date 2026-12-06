@@ -1,0 +1,14 @@
+{
+  "skill_id": "rep-equations",
+  "benchmark": "mmlu_pro",
+  "split": "train",
+  "n": 26,
+  "accuracy": 0.4230769230769231,
+  "avg_input_tokens": 314.61538461538464,
+  "avg_output_tokens": 188.03846153846155,
+  "avg_reasoning_tokens": 141.76923076923077,
+  "avg_total_tokens": 502.65384615384613,
+  "avg_latency": 11.181239844639155,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}
