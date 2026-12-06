@@ -41,6 +41,7 @@ def ensure_peft():
 
 
 REP_ONLY_FROM: set = set()
+RELAX_EQUATIONS = False
 
 
 def build_sft(rows: list[dict], per_item: int, cot_frac: float, seed: int) -> tuple[list[dict], dict]:
@@ -49,8 +50,15 @@ def build_sft(rows: list[dict], per_item: int, cot_frac: float, seed: int) -> tu
         for r in rows:
             if r["source"] == "prefill":
                 r["keep"] = bool(r["correct"] and r["comply"]["all"] and not r["truncated"] and r["think"].strip())
+    if RELAX_EQUATIONS:  # H-034 v6b: natural-length equation traces the strict checker rejects for connecting lines
+        from instructions import equations_relaxed
+        for r in rows:
+            if (r["source"] == "repfull" and not r["keep"] and "equations" in r["families"] and r["correct"]
+                    and not r["truncated"] and (r["ratio"] or 0) >= 0.5 and equations_relaxed(r["think"])
+                    and all(v for k, v in r["comply"].items() if k not in ("equations", "all"))):
+                r["keep"] = True
     inst = [r for r in rows if r["keep"] and r["source"] in ("native", "transfer", "prefill", "nothink", "budget", "reject",
-                                                             "repfull")]
+                                                             "repfull", "rewrite")]
     if REP_ONLY_FROM:  # H-034 v6: representation-format examples only from the natural-length traces
         rep = {"equations", "symbolic", "table", "numbered", "bullets", "key_value"}
         inst = [r for r in inst if not (rep & set(r["families"])) or r.get("_tag") in REP_ONLY_FROM]
@@ -100,8 +108,10 @@ def main() -> int:
     ap.add_argument("--mock", action="store_true", help="build the SFT set and stop (no GPU)")
     ap.add_argument("--no-length-filter", action="store_true")
     ap.add_argument("--rep-only-from", default="", help="trace tags allowed to supply representation-format examples")
+    ap.add_argument("--relax-equations", action="store_true")
     args = ap.parse_args()
-    global NO_LENGTH_FILTER, REP_ONLY_FROM
+    global NO_LENGTH_FILTER, REP_ONLY_FROM, RELAX_EQUATIONS
+    RELAX_EQUATIONS = args.relax_equations
     NO_LENGTH_FILTER = args.no_length_filter
     REP_ONLY_FROM = set(filter(None, args.rep_only_from.split(",")))
 

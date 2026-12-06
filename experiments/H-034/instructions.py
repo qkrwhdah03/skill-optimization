@@ -114,6 +114,15 @@ def _equations(t, s):
     return _frac(lambda ln: re.search(r"[=<>≤≥]", ln) is not None and n_words(ln) <= 14, ls, 0.6)
 
 
+def equations_relaxed(text: str) -> bool:
+    """H-034 v6b: equation-based reasoning with connecting lines allowed (the strict check wants 60% short '=' lines,
+    which rejects real derivations such as ``Total weight = (4 bags * 5kg) + ...`` under a one-line heading)."""
+    ls = lines(text)
+    rel = [ln for ln in ls if re.search(r"[=<>≤≥≠→⇒]", ln)]
+    return bool(ls) and len(rel) >= 3 and len(rel) / len(ls) >= 0.5 and \
+        sorted(n_words(ln) for ln in ls)[len(ls) // 2] <= 14
+
+
 def _table(t, s):
     return _frac(lambda ln: ln.count("|") >= 2, lines(t), 0.6)
 

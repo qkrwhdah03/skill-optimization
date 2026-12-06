@@ -55,15 +55,19 @@ def main() -> int:
     ap.add_argument("--cot-frac", type=float, default=0.5, help="share of plain-cot rows in the SFT mix")
     ap.add_argument("--no-length-filter", action="store_true", help="v3b: ignore the stop rule and the length filter")
     ap.add_argument("--rep-only-from", default="", help="v6: tags allowed to supply representation-format examples")
+    ap.add_argument("--relax-equations", action="store_true", help="v6b: also keep repfull equation traces passing equations_relaxed")
     a = ap.parse_args()
-    ckpt.restore(KEEP)
+    ckpt.restore(KEEP + [f"{REL}/data"])  # data too: a restarted job must not resample
     if a.mode == "calib":
         gate("base-a100-g0", None, 0)
         return 0
     data = HERE / "data" / f"traces-{a.traces.split(',')[0]}.jsonl.gz"
     for tg in a.traces.split(","):
         if not (HERE / "data" / f"traces-{tg}.jsonl.gz").exists() and not a.traces_ref:
-            if tg.startswith("v6"):  # representation traces at natural length (min_tokens forcing)
+            if tg.startswith("v6r"):  # rewrites of correct cot into equations/symbolic (after the v6 tag)
+                step(f"sample {tg}", [str(HERE / "sample_v6r.py"), "--tag", tg, "--from", a.traces.split(",")[0],
+                                      "--seed", str(a.sample_seed)])
+            elif tg.startswith("v6"):  # representation traces at natural length (min_tokens forcing)
                 step(f"sample {tg}", [str(HERE / "sample_v6.py"), "--tag", tg, "--per-bench", str(a.per_bench),
                                       "--seed", str(a.sample_seed)])
             elif tg.startswith("v5"):  # budget forcing + non-thinking rejection for the hard families
@@ -88,7 +92,8 @@ def main() -> int:
     if not (lora / "adapter_model.safetensors").exists():
         step("train", [str(HERE / "train_lora.py"), "--traces", a.traces, "--tag", a.tag]
              + (["--no-length-filter"] if a.no_length_filter else []) + ["--cot-frac", str(a.cot_frac)]
-             + (["--rep-only-from", a.rep_only_from] if a.rep_only_from else []))
+             + (["--rep-only-from", a.rep_only_from] if a.rep_only_from else [])
+             + (["--relax-equations"] if a.relax_equations else []))
         ckpt.push(KEEP, "lora trained")
     for s in [int(x) for x in a.seeds.split(",")]:
         gate(f"lora-{a.tag}-g{s}", lora, s)
