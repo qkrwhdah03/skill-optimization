@@ -1,0 +1,22 @@
+{
+  "id": "rp-i4-explore-c3",
+  "instruction": "Step | var=val; 1 | result=12; 2 | result=22; final=result=22",
+  "few_shot": [],
+  "parent_id": "rp-i3-explore-c3",
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "iteration": 4,
+    "operation": "explore",
+    "edit_budget": 2,
+    "optimizer_model": "/tmp/h034-merged/v5",
+    "paradigm": "delta-table"
+  },
+  "origin": {
+    "parents": [
+      "rp-i3-explore-c3"
+    ],
+    "operation": "explore",
+    "note": "Introduce a delta-table paradigm logging only changed variables in a minimal pipe-delimited format for each step. [explore from rp-i3-explore-c3 (paradigm: delta-table)]"
+  },
+  "num_tokens": 26
+}

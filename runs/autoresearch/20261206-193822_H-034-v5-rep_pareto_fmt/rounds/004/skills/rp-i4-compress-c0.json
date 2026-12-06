@@ -1,0 +1,21 @@
+{
+  "id": "rp-i4-compress-c0",
+  "instruction": "4*3→12; 12+10→22; 22",
+  "few_shot": [],
+  "parent_id": "rp-i3-explore-c3",
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "iteration": 4,
+    "operation": "compress",
+    "edit_budget": 2,
+    "optimizer_model": "/tmp/h034-merged/v5"
+  },
+  "origin": {
+    "parents": [
+      "rp-i3-explore-c3"
+    ],
+    "operation": "compress",
+    "note": "Remove redundant \"value flow\" description and enforce strict symbolic notation for all steps, including internal thinking. [compress from rp-i3-explore-c3]"
+  },
+  "num_tokens": 20
+}

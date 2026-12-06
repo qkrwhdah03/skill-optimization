@@ -1,0 +1,22 @@
+{
+  "id": "rp-i4-crossover-c2",
+  "instruction": "Use arrows for value flow (e.g., 4*3→12; 12+10→22) and terse, step-wise notation (e.g., 4*3=12; 12+10=22). End with the exact final answer.",
+  "few_shot": [],
+  "parent_id": "rp-i3-explore-c3",
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "iteration": 4,
+    "operation": "crossover",
+    "edit_budget": 2,
+    "optimizer_model": "/tmp/h034-merged/v5"
+  },
+  "origin": {
+    "parents": [
+      "rp-i3-explore-c3",
+      "fmt-adaptive"
+    ],
+    "operation": "crossover",
+    "note": "Combine symbolic arrows for value flow with concise, step-based notation to balance accuracy and token efficiency. [crossover from rp-i3-explore-c3, fmt-adaptive]"
+  },
+  "num_tokens": 62
+}

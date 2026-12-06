@@ -1,0 +1,21 @@
+{
+  "id": "rp-i4-repair-c1",
+  "instruction": "Use symbols (e.g., 4*3=12) for all steps. Do not restate the question or these instructions. End with the exact final answer.",
+  "few_shot": [],
+  "parent_id": "rp-i3-repair-c1",
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "iteration": 4,
+    "operation": "repair",
+    "edit_budget": 2,
+    "optimizer_model": "/tmp/h034-merged/v5"
+  },
+  "origin": {
+    "parents": [
+      "rp-i3-repair-c1"
+    ],
+    "operation": "repair",
+    "note": "Add a constraint to explicitly require symbolic notation for all steps to prevent truncation and information loss. [repair from rp-i3-repair-c1]"
+  },
+  "num_tokens": 35
+}
