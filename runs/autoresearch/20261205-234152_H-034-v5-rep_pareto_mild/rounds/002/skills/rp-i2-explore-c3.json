@@ -1,0 +1,22 @@
+{
+  "id": "rp-i2-explore-c3",
+  "instruction": "C1: input → r1; elim redundant; C2: r2 = r1 + 1; => answer=r2",
+  "few_shot": [],
+  "parent_id": "rp-i1-explore-c3",
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "iteration": 2,
+    "operation": "explore",
+    "edit_budget": 3,
+    "optimizer_model": "/tmp/h034-merged/v5",
+    "paradigm": "constraint-ledger"
+  },
+  "origin": {
+    "parents": [
+      "rp-i1-explore-c3"
+    ],
+    "operation": "explore",
+    "note": "Introduce a constraint-ledger system with explicit step annotations and eliminations to enforce minimal, structured reasoning. [explore from rp-i1-explore-c3 (paradigm: constraint-ledger)]"
+  },
+  "num_tokens": 27
+}
