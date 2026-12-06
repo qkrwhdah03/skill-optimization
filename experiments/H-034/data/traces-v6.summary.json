@@ -1,0 +1,76 @@
+{
+ "tag": "v6",
+ "n_items": 518,
+ "seconds": 9634,
+ "min_frac": 0.6,
+ "cot": {
+  "n": 518,
+  "acc": 0.768,
+  "median_think": {
+   "gsm8k": 475,
+   "bbh": 799.5,
+   "math500": 3200.0,
+   "bbeh": 3348.0,
+   "musr": 1690.5,
+   "folio": 1084.5,
+   "lsat_ar": 2994,
+   "strategyqa": 415.0,
+   "mmlu_pro": 1051
+  }
+ },
+ "repfull": {
+  "n": 2072,
+  "acc": 0.662,
+  "comply": 0.215,
+  "kept": 143,
+  "median_ratio_kept": 0.7472826086956522
+ },
+ "by_family": {
+  "equations": {
+   "n": 457,
+   "comply": 0.05,
+   "acc": 0.683,
+   "kept": 3
+  },
+  "symbolic": {
+   "n": 494,
+   "comply": 0.18,
+   "acc": 0.662,
+   "kept": 33
+  },
+  "table": {
+   "n": 428,
+   "comply": 0.598,
+   "acc": 0.673,
+   "kept": 65
+  },
+  "numbered": {
+   "n": 441,
+   "comply": 0.188,
+   "acc": 0.644,
+   "kept": 30
+  },
+  "bullets": {
+   "n": 461,
+   "comply": 0.191,
+   "acc": 0.653,
+   "kept": 15
+  }
+ },
+ "kept_by_bench": {
+  "gsm8k": 39,
+  "bbh": 45,
+  "math500": 4,
+  "musr": 1,
+  "folio": 14,
+  "lsat_ar": 4,
+  "strategyqa": 22,
+  "mmlu_pro": 14
+ },
+ "format_only": {
+  "kept": 143
+ },
+ "stop_rule": {
+  "passed": true
+ }
+}
