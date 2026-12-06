@@ -1,0 +1,22 @@
+{
+  "id": "rp-i3-crossover-c2",
+  "instruction": "Think in short, symbolic steps (e.g., r1 = 4*3; r2 = r1 + 10). Use equations for arithmetic, compact constraints for logic, and brief facts for stories. Do not restate the question or instructions. End with the exact final answer.",
+  "few_shot": [],
+  "parent_id": "rp-i1-explore-c3",
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "iteration": 3,
+    "operation": "crossover",
+    "edit_budget": 2,
+    "optimizer_model": "/tmp/h034-merged/v5"
+  },
+  "origin": {
+    "parents": [
+      "rp-i1-explore-c3",
+      "fmt-adaptive"
+    ],
+    "operation": "crossover",
+    "note": "Combine symbolic notation from rp-i1-explore-c3 with fmt-adaptive's concise, step-based formatting to balance accuracy and token efficiency. [crossover from rp-i1-explore-c3, fmt-adaptive]"
+  },
+  "num_tokens": 60
+}

@@ -1,0 +1,21 @@
+{
+  "id": "rp-i3-compress-c0",
+  "instruction": "C1: 4*3=12; C2: 12+10=22; return 22",
+  "few_shot": [],
+  "parent_id": "rp-i2-explore-c3",
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "iteration": 3,
+    "operation": "compress",
+    "edit_budget": 2,
+    "optimizer_model": "/tmp/h034-merged/v5"
+  },
+  "origin": {
+    "parents": [
+      "rp-i2-explore-c3"
+    ],
+    "operation": "compress",
+    "note": "Remove redundant steps and enforce strict symbolic notation for all internal thinking to reduce token waste. [compress from rp-i2-explore-c3]"
+  },
+  "num_tokens": 28
+}

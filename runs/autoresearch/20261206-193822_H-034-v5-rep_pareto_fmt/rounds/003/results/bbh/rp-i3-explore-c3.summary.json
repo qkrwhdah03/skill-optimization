@@ -1,0 +1,14 @@
+{
+  "skill_id": "rp-i3-explore-c3",
+  "benchmark": "bbh",
+  "split": "train",
+  "n": 260,
+  "accuracy": 0.8576923076923076,
+  "avg_input_tokens": 165.86153846153846,
+  "avg_output_tokens": 1210.8961538461538,
+  "avg_reasoning_tokens": 1108.2269230769232,
+  "avg_total_tokens": 1376.7576923076922,
+  "avg_latency": 0.5700061005433601,
+  "num_truncated": 4,
+  "truncation_rate": 0.015384615384615385
+}

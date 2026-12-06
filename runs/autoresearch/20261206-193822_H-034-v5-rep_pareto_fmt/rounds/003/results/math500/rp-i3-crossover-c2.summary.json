@@ -1,0 +1,14 @@
+{
+  "skill_id": "rp-i3-crossover-c2",
+  "benchmark": "math500",
+  "split": "train",
+  "n": 50,
+  "accuracy": 0.56,
+  "avg_input_tokens": 152.2,
+  "avg_output_tokens": 457.36,
+  "avg_reasoning_tokens": 414.38,
+  "avg_total_tokens": 609.56,
+  "avg_latency": 0.5700061005433601,
+  "num_truncated": 1,
+  "truncation_rate": 0.02
+}
