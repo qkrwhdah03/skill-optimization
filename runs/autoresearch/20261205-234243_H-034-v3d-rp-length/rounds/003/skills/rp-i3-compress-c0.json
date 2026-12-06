@@ -1,0 +1,21 @@
+{
+  "id": "rp-i3-compress-c0",
+  "instruction": "In both internal thinking and your response, use only minimal symbolic equations (e.g., a=4; b=2a=8 -> ans=12). Never restate the question, narrate in sentences, or double-check finished steps. End with the exact final answer format requested.",
+  "few_shot": [],
+  "parent_id": "cot",
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "iteration": 3,
+    "operation": "compress",
+    "edit_budget": 2,
+    "optimizer_model": "/tmp/h034-merged/v3d"
+  },
+  "origin": {
+    "parents": [
+      "cot"
+    ],
+    "operation": "compress",
+    "note": "Replace verbose step-by-step narration with minimal symbolic equations to reduce internal thinking tokens while maintaining accuracy. [compress from cot]"
+  },
+  "num_tokens": 59
+}

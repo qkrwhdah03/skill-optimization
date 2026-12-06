@@ -1,0 +1,21 @@
+{
+  "id": "rp-i3-repair-c1",
+  "instruction": "In both internal thinking and your response, track reasoning as state transitions (S0: vars -> S1: delta -> S2: goal) while using minimal symbolic equations for each step. Log only changing values or truth states; omit prose, explanations, and re-verification. Stop at the goal and output the requested final answer.",
+  "few_shot": [],
+  "parent_id": "rp-i1-crossover-c2",
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "iteration": 3,
+    "operation": "repair",
+    "edit_budget": 2,
+    "optimizer_model": "/tmp/h034-merged/v3d"
+  },
+  "origin": {
+    "parents": [
+      "rp-i1-crossover-c2"
+    ],
+    "operation": "repair",
+    "note": "Ensure minimal symbolic equations are used in state transitions to prevent information loss and truncation. [repair from rp-i1-crossover-c2]"
+  },
+  "num_tokens": 67
+}
