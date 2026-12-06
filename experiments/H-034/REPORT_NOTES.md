@@ -1,0 +1,128 @@
+# H-034 report notes: making Qwen3-4B's chain of thought cheaper with skills
+
+Living notes for the final report (deadline 2026-12-10). Every number here has an evidence row in `ledger/H-034.md`
+and a committed artifact. Negative results are kept on purpose. Updated 2026-12-06.
+
+## 1. Question
+
+Can a *skill* (instruction text, optionally with a model adapted to follow it) cut the tokens Qwen3-4B spends,
+`<think>` included, while keeping accuracy reasonable? Two sub-questions:
+
+- **Instruction space.** Do optimizers that edit vague instructions (gepa, opro, textgrad, mipro, skillopt) differ from
+  rep_pareto, which searches *representations* (equations, symbolic chains, tables, numbered steps) plus compression and
+  exploration moves?
+- **Model side.** The base model ignores representation instructions inside `<think>` (0% compliance). Can a LoRA make
+  it follow them, so that representation search has something to search over?
+
+Cost = NormCost (mean over benchmarks of output tokens / that model's own cot). Accuracy is reported as Δ vs the same
+run's cot; "feasible" in the protocol means Δ ≥ −2 pp. Below we also report the whole trade-off curve.
+
+## 2. Noise floor (read first)
+
+- val20 = 20 items × 9 benchmarks = 180 items. One item = 0.55 pp of the macro score. Paired bootstrap 95% CI of Δacc
+  per skill point is about ±5 pp (`analysis/tradeoff.txt`).
+- Same skills, two decoding seeds (base, #106/#112): costs replicate within 0.04, but accuracy does not. gepa moves
+  7.2 pp between seeds (0.667 → 0.739). Single-seed differences under ~5 pp are noise.
+- The cot macro score itself moves 0.711–0.733 across runs of the same model and items.
+
+## 3. Main result: one accuracy-cost trade-off, whatever the skill type
+
+`analysis/tradeoff.py` over 54 skill points (base × 2 seeds, v3d, v5, plus budget sweeps), val20:
+
+- Pooled fit: **Δacc ≈ −0.8 pp + 5.5 pp · ln(cost)**. Halving the tokens costs about 3.8 pp on average.
+- Residual against this common curve, by skill category:
+
+  | Category | n | Mean residual (pp) | sd |
+  |---|---|---|---|
+  | hand-written vague (direct, cod) | 8 | +0.4 | 4.7 |
+  | instruction optimizers | 20 | +0.1 | 5.7 |
+  | length budgets ("at most N tokens / lines") | 18 | +0.2 | 1.7 |
+  | rep_pareto | 8 | −1.2 | 8.3 |
+
+  **The trade-off does not depend on the format or the optimizer.** A skill buys a cost reduction and pays the curve's
+  price. Optimizers differ mainly in *where* on the curve they land, not in beating it.
+- Per model: the base model has the flattest curve (−1.8 pp per halving); v3d (−3.7) and v5 (−4.2) are steeper but
+  reach much lower costs (v5 down to 0.06–0.3 of cot).
+- Base model, best points over 2 seeds: gepa 0.42 at −0.8 pp, skillopt 0.49, cod 0.50, rep_pareto (rp-i1) 0.55.
+  rep_pareto is not ahead on the base model.
+
+### Length budgets (#108)
+
+| Instruction | base: acc / cost | v3d: acc / cost | v5: acc / cost |
+|---|---|---|---|
+| cot | 0.733 / 1.00 | 0.744 / 1.00 | 0.728 / 1.00 |
+| at most 256 tokens | 0.689 / 0.58 | 0.706 / 0.49 | 0.678 / 0.43 |
+| at most 512 tokens | 0.711 / 0.61 | 0.683 / 0.55 | 0.683 / 0.45 |
+| at most 1024 tokens | 0.717 / 0.76 | 0.733 / 0.76 | 0.711 / 0.64 |
+| at most 2048 tokens | 0.694 / 0.78 | 0.728 / 0.79 | 0.689 / 0.69 |
+| at most 15 lines | 0.717 / 0.52 | 0.661 / 0.34 | 0.683 / 0.29 |
+| at most 40 lines | 0.706 / 0.71 | 0.656 / 0.48 | 0.683 / 0.38 |
+
+The stated N is not calibrated: 256 vs 2048 changes cost by about 0.2 only. Budgets have the lowest residual sd
+(1.7): they move along the curve most predictably.
+
+### Per-task skills (routing)
+
+Pick per benchmark the cheapest skill within δ of cot on one seed, score it on the other seed (base):
+
+| δ | Selected on seed 0 → scored on seed 1 | Selected on seed 1 → scored on seed 0 |
+|---|---|---|
+| 0 | −2.2 pp at 0.48 | −1.7 pp at 0.50 |
+| 5 pp | +0.0 pp at 0.45 | −2.2 pp at 0.46 |
+| 10 pp | +1.1 pp at 0.44 | −1.1 pp at 0.46 |
+
+At 20 items per benchmark, routing is no better than the best single skill (gepa 0.42): per-benchmark selection
+overfits the noise. A fair test of task-adapted skills needs ≥ 50 items per benchmark for selection.
+
+## 4. Model side: adherence LoRAs (negative result, with the mechanism)
+
+| Model | No instruction (acc / think tok) | Format compliance (seen / held-out) | Representation formats vs same-item cot |
+|---|---|---|---|
+| base | 0.676 / 2561 (3 seeds) | 0.02 / 0.06 | −1.5 pp at 0.94× (format ignored) |
+| v3d | 0.676 / 2560 | 0.44 / 0.30 | — |
+| v5 | 0.670 / 2522 | 0.53 / 0.39 | −9.0 pp at 0.24× |
+| v6b (seed 0) | 0.661 / 2488 | 0.56 / 0.34 (key_value 0.58) | −17.9 pp at 0.33× |
+
+**What the LoRAs achieve.** No-instruction accuracy is preserved within noise. Compliance goes from about 0 to 0.4–0.6
+(numbered and table 1.00, held-out key_value 0.58 for v6b). They also extend the reachable cost range (v5 plug-in down
+to 0.06).
+
+**What they do not achieve.** Following a format inside `<think>` costs accuracy, because the formatted reasoning
+drops the search:
+
+- Base model, prefilled opener: formatted reasoning is naturally short (median 0.35× cot, v3).
+- v5 learned "format = write little" (0.09–0.5× cot), losing 4–28 pp per family.
+- v6 tried to force natural length with vLLM `min_tokens` (mask `</think>` until 0.6× cot). Only 143 of 2072 samples
+  were usable and 54% were truncated: the model finishes early and then loops (`The answer is 32.` × hundreds) or
+  drifts back to prose. Length cannot be forced out of a format the model does not reason in.
+- v6b trained on rewrites of correct cot into the five formats (789 kept, compact at 0.32–0.53×, all intermediate
+  values kept). Compliance went up, but on lsat_ar it fell 65 pp, with 10/17 answers hitting the token cap: the model
+  restates the constraints as numbered lines hundreds of times. The rewrites transcribe a *solved* derivation, so the
+  model never learned to explore in the format.
+- v6c (running) rewrites while keeping the exploration (`try P=3 → … ✗`), adds 2 extra cot samples per hard item,
+  and loosens the filters (unparsed answer lines accepted, length floor 0.15).
+
+**Takeaway.** For a 4B reasoning model, accuracy lives in the long, verbose `<think>` search. Any skill that shortens it,
+vague or formatted, pays roughly the same price per token saved (§3). Formats are not a free compression channel.
+
+## 5. Searches on the adapted model (#108, train split)
+
+v5, best feasible (Δ ≥ −2 pp): opro 0.695 at 0.67, textgrad 0.679 at 0.77, rep_pareto_mild seed mild-direct
+0.661 at 0.56. rep_pareto with strict representation seeds and gepa: no feasible skill; their cheap points were
+0.17–0.41 at −5 to −15 pp. On the base model (results/*_4b_all9): gepa 0.680 at 0.46, opro/textgrad cod 0.53,
+rep_pareto 0.55.
+
+## 6. Running / planned
+
+- #119 v6c: rewrites that keep the exploration plus extra hard-item cot; train; 1-seed gate (A100).
+- #120 base plug-in seed 2 (shared-1): third seed of the base reference.
+- If v6c keeps format accuracy within a few pp: rep_pareto vs the instruction optimizers on v6c, compared on the
+  *whole front* (area or cost at Δ = −2/−5 pp), not only the single feasible point.
+- To add: the optimizers' explored candidates from the training searches as more points on the trade-off plot.
+
+## 7. Artifacts
+
+- `analysis/val20_items.jsonl.gz`: every val20 plug-in item (model, seed, skill, benchmark, correct, tokens).
+- `analysis/tradeoff.py`, `analysis/tradeoff.txt`, `analysis/tradeoff_points.json`: the curve, CIs, routing.
+- `evals/adherence-*.json(.items.jsonl.gz)`: LoRA gates. `data/traces-v*.summary.json`: training data per version.
+- `lora/v3c`, `lora/v3d`, `lora/v5`: adapters. v6b is on `autoresearch/partial/block-119`.
