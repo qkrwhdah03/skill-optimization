@@ -748,8 +748,10 @@ def cmd_spawn(args) -> int:
     meta = {"block": args.block, "hypothesis": args.hypothesis, "depends_on": deps, "requires": req,
             "spawned_by": args.spawned_by, "depth": dagmod.depth_for(deps, idx),
             "author": {"human": me()["owner"], "agent": agent_name(args), "family": family_of(args)}}
-    title = f"[{args.block}] {args.hypothesis}: {args.goal}"[:250]
-    body = dagmod.render_body(meta, args.details or "")
+    full = f"[{args.block}] {args.hypothesis}: {args.goal}"
+    title = full[:250]
+    goal = f"Goal (the title is cut at 250 chars): {args.goal}" if len(full) > 250 else ""
+    body = dagmod.render_body(meta, "\n\n".join(x for x in (goal, args.details or "") if x))
     labels = [dagmod.LABEL, f"block:{args.block}", f"hypothesis:{args.hypothesis}"]
     if args.dry_run:
         print(title + "\n" + body)
