@@ -1,0 +1,22 @@
+{
+  "id": "rp-i3-explore-c3",
+  "instruction": "C1: input → r1; C2: r2 = r1 + 1; C3: answer = r2;",
+  "few_shot": [],
+  "parent_id": "rp-i2-explore-c3",
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "iteration": 3,
+    "operation": "explore",
+    "edit_budget": 2,
+    "optimizer_model": "/tmp/h034-merged/v5",
+    "paradigm": "dependency-chain"
+  },
+  "origin": {
+    "parents": [
+      "rp-i2-explore-c3"
+    ],
+    "operation": "explore",
+    "note": "Introduce a dependency-chain structure where each step explicitly defines its input and output variables in a directed value-flow sequence. [explore from rp-i2-explore-c3 (paradigm: dependency-chain)]"
+  },
+  "num_tokens": 28
+}

@@ -1,0 +1,22 @@
+{
+  "id": "rp-i3-crossover-c2",
+  "instruction": "C1: input → r1; C2: r2 = r1 + 1; => answer=r2. Use minimal algebraic equations and variable bindings. End with the exact final answer.",
+  "few_shot": [],
+  "parent_id": "rp-i2-explore-c3",
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "iteration": 3,
+    "operation": "crossover",
+    "edit_budget": 2,
+    "optimizer_model": "/tmp/h034-merged/v5"
+  },
+  "origin": {
+    "parents": [
+      "rp-i2-explore-c3",
+      "rp-i1-repair-c1"
+    ],
+    "operation": "crossover",
+    "note": "Combine step-by-step variable assignments with minimal algebraic equations to balance accuracy and token efficiency. [crossover from rp-i2-explore-c3, rp-i1-repair-c1]"
+  },
+  "num_tokens": 41
+}

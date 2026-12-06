@@ -1,0 +1,21 @@
+{
+  "id": "rp-i3-repair-c1",
+  "instruction": "Answer with minimal internal steps using equations (e.g., x = input + 1; return x). Ensure all steps include variable bindings and equations.",
+  "few_shot": [],
+  "parent_id": "rp-i2-compress-c0",
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "iteration": 3,
+    "operation": "repair",
+    "edit_budget": 2,
+    "optimizer_model": "/tmp/h034-merged/v5"
+  },
+  "origin": {
+    "parents": [
+      "rp-i2-compress-c0"
+    ],
+    "operation": "repair",
+    "note": "Add a constraint to ensure all intermediate steps include variable bindings and equations to prevent information loss. [repair from rp-i2-compress-c0]"
+  },
+  "num_tokens": 30
+}
