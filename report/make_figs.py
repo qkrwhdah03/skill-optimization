@@ -46,7 +46,7 @@ STYLE = {  # group -> (pgf mark options, legend)
 
 def fig_canonical() -> str:
     pts = canonical_points()
-    L = [r"\begin{tikzpicture}", r"\begin{axis}[width=\columnwidth, height=5.6cm, xmode=log, xmin=0.15, xmax=1.15,",
+    L = [r"\begin{tikzpicture}", r"\begin{axis}[width=\columnwidth, height=6.2cm, xmode=log, xmin=0.15, xmax=1.15,",
          r"  ymin=0.58, ymax=0.77, xtick={0.2,0.3,0.5,0.7,1}, xticklabels={0.2,0.3,0.5,0.7,1},",
          r"  xlabel={NormCost (output tokens / CoT, log)}, ylabel={macro accuracy}, grid=major, grid style={gray!20},",
          r"  legend cell align=left, legend style={font=\tiny, at={(0.5,-0.30)}, anchor=north, legend columns=2, column sep=4pt},",
@@ -57,9 +57,9 @@ def fig_canonical() -> str:
         c = " ".join(f"({nc:.3f},{acc:.3f})" for _, gg, nc, acc in pts if gg == g)
         L.append(f"\\addplot[only marks, {opt}] coordinates {{{c}}};\n\\addlegendentry{{{leg}}}")
     lab = {"gepa-i1-c0": ("east", "GEPA ($h_{best}$)"), "rp-i1-compress-c0": ("south west", "rep\\_pareto"),
-           "cot": ("east", "CoT"), "direct": ("north", "direct"), "cod": ("north", "CoD"),
+           "cot": ("east", "CoT"), "direct": ("north east", "direct"), "cod": ("north", "CoD"),
            "/no\\_think": ("west", "/no\\_think"), "symbolic": ("south", "symbolic"),
-           "mipro-i4-c0": ("north", "MIPROv2")}
+           "mipro-i4-c0": ("east", "MIPROv2")}
     for sid, _, nc, acc in pts:
         if sid in lab:
             a, t = lab[sid]
