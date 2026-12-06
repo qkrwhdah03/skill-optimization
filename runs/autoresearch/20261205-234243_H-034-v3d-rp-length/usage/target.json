@@ -1,8 +1,8 @@
 {
-  "calls": 1480,
-  "input_tokens": 587524,
-  "output_tokens": 1945070,
-  "reasoning_tokens": 1752731,
-  "total_tokens": 2532594,
-  "latency": 15415.670282718153
+  "calls": 1665,
+  "input_tokens": 662907,
+  "output_tokens": 2117042,
+  "reasoning_tokens": 1914350,
+  "total_tokens": 2779949,
+  "latency": 16627.525173919974
 }
