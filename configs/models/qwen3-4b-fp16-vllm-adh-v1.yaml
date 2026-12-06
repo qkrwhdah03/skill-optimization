@@ -1,0 +1,24 @@
+# Qwen3-4B fp16 on vLLM + adherence LoRA v1 (H-027): the frozen model of the `adherence-lora-v1` protocol track
+# (.research/protocol.yaml `tracks`, human decision 2026-12-04). Identical to qwen3-4b-fp16-vllm except the
+# adapter, applied to every request; the backend refuses an adapter whose SHA-256 differs from `lora.sha256`.
+backend: vllm
+model: Qwen/Qwen3-4B
+engine:
+  dtype: float16
+  gpu_memory_utilization: 0.92
+  max_model_len: 32768
+  enable_lora: true
+  max_lora_rank: 16
+  max_loras: 1
+lora:
+  name: adherence-v1
+  path: experiments/H-027/lora/v1
+  sha256: 91577b725935ab97d8a2784d1f695529f7144acc98f61424c0675990c5d1c26f   # = adapter_sha256 in experiments/H-027/lora/v1/manifest.json (H-027 #57)
+  max_rank: 16
+generation:
+  temperature: 0.6
+  top_p: 0.95
+  top_k: 20
+  max_tokens: 30720
+  seed: 0
+  enable_thinking: true

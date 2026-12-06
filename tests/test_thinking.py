@@ -188,3 +188,34 @@ def test_vllm_generate_batch_per_prompt_flags(monkeypatch):
     assert [r.truncated for r in raws] == [True, False]
     resps = llm.generate_batch(["q1", "q2"], enable_thinking=False)
     assert [r.truncated for r in resps] == [True, False]
+
+
+def test_vllm_lora_preset_pins_the_adapter_hash(tmp_path, monkeypatch):
+    """A `lora` model config passes a LoRARequest to every generate call, and refuses an adapter whose sha256
+    differs from the pinned one (the adapter is part of the frozen model on a protocol track)."""
+    import hashlib
+    import sys
+    import types
+
+    from thoughtform.llm import vllm_backend as vb
+
+    adapter = tmp_path / "lora"
+    adapter.mkdir()
+    (adapter / "adapter_model.safetensors").write_bytes(b"weights")
+    good = hashlib.sha256(b"weights").hexdigest()
+
+    class _Req:
+        def __init__(self, name, idx, path):
+            self.name, self.idx, self.path = name, idx, path
+
+    mod = types.ModuleType("vllm.lora.request")
+    mod.LoRARequest = _Req
+    monkeypatch.setitem(sys.modules, "vllm.lora.request", mod)
+    cfg = {"backend": "vllm", "model": "m", "lora": {"name": "adh", "path": str(adapter), "sha256": good}}
+    be = vb.VLLMBackend(cfg, role="target")
+    req = be._lora()
+    assert isinstance(req, _Req) and req.path == str(adapter) and be._lora() is req
+    bad = vb.VLLMBackend({**cfg, "lora": {**cfg["lora"], "sha256": "0" * 64}}, role="target")
+    with pytest.raises(RuntimeError, match="does not match"):
+        bad._lora()
+    assert vb.VLLMBackend({"backend": "vllm", "model": "m"}, role="target")._lora() is None
