@@ -23,7 +23,7 @@ run's cot; "feasible" in the protocol means Δ ≥ −2 pp. Below we also report
   per skill point is about ±5 pp (`analysis/tradeoff.txt`).
 - Same skills, three decoding seeds (base, #106/#112/#120): costs replicate within 0.04, but accuracy does not. gepa moves
   7.2 pp between seeds (0.667 → 0.739). Single-seed differences under ~5 pp are noise.
-- The cot macro score itself moves 0.711–0.733 across runs of the same model and items.
+- The cot macro score itself moves 0.672–0.733 across decoding seeds of the same model and items (base seed 2: 0.672).
 
 ## 3. Main result: one accuracy-cost trade-off, whatever the skill type
 
