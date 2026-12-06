@@ -1,0 +1,27 @@
+{
+  "seed": 0,
+  "created_at": "2026-12-06T04:35:47.853414",
+  "argv": [
+    "/tmp/autoresearch-b108-ikd1l_qr/run.py",
+    "--set",
+    "llm.target.preset=qwen3-4b-fp16-vllm",
+    "--set",
+    "llm.optimizer.preset=qwen3-4b-fp16-vllm",
+    "--set",
+    "llm.target.generation.max_tokens=8192",
+    "--set",
+    "run.root=runs/autoresearch",
+    "--set",
+    "optimizer.name=mipro",
+    "--set",
+    "llm.target.model=/tmp/h034-merged/v5",
+    "--set",
+    "llm.optimizer.model=/tmp/h034-merged/v5",
+    "--set",
+    "run.name=H-034-v5-mipro"
+  ],
+  "python": "3.13.16",
+  "scoring": {
+    "math_verify": "0.9.0"
+  }
+}
