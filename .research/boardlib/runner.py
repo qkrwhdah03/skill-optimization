@@ -195,21 +195,30 @@ def execute_job(store: RefStore, node_id: str, job: dict, lease_ttl: float, log=
         _git("worktree", "remove", "--force", str(work), check=False)
 
 
+def _is_node_flag(key: str) -> bool:
+    """argparse accepts unambiguous prefixes (``--nod X``), so any prefix of ``--node`` counts (review #116)."""
+    return len(key) >= 3 and "--node".startswith(key)
+
+
 def argv_node(argv) -> str | None:
-    """The node a job names itself (``--node X`` or ``--node=X``, e.g. eval.py's record/baseline node), or None."""
+    """The node a job names itself (``--node X``, ``--node=X`` or an abbreviation, e.g. eval.py's record/baseline
+    node), or None. Like argparse, the last occurrence wins (review #116)."""
     argv = [str(a) for a in (argv or [])]
+    found = None
     for i, a in enumerate(argv):
-        if a == "--node" and i + 1 < len(argv):
-            return argv[i + 1]
-        if a.startswith("--node="):
-            return a.split("=", 1)[1]
-    return None
+        key, eq, val = a.partition("=")
+        if _is_node_flag(key):
+            if eq:
+                found = val
+            elif i + 1 < len(argv):
+                found = argv[i + 1]
+    return found
 
 
 def pinned_argv(argv) -> bool:
     """A job that names its node itself must run there: a stand-in would leave the record naming another node than
     the lease (review #111)."""
-    return argv_node(argv) is not None or "--node" in [str(a) for a in (argv or [])]
+    return argv_node(argv) is not None or any(_is_node_flag(str(a).partition("=")[0]) for a in (argv or []))
 
 
 def queued_jobs(store: RefStore, node_id: str | None = None, adopt: frozenset = frozenset()) -> list:

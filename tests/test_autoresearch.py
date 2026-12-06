@@ -442,6 +442,17 @@ def test_busy_gpus_queue_jobs_and_the_daemon_starts_them(remote_pair, tmp_path, 
     assert st.get(gitrefs.queue_ref(1)) is None
 
 
+def test_argv_node_follows_argparse():
+    """Review #116: abbreviations and repeats resolve the way eval.py's argparse resolves them."""
+    from boardlib.runner import argv_node, pinned_argv
+    ev = ["python", "experiments/eval.py", "proxy"]
+    assert argv_node(ev + ["--nod", "shared-0"]) == "shared-0"
+    assert argv_node(ev + ["--no=shared-1"]) == "shared-1"
+    assert argv_node(ev + ["--node", "shared-0", "--node=shared-1"]) == "shared-1"      # last wins
+    assert argv_node(ev + ["--no-base", "--nodes", "x"]) is None                        # not the flag
+    assert pinned_argv(ev + ["--nod"]) and not pinned_argv(ev + ["--limit", "20"])
+
+
 def test_a_free_shared_gpu_takes_a_job_queued_for_another_busy_one(remote_pair, tmp_path, monkeypatch):
     """Friction #109: #105 and #103 waited 5 h in shared-0's queue while shared-1 (same 24 GB TITAN) sat idle,
     because a daemon only promoted entries queued for its own node. A free shared_pool node now also takes a job
