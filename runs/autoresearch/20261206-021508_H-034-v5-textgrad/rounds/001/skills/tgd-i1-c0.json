@@ -1,0 +1,18 @@
+{
+  "id": "tgd-i1-c0",
+  "instruction": "Let's think step by step. For the seating problem, first place Pierre, Rosa, and Thomas in non-adjacent seats. Then arrange the remaining people. For the mean problem, filter rows where value is not null, calculate mean, then compute absolute differences. Ensure all steps are concise and address restrictions directly.",
+  "few_shot": [],
+  "parent_id": "cot",
+  "metadata": {
+    "num_gradients": 3,
+    "parent_cost": 1.0
+  },
+  "origin": {
+    "parents": [
+      "cot"
+    ],
+    "operation": "textgrad_step",
+    "note": "TGD step on cot with 3 abstracted gradient cluster(s)"
+  },
+  "num_tokens": 64
+}

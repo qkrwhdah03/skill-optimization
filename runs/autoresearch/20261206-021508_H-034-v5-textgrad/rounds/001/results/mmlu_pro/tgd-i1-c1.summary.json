@@ -1,0 +1,14 @@
+{
+  "skill_id": "tgd-i1-c1",
+  "benchmark": "mmlu_pro",
+  "split": "train",
+  "n": 52,
+  "accuracy": 0.6153846153846154,
+  "avg_input_tokens": 293.71153846153845,
+  "avg_output_tokens": 533.1538461538462,
+  "avg_reasoning_tokens": 520.8846153846154,
+  "avg_total_tokens": 826.8653846153846,
+  "avg_latency": 0.5435722689126025,
+  "num_truncated": 1,
+  "truncation_rate": 0.019230769230769232
+}

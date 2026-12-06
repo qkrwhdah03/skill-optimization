@@ -1,0 +1,18 @@
+{
+  "id": "tgd-i1-c1",
+  "instruction": "Answer directly without explanations. Avoid token bloat by keeping responses concise. For circular permutations, subtract cases where Pierre, Rosa, and Thomas are adjacent. Ensure no unnecessary steps or text.",
+  "few_shot": [],
+  "parent_id": "direct",
+  "metadata": {
+    "num_gradients": 3,
+    "parent_cost": 0.4963
+  },
+  "origin": {
+    "parents": [
+      "direct"
+    ],
+    "operation": "textgrad_step",
+    "note": "TGD step on direct with 3 abstracted gradient cluster(s)"
+  },
+  "num_tokens": 37
+}
