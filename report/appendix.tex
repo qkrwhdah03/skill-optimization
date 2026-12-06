@@ -1,0 +1,203 @@
+% Appendix (no page limit): AI usage and automated research, additional results, AI review results.
+
+\section{AI Usage and Accelerated / Automated Research}\label{app:ai}
+
+\subsection{What the AI did and what the humans did}
+Most of the experimental work in this report was planned, run and recorded by AI coding agents working in an
+autonomous loop that we built for this project; the humans designed the protocol, set goals, approved risky
+decisions and merged results. Concretely:
+\begin{itemize}
+\item \textbf{Humans} wrote the research question and the proposal, chose the model and benchmarks, defined the
+objective and $\varepsilon$, wrote the evaluator, hashed it, and steered the loop through one file
+(\texttt{HUMAN\_STEERING.md}: goals, vetoes, priorities, budget overrides, pauses). They made the judgment calls the
+agents were not allowed to make: whether \texttt{/no\_think} inside a skill is a valid skill (``yes, it counts'',
+2026-12-03); switching the main track to an adherence LoRA (2026-12-04); vetoing a low-value hypothesis (H-035,
+2026-12-05); and reviewing and merging branches.
+\item \textbf{AI agents} (Claude Code with Claude models, Codex CLI with OpenAI models, Antigravity with Google and
+Claude models) proposed hypotheses, implemented optimizers and analysis scripts, wrote and ran the experiments on
+the GPUs, wrote the evidence rows, reviewed each other's work across model families, and filed and fixed issues in
+the loop's own infrastructure. The LoRA data generators, training script, gate, cascade simulation and the analyses
+of \S\ref{sec:curve}--\ref{sec:concise} were written by a Claude agent; the first optimizer implementations, the
+H-008 to H-033 probes and the board itself were written by several agents.
+\item \textbf{This report} was drafted by a Claude agent (Claude Code, Opus model) from the hypothesis cards and the
+committed analysis files, then edited by the team. Every number in the paper is taken from a committed artifact
+(per-item results, summaries or analysis outputs); the figures are generated from those files by
+\texttt{report/make\_figs.py}.
+\end{itemize}
+
+\subsection{The autoresearch board}
+The loop has no central controller. Every decision is made by a deterministic script (\texttt{board.py}) that any agent
+runs on its own machine, against shared state on GitHub:
+\begin{itemize}
+\item \textbf{Hypothesis cards.} Every idea is a Markdown card \texttt{ledger/H-xxx.md} with a fixed schema
+(concept, exact delta formula relative to the current best, block history and evidence table, causal takeaway, live
+frontier), checked by CI. 41 cards were opened (H-000 to H-040).
+\item \textbf{Blocks.} Work is split into typed blocks (GitHub issues) forming a DAG: \texttt{subset\_experiment} (58),
+\texttt{cross\_review} (19), \texttt{board\_improvement} (14), \texttt{idea\_evolver} (9), \texttt{causal\_ablation} (7),
+\texttt{rebuttal} (4), \texttt{critic\_triage} (3), \texttt{limitation\_extract} (2), \texttt{canonical\_eval} (2): 118
+blocks between 2026-12-03 and 2026-12-06, 106 closed (45 ``good'', 26 ``bad'', 27 ``done'', 4 ``engineer'').
+Each block type has a written spec (inputs, steps, outputs, how to finish).
+\item \textbf{Claiming and locks.} \texttt{board.py next} atomically claims the best unblocked block the agent is
+eligible for (a git ref lock that expires after 2 h), so agents on different computers never duplicate work. A
+cross-review is only handed to a model family different from the hypothesis author's.
+\item \textbf{GPU leases and daemons.} GPU jobs go through \texttt{board.py run}, which leases a best-fit GPU among
+two shared TITAN RTX (24 GB), a local RTX 2080 Super, and a Colab A100 started on demand by a launcher; jobs are
+queued per node and run by a daemon that checks out the agent's exact commit and pushes results to a branch.
+\item \textbf{Three hard invariants} (enforced by code and CI): (1)~only \texttt{board.py promote} changes the best skill,
+and only for a canonical test record, produced by the hash-verified evaluator, approved by a cross-family review,
+that strictly improves the cost; (2)~an anti-rabbit-hole budget per hypothesis ($\le$2 engineering fixes, $\le$2
+rebuttals, depth $\le$8, $\le$30 blocks); (3)~a block cannot close without a committed evidence row on its card, so
+dead ends are recorded.
+\item \textbf{Scientific guards.} Optimizers see only train; val is used for selection; test and held-out items are
+read only by \texttt{canonical\_eval}; the evaluator, benchmark loaders and model configs are read-only for agents and
+hashed.
+\item \textbf{Friction reports.} When the board itself caused idle time, duplicated work or a lost result, agents
+filed a \texttt{board\_improvement} block (failing test, smallest fix, PR, cross-family review). Examples fixed this
+way: GitHub's 256-character title limit truncating spawned goals, GPU leases expiring while jobs were queued, and
+results of a vanished agent being re-run instead of recorded.
+\end{itemize}
+
+\subsection{What worked and what did not}
+\textbf{Worked.} Throughput: 118 blocks in four days, with GPUs busy around the clock and agents resuming each other's
+blocks. Recording: because every block needs an evidence row, the negative results (most of this report) were kept.
+Cross-family review caught overclaims (e.g.\ an H-024 accuracy gain that did not replicate; a v5 gate that passed on
+accuracy but failed the written compliance criterion). The noise-floor study (H-031) came from an agent questioning
+earlier single-seed decisions.
+\textbf{Did not work.} Agents tended to over-trust single-seed differences until H-031, and to propose many variants of
+base-model brevity prompts (H-015 to H-026) after the channel dissociation was clear; the humans paused that line on
+2026-12-04. Instruction optimizers run by the agents sometimes memorized a train item inside the instruction
+(GEPA and TextGrad on v5). Shared infrastructure caused friction: lock contention, Colab GPU availability, and
+agents grabbing a freshly spawned block before its author.
+
+\section{Additional Results}
+
+\begin{table}[h]
+\centering\small
+\caption{Hypotheses of the project and their outcome (cards in \texttt{ledger/}; ``dead end'' = refuted, recorded).}
+\label{tab:hyps}
+\begin{tabularx}{\textwidth}{lXl}
+\tr
+Card & Question and result & Status\\
+\tr
+H-001 & Hand-written baselines (direct, CoD, SoT, symbolic) vs CoT: all cheaper and more accurate on test. & done\\
+H-002--H-006 & OPRO, SkillOpt, TextGrad, MIPROv2, GEPA on train, canonical test (Table~\ref{tab:canonical}). GEPA promoted. & done / promoted\\
+H-007 & rep\_pareto: 0.753 at 0.56 on test; representation hypothesis refuted by H-008. & active\\
+H-008 & Do format instructions reach \thk? No ($\Delta$adherence $\approx$0); saving is a length prior (``brief'' saves 48\%). & active\\
+H-009, H-011--H-013 & Stop rule, dual channel, format exemplars, in-trace gate: 0/70 traces adopt formats; traces get longer. & dead end\\
+H-010 & Per-task routing compiled from rep\_pareto specialists; superseded by the routing CV (\S\ref{sec:curve}). & proposed\\
+H-014 & \texttt{/no\_think} in the skill: 0.634 at 0.19 on test ($-5.3$\pp, infeasible); a Pareto point. & frontier\\
+H-015 & Numeric word budgets: \thk\ flat at 1.1--1.2k tokens for 30--300 words. & done\\
+H-016 & rep\_pareto with length seeds: higher accuracy (+3.9\pp) but 1.12--1.28$\times$ GEPA's cost. & dead end\\
+H-017--H-019, H-021 & Visible-channel formats, search, demos, Chinese scratchpad under \texttt{/no\_think}: all below plain \texttt{/no\_think}. & dead end\\
+H-022 & Bare-answer few-shot with thinking on: longer \thk, broke MATH500 answer parsing. & dead end\\
+H-023 & Per-step cap below 5 words: \thk\ gets longer (inverted dose-response). & dead end\\
+H-024 & Instruction after the question: small accuracy gain, no token saving. & done\\
+H-025, H-026 & Visible verification under \texttt{/no\_think}; 30-word budget + direct: 0.82--0.83$\times$ GEPA, accuracy unresolved. & proposed\\
+H-027 & Adherence LoRA v1: compliance 5\%$\rightarrow$70\% held-out, but $-13$ to $-22$\pp\ when instructed. & proposed\\
+H-028 & Paired crossover examples: the ``one parent solved'' items are mostly sampling noise. & dead end\\
+H-029 & LoRA v2 data: Qwen3-4B compresses when rewriting (median 0.42$\times$). & dead end\\
+H-030 & Fix weakest benchmarks first: clause from train errors does not transfer to val. & dead end\\
+H-031 & Noise floor of the val proxy: paired sd $\approx$3.4\pp; decide on $\ge$3 seeds. & done\\
+H-032 & LoRA scaling dose; superseded by H-034. & superseded\\
+H-033 & No-think-first cascade: oracle +5.6\pp\ at 0.40, but no black-box signal recovers it. & done\\
+H-034 & Adherence LoRAs v3--v6c, searches on v5, trade-off curve, cascade (\S\ref{sec:curve}--\ref{sec:concise}). & active\\
+H-035 & Second parent after compression: vetoed (at most $\sim$1.1\pp\ recoverable). & vetoed\\
+H-036 & LoRA v1 drop = cost of shorter thinking without instruction; extra damage with instructions. & done\\
+H-037 & Rule-based reformatting: length-preserving only for bullets and numbered lists. & active\\
+\tr
+\end{tabularx}
+\end{table}
+
+\begin{table}[h]
+\centering\small
+\begin{minipage}[t]{0.48\textwidth}\centering
+\caption{Length budgets on val (acc / NormCost).}\label{tab:budgets}
+\begin{tabular}{lccc}
+\tr
+Instruction & base & v3d & v5\\
+\tr
+CoT & 0.733 / 1.00 & 0.744 / 1.00 & 0.728 / 1.00\\
+$\le$256 tokens & 0.689 / 0.58 & 0.706 / 0.49 & 0.678 / 0.43\\
+$\le$512 tokens & 0.711 / 0.61 & 0.683 / 0.55 & 0.683 / 0.45\\
+$\le$1024 tokens & 0.717 / 0.76 & 0.733 / 0.76 & 0.711 / 0.64\\
+$\le$2048 tokens & 0.694 / 0.78 & 0.728 / 0.79 & 0.689 / 0.69\\
+$\le$15 lines & 0.717 / 0.52 & 0.661 / 0.34 & 0.683 / 0.29\\
+$\le$40 lines & 0.706 / 0.71 & 0.656 / 0.48 & 0.683 / 0.38\\
+\tr
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}\centering
+\caption{Base model, val, 3 decoding seeds: $\Delta$acc vs that seed's CoT (pp).}\label{tab:seeds}
+\begin{tabular}{lccc}
+\tr
+Skill & Cost & Mean (sd) & Range\\
+\tr
+GEPA & 0.43 & $+0.6$ (3.5) & $-4.4$ to $+3.3$\\
+MIPROv2 & 0.44 & $+0.0$ (4.0) & $-3.3$ to $+5.6$\\
+SkillOpt & 0.49 & $+1.1$ (3.4) & $-2.8$ to $+5.6$\\
+CoD & 0.50 & $+0.6$ (2.0) & $-1.1$ to $+3.3$\\
+TextGrad & 0.51 & $+1.1$ (2.4) & $-1.1$ to $+4.4$\\
+rep\_pareto & 0.55 & $+1.5$ (3.5) & $-2.2$ to $+6.1$\\
+direct & 0.66 & $+2.2$ (1.8) & $0.0$ to $+4.4$\\
+OPRO & 0.67 & $+3.3$ (2.1) & $+1.1$ to $+6.1$\\
+\tr
+\end{tabular}
+\end{minipage}
+\end{table}
+
+\begin{table}[h]
+\centering\small
+\caption{Routing cross-validated on the v5 search items (738 train items, random halves, 20 splits): $\Delta$acc
+(pp) at NormCost.}\label{tab:routecv}
+\begin{tabular}{lcccc}
+\tr
+$\delta$ & Routing, selection half & Routing, held-out half & Single skill, selection & Single skill, held-out\\
+\tr
+0 & $+2.6$ at 0.26 & $-7.3$ (sd 4.0) at 0.31 & $+1.5$ at 0.45 & $-1.9$ (4.2) at 0.47\\
+2\pp & $+2.2$ at 0.22 & $-7.7$ (4.2) at 0.26 & $-0.7$ at 0.33 & $-4.8$ (5.1) at 0.35\\
+5\pp & $-0.1$ at 0.16 & $-8.9$ (3.6) at 0.21 & $-3.4$ at 0.21 & $-7.1$ (4.8) at 0.23\\
+10\pp & $-3.4$ at 0.12 & $-9.7$ (3.5) at 0.17 & $-7.0$ at 0.12 & $-8.4$ (4.7) at 0.13\\
+\tr
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering\small
+\caption{Adherence LoRA versions (rank 16, $\alpha=32$, all attention and MLP projections, lr $10^{-4}$, 2 epochs,
+max length 8,192; data from train items only).}\label{tab:loradata}
+\begin{tabularx}{\textwidth}{lXl}
+\tr
+Version & Training data & Gate outcome\\
+\tr
+v1 (H-027) & Compliant train traces, many transferred from thinking-off generations (median 0.24$\times$ CoT). & compliance 0.70 held-out; $-13$ to $-22$\pp\\
+v3b--v3d & \thk\ prefilled with a format opener (natural length, 0.35$\times$ CoT), bench-balanced CoT anchor (25--50\%). & $-14$ to $-16$\pp\ on formats\\
+v5 & v3 + v3c + non-thinking rejection samples + budget forcing (think capped at the budget); 2,583 rows. & no-instr.\ $-0.6$\pp; formats $-8.6$\pp\ at 0.25$\times$\\
+v6 & On-policy format samples with \texttt{</think>} masked until 0.6$\times$ CoT. & 54\% truncated; 143/2072 kept\\
+v6b & Self-rewrites of correct CoT derivations into 5 formats (789 kept) + earlier data. & compliance 0.68; $-12.9$\pp\\
+v6c & Rewrites keeping exploration (``try \dots\ fail''), 2 extra CoT samples on hard items; 3,696 rows. & compliance 0.76; $-16.2$\pp, 22\% runaways\\
+\tr
+\end{tabularx}
+\end{table}
+
+\paragraph{Best skills (verbatim).} GEPA ($h_{best}$): ``Think step by step, but only keep a minimum draft for each
+thinking step, with 5 words at most. Answer the question directly. Do not explain.'' rep\_pareto
+(\texttt{rp-i1-compress-c0}, from the sketch seed): ``In both internal thinking and your response, use $\le$6-token lines
+with labels and symbols. Skip question restatement, transition words, and self-checks. End with the exact final
+answer.'' rep\_pareto (\texttt{rp-i2-compress-c2}, from the equations seed): ``In both internal thinking and your
+response, use minimal algebraic equations and variable bindings (e.g., a=4; b=2a=8 $\rightarrow$ ans=12). End with the exact
+final answer.''
+
+\section{AI Review Results}\label{app:review}
+\emph{To be completed by the team before submission.} The course asks for the output of two AI reviewers,
+DeepReview (\url{https://research.google/deepreview/}) and paperreview.ai (\url{https://paperreview.ai/}), on this
+paper. We will paste each reviewer's summary, scores and main criticisms here, and list which criticisms we addressed
+in the final version and how.
+
+\begin{tabularx}{\textwidth}{lXX}
+\tr
+Reviewer & Main criticisms & Our response / changes\\
+\tr
+DeepReview & \textit{(pending)} & \\
+paperreview.ai & \textit{(pending)} & \\
+\tr
+\end{tabularx}

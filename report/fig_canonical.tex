@@ -1,0 +1,28 @@
+\begin{tikzpicture}
+\begin{axis}[width=\columnwidth, height=5.6cm, xmode=log, xmin=0.15, xmax=1.15,
+  ymin=0.58, ymax=0.77, xtick={0.2,0.3,0.5,0.7,1}, xticklabels={0.2,0.3,0.5,0.7,1},
+  xlabel={NormCost (output tokens / CoT, log)}, ylabel={macro accuracy}, grid=major, grid style={gray!20},
+  legend cell align=left, legend style={font=\tiny, at={(0.5,-0.30)}, anchor=north, legend columns=2, column sep=4pt},
+  tick label style={font=\scriptsize}, label style={font=\small}]
+\addplot[dashed, gray, forget plot] coordinates {(0.15,0.667) (1.15,0.667)};
+\node[font=\tiny, gray, anchor=north west] at (axis cs:0.155,0.667) {CoT $-\varepsilon$ (feasibility)};
+\addplot[only marks, mark=*, mark size=2.6pt, black] coordinates {(1.000,0.687)};
+\addlegendentry{CoT anchor}
+\addplot[only marks, mark=square*, mark size=2.2pt, blue!70!black] coordinates {(0.701,0.726) (0.566,0.720) (0.733,0.740) (0.998,0.724)};
+\addlegendentry{Hand-written (direct, CoD, SoT, symbolic)}
+\addplot[only marks, mark=*, mark size=2.2pt, teal] coordinates {(0.537,0.731) (0.612,0.737) (0.905,0.697) (0.618,0.734) (0.741,0.742) (0.535,0.709) (0.657,0.732) (0.493,0.748) (0.733,0.723)};
+\addlegendentry{Instruction optimizers}
+\addplot[only marks, mark=triangle*, mark size=3pt, orange!90!black] coordinates {(0.559,0.753) (0.818,0.717)};
+\addlegendentry{rep\_pareto (ours)}
+\addplot[only marks, mark=diamond*, mark size=3pt, red!80!black] coordinates {(0.193,0.634)};
+\addlegendentry{/no\_think skill}
+\node[font=\tiny, anchor=north, inner sep=2pt] at (axis cs:0.701,0.726) {direct};
+\node[font=\tiny, anchor=east, inner sep=2pt] at (axis cs:1.000,0.687) {CoT};
+\node[font=\tiny, anchor=north, inner sep=2pt] at (axis cs:0.566,0.720) {CoD};
+\node[font=\tiny, anchor=north, inner sep=2pt] at (axis cs:0.535,0.709) {MIPROv2};
+\node[font=\tiny, anchor=east, inner sep=2pt] at (axis cs:0.493,0.748) {GEPA ($h_{best}$)};
+\node[font=\tiny, anchor=south, inner sep=2pt] at (axis cs:0.998,0.724) {symbolic};
+\node[font=\tiny, anchor=south west, inner sep=2pt] at (axis cs:0.559,0.753) {rep\_pareto};
+\node[font=\tiny, anchor=south, inner sep=2pt] at (axis cs:0.193,0.634) {/no\_think};
+\end{axis}
+\end{tikzpicture}
