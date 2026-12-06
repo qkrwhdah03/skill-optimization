@@ -1,0 +1,22 @@
+{
+  "id": "rp-i1-explore-c3",
+  "instruction": "r1 = 4*3; r2 = r1 + 10; return r2",
+  "few_shot": [],
+  "parent_id": "cot",
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "iteration": 1,
+    "operation": "explore",
+    "edit_budget": 3,
+    "optimizer_model": "/tmp/h034-merged/v5",
+    "paradigm": "register-pseudocode"
+  },
+  "origin": {
+    "parents": [
+      "cot"
+    ],
+    "operation": "explore",
+    "note": "Replace prose-based step-by-step thinking with a register-pseudocode format using single-assignment variables to encode intermediate results. [explore from cot (paradigm: register-pseudocode)]"
+  },
+  "num_tokens": 21
+}

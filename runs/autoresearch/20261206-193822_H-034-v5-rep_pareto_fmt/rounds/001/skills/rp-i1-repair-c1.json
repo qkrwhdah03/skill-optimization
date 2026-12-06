@@ -1,0 +1,21 @@
+{
+  "id": "rp-i1-repair-c1",
+  "instruction": "Keep your thinking concise: use symbols (e.g., 4*3=12) for arithmetic, not words. Do not restate the question or these instructions. End with the exact final answer.",
+  "few_shot": [],
+  "parent_id": "mild-concise",
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "iteration": 1,
+    "operation": "repair",
+    "edit_budget": 3,
+    "optimizer_model": "/tmp/h034-merged/v5"
+  },
+  "origin": {
+    "parents": [
+      "mild-concise"
+    ],
+    "operation": "repair",
+    "note": "Add a constraint to explicitly require symbolic notation for arithmetic steps to prevent truncation and information loss. [repair from mild-concise]"
+  },
+  "num_tokens": 42
+}

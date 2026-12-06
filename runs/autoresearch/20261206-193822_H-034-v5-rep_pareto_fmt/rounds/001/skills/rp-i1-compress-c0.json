@@ -1,0 +1,21 @@
+{
+  "id": "rp-i1-compress-c0",
+  "instruction": "Think in symbols: equations (a=2+3), logic (A<B), facts (- Dan was at the gym at 9 -> alibi). End with the exact final answer.",
+  "few_shot": [],
+  "parent_id": "cot",
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "iteration": 1,
+    "operation": "compress",
+    "edit_budget": 3,
+    "optimizer_model": "/tmp/h034-merged/v5"
+  },
+  "origin": {
+    "parents": [
+      "cot"
+    ],
+    "operation": "compress",
+    "note": "Replace verbose step-by-step thinking with compact, symbolic notation to reduce token waste while maintaining clarity and accuracy. [compress from cot]"
+  },
+  "num_tokens": 38
+}

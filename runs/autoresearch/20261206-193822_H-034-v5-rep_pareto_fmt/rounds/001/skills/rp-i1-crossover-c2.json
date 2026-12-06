@@ -1,0 +1,22 @@
+{
+  "id": "rp-i1-crossover-c2",
+  "instruction": "Think step by step, using equations for arithmetic, constraints for logic, and brief facts for context. Do not restate the question or instructions. End with the exact final answer.",
+  "few_shot": [],
+  "parent_id": "cot",
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "iteration": 1,
+    "operation": "crossover",
+    "edit_budget": 3,
+    "optimizer_model": "/tmp/h034-merged/v5"
+  },
+  "origin": {
+    "parents": [
+      "cot",
+      "fmt-adaptive-demo"
+    ],
+    "operation": "crossover",
+    "note": "Combine cot's step-by-step reliability with fmt-adaptive-demo's compact notation for efficient, structured reasoning. [crossover from cot, fmt-adaptive-demo]"
+  },
+  "num_tokens": 36
+}
