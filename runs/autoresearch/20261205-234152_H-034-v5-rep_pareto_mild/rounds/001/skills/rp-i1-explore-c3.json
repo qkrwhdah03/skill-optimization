@@ -1,0 +1,22 @@
+{
+  "id": "rp-i1-explore-c3",
+  "instruction": "r1 = input; r2 = r1 + 1; return r2",
+  "few_shot": [],
+  "parent_id": "mild-direct",
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "iteration": 1,
+    "operation": "explore",
+    "edit_budget": 3,
+    "optimizer_model": "/tmp/h034-merged/v5",
+    "paradigm": "register-pseudocode"
+  },
+  "origin": {
+    "parents": [
+      "mild-direct"
+    ],
+    "operation": "explore",
+    "note": "Introduce register-pseudocode with single-assignment variables to encode reasoning steps explicitly. [explore from mild-direct (paradigm: register-pseudocode)]"
+  },
+  "num_tokens": 17
+}

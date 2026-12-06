@@ -1,0 +1,14 @@
+{
+  "skill_id": "rp-i1-explore-c3",
+  "benchmark": "mmlu_pro",
+  "split": "train",
+  "n": 52,
+  "accuracy": 0.7307692307692307,
+  "avg_input_tokens": 274.71153846153845,
+  "avg_output_tokens": 2004.326923076923,
+  "avg_reasoning_tokens": 1779.9423076923076,
+  "avg_total_tokens": 2279.0384615384614,
+  "avg_latency": 0.42057931484451216,
+  "num_truncated": 2,
+  "truncation_rate": 0.038461538461538464
+}

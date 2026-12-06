@@ -1,0 +1,22 @@
+{
+  "id": "rp-i1-crossover-c2",
+  "instruction": "Think in minimal equations, using variables and operations. End with the exact final answer.",
+  "few_shot": [],
+  "parent_id": "cot",
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "iteration": 1,
+    "operation": "crossover",
+    "edit_budget": 3,
+    "optimizer_model": "/tmp/h034-merged/v5"
+  },
+  "origin": {
+    "parents": [
+      "cot",
+      "mild-concise"
+    ],
+    "operation": "crossover",
+    "note": "Combine step-by-step reasoning with concise, equation-based problem-solving to balance reliability and token efficiency. [crossover from cot, mild-concise]"
+  },
+  "num_tokens": 17
+}

@@ -1,8 +1,8 @@
 {
-  "calls": 0,
-  "input_tokens": 0,
-  "output_tokens": 0,
+  "calls": 4,
+  "input_tokens": 8863,
+  "output_tokens": 201,
   "reasoning_tokens": 0,
-  "total_tokens": 0,
-  "latency": 0.0
+  "total_tokens": 9064,
+  "latency": 1.998635035000916
 }

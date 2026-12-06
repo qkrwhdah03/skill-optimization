@@ -1,0 +1,14 @@
+{
+  "skill_id": "rp-i1-crossover-c2",
+  "benchmark": "strategyqa",
+  "split": "train",
+  "n": 40,
+  "accuracy": 0.65,
+  "avg_input_tokens": 58.475,
+  "avg_output_tokens": 317.225,
+  "avg_reasoning_tokens": 307.425,
+  "avg_total_tokens": 375.7,
+  "avg_latency": 0.4205793148445121,
+  "num_truncated": 1,
+  "truncation_rate": 0.025
+}
