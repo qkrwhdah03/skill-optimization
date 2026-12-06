@@ -867,7 +867,8 @@ def cmd_run(args) -> int:
         req = b.requires if b.needs_gpu else {**b.requires, "gpu": True}
         m = compute.match(req, all_nodes, leases, who, only=args.node)
         if m.action == "wait":
-            tgt = compute.queue_target(req, all_nodes, who, node_backlog(refs), only=args.node)
+            remote = [n for n in all_nodes if not is_local(n, who)]   # this machine runs jobs, it does not queue them
+            tgt = compute.queue_target(req, remote, who, node_backlog(refs), only=args.node)
             if tgt is not None and not is_local(tgt, who):
                 return _queue_job(s, b, tgt, argv, lock, refs, pinned=bool(args.node))
             print(f"no node available: {m.reason}")

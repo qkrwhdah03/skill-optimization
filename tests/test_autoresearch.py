@@ -529,6 +529,27 @@ def test_board_run_node_pin_survives_queueing(remote_pair, tmp_path, monkeypatch
     assert st.get(gitrefs.queue_ref(1)) is not None                     # pinned: still waits for shared-0
     lease = st.get(gitrefs.lease_ref(free)).payload
     assert lease["block"] == 2 and lease["node"] == free, lease
+def test_run_detach_queues_on_a_remote_node_when_the_shortest_queue_is_local(remote_pair, tmp_path, monkeypatch):
+    """Friction #129: with every GPU busy, queue_target picked the node with the shortest backlog, which was the
+    agent's own machine; cmd_run refuses to queue on a local node, so `run --detach` printed 'no node available'.
+    The queue target is now chosen among nodes this machine is not."""
+    bare, (alice, _) = remote_pair
+    if socket.gethostname() in ("cs59900a-15",):     # shared-0's own host: both nodes would be local
+        pytest.skip("shared-0 is local here")
+    env = dict(_board_env(tmp_path, bare), AUTORESEARCH_NODE="shared-1")
+    assert _board(env, "spawn", "--block", "subset_experiment", "--hypothesis", "H-007", "--goal", "a").returncode == 0
+    monkeypatch.setenv("AUTORESEARCH_USER", "bob")
+    st = gitrefs.RefStore(alice)
+    for node, blk in (("shared-0", 90), ("shared-1", 91)):
+        assert st.acquire([(gitrefs.lease_ref(node), st.make_payload("lease", 600, node=node, block=blk,
+                                                                      job={"status": "running"}))])[0]
+    assert st.acquire([(gitrefs.queue_ref(92), st.make_payload("queue", 600, block=92, node="shared-0", priority=50,
+                                                              job={"status": "queued", "block": 92}))])[0]
+    assert "claimed #1" in _board(env, "next").stdout
+    r = _board(env, "run", "--detach", "1", "--", "python", "experiments/eval.py", "proxy", "--skill", "x.json")
+    assert r.returncode == 0 and "queued for the shared-0" in r.stdout, r.stdout + r.stderr
+
+
 def test_a_second_daemon_on_the_same_node_does_not_rerun_a_finished_job(remote_pair, monkeypatch):
     """Friction #115 (found in review #111): daemon A reads the lease while its job is queued; daemon B on the same
     node runs and finishes it; A's queued->running transition must fail (CAS on what A read), not rerun the job."""
