@@ -1,0 +1,76 @@
+{
+ "block": 126,
+ "cuts": [
+  2048,
+  4096,
+  6144
+ ],
+ "runs": {
+  "s0": {
+   "cot": {
+    "acc": 0.7111111111111111,
+    "norm_cost": 20.0
+   },
+   "cut2048": {
+    "acc": 0.6667,
+    "norm_cost": 14.6018,
+    "n_cut": 62,
+    "orig_acc_cut_items": 0.4839,
+    "new_acc_cut_items": 0.3548,
+    "n_truncated": 17,
+    "new_acc_truncated": 0.0
+   },
+   "cut4096": {
+    "acc": 0.7,
+    "norm_cost": 17.5239,
+    "n_cut": 38,
+    "orig_acc_cut_items": 0.3684,
+    "new_acc_cut_items": 0.3158,
+    "n_truncated": 17,
+    "new_acc_truncated": 0.0588
+   },
+   "cut6144": {
+    "acc": 0.7222,
+    "norm_cost": 19.1414,
+    "n_cut": 23,
+    "orig_acc_cut_items": 0.1739,
+    "new_acc_cut_items": 0.2609,
+    "n_truncated": 17,
+    "new_acc_truncated": 0.0588
+   }
+  },
+  "s1": {
+   "cot": {
+    "acc": 0.711111111111111,
+    "norm_cost": 20.0
+   },
+   "cut2048": {
+    "acc": 0.6889,
+    "norm_cost": 14.6313,
+    "n_cut": 67,
+    "orig_acc_cut_items": 0.5075,
+    "new_acc_cut_items": 0.4478,
+    "n_truncated": 15,
+    "new_acc_truncated": 0.0667
+   },
+   "cut4096": {
+    "acc": 0.7111,
+    "norm_cost": 17.9178,
+    "n_cut": 37,
+    "orig_acc_cut_items": 0.3514,
+    "new_acc_cut_items": 0.3514,
+    "n_truncated": 15,
+    "new_acc_truncated": 0.0667
+   },
+   "cut6144": {
+    "acc": 0.7167,
+    "norm_cost": 19.5037,
+    "n_cut": 18,
+    "orig_acc_cut_items": 0.1111,
+    "new_acc_cut_items": 0.1667,
+    "n_truncated": 15,
+    "new_acc_truncated": 0.1333
+   }
+  }
+ }
+}
