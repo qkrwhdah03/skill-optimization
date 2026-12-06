@@ -777,3 +777,19 @@ def test_self_routed_hybrid_paradigm_present():
     names = [name for name, _ in _EXPLORE_PARADIGMS]
     assert len(_EXPLORE_PARADIGMS) == 7
     assert names[-1] == "self-routed-hybrid"
+
+
+def test_fmt_seed_carries_worked_examples():
+    from thoughtform.optimizer.algorithms.rep_pareto import FMT_INITIAL, SEED_FEW_SHOT
+    assert set(FMT_INITIAL) - {"cot"} <= set(SEED_ARCHETYPES)
+    assert len(SEED_FEW_SHOT["fmt-adaptive-demo"]) == 3
+    for q, a in SEED_FEW_SHOT["fmt-adaptive-demo"]:
+        assert q and a.rstrip().splitlines()[-1].startswith("The answer is")
+
+
+def test_fmt_demo_seed_round0_has_few_shot():
+    _, opt = _opt(["<skill>x</skill>"], initial=["cot", "fmt-adaptive", "fmt-adaptive-demo"])
+    skills = opt.initial_prompts()
+    by = {s.id: s for s in skills}
+    assert by["fmt-adaptive"].few_shot == []
+    assert len(by["fmt-adaptive-demo"].few_shot) == 3
