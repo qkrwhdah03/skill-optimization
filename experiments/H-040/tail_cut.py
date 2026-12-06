@@ -39,7 +39,7 @@ def macro(rows: list[dict], key_c: str, key_t: str, cot_t: dict) -> tuple[float,
     for r in rows:
         by[r["bench"]].append(r)
     acc = sum(sum(r[key_c] for r in v) / len(v) for v in by.values()) / len(by)
-    cost = sum(sum(r[key_t] for r in v) / cot_t[b] for b, v in by.items()) / len(by)
+    cost = sum(sum(r[key_t] for r in v) / len(v) / cot_t[b] for b, v in by.items()) / len(by)
     return acc, cost
 
 
