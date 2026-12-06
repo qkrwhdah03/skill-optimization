@@ -35,6 +35,9 @@ STYLE = {
                   "(e.g. `w = 4*5 + 12*5 = 80`, `x = 3? -> 3*4 = 12 != 14, reject`)"),
     "symbolic": ("with logic symbols (→, ∧, ∨, ¬, ∴, ✓, ✗) and short labels instead of words, one step per line "
                  "(e.g. `A → B`, `¬C ∧ B ∴ D`, `case x=3: 12 ≠ 14 ✗`)"),
+    "table": "as a markdown table with '|' separated columns, one row per step or fact (e.g. `| step | work | value |`)",
+    "numbered": "as a numbered list, one short line per step (`1. ...`, `2. ...`), every line numbered",
+    "bullets": "as a bullet list, one short line per step, every line starting with `- `",
 }
 NUM_RE = re.compile(r"\d+(?:\.\d+)?")
 
@@ -45,7 +48,7 @@ def rewrite_prompt(fam: str, question: str, think: str) -> str:
             "- Keep every step, every intermediate value, every case considered, every check and every dead end "
             "(mark rejected options).\n"
             "- Do not shorten, summarise or skip steps, and do not add new reasoning.\n"
-            "- Output only the rewritten reasoning; its last line is `∴ answer = <final answer>`.\n\n"
+            "- Output only the rewritten reasoning; its last line states the final answer (`∴ answer = <final answer>`), in the same format as the other lines.\n\n"
             f"### Problem\n{question}\n\n### Worked solution\n{think}\n\n### Rewritten reasoning\n")
 
 
@@ -57,7 +60,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--tag", default="v6r")
     ap.add_argument("--from", dest="src", default="v6", help="trace tag whose correct cot rows are rewritten")
-    ap.add_argument("--fams", default="equations,symbolic")
+    ap.add_argument("--fams", default="equations,symbolic,table,numbered,bullets")
     ap.add_argument("--max-think", type=int, default=6000, help="skip cot traces longer than this (context)")
     ap.add_argument("--min-ratio", type=float, default=0.25, help="rewrite tokens / cot think tokens")
     ap.add_argument("--min-cover", type=float, default=0.5, help="share of the cot's numbers kept in the rewrite")
