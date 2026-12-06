@@ -1,0 +1,14 @@
+{
+  "skill_id": "tgd-i2-c1",
+  "benchmark": "bbh",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.8,
+  "avg_input_tokens": 173.7,
+  "avg_output_tokens": 283.75,
+  "avg_reasoning_tokens": 249.65,
+  "avg_total_tokens": 457.45,
+  "avg_latency": 11.60306904264674,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

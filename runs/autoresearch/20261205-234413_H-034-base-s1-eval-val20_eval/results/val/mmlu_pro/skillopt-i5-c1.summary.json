@@ -1,0 +1,14 @@
+{
+  "skill_id": "skillopt-i5-c1",
+  "benchmark": "mmlu_pro",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.65,
+  "avg_input_tokens": 282.65,
+  "avg_output_tokens": 1448.05,
+  "avg_reasoning_tokens": 1424.25,
+  "avg_total_tokens": 1730.7,
+  "avg_latency": 11.60306904264674,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

@@ -1,0 +1,14 @@
+{
+  "skill_id": "opro-i1-c0",
+  "benchmark": "lsat_ar",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.85,
+  "avg_input_tokens": 257.85,
+  "avg_output_tokens": 3787.8,
+  "avg_reasoning_tokens": 3767.65,
+  "avg_total_tokens": 4045.65,
+  "avg_latency": 11.60306904264674,
+  "num_truncated": 1,
+  "truncation_rate": 0.05
+}

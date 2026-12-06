@@ -1,0 +1,14 @@
+{
+  "skill_id": "mipro-i4-c0",
+  "benchmark": "lsat_ar",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.6,
+  "avg_input_tokens": 349.85,
+  "avg_output_tokens": 3054.85,
+  "avg_reasoning_tokens": 3042.8,
+  "avg_total_tokens": 3404.7,
+  "avg_latency": 11.60306904264674,
+  "num_truncated": 1,
+  "truncation_rate": 0.05
+}
