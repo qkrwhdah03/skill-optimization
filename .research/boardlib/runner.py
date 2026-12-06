@@ -22,6 +22,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import uuid
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -71,7 +72,7 @@ def update_if(store: RefStore, ref: str, keep, **fields) -> bool:
 
 def run_with_lease(store: RefStore, *, node_id: str, block: int, argv: list[str], cwd: Path, lease_ttl: float,
                    lock_ttl: float | None, renew_lock: bool, owner_agnostic: bool = False,
-                   log=print) -> JobResult:
+                   log=print, run_id: str | None = None) -> JobResult:
     """Run ``argv`` while renewing the lease (and the block lock) and watching for preemption."""
     SESSION.mkdir(parents=True, exist_ok=True)
     flag = SESSION / f"preempt-{node_id}-b{block}"
@@ -88,8 +89,9 @@ def run_with_lease(store: RefStore, *, node_id: str, block: int, argv: list[str]
             if t - last_renew >= lease_ttl / 3:
                 # a transient git/GitHub failure must not kill a running job (friction #83): warn, retry next poll
                 try:
-                    ok = (update_if(store, lease_ref(node_id), lambda p: int(p.get("block", -1)) == int(block)
-                                    and (p.get("job") or {}).get("status") == "running",
+                    ok = (update_if(store, lease_ref(node_id), lambda p: (p.get("job") or {}).get("run_id") == run_id
+                                    if run_id else (int(p.get("block", -1)) == int(block)
+                                                    and (p.get("job") or {}).get("status") == "running"),
                                     expires_at=now() + lease_ttl, renewed_at=now())
                           if owner_agnostic else store.renew(lease_ref(node_id), lease_ttl))
                     if renew_lock and lock_ttl:
@@ -182,7 +184,7 @@ def execute_job(store: RefStore, node_id: str, job: dict, lease_ttl: float, log=
             argv[0] = venv_hint
         log(f"[daemon] #{block} on {node_id}: {' '.join(argv)} @ {commit[:10]}")
         res = run_with_lease(store, node_id=node_id, block=block, argv=argv, cwd=work, lease_ttl=lease_ttl,
-                             lock_ttl=None, renew_lock=False, owner_agnostic=True, log=log)
+                             lock_ttl=None, renew_lock=False, owner_agnostic=True, log=log, run_id=job.get("run_id"))
         branch = f"autoresearch/results/block-{block}-{time.strftime('%Y%m%d-%H%M%S')}"
         _git("checkout", "--quiet", "-b", branch, cwd=work)
         paths = [p for p in ("runs/autoresearch", "experiments", ".research/baselines") if (work / p).exists()]
@@ -272,20 +274,20 @@ def _daemon_step(store: RefStore, node_id: str, lease_ttl: float, log=print) -> 
     if st and not st.expired and job.get("status") == "queued":
         # CAS on the lease *as read above*, not a re-read: a second daemon on the same node may have run and finished
         # this job in between, and re-reading would start it again (friction #115).
-        started_at = now()
-        running = {**st.payload, "job": {**job, "status": "running", "started_at": started_at},
+        run_id = uuid.uuid4().hex        # identifies this run: timestamps can repeat (review #118 re-check)
+        running = {**st.payload, "job": {**job, "status": "running", "started_at": now(), "run_id": run_id},
                    "expires_at": now() + lease_ttl}
         if not store.apply([Change(lease_ref(node_id), running, st.sha)]):
             log("[daemon] lost the race to update the lease; retrying")
         else:
             try:
-                out = execute_job(store, node_id, job, lease_ttl, log=log)
+                out = execute_job(store, node_id, {**job, "run_id": run_id}, lease_ttl, log=log)
             except Exception as exc:  # noqa: BLE001
                 out = {"status": "failed", "error": str(exc)[:500], "finished_at": now()}
                 log(f"[daemon] job failed: {exc}")
-            # record the outcome only on *this* run's lease (same started_at), with a CAS on what was read: a lease
+            # record the outcome only on *this* run's lease (same run_id), with a CAS on what was read: a lease
             # that expired and now carries another job must not get this job's results (review #118)
-            mine = lambda p: (p.get("job") or {}).get("started_at") == started_at
+            mine = lambda p: (p.get("job") or {}).get("run_id") == run_id
             recorded = False
             for _ in range(3):
                 cur = store.get(lease_ref(node_id))

@@ -484,6 +484,19 @@ def test_a_finishing_daemon_does_not_overwrite_a_replacement_job(remote_pair, mo
     assert lease["block"] == 8 and lease["job"] == {"block": 8, "status": "running", "started_at": 1.0}
     assert not runner.update_if(st, ref, lambda p: int(p.get("block", -1)) == 7, renewed_at=1.0)
     assert runner.update_if(st, ref, lambda p: int(p.get("block", -1)) == 8, renewed_at=1.0)
+    # same block rerun with the same start timestamp: only the run_id tells the runs apart
+    cur = st.get(ref)
+    assert st.apply([gitrefs.Change(ref, {**cur.payload, "block": 7, "job": {**job7, "status": "queued"}}, cur.sha)])
+    seen = {}
+    def rerun(store, node_id, job, *a, **k):
+        seen["first"] = job["run_id"]
+        cur = st.get(ref)
+        assert st.apply([gitrefs.Change(ref, {**cur.payload, "job": {**cur.payload["job"], "run_id": "other"}}, cur.sha)])
+        return {"status": "done"}
+    monkeypatch.setattr(runner, "execute_job", rerun)
+    monkeypatch.setattr(runner, "now", lambda: 5.0)
+    runner._daemon_step(st, "shared-0", 600, log=lambda *_: None)
+    assert seen["first"] and st.get(ref).payload["job"]["status"] == "running"     # the other run is untouched
 
 
 def test_unrecorded_results_go_first_to_whoever_takes_the_block(remote_pair, tmp_path):
