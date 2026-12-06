@@ -28,7 +28,7 @@ DELTAS = (0.0, 0.02, 0.05)
 def load(run_dir: Path):
     data = defaultdict(dict)   # skill -> bench -> {item: (correct, out_tokens, truncated)}
     for f in sorted(run_dir.rglob("*.jsonl")):
-        m = re.search(r"results/([a-z0-9_]+)/(.+)\.jsonl$", f.as_posix())
+        m = re.search(r"results/(?:val/|train/)?([a-z0-9_]+)/([^/]+)\.jsonl$", f.as_posix())
         if not m:
             continue
         bench, skill = m.groups()

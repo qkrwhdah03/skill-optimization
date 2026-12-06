@@ -58,7 +58,8 @@ make \thk\ follow format instructions (format compliance about 0$\rightarrow$0.7
 the formatted chains drop the exploratory search, and when we train the search back in, they loop instead of
 stopping. Across 129 search candidates and 63 validation points, every skill type lies on one accuracy--cost curve,
 $\Delta\mathrm{acc}\approx a+b\ln(\text{cost})$; on the adapted model, representations sit about 5\pp\ \emph{below} it.
-For a 4B model, the shape of a thought is not a free compression channel. The research was run by an autonomous
+Even overhead-free formats that the adapters fully obey (re-checks 12--14$\rightarrow$0--3 per trace) lose 11--21\pp,
+while ``be concise'' keeps accuracy at 0.4$\times$ the cost. For a 4B model, the shape of a thought is not a free compression channel. The research was run by an autonomous
 multi-agent loop (Claude, Codex, Antigravity) over 118 tracked experiment blocks; we report its negative results too.
 \end{abstract}
 
@@ -421,13 +422,59 @@ instruction, writes the template, lists variables), and on narrative tasks (MuSR
 0.53). Only 13--23\% of their lines are terse symbolic lines. The cheapest reasoning is the one that removes
 verification loops, which a vague instruction does as well as a format.
 
-\subsection{Running experiments}\label{sec:running}
-\textbf{\#123:} the pre-registered held-out test on 300 val items with v5 (routing selected on train vs best single
-skill; GSM8K symbolic vs CoD; the representation residual; the $-5$\pp\ front). \textbf{\#130/\#134:} new format
-seeds that remove the overhead of \S\ref{sec:concise} (``equations only; do not restate, template or re-check''),
-a task-adaptive notation (equations for arithmetic, constraints for logic, bullet facts for stories) and the same
-with three worked examples, evaluated on v5, v6b and v6c, and used as seeds of a new rep\_pareto search on v5.
-\emph{[Results to be added when the jobs finish.]}
+\subsection{Overhead-free formats on obedient adapters}\label{sec:running}
+\S\ref{sec:concise} left one way out: formats that are half-used and padded. We wrote format skills that ban the
+overhead (\texttt{fmt-concise-eq}: ``equations only; do not restate, template or re-check''), a task-adaptive
+notation (\texttt{fmt-adaptive}: equations for arithmetic, constraints for logic, bullet facts for stories) and both
+with three invented worked examples (\texttt{-demo}), and evaluated them on the two most obedient adapters (v6b, v6c;
+val, 20 items per benchmark, 180 items, \#134) and as seeds of a new rep\_pareto search on v5 (train, rounds 0--3 of
+5, 12 children).
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Format skills that ban the overhead, on the obedient adapters (val, 180 items, seed 0, \#134). Voice:
+share of traces opening in default CoT voice (``Okay, let me''); terse: share of \thk\ lines that are symbolic with
+$\le$6 words; re-chk: ``wait/verify/double-check'' per trace. 95\% paired bootstrap CI on $\Delta$acc is about
+$\pm$6\pp.}\label{tab:fmt}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llrrrrrr}
+\tr
+ & Skill & $\Delta$acc & Cost & Trunc & Voice & Terse & Re-chk\\ \tr
+v6b & CoT & 0.0 & 1.00 & .07 & 1.00 & .05 & 12.3\\
+ & be concise & $+$1.7 & 0.39 & .03 & .96 & .03 & 5.7\\
+ & fmt-concise-eq & $-$20.6 & 1.53 & .29 & .02 & .72 & 2.8\\
+ & fmt-eq-demo & $-$16.7 & 0.86 & .20 & .00 & .74 & 0.0\\
+ & fmt-adaptive & $-$20.6 & 0.98 & .21 & .06 & .51 & 0.5\\
+ & fmt-adaptive-demo & $-$15.0 & 0.60 & .13 & .00 & .60 & 0.2\\ \tr
+v6c & CoT & 0.0 & 1.00 & .11 & 1.00 & .06 & 14.1\\
+ & be concise & $+$2.2 & 0.40 & .04 & .95 & .03 & 5.9\\
+ & fmt-concise-eq & $-$10.6 & 0.73 & .19 & .02 & .73 & 0.2\\
+ & fmt-eq-demo & $-$12.8 & 0.67 & .20 & .00 & .76 & 0.0\\
+ & fmt-adaptive & $-$17.2 & 0.97 & .23 & .03 & .74 & 0.1\\
+ & fmt-adaptive-demo & $-$13.9 & 0.54 & .17 & .00 & .65 & 0.0\\ \tr
+\end{tabular}
+\end{table}
+
+\paragraph{Compliance is finally complete, and it costs the most.} Table~\ref{tab:fmt}: on v6b/v6c the format skills
+are obeyed inside \thk\ (default voice $\le$6\%, 51--76\% terse symbolic lines, re-checks 12--14$\to$0--3 per trace),
+which no instruction achieved on the base model (\S\ref{sec:channels}). Yet every format loses 11--21\pp\ and is
+\emph{not} cheaper: truncation rises from 7--11\% to 13--29\% because the formatted chain, having dropped its
+re-checks, does not know when to stop, and the runaways eat the saving. Worked examples help a little (cheapest
+format 0.54--0.60, $-$14 to $-$15\pp) but stay far below ``be concise'', which on the same adapters gives
+$+$1.7/$+$2.2\pp\ at 0.39--0.40$\times$ CoT. Removing the re-checks removes the accuracy: on this model the
+verification loop is not overhead but the error-correction mechanism.
+
+\paragraph{rep\_pareto from overhead-free seeds (v5, train).} The new seeds are cheap and obeyed on v5 too
+(0.12--0.17$\times$ CoT, 34--49\% terse lines vs 13--23\% for the \#108 formats) but lose 11--18\pp, 1--5\pp\
+\emph{below} the v5 curve, while ``be concise'' sits at $-$4.5\pp\ / 0.15 ($+$6.8\pp\ above it). After three
+rounds the 12 children split into those that drift back to CoT voice (cost 0.92--1.03, $+$1 to
+$+$3\pp), one in between (0.49, $-$4.8\pp) and terse ones at 0.16--0.28 with $-$8 to $-$18\pp; all lie within
+about $\pm$3\pp\ of the curve (a val fit, used here as reference) except two format-heavy children at $-$7 and $-$11. The cheapest point within 5\pp\ of CoT is still the vague seed. The search
+confirms the curve rather than escaping it.
+
+\paragraph{Still running.} \#123 (pre-registered held-out test of routing vs a single skill on 300 val items with v5)
+and the v5 evaluation of the same format skills (\#130) had not finished at the time of writing; the last two
+rounds of the v5 search are also pending.
 
 \section{Discussion}
 \paragraph{Tokens are the computation.} For a 4B reasoning model, accuracy lives in the long, verbose \thk\ search:
@@ -453,9 +500,10 @@ The cascade budget was picked in-sample.
 We searched the representation of a small model's chain of thought for token savings. Skills halve Qwen3-4B's
 tokens on held-out test items while improving accuracy, but the saving is a length prior: the hidden trace ignores
 the representation. Making the trace obey does not help: across optimizers, skill types and adapters, accuracy follows
-one curve in the log of the cost, and asking for a representation puts the model below it. Formats are not a free
-compression channel for a 4B reasoner; verification loops are the cheap target, and learning when to stop
-(not how to write) is the open problem.
+one curve in the log of the cost, and asking for a representation puts the model below it. When the adapters do
+obey an overhead-free format, the verification loop disappears and so does the accuracy. Formats are not a free
+compression channel for a 4B reasoner; ``be concise'' halves the re-checks and keeps accuracy, removing them all
+loses it, and learning how much to verify and when to stop (not how to write) is the open problem.
 
 \paragraph{Reproducibility.} Code, hypothesis cards (\texttt{ledger/H-*.md}) with one evidence row per experiment, per-item
 results, adapters and analysis scripts are in the project repository; every number above is traceable to a committed

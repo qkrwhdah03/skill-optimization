@@ -26,7 +26,7 @@ RECHECK = re.compile(r"(?i)wait|double-check|verify|let me check")
 def load(run_dir: Path):
     data = defaultdict(dict)
     for f in sorted(run_dir.rglob("*.jsonl")):
-        m = re.search(r"results/([a-z0-9_]+)/(.+)\.jsonl$", f.as_posix())
+        m = re.search(r"results/(?:val/|train/)?([a-z0-9_]+)/([^/]+)\.jsonl$", f.as_posix())
         if m:
             bench, skill = m.groups()
             data[skill][bench] = {r["example_id"]: r for r in
