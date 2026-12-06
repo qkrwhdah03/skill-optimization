@@ -1,0 +1,189 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 430" font-family="Helvetica, Arial, sans-serif">
+<rect width="900" height="430" fill="#ffffff"/>
+<circle cx="76.0" cy="24.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/>
+<text x="86" y="28" font-size="12" fill="#1f1f1f">Vague (hand-written, instruction optimizers)</text>
+<rect x="385.9" y="19.5" width="9" height="9" rx="1" fill="#f47230" stroke="#ffffff" stroke-width="1.5"/>
+<text x="400.4" y="28" font-size="12" fill="#1f1f1f">Representation seeds (rep_pareto)</text>
+<path d="M637.7,18.0 L643.2,28.0 L632.2,28.0 Z" fill="#00b894" stroke="#ffffff" stroke-width="1.5"/>
+<text x="647.6999999999999" y="28" font-size="12" fill="#1f1f1f">Other rep_pareto candidates</text>
+<text x="70" y="66" font-size="14" font-weight="600" fill="#1f1f1f">Base Qwen3-4B (59 candidates)</text>
+<line x1="70" x2="450" y1="380.0" y2="380.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="62" y="384.0" font-size="11" text-anchor="end" fill="#6b6b6b">-30</text>
+<line x1="70" x2="450" y1="342.5" y2="342.5" stroke="#e6e6e6" stroke-width="1"/>
+<text x="62" y="346.5" font-size="11" text-anchor="end" fill="#6b6b6b">-25</text>
+<line x1="70" x2="450" y1="305.0" y2="305.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="62" y="309.0" font-size="11" text-anchor="end" fill="#6b6b6b">-20</text>
+<line x1="70" x2="450" y1="267.5" y2="267.5" stroke="#e6e6e6" stroke-width="1"/>
+<text x="62" y="271.5" font-size="11" text-anchor="end" fill="#6b6b6b">-15</text>
+<line x1="70" x2="450" y1="230.0" y2="230.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="62" y="234.0" font-size="11" text-anchor="end" fill="#6b6b6b">-10</text>
+<line x1="70" x2="450" y1="192.5" y2="192.5" stroke="#e6e6e6" stroke-width="1"/>
+<text x="62" y="196.5" font-size="11" text-anchor="end" fill="#6b6b6b">-5</text>
+<line x1="70" x2="450" y1="155.0" y2="155.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="62" y="159.0" font-size="11" text-anchor="end" fill="#6b6b6b">+0</text>
+<line x1="70" x2="450" y1="117.5" y2="117.5" stroke="#e6e6e6" stroke-width="1"/>
+<text x="62" y="121.5" font-size="11" text-anchor="end" fill="#6b6b6b">+5</text>
+<line x1="70" x2="450" y1="80.0" y2="80.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="62" y="84.0" font-size="11" text-anchor="end" fill="#6b6b6b">+10</text>
+<line x1="70" x2="450" y1="155.0" y2="155.0" stroke="#9a9a9a" stroke-width="1"/>
+<line x1="117.7" x2="117.7" y1="80" y2="380" stroke="#e6e6e6" stroke-width="1"/>
+<text x="117.7" y="396" font-size="11" text-anchor="middle" fill="#6b6b6b">0.1</text>
+<line x1="210.4" x2="210.4" y1="80" y2="380" stroke="#e6e6e6" stroke-width="1"/>
+<text x="210.4" y="396" font-size="11" text-anchor="middle" fill="#6b6b6b">0.2</text>
+<line x1="332.9" x2="332.9" y1="80" y2="380" stroke="#e6e6e6" stroke-width="1"/>
+<text x="332.9" y="396" font-size="11" text-anchor="middle" fill="#6b6b6b">0.5</text>
+<line x1="425.6" x2="425.6" y1="80" y2="380" stroke="#e6e6e6" stroke-width="1"/>
+<text x="425.6" y="396" font-size="11" text-anchor="middle" fill="#6b6b6b">1</text>
+<polyline points="319.8,149.5 321.7,149.4 323.5,149.2 325.4,149.0 327.2,148.8 329.1,148.6 330.9,148.4 332.8,148.3 334.6,148.1 336.4,147.9 338.3,147.7 340.1,147.5 342.0,147.3 343.8,147.2 345.7,147.0 347.5,146.8 349.4,146.6 351.2,146.4 353.0,146.2 354.9,146.1 356.7,145.9 358.6,145.7 360.4,145.5 362.3,145.3 364.1,145.1 366.0,145.0 367.8,144.8 369.6,144.6 371.5,144.4 373.3,144.2 375.2,144.0 377.0,143.8 378.9,143.7 380.7,143.5 382.6,143.3 384.4,143.1 386.2,142.9 388.1,142.7 389.9,142.6 391.8,142.4 393.6,142.2 395.5,142.0 397.3,141.8 399.2,141.6 401.0,141.5 402.8,141.3 404.7,141.1 406.5,140.9 408.4,140.7 410.2,140.5 412.1,140.4 413.9,140.2 415.8,140.0 417.6,139.8 419.4,139.6 421.3,139.4 423.1,139.2 425.0,139.1 426.8,138.9 428.7,138.7 430.5,138.5" fill="none" stroke="#9a9a9a" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="446" y="372" font-size="11" text-anchor="end" fill="#6b6b6b">fit: +2.1 +1.8·ln(cost) pp; halving tokens -1.2 pp</text>
+<g><title>gepa / direct: +0.6 pp at 0.68 of cot</title><circle cx="374.0" cy="150.4" r="5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>gepa / cod: -0.1 pp at 0.53 of cot</title><circle cx="341.7" cy="155.6" r="5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>gepa / gepa-i1-c0: +1.0 pp at 0.46 of cot</title><circle cx="322.3" cy="147.2" r="5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>gepa / gepa-i1-c1: +1.6 pp at 0.55 of cot</title><circle cx="344.7" cy="142.8" r="5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>gepa / gepa-i2-c0: +0.9 pp at 0.50 of cot</title><circle cx="331.9" cy="148.6" r="5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>mipro / direct: +2.3 pp at 0.69 of cot</title><circle cx="376.5" cy="138.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>mipro / cod: +0.7 pp at 0.53 of cot</title><circle cx="339.8" cy="149.8" r="5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>mipro / mipro-i1-c0: +1.3 pp at 0.46 of cot</title><circle cx="322.3" cy="145.5" r="5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>mipro / mipro-i1-c1: +0.5 pp at 0.51 of cot</title><circle cx="334.3" cy="151.2" r="5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>mipro / mipro-i2-c0: +1.2 pp at 0.49 of cot</title><circle cx="330.0" cy="146.1" r="5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>mipro / mipro-i2-c1: +3.5 pp at 0.67 of cot</title><circle cx="371.1" cy="129.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>mipro / mipro-i3-c0: +0.3 pp at 0.48 of cot</title><circle cx="326.2" cy="152.4" r="5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>mipro / mipro-i3-c1: +2.2 pp at 0.47 of cot</title><circle cx="324.4" cy="138.3" r="5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>mipro / mipro-i4-c0: +1.0 pp at 0.45 of cot</title><circle cx="319.8" cy="147.3" r="5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>mipro / mipro-i4-c1: +1.1 pp at 0.48 of cot</title><circle cx="326.7" cy="147.1" r="5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>mipro / mipro-i5-c0: +0.2 pp at 0.47 of cot</title><circle cx="324.0" cy="153.3" r="5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>mipro / mipro-i5-c1: +1.7 pp at 0.86 of cot</title><circle cx="405.3" cy="141.9" r="5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>opro / direct: +2.3 pp at 0.69 of cot</title><circle cx="376.5" cy="138.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>opro / cod: +0.7 pp at 0.53 of cot</title><circle cx="339.8" cy="149.8" r="5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>opro / opro-i1-c0: +1.9 pp at 0.74 of cot</title><circle cx="384.7" cy="140.8" r="5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>skillopt / direct: +4.1 pp at 0.67 of cot</title><circle cx="372.3" cy="124.3" r="5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>skillopt / cod: -0.2 pp at 0.53 of cot</title><circle cx="339.5" cy="156.6" r="5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>skillopt / skillopt-i1-c0: -1.1 pp at 0.58 of cot</title><circle cx="352.3" cy="163.1" r="5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>skillopt / skillopt-i1-c1: +3.7 pp at 0.81 of cot</title><circle cx="397.3" cy="127.5" r="5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>skillopt / skillopt-i2-c0: +3.0 pp at 0.85 of cot</title><circle cx="403.8" cy="132.8" r="5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>skillopt / skillopt-i2-c1: +0.7 pp at 0.50 of cot</title><circle cx="332.6" cy="150.1" r="5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>skillopt / skillopt-i3-c0: +3.5 pp at 0.70 of cot</title><circle cx="377.3" cy="128.6" r="5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>skillopt / skillopt-i3-c1: +2.5 pp at 0.74 of cot</title><circle cx="385.2" cy="136.5" r="5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>skillopt / skillopt-i4-c0: +2.5 pp at 0.56 of cot</title><circle cx="348.3" cy="136.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>skillopt / skillopt-i4-c1: -0.4 pp at 0.56 of cot</title><circle cx="349.0" cy="158.2" r="5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>skillopt / skillopt-i5-c0: +0.5 pp at 0.55 of cot</title><circle cx="345.0" cy="151.4" r="5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>skillopt / skillopt-i5-c1: +3.7 pp at 0.49 of cot</title><circle cx="330.1" cy="127.5" r="5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>textgrad / direct: +0.6 pp at 0.68 of cot</title><circle cx="374.0" cy="150.4" r="5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>textgrad / cod: -0.1 pp at 0.53 of cot</title><circle cx="341.7" cy="155.6" r="5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>textgrad / tgd-i1-c0: +2.2 pp at 0.57 of cot</title><circle cx="350.3" cy="138.3" r="5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>textgrad / tgd-i1-c1: +4.6 pp at 0.73 of cot</title><circle cx="383.6" cy="120.5" r="5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>textgrad / tgd-i2-c1: +2.2 pp at 0.57 of cot</title><circle cx="349.4" cy="138.7" r="5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto / rep-equations: +0.1 pp at 0.71 of cot</title><rect x="376.0" y="149.9" width="9" height="9" rx="1" fill="#f47230" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto / rep-state: +1.8 pp at 0.69 of cot</title><rect x="370.7" y="136.7" width="9" height="9" rx="1" fill="#f47230" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto / rep-symbolic: +1.9 pp at 0.74 of cot</title><rect x="380.7" y="135.9" width="9" height="9" rx="1" fill="#f47230" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto / rep-sketch: +0.8 pp at 0.59 of cot</title><rect x="350.3" y="144.8" width="9" height="9" rx="1" fill="#f47230" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto / rp-i1-compress-c0: +1.1 pp at 0.56 of cot</title><path d="M347.6,140.8 L353.1,150.8 L342.1,150.8 Z" fill="#00b894" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto / rp-i1-crossover-c1: -0.1 pp at 0.72 of cot</title><path d="M381.7,149.7 L387.2,159.7 L376.2,159.7 Z" fill="#00b894" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto / rp-i1-compress-c2: -0.5 pp at 0.72 of cot</title><path d="M381.8,152.5 L387.3,162.5 L376.3,162.5 Z" fill="#00b894" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto / rp-i1-explore-c3: +2.5 pp at 0.72 of cot</title><path d="M381.4,130.2 L386.9,140.2 L375.9,140.2 Z" fill="#00b894" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto / rp-i2-compress-c0: -0.3 pp at 0.55 of cot</title><path d="M346.1,151.5 L351.6,161.5 L340.6,161.5 Z" fill="#00b894" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto / rp-i2-crossover-c1: +1.2 pp at 0.70 of cot</title><path d="M377.9,139.8 L383.4,149.8 L372.4,149.8 Z" fill="#00b894" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto / rp-i2-compress-c2: +1.4 pp at 0.81 of cot</title><path d="M397.7,138.9 L403.2,148.9 L392.2,148.9 Z" fill="#00b894" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto / rp-i2-explore-c3: +3.5 pp at 0.59 of cot</title><path d="M355.9,122.9 L361.4,132.9 L350.4,132.9 Z" fill="#00b894" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto / rp-i3-compress-c0: -1.5 pp at 0.55 of cot</title><path d="M345.5,159.9 L351.0,169.9 L340.0,169.9 Z" fill="#00b894" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto / rp-i3-crossover-c1: +0.7 pp at 0.66 of cot</title><path d="M369.1,144.1 L374.6,154.1 L363.6,154.1 Z" fill="#00b894" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto / rp-i3-explore-c3: -0.4 pp at 0.58 of cot</title><path d="M351.8,151.9 L357.3,161.9 L346.3,161.9 Z" fill="#00b894" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto / rp-i4-compress-c0: +2.7 pp at 0.63 of cot</title><path d="M363.6,128.8 L369.1,138.8 L358.1,138.8 Z" fill="#00b894" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto / rp-i4-crossover-c1: -0.0 pp at 0.61 of cot</title><path d="M359.9,149.2 L365.4,159.2 L354.4,159.2 Z" fill="#00b894" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto / rp-i4-compress-c2: +1.1 pp at 1.04 of cot</title><path d="M430.5,140.9 L436.0,150.9 L425.0,150.9 Z" fill="#00b894" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto / rp-i4-explore-c3: +0.1 pp at 0.75 of cot</title><path d="M386.5,147.9 L392.0,157.9 L381.0,157.9 Z" fill="#00b894" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto / rp-i5-crossover-c1: +1.5 pp at 0.59 of cot</title><path d="M355.8,138.1 L361.3,148.1 L350.3,148.1 Z" fill="#00b894" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto / rp-i5-compress-c2: +0.5 pp at 0.96 of cot</title><path d="M420.6,144.9 L426.1,154.9 L415.1,154.9 Z" fill="#00b894" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto / rp-i5-explore-c3: -0.3 pp at 0.60 of cot</title><path d="M357.1,151.3 L362.6,161.3 L351.6,161.3 Z" fill="#00b894" stroke="#ffffff" stroke-width="1.5"/></g>
+<text x="260.0" y="416" font-size="12" text-anchor="middle" fill="#1f1f1f">output tokens / cot (log scale)</text>
+<text x="510" y="66" font-size="14" font-weight="600" fill="#1f1f1f">Qwen3-4B + adherence LoRA v5 (58 candidates)</text>
+<line x1="510" x2="890" y1="380.0" y2="380.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="502" y="384.0" font-size="11" text-anchor="end" fill="#6b6b6b">-30</text>
+<line x1="510" x2="890" y1="342.5" y2="342.5" stroke="#e6e6e6" stroke-width="1"/>
+<text x="502" y="346.5" font-size="11" text-anchor="end" fill="#6b6b6b">-25</text>
+<line x1="510" x2="890" y1="305.0" y2="305.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="502" y="309.0" font-size="11" text-anchor="end" fill="#6b6b6b">-20</text>
+<line x1="510" x2="890" y1="267.5" y2="267.5" stroke="#e6e6e6" stroke-width="1"/>
+<text x="502" y="271.5" font-size="11" text-anchor="end" fill="#6b6b6b">-15</text>
+<line x1="510" x2="890" y1="230.0" y2="230.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="502" y="234.0" font-size="11" text-anchor="end" fill="#6b6b6b">-10</text>
+<line x1="510" x2="890" y1="192.5" y2="192.5" stroke="#e6e6e6" stroke-width="1"/>
+<text x="502" y="196.5" font-size="11" text-anchor="end" fill="#6b6b6b">-5</text>
+<line x1="510" x2="890" y1="155.0" y2="155.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="502" y="159.0" font-size="11" text-anchor="end" fill="#6b6b6b">+0</text>
+<line x1="510" x2="890" y1="117.5" y2="117.5" stroke="#e6e6e6" stroke-width="1"/>
+<text x="502" y="121.5" font-size="11" text-anchor="end" fill="#6b6b6b">+5</text>
+<line x1="510" x2="890" y1="80.0" y2="80.0" stroke="#e6e6e6" stroke-width="1"/>
+<text x="502" y="84.0" font-size="11" text-anchor="end" fill="#6b6b6b">+10</text>
+<line x1="510" x2="890" y1="155.0" y2="155.0" stroke="#9a9a9a" stroke-width="1"/>
+<line x1="557.7" x2="557.7" y1="80" y2="380" stroke="#e6e6e6" stroke-width="1"/>
+<text x="557.7" y="396" font-size="11" text-anchor="middle" fill="#6b6b6b">0.1</text>
+<line x1="650.4" x2="650.4" y1="80" y2="380" stroke="#e6e6e6" stroke-width="1"/>
+<text x="650.4" y="396" font-size="11" text-anchor="middle" fill="#6b6b6b">0.2</text>
+<line x1="772.9" x2="772.9" y1="80" y2="380" stroke="#e6e6e6" stroke-width="1"/>
+<text x="772.9" y="396" font-size="11" text-anchor="middle" fill="#6b6b6b">0.5</text>
+<line x1="865.6" x2="865.6" y1="80" y2="380" stroke="#e6e6e6" stroke-width="1"/>
+<text x="865.6" y="396" font-size="11" text-anchor="middle" fill="#6b6b6b">1</text>
+<polyline points="542.0,284.5 547.4,282.2 552.8,279.9 558.2,277.7 563.6,275.4 569.0,273.1 574.4,270.8 579.8,268.5 585.2,266.2 590.6,263.9 596.0,261.6 601.4,259.3 606.8,257.0 612.3,254.8 617.7,252.5 623.1,250.2 628.5,247.9 633.9,245.6 639.3,243.3 644.7,241.0 650.1,238.7 655.5,236.4 660.9,234.1 666.3,231.8 671.7,229.6 677.1,227.3 682.5,225.0 688.0,222.7 693.4,220.4 698.8,218.1 704.2,215.8 709.6,213.5 715.0,211.2 720.4,208.9 725.8,206.7 731.2,204.4 736.6,202.1 742.0,199.8 747.4,197.5 752.8,195.2 758.2,192.9 763.6,190.6 769.1,188.3 774.5,186.0 779.9,183.7 785.3,181.5 790.7,179.2 796.1,176.9 801.5,174.6 806.9,172.3 812.3,170.0 817.7,167.7 823.1,165.4 828.5,163.1 833.9,160.8 839.3,158.6 844.8,156.3 850.2,154.0 855.6,151.7 861.0,149.4 866.4,147.1" fill="none" stroke="#9a9a9a" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="886" y="372" font-size="11" text-anchor="end" fill="#6b6b6b">fit: +1.0 +7.6·ln(cost) pp; halving tokens -5.2 pp</text>
+<g><title>gepa / direct: -3.0 pp at 0.50 of cot</title><circle cx="771.9" cy="177.9" r="5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>gepa / cod: -13.4 pp at 0.09 of cot</title><circle cx="542.0" cy="255.4" r="5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>gepa / gepa-i1-c0: -11.1 pp at 0.29 of cot</title><circle cx="697.9" cy="238.5" r="5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>opro / direct: -3.2 pp at 0.49 of cot</title><circle cx="770.8" cy="179.1" r="5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>opro / cod: -13.9 pp at 0.09 of cot</title><circle cx="544.9" cy="258.9" r="5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>opro / opro-i1-c0: +0.1 pp at 0.74 of cot</title><circle cx="824.9" cy="154.2" r="5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>opro / opro-i2-c0: -0.1 pp at 0.70 of cot</title><circle cx="817.2" cy="155.4" r="5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>opro / opro-i3-c0: +1.1 pp at 0.67 of cot</title><circle cx="812.4" cy="146.5" r="5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>opro / opro-i4-c0: -0.4 pp at 0.90 of cot</title><circle cx="852.0" cy="158.4" r="5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>opro / opro-i5-c0: +1.0 pp at 0.83 of cot</title><circle cx="841.3" cy="147.8" r="5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto_mild / mild-direct: -0.3 pp at 0.56 of cot</title><circle cx="788.2" cy="157.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>textgrad / direct: -3.0 pp at 0.50 of cot</title><circle cx="771.9" cy="177.9" r="5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>textgrad / cod: -13.4 pp at 0.09 of cot</title><circle cx="542.0" cy="255.4" r="5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>textgrad / tgd-i1-c0: -0.9 pp at 0.77 of cot</title><circle cx="830.6" cy="161.5" r="5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>textgrad / tgd-i1-c1: -7.0 pp at 0.30 of cot</title><circle cx="704.2" cy="207.5" r="5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>textgrad / tgd-i2-c0: -3.2 pp at 0.77 of cot</title><circle cx="829.9" cy="178.9" r="5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>mipro / direct: -3.0 pp at 0.50 of cot</title><circle cx="771.9" cy="177.9" r="5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>mipro / cod: -13.4 pp at 0.09 of cot</title><circle cx="542.0" cy="255.4" r="5" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto / rep-equations: -13.8 pp at 0.19 of cot</title><rect x="638.7" y="254.1" width="9" height="9" rx="1" fill="#f47230" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto / rep-state: -15.4 pp at 0.17 of cot</title><rect x="622.7" y="265.8" width="9" height="9" rx="1" fill="#f47230" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto / rep-symbolic: -13.1 pp at 0.32 of cot</title><rect x="709.1" y="248.8" width="9" height="9" rx="1" fill="#f47230" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto / rep-sketch: -20.6 pp at 0.22 of cot</title><rect x="656.6" y="305.1" width="9" height="9" rx="1" fill="#f47230" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto / rp-i1-compress-c0: -8.0 pp at 0.25 of cot</title><path d="M682.6,208.7 L688.1,218.7 L677.1,218.7 Z" fill="#00b894" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto / rp-i1-repair-c1: -10.7 pp at 0.21 of cot</title><path d="M657.2,228.9 L662.7,238.9 L651.7,238.9 Z" fill="#00b894" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto / rp-i1-crossover-c2: -17.1 pp at 0.19 of cot</title><path d="M644.4,277.4 L649.9,287.4 L638.9,287.4 Z" fill="#00b894" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto / rp-i1-explore-c3: -28.6 pp at 0.17 of cot</title><path d="M632.0,363.7 L637.5,373.7 L626.5,373.7 Z" fill="#00b894" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto / rp-i2-compress-c0: -5.8 pp at 0.39 of cot</title><path d="M741.2,192.2 L746.7,202.2 L735.7,202.2 Z" fill="#00b894" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto / rp-i2-repair-c1: -10.1 pp at 0.29 of cot</title><path d="M697.9,224.9 L703.4,234.9 L692.4,234.9 Z" fill="#00b894" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto / rp-i2-crossover-c2: -5.1 pp at 0.33 of cot</title><path d="M716.1,187.6 L721.6,197.6 L710.6,197.6 Z" fill="#00b894" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto / rp-i2-explore-c3: -13.0 pp at 0.29 of cot</title><path d="M702.2,246.2 L707.7,256.2 L696.7,256.2 Z" fill="#00b894" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto / rp-i3-repair-c1: -7.7 pp at 0.29 of cot</title><path d="M700.4,206.9 L705.9,216.9 L694.9,216.9 Z" fill="#00b894" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto / rp-i3-explore-c3: -8.8 pp at 0.25 of cot</title><path d="M682.6,215.4 L688.1,225.4 L677.1,225.4 Z" fill="#00b894" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto / rp-i4-repair-c1: -8.5 pp at 0.41 of cot</title><path d="M745.8,212.9 L751.3,222.9 L740.3,222.9 Z" fill="#00b894" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto / rp-i4-crossover-c2: -10.3 pp at 0.22 of cot</title><path d="M660.1,226.6 L665.6,236.6 L654.6,236.6 Z" fill="#00b894" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto / rp-i4-explore-c3: -12.6 pp at 0.32 of cot</title><path d="M713.8,243.7 L719.3,253.7 L708.3,253.7 Z" fill="#00b894" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto / rp-i5-repair-c1: -8.1 pp at 0.27 of cot</title><path d="M690.6,209.8 L696.1,219.8 L685.1,219.8 Z" fill="#00b894" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto / rp-i5-crossover-c2: -12.5 pp at 0.28 of cot</title><path d="M696.1,242.6 L701.6,252.6 L690.6,252.6 Z" fill="#00b894" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto / rp-i5-explore-c3: -13.6 pp at 0.35 of cot</title><path d="M724.8,251.1 L730.3,261.1 L719.3,261.1 Z" fill="#00b894" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto_mild / mild-equations: -2.9 pp at 0.52 of cot</title><path d="M778.2,171.1 L783.7,181.1 L772.7,181.1 Z" fill="#00b894" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto_mild / mild-no-recheck: -2.4 pp at 0.61 of cot</title><path d="M800.0,167.2 L805.5,177.2 L794.5,177.2 Z" fill="#00b894" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto_mild / mild-concise: -5.7 pp at 0.15 of cot</title><path d="M608.4,191.6 L613.9,201.6 L602.9,201.6 Z" fill="#00b894" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto_mild / rp-i1-compress-c0: -5.6 pp at 0.24 of cot</title><path d="M672.9,191.3 L678.4,201.3 L667.4,201.3 Z" fill="#00b894" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto_mild / rp-i1-repair-c1: -9.4 pp at 0.16 of cot</title><path d="M619.6,219.7 L625.1,229.7 L614.1,229.7 Z" fill="#00b894" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto_mild / rp-i1-crossover-c2: -7.1 pp at 0.31 of cot</title><path d="M709.0,202.0 L714.5,212.0 L703.5,212.0 Z" fill="#00b894" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto_mild / rp-i1-explore-c3: +1.4 pp at 0.99 of cot</title><path d="M864.8,138.6 L870.3,148.6 L859.3,148.6 Z" fill="#00b894" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto_mild / rp-i2-compress-c0: -9.8 pp at 0.13 of cot</title><path d="M590.3,222.7 L595.8,232.7 L584.8,232.7 Z" fill="#00b894" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto_mild / rp-i2-repair-c1: -10.1 pp at 0.15 of cot</title><path d="M610.6,224.4 L616.1,234.4 L605.1,234.4 Z" fill="#00b894" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto_mild / rp-i2-crossover-c2: -5.6 pp at 0.57 of cot</title><path d="M790.4,191.2 L795.9,201.2 L784.9,201.2 Z" fill="#00b894" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto_mild / rp-i2-explore-c3: +2.0 pp at 0.97 of cot</title><path d="M862.1,133.7 L867.6,143.7 L856.6,143.7 Z" fill="#00b894" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto_mild / rp-i3-compress-c0: +0.9 pp at 0.97 of cot</title><path d="M861.7,141.9 L867.2,151.9 L856.2,151.9 Z" fill="#00b894" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto_mild / rp-i3-repair-c1: -12.8 pp at 0.17 of cot</title><path d="M630.6,244.8 L636.1,254.8 L625.1,254.8 Z" fill="#00b894" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto_mild / rp-i3-crossover-c2: -3.8 pp at 0.64 of cot</title><path d="M805.0,177.2 L810.5,187.2 L799.5,187.2 Z" fill="#00b894" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto_mild / rp-i3-explore-c3: +1.1 pp at 1.01 of cot</title><path d="M866.4,140.8 L871.9,150.8 L860.9,150.8 Z" fill="#00b894" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto_mild / rp-i4-repair-c1: -7.0 pp at 0.32 of cot</title><path d="M712.6,201.9 L718.1,211.9 L707.1,211.9 Z" fill="#00b894" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto_mild / rp-i4-crossover-c2: -4.3 pp at 0.31 of cot</title><path d="M709.8,181.4 L715.3,191.4 L704.3,191.4 Z" fill="#00b894" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto_mild / rp-i4-explore-c3: +1.4 pp at 0.91 of cot</title><path d="M852.9,138.8 L858.4,148.8 L847.4,148.8 Z" fill="#00b894" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto_mild / rp-i5-compress-c0: +3.0 pp at 0.94 of cot</title><path d="M856.8,126.7 L862.3,136.7 L851.3,136.7 Z" fill="#00b894" stroke="#ffffff" stroke-width="1.5"/></g>
+<g><title>rep_pareto_mild / rp-i5-explore-c3: +4.8 pp at 0.89 of cot</title><path d="M849.4,113.2 L854.9,123.2 L843.9,123.2 Z" fill="#00b894" stroke="#ffffff" stroke-width="1.5"/></g>
+<text x="700.0" y="416" font-size="12" text-anchor="middle" fill="#1f1f1f">output tokens / cot (log scale)</text>
+<text x="18" y="230.0" font-size="12" fill="#1f1f1f" text-anchor="middle" transform="rotate(-90 18 230.0)">accuracy vs cot (pp)</text>
+</svg>

@@ -186,5 +186,7 @@ rep_pareto 0.55.
 - `analysis/val20_items.jsonl.gz`: every val20 plug-in item (model, seed, skill, benchmark, correct, tokens).
 - `analysis/tradeoff.py`, `analysis/tradeoff.txt`, `analysis/tradeoff_points.json`: the curve, CIs, routing.
 - `analysis/search_points.py`, `analysis/search_points.txt`, `analysis/search_points.json`: all 129 search candidates.
+- `analysis/fig_tradeoff.svg` (`plot_tradeoff.py`): Figure 1, the search candidates on both models with the fitted curves.
+- `analysis/route_cv.py`, `per_bench_formats.py` (+ `.txt`): routing cross-validation, per-benchmark residuals.
 - `evals/adherence-*.json(.items.jsonl.gz)`: LoRA gates. `data/traces-v*.summary.json`: training data per version.
 - `lora/v3c`, `lora/v3d`, `lora/v5`: adapters. v6b is on `autoresearch/partial/block-119`.
