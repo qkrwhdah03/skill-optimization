@@ -1,0 +1,14 @@
+{
+  "skill_id": "lines-40",
+  "benchmark": "math500",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.9,
+  "avg_input_tokens": 156.05,
+  "avg_output_tokens": 2651.65,
+  "avg_reasoning_tokens": 2208.6,
+  "avg_total_tokens": 2807.7,
+  "avg_latency": 1.0742932847357138,
+  "num_truncated": 2,
+  "truncation_rate": 0.1
+}

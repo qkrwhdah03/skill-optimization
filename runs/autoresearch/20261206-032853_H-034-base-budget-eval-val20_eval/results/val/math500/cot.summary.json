@@ -1,0 +1,14 @@
+{
+  "skill_id": "cot",
+  "benchmark": "math500",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.9,
+  "avg_input_tokens": 144.05,
+  "avg_output_tokens": 4378.35,
+  "avg_reasoning_tokens": 3790.3,
+  "avg_total_tokens": 4522.4,
+  "avg_latency": 1.0742932847357138,
+  "num_truncated": 2,
+  "truncation_rate": 0.1
+}
