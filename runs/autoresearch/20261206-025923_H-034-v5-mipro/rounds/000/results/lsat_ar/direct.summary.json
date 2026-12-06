@@ -1,0 +1,14 @@
+{
+  "skill_id": "direct",
+  "benchmark": "lsat_ar",
+  "split": "train",
+  "n": 20,
+  "accuracy": 0.6,
+  "avg_input_tokens": 263.7,
+  "avg_output_tokens": 2539.6,
+  "avg_reasoning_tokens": 2467.75,
+  "avg_total_tokens": 2803.3,
+  "avg_latency": 0.5089455431616994,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}
