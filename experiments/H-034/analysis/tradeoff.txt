@@ -1,0 +1,80 @@
+model eval                   skill                cat              acc       dAcc pp [95% CI]  cost trunc
+base  base-budget-eval-val20 lines-15             length-budget 0.717   -1.7 [ -6.7, +3.9] 0.52 0.039
+base  base-budget-eval-val20 budget-256           length-budget 0.689   -4.4 [-10.0, +0.6] 0.58 0.039
+base  base-budget-eval-val20 budget-512           length-budget 0.711   -2.2 [ -7.8, +3.3] 0.61 0.039
+base  base-budget-eval-val20 lines-40             length-budget 0.706   -2.8 [ -7.2, +1.7] 0.71 0.061
+base  base-budget-eval-val20 budget-1024          length-budget 0.717   -1.7 [ -6.1, +2.8] 0.76 0.056
+base  base-budget-eval-val20 budget-2048          length-budget 0.694   -3.9 [ -8.3, +0.6] 0.78 0.056
+base  base-budget-eval-val20 cot                  cot           0.733   +0.0 [ +0.0, +0.0] 1.00 0.072
+base  base-eval-val20        gepa-i1-c0           instr-opt     0.667   -4.4 [ -9.4, +0.0] 0.42 0.028
+base  base-eval-val20        mipro-i4-c0          instr-opt     0.689   -2.2 [ -7.8, +3.3] 0.45 0.028
+base  base-eval-val20        skillopt-i5-c1       instr-opt     0.683   -2.8 [ -8.3, +2.8] 0.49 0.039
+base  base-eval-val20        cod                  hand-vague    0.700   -1.1 [ -6.1, +3.9] 0.51 0.039
+base  base-eval-val20        tgd-i2-c1            instr-opt     0.700   -1.1 [ -5.6, +3.9] 0.52 0.044
+base  base-eval-val20        rp-i1-compress-c0    rep_pareto    0.689   -2.2 [ -7.2, +2.8] 0.55 0.039
+base  base-eval-val20        direct               hand-vague    0.733   +2.2 [ -2.2, +6.7] 0.65 0.033
+base  base-eval-val20        opro-i1-c0           instr-opt     0.722   +1.1 [ -3.3, +5.0] 0.69 0.061
+base  base-eval-val20        rp-i2-compress-c2    rep_pareto    0.728   +1.7 [ -2.8, +6.1] 0.78 0.056
+base  base-eval-val20        cot                  cot           0.711   +0.0 [ +0.0, +0.0] 1.00 0.094
+base  base-s1-eval-val20     gepa-i1-c0           instr-opt     0.739   +2.8 [ -2.2, +8.3] 0.42 0.017
+base  base-s1-eval-val20     mipro-i4-c0          instr-opt     0.678   -3.3 [ -9.4, +2.8] 0.44 0.028
+base  base-s1-eval-val20     skillopt-i5-c1       instr-opt     0.717   +0.6 [ -5.0, +6.1] 0.48 0.022
+base  base-s1-eval-val20     cod                  hand-vague    0.706   -0.6 [ -6.7, +5.6] 0.48 0.044
+base  base-s1-eval-val20     tgd-i2-c1            instr-opt     0.711   +0.0 [ -5.6, +6.7] 0.50 0.039
+base  base-s1-eval-val20     rp-i1-compress-c0    rep_pareto    0.717   +0.6 [ -4.4, +6.1] 0.55 0.039
+base  base-s1-eval-val20     opro-i1-c0           instr-opt     0.739   +2.8 [ -2.8, +8.3] 0.65 0.033
+base  base-s1-eval-val20     direct               hand-vague    0.711   +0.0 [ -5.6, +5.6] 0.66 0.050
+base  base-s1-eval-val20     rp-i2-compress-c2    rep_pareto    0.739   +2.8 [ -2.8, +8.3] 0.76 0.061
+base  base-s1-eval-val20     cot                  cot           0.711   +0.0 [ +0.0, +0.0] 1.00 0.083
+v3d   v3d-budget-eval-val20  lines-15             length-budget 0.661   -8.3 [-13.9, -2.2] 0.34 0.022
+v3d   v3d-budget-eval-val20  lines-40             length-budget 0.656   -8.9 [-14.4, -3.3] 0.48 0.028
+v3d   v3d-budget-eval-val20  budget-256           length-budget 0.706   -3.9 [ -9.4, +1.7] 0.49 0.033
+v3d   v3d-budget-eval-val20  budget-512           length-budget 0.683   -6.1 [-11.7, -0.6] 0.55 0.033
+v3d   v3d-budget-eval-val20  budget-1024          length-budget 0.733   -1.1 [ -5.6, +3.3] 0.76 0.050
+v3d   v3d-budget-eval-val20  budget-2048          length-budget 0.728   -1.7 [ -6.1, +3.3] 0.79 0.050
+v3d   v3d-budget-eval-val20  cot                  cot           0.744   +0.0 [ +0.0, +0.0] 1.00 0.056
+v3d   v3d-eval-val20         tgd-i2-c1            instr-opt     0.594  -15.6 [-21.7, -8.9] 0.22 0.022
+v3d   v3d-eval-val20         gepa-i1-c0           instr-opt     0.594  -15.6 [-21.7, -8.9] 0.41 0.039
+v3d   v3d-eval-val20         cod                  hand-vague    0.611  -13.9 [-20.6, -8.3] 0.53 0.078
+v3d   v3d-eval-val20         mipro-i4-c0          instr-opt     0.578  -17.2 [-23.9,-10.6] 0.61 0.067
+v3d   v3d-eval-val20         skillopt-i5-c1       instr-opt     0.628  -12.2 [-18.9, -5.6] 0.67 0.044
+v3d   v3d-eval-val20         direct               hand-vague    0.694   -5.6 [-10.6, -0.0] 0.70 0.050
+v3d   v3d-eval-val20         opro-i1-c0           instr-opt     0.700   -5.0 [ -9.4, -0.6] 0.78 0.067
+v3d   v3d-eval-val20         rp-i2-compress-c2    rep_pareto    0.722   -2.8 [ -8.3, +2.8] 0.79 0.056
+v3d   v3d-eval-val20         rp-i1-compress-c0    rep_pareto    0.533  -21.7 [-28.9,-15.0] 0.82 0.117
+v3d   v3d-eval-val20         cot                  cot           0.750   +0.0 [ +0.0, +0.0] 1.00 0.072
+v5    v5-budget-eval-val20   lines-15             length-budget 0.683   -4.4 [-10.6, +1.1] 0.29 0.017
+v5    v5-budget-eval-val20   lines-40             length-budget 0.683   -4.4 [-11.1, +1.7] 0.38 0.044
+v5    v5-budget-eval-val20   budget-256           length-budget 0.678   -5.0 [-10.6, +1.1] 0.43 0.011
+v5    v5-budget-eval-val20   budget-512           length-budget 0.683   -4.4 [-10.6, +1.7] 0.45 0.028
+v5    v5-budget-eval-val20   budget-1024          length-budget 0.711   -1.7 [ -7.2, +3.9] 0.64 0.050
+v5    v5-budget-eval-val20   budget-2048          length-budget 0.689   -3.9 [ -8.9, +1.7] 0.69 0.061
+v5    v5-budget-eval-val20   cot                  cot           0.728   +0.0 [ +0.0, +0.0] 1.00 0.089
+v5    v5-eval-val20          gepa-i1-c0           instr-opt     0.567  -14.4 [-21.1, -7.8] 0.06 0.006
+v5    v5-eval-val20          skillopt-i5-c1       instr-opt     0.600  -11.1 [-17.2, -4.4] 0.08 0.006
+v5    v5-eval-val20          cod                  hand-vague    0.550  -16.1 [-23.3, -9.4] 0.09 0.006
+v5    v5-eval-val20          mipro-i4-c0          instr-opt     0.561  -15.0 [-21.7, -7.8] 0.09 0.011
+v5    v5-eval-val20          tgd-i2-c1            instr-opt     0.572  -13.9 [-21.7, -7.2] 0.16 0.017
+v5    v5-eval-val20          rp-i1-compress-c0    rep_pareto    0.528  -18.3 [-25.6,-10.6] 0.23 0.017
+v5    v5-eval-val20          direct               hand-vague    0.678   -3.3 [ -9.4, +2.8] 0.49 0.039
+v5    v5-eval-val20          opro-i1-c0           instr-opt     0.689   -2.2 [ -7.2, +2.8] 0.50 0.039
+v5    v5-eval-val20          rp-i2-compress-c2    rep_pareto    0.711   -0.0 [ -5.0, +5.0] 0.54 0.039
+v5    v5-eval-val20          cot                  cot           0.711   +0.0 [ +0.0, +0.0] 1.00 0.083
+
+pooled fit over 54 points: dAcc = -0.8 pp +5.5 pp * ln(cost)  (halving tokens: -3.8 pp)
+  base  n=24: dAcc = +0.6 +2.6*ln(cost); halving: -1.8 pp
+  v3d   n=15: dAcc = -6.2 +5.4*ln(cost); halving: -3.7 pp
+  v5    n=15: dAcc = +0.4 +6.1*ln(cost); halving: -4.2 pp
+residual vs pooled fit by category (pp; >0 = above the common curve):
+  hand-vague    n= 8 mean +0.4  sd 4.7
+  instr-opt     n=20 mean +0.1  sd 5.7
+  length-budget n=18 mean +0.2  sd 1.7
+  rep_pareto    n= 8 mean -1.2  sd 8.3
+
+per-task routing (select per benchmark on one seed, score on the other):
+  delta 0.00 sel base-eval-val20    -> test: acc 0.689 dAcc -2.2 pp cost 0.48  {'bbeh': 'rp-i1-compress-c0', 'bbh': 'skillopt-i5-c1', 'folio': 'mipro-i4-c0', 'gsm8k': 'mipro-i4-c0', 'lsat_ar': 'mipro-i4-c0', 'math500': 'gepa-i1-c0', 'mmlu_pro': 'direct', 'musr': 'mipro-i4-c0', 'strategyqa': 'opro-i1-c0'}
+  delta 0.00 sel base-s1-eval-val20 -> test: acc 0.694 dAcc -1.7 pp cost 0.50  {'bbeh': 'skillopt-i5-c1', 'bbh': 'opro-i1-c0', 'folio': 'cod', 'gsm8k': 'gepa-i1-c0', 'lsat_ar': 'gepa-i1-c0', 'math500': 'rp-i1-compress-c0', 'mmlu_pro': 'tgd-i2-c1', 'musr': 'gepa-i1-c0', 'strategyqa': 'skillopt-i5-c1'}
+  delta 0.05 sel base-eval-val20    -> test: acc 0.711 dAcc +0.0 pp cost 0.45  {'bbeh': 'rp-i1-compress-c0', 'bbh': 'skillopt-i5-c1', 'folio': 'mipro-i4-c0', 'gsm8k': 'mipro-i4-c0', 'lsat_ar': 'gepa-i1-c0', 'math500': 'gepa-i1-c0', 'mmlu_pro': 'gepa-i1-c0', 'musr': 'gepa-i1-c0', 'strategyqa': 'cod'}
+  delta 0.05 sel base-s1-eval-val20 -> test: acc 0.689 dAcc -2.2 pp cost 0.46  {'bbeh': 'skillopt-i5-c1', 'bbh': 'cod', 'folio': 'cod', 'gsm8k': 'gepa-i1-c0', 'lsat_ar': 'gepa-i1-c0', 'math500': 'rp-i1-compress-c0', 'mmlu_pro': 'tgd-i2-c1', 'musr': 'mipro-i4-c0', 'strategyqa': 'mipro-i4-c0'}
+  delta 0.10 sel base-eval-val20    -> test: acc 0.722 dAcc +1.1 pp cost 0.44  {'bbeh': 'rp-i1-compress-c0', 'bbh': 'skillopt-i5-c1', 'folio': 'gepa-i1-c0', 'gsm8k': 'mipro-i4-c0', 'lsat_ar': 'gepa-i1-c0', 'math500': 'gepa-i1-c0', 'mmlu_pro': 'gepa-i1-c0', 'musr': 'skillopt-i5-c1', 'strategyqa': 'gepa-i1-c0'}
+  delta 0.10 sel base-s1-eval-val20 -> test: acc 0.700 dAcc -1.1 pp cost 0.46  {'bbeh': 'skillopt-i5-c1', 'bbh': 'cod', 'folio': 'cod', 'gsm8k': 'gepa-i1-c0', 'lsat_ar': 'mipro-i4-c0', 'math500': 'rp-i1-compress-c0', 'mmlu_pro': 'mipro-i4-c0', 'musr': 'mipro-i4-c0', 'strategyqa': 'gepa-i1-c0'}
