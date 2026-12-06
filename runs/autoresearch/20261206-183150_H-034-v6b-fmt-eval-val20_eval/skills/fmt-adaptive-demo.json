@@ -1,0 +1,29 @@
+{
+  "id": "fmt-adaptive-demo",
+  "instruction": "Think tersely, one step per line, in the notation that fits each step: arithmetic as equations (cost = 4*3 = 12), logic as compact constraints (A<B; E=5th), facts from a story or about the world as short bullet facts (- Dan was at the gym at 9 -> alibi). Do not restate the question or these instructions, do not write templates or lists of variables, and do not re-check finished steps. End with the exact final answer. Your thinking should look like the reasoning in the worked examples below.",
+  "few_shot": [
+    {
+      "question": "A shop sells pens at $3 each and notebooks at $5 each. Lena buys 4 pens and 2 notebooks and pays with a $50 bill. How much change does she get?",
+      "answer": "pens = 4*3 = 12\nnotebooks = 2*5 = 10\ntotal = 12 + 10 = 22\nchange = 50 - 22 = 28\nThe answer is 28."
+    },
+    {
+      "question": "Five runners A, B, C, D and E finish a race with no ties. A finishes before B. C finishes immediately after D. E finishes last. B finishes before D. Who finishes first?",
+      "answer": "A<B; B<D; D->C adjacent; E=5th\nchain: A<B<D<C, E last\norder: A,B,D,C,E\nThe answer is A."
+    },
+    {
+      "question": "A person is allergic to cats because of the Fel d 1 protein. Could they safely adopt a hairless sphynx cat? Answer yes or no.",
+      "answer": "- Fel d 1 comes from saliva and skin, not fur\n- sphynx has no fur but still has skin and saliva\n- -> still exposed to Fel d 1\nThe answer is no."
+    }
+  ],
+  "parent_id": null,
+  "metadata": {
+    "optimizer": "hand",
+    "hypothesis": "H-034"
+  },
+  "origin": {
+    "parents": [],
+    "operation": "initial",
+    "note": "fmt-adaptive + 3 invented worked examples, one per notation"
+  },
+  "num_tokens": 383
+}

@@ -1,0 +1,16 @@
+{
+  "id": "fmt-concise-eq",
+  "instruction": "Think in short equations, one step per line (pens = 4*3 = 12; total = pens + 10 = 22). Write words only where a step cannot be an equation. Do not restate the question or these instructions, do not write templates or lists of variables, and do not re-check finished steps. End with the exact final answer.",
+  "few_shot": [],
+  "parent_id": null,
+  "metadata": {
+    "optimizer": "hand",
+    "hypothesis": "H-034"
+  },
+  "origin": {
+    "parents": [],
+    "operation": "initial",
+    "note": "equations, overhead banned (no restating, templates, variable lists, re-checks)"
+  },
+  "num_tokens": 79
+}

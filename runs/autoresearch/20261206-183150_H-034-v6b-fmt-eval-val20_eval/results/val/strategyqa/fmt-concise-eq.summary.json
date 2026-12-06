@@ -1,0 +1,14 @@
+{
+  "skill_id": "fmt-concise-eq",
+  "benchmark": "strategyqa",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.5,
+  "avg_input_tokens": 119.5,
+  "avg_output_tokens": 2106.55,
+  "avg_reasoning_tokens": 2098.15,
+  "avg_total_tokens": 2226.05,
+  "avg_latency": 1.382489019197619,
+  "num_truncated": 5,
+  "truncation_rate": 0.25
+}

@@ -1,0 +1,14 @@
+{
+  "skill_id": "fmt-adaptive",
+  "benchmark": "mmlu_pro",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.35,
+  "avg_input_tokens": 354.65,
+  "avg_output_tokens": 2224.35,
+  "avg_reasoning_tokens": 2187.05,
+  "avg_total_tokens": 2579.0,
+  "avg_latency": 1.382489019197619,
+  "num_truncated": 5,
+  "truncation_rate": 0.25
+}

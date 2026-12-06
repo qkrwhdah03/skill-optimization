@@ -1,0 +1,14 @@
+{
+  "skill_id": "rp-i4-crossover-c2",
+  "benchmark": "math500",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.85,
+  "avg_input_tokens": 175.05,
+  "avg_output_tokens": 3735.55,
+  "avg_reasoning_tokens": 3250.2,
+  "avg_total_tokens": 3910.6,
+  "avg_latency": 1.382489019197619,
+  "num_truncated": 3,
+  "truncation_rate": 0.15
+}
