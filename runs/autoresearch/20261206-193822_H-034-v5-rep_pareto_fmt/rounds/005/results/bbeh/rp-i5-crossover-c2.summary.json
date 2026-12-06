@@ -1,0 +1,14 @@
+{
+  "skill_id": "rp-i5-crossover-c2",
+  "benchmark": "bbeh",
+  "split": "train",
+  "n": 46,
+  "accuracy": 0.1956521739130435,
+  "avg_input_tokens": 1201.0217391304348,
+  "avg_output_tokens": 5150.391304347826,
+  "avg_reasoning_tokens": 5095.826086956522,
+  "avg_total_tokens": 6351.413043478261,
+  "avg_latency": 0.7582687937605008,
+  "num_truncated": 20,
+  "truncation_rate": 0.43478260869565216
+}

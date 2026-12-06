@@ -1,0 +1,18 @@
+{
+  "target": {
+    "calls": 18450,
+    "input_tokens": 5260616,
+    "output_tokens": 17662361,
+    "reasoning_tokens": 16190473,
+    "total_tokens": 22922977,
+    "latency": 9695.671513599975
+  },
+  "optimizer": {
+    "calls": 22,
+    "input_tokens": 62962,
+    "output_tokens": 1695,
+    "reasoning_tokens": 0,
+    "total_tokens": 64657,
+    "latency": 16.38419388699731
+  }
+}

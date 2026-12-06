@@ -1,0 +1,14 @@
+{
+  "skill_id": "rp-i5-compress-c0",
+  "benchmark": "folio",
+  "split": "train",
+  "n": 40,
+  "accuracy": 0.75,
+  "avg_input_tokens": 174.875,
+  "avg_output_tokens": 1574.775,
+  "avg_reasoning_tokens": 1474.875,
+  "avg_total_tokens": 1749.65,
+  "avg_latency": 0.7582687937605008,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

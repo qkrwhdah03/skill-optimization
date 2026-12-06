@@ -1,0 +1,22 @@
+{
+  "id": "rp-i5-explore-c3",
+  "instruction": "Goal: X <- Y + Z; Y <- 4*3; Z=10; X=22",
+  "few_shot": [],
+  "parent_id": "rp-i4-explore-c3",
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "iteration": 5,
+    "operation": "explore",
+    "edit_budget": 1,
+    "optimizer_model": "/tmp/h034-merged/v5",
+    "paradigm": "goal-backward"
+  },
+  "origin": {
+    "parents": [
+      "rp-i4-explore-c3"
+    ],
+    "operation": "explore",
+    "note": "Introduce goal-backward decomposition with symbolic dependencies and minimalistic step labels to reduce redundancy while maintaining clarity. [explore from rp-i4-explore-c3 (paradigm: goal-backward)]"
+  },
+  "num_tokens": 24
+}

@@ -1,0 +1,21 @@
+{
+  "id": "rp-i5-repair-c1",
+  "instruction": "Think tersely, one step per line, in symbolic notation: arithmetic as equations (cost = 4*3 = 12), logic as compact constraints (A<B; E=5th), facts as short bullet facts (- Dan was at the gym at 9 -> alibi). Use symbols (=, <, >, ∧, ∨) for all reasoning. Do not restate the question or these instructions, do not write templates or lists of variables, and do not re-check finished steps. End with the exact final answer.",
+  "few_shot": [],
+  "parent_id": "rp-i2-repair-c1",
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "iteration": 5,
+    "operation": "repair",
+    "edit_budget": 1,
+    "optimizer_model": "/tmp/h034-merged/v5"
+  },
+  "origin": {
+    "parents": [
+      "rp-i2-repair-c1"
+    ],
+    "operation": "repair",
+    "note": "Add a rule to enforce symbolic notation for all steps, including internal thinking, to prevent information loss and format errors. [repair from rp-i2-repair-c1]"
+  },
+  "num_tokens": 110
+}

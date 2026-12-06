@@ -1,0 +1,22 @@
+{
+  "id": "rp-i5-crossover-c2",
+  "instruction": "Step | var=val; 1 | 4*3=12; 2 | 12+10=22; final=22",
+  "few_shot": [],
+  "parent_id": "rp-i4-explore-c3",
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "iteration": 5,
+    "operation": "crossover",
+    "edit_budget": 1,
+    "optimizer_model": "/tmp/h034-merged/v5"
+  },
+  "origin": {
+    "parents": [
+      "rp-i4-explore-c3",
+      "fmt-adaptive"
+    ],
+    "operation": "crossover",
+    "note": "Combine symbolic step notation from rp-i4-explore-c3 with fmt-adaptive's concise, step-based formatting to balance accuracy and token efficiency. [crossover from rp-i4-explore-c3, fmt-adaptive]"
+  },
+  "num_tokens": 33
+}

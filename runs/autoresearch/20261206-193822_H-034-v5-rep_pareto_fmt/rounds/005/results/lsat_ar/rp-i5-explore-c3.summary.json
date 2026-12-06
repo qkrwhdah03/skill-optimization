@@ -1,0 +1,14 @@
+{
+  "skill_id": "rp-i5-explore-c3",
+  "benchmark": "lsat_ar",
+  "split": "train",
+  "n": 20,
+  "accuracy": 0.6,
+  "avg_input_tokens": 279.7,
+  "avg_output_tokens": 5049.0,
+  "avg_reasoning_tokens": 4718.4,
+  "avg_total_tokens": 5328.7,
+  "avg_latency": 0.7582687937605008,
+  "num_truncated": 6,
+  "truncation_rate": 0.3
+}
