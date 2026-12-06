@@ -1,0 +1,14 @@
+{
+  "skill_id": "rp-i1-repair-c1",
+  "benchmark": "mmlu_pro",
+  "split": "train",
+  "n": 52,
+  "accuracy": 0.6346153846153846,
+  "avg_input_tokens": 284.71153846153845,
+  "avg_output_tokens": 136.6153846153846,
+  "avg_reasoning_tokens": 124.57692307692308,
+  "avg_total_tokens": 421.3269230769231,
+  "avg_latency": 0.42057931484451216,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

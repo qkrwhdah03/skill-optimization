@@ -1,0 +1,14 @@
+{
+  "skill_id": "rp-i3-repair-c1",
+  "benchmark": "mmlu_pro",
+  "split": "train",
+  "n": 52,
+  "accuracy": 0.5384615384615384,
+  "avg_input_tokens": 286.71153846153845,
+  "avg_output_tokens": 191.32692307692307,
+  "avg_reasoning_tokens": 174.44230769230768,
+  "avg_total_tokens": 478.03846153846155,
+  "avg_latency": 0.6817684130924788,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

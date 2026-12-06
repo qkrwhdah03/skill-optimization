@@ -1,0 +1,22 @@
+{
+  "id": "rp-i5-explore-c3",
+  "instruction": "Use symbols (=, !=, ->, =>, &, |, ~) in internal thinking and output. Represent reasoning as goal-backward dependencies (e.g., ans=12 <- x=6; x=2y; y=3). End with the exact final answer format requested.",
+  "few_shot": [],
+  "parent_id": "rp-i4-crossover-c2",
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "iteration": 5,
+    "operation": "explore",
+    "edit_budget": 1,
+    "optimizer_model": "/tmp/h034-merged/v5",
+    "paradigm": "goal-backward"
+  },
+  "origin": {
+    "parents": [
+      "rp-i4-crossover-c2"
+    ],
+    "operation": "explore",
+    "note": "Introduce goal-backward decomposition using <- arrows to define dependencies from the final answer backward to initial facts, minimizing redundant calculations by computing only required terms. [explore from rp-i4-crossover-c2 (paradigm: goal-backward)]"
+  },
+  "num_tokens": 59
+}

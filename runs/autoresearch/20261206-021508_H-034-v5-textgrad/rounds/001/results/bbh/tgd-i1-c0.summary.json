@@ -1,0 +1,14 @@
+{
+  "skill_id": "tgd-i1-c0",
+  "benchmark": "bbh",
+  "split": "train",
+  "n": 260,
+  "accuracy": 0.8307692307692308,
+  "avg_input_tokens": 199.86153846153846,
+  "avg_output_tokens": 953.2576923076923,
+  "avg_reasoning_tokens": 870.7846153846153,
+  "avg_total_tokens": 1153.1192307692309,
+  "avg_latency": 0.5435722689126025,
+  "num_truncated": 4,
+  "truncation_rate": 0.015384615384615385
+}

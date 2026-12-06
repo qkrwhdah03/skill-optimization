@@ -1,0 +1,21 @@
+{
+  "id": "rp-i1-compress-c0",
+  "instruction": "Answer directly with minimal internal steps. Use no extra explanation or rephrasing. End with the exact final answer.",
+  "few_shot": [],
+  "parent_id": "mild-direct",
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "iteration": 1,
+    "operation": "compress",
+    "edit_budget": 3,
+    "optimizer_model": "/tmp/h034-merged/v5"
+  },
+  "origin": {
+    "parents": [
+      "mild-direct"
+    ],
+    "operation": "compress",
+    "note": "Remove redundant prose and enforce minimal, direct instructions for internal thinking. [compress from mild-direct]"
+  },
+  "num_tokens": 23
+}

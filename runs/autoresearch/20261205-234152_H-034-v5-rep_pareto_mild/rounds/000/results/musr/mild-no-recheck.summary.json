@@ -1,0 +1,14 @@
+{
+  "skill_id": "mild-no-recheck",
+  "benchmark": "musr",
+  "split": "train",
+  "n": 30,
+  "accuracy": 0.5333333333333333,
+  "avg_input_tokens": 1024.0,
+  "avg_output_tokens": 1623.2333333333333,
+  "avg_reasoning_tokens": 1588.5333333333333,
+  "avg_total_tokens": 2647.233333333333,
+  "avg_latency": 0.5393350009105695,
+  "num_truncated": 1,
+  "truncation_rate": 0.03333333333333333
+}

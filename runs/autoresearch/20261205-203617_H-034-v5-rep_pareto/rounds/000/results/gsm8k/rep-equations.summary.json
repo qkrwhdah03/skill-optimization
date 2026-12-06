@@ -1,0 +1,14 @@
+{
+  "skill_id": "rep-equations",
+  "benchmark": "gsm8k",
+  "split": "train",
+  "n": 200,
+  "accuracy": 0.665,
+  "avg_input_tokens": 152.15,
+  "avg_output_tokens": 106.82,
+  "avg_reasoning_tokens": 88.065,
+  "avg_total_tokens": 258.97,
+  "avg_latency": 0.40673415338888746,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

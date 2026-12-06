@@ -1,0 +1,14 @@
+{
+  "skill_id": "cot",
+  "benchmark": "lsat_ar",
+  "split": "train",
+  "n": 20,
+  "accuracy": 0.5,
+  "avg_input_tokens": 261.7,
+  "avg_output_tokens": 5107.4,
+  "avg_reasoning_tokens": 4580.25,
+  "avg_total_tokens": 5369.1,
+  "avg_latency": 0.4067341533888874,
+  "num_truncated": 4,
+  "truncation_rate": 0.2
+}

@@ -1,0 +1,22 @@
+{
+  "id": "rp-i5-explore-c3",
+  "instruction": "Goal: X. Steps: X <- Y, Z; Compute Y = input + 1, Z = Y * 2; Answer: X",
+  "few_shot": [],
+  "parent_id": "rp-i4-explore-c3",
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "iteration": 5,
+    "operation": "explore",
+    "edit_budget": 1,
+    "optimizer_model": "/tmp/h034-merged/v5",
+    "paradigm": "goal-backward"
+  },
+  "origin": {
+    "parents": [
+      "rp-i4-explore-c3"
+    ],
+    "operation": "explore",
+    "note": "Introduce backward goal decomposition with variable bindings and equation constraints to minimize redundant steps while maintaining precision. [explore from rp-i4-explore-c3 (paradigm: goal-backward)]"
+  },
+  "num_tokens": 30
+}

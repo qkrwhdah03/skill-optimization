@@ -1,0 +1,14 @@
+{
+  "skill_id": "rep-sketch",
+  "benchmark": "strategyqa",
+  "split": "train",
+  "n": 40,
+  "accuracy": 0.5,
+  "avg_input_tokens": 91.475,
+  "avg_output_tokens": 253.475,
+  "avg_reasoning_tokens": 237.475,
+  "avg_total_tokens": 344.95,
+  "avg_latency": 0.4067341533888874,
+  "num_truncated": 1,
+  "truncation_rate": 0.025
+}

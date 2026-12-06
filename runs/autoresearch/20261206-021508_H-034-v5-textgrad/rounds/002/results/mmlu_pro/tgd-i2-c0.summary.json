@@ -1,0 +1,14 @@
+{
+  "skill_id": "tgd-i2-c0",
+  "benchmark": "mmlu_pro",
+  "split": "train",
+  "n": 52,
+  "accuracy": 0.6153846153846154,
+  "avg_input_tokens": 313.71153846153845,
+  "avg_output_tokens": 2220.0,
+  "avg_reasoning_tokens": 2052.826923076923,
+  "avg_total_tokens": 2533.7115384615386,
+  "avg_latency": 0.7591453371463431,
+  "num_truncated": 3,
+  "truncation_rate": 0.057692307692307696
+}

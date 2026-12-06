@@ -1,0 +1,14 @@
+{
+  "skill_id": "mild-direct",
+  "benchmark": "gsm8k",
+  "split": "train",
+  "n": 200,
+  "accuracy": 0.91,
+  "avg_input_tokens": 96.15,
+  "avg_output_tokens": 275.195,
+  "avg_reasoning_tokens": 234.825,
+  "avg_total_tokens": 371.345,
+  "avg_latency": 0.5393350009105695,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

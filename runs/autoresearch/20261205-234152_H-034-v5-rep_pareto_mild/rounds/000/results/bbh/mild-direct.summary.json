@@ -1,0 +1,14 @@
+{
+  "skill_id": "mild-direct",
+  "benchmark": "bbh",
+  "split": "train",
+  "n": 260,
+  "accuracy": 0.7653846153846153,
+  "avg_input_tokens": 143.86153846153846,
+  "avg_output_tokens": 511.63461538461536,
+  "avg_reasoning_tokens": 475.5230769230769,
+  "avg_total_tokens": 655.4961538461539,
+  "avg_latency": 0.5393350009105695,
+  "num_truncated": 1,
+  "truncation_rate": 0.0038461538461538464
+}

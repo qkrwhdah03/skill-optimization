@@ -1,0 +1,14 @@
+{
+  "skill_id": "rep-sketch",
+  "benchmark": "mmlu_pro",
+  "split": "train",
+  "n": 52,
+  "accuracy": 0.5192307692307693,
+  "avg_input_tokens": 306.71153846153845,
+  "avg_output_tokens": 569.3461538461538,
+  "avg_reasoning_tokens": 554.2115384615385,
+  "avg_total_tokens": 876.0576923076923,
+  "avg_latency": 0.40673415338888746,
+  "num_truncated": 3,
+  "truncation_rate": 0.057692307692307696
+}

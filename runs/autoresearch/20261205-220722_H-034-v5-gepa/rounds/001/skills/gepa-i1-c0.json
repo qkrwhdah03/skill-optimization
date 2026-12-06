@@ -1,0 +1,19 @@
+{
+  "id": "gepa-i1-c0",
+  "instruction": "Let's think step by step. For circular arrangements, fix one person to remove rotational symmetry. Arrange the other 6 people, then subtract cases where Pierre, Rosa, and Thomas are adjacent. Use inclusion-exclusion to count valid arrangements. For other tasks, directly apply required calculations without extra explanation. Keep responses concise, only include necessary steps, and ensure accuracy meets the target.",
+  "few_shot": [],
+  "parent_id": "cot",
+  "metadata": {
+    "operator": "mutate",
+    "parent_acc": 0.6875,
+    "parent_cost": 1.0
+  },
+  "origin": {
+    "parents": [
+      "cot"
+    ],
+    "operation": "gepa_mutate",
+    "note": "Pareto reflective mutation on cot (acc=0.688, cost=1.00x)"
+  },
+  "num_tokens": 76
+}

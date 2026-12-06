@@ -1,0 +1,14 @@
+{
+  "skill_id": "direct",
+  "benchmark": "strategyqa",
+  "split": "train",
+  "n": 40,
+  "accuracy": 0.75,
+  "avg_input_tokens": 50.475,
+  "avg_output_tokens": 376.625,
+  "avg_reasoning_tokens": 366.2,
+  "avg_total_tokens": 427.1,
+  "avg_latency": 0.5090857814841918,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

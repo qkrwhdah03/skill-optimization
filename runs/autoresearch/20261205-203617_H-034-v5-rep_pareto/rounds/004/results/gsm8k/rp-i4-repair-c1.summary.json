@@ -1,0 +1,14 @@
+{
+  "skill_id": "rp-i4-repair-c1",
+  "benchmark": "gsm8k",
+  "split": "train",
+  "n": 200,
+  "accuracy": 0.87,
+  "avg_input_tokens": 151.15,
+  "avg_output_tokens": 294.22,
+  "avg_reasoning_tokens": 207.675,
+  "avg_total_tokens": 445.37,
+  "avg_latency": 0.3787144455763325,
+  "num_truncated": 1,
+  "truncation_rate": 0.005
+}

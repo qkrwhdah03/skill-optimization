@@ -1,0 +1,21 @@
+{
+  "id": "rp-i3-compress-c0",
+  "instruction": "C1: input → r1; r2 = r1 + 1; answer=r2",
+  "few_shot": [],
+  "parent_id": "rp-i2-explore-c3",
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "iteration": 3,
+    "operation": "compress",
+    "edit_budget": 2,
+    "optimizer_model": "/tmp/h034-merged/v5"
+  },
+  "origin": {
+    "parents": [
+      "rp-i2-explore-c3"
+    ],
+    "operation": "compress",
+    "note": "Remove redundant steps and enforce minimal, equation-based internal reasoning to reduce token waste. [compress from rp-i2-explore-c3]"
+  },
+  "num_tokens": 20
+}

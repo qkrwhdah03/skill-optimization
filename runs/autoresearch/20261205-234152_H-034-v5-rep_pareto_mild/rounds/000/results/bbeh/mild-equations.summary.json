@@ -1,0 +1,14 @@
+{
+  "skill_id": "mild-equations",
+  "benchmark": "bbeh",
+  "split": "train",
+  "n": 46,
+  "accuracy": 0.15217391304347827,
+  "avg_input_tokens": 1210.0217391304348,
+  "avg_output_tokens": 3997.8478260869565,
+  "avg_reasoning_tokens": 3986.6521739130435,
+  "avg_total_tokens": 5207.869565217391,
+  "avg_latency": 0.5393350009105695,
+  "num_truncated": 14,
+  "truncation_rate": 0.30434782608695654
+}

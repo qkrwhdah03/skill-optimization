@@ -1,0 +1,14 @@
+{
+  "skill_id": "rp-i3-compress-c0",
+  "benchmark": "mmlu_pro",
+  "split": "train",
+  "n": 52,
+  "accuracy": 0.6346153846153846,
+  "avg_input_tokens": 277.71153846153845,
+  "avg_output_tokens": 2073.403846153846,
+  "avg_reasoning_tokens": 1882.3846153846155,
+  "avg_total_tokens": 2351.1153846153848,
+  "avg_latency": 0.6817684130924788,
+  "num_truncated": 4,
+  "truncation_rate": 0.07692307692307693
+}

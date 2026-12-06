@@ -1,0 +1,24 @@
+{
+  "id": "mipro-i4-c0",
+  "instruction": "Think step by step, but only keep a minimum draft for each thinking step, with 5 words at most. Verify each step directly without re-deriving. Focus on the answer, not the process.",
+  "few_shot": [
+    {
+      "question": "Jeremy buys 3 bags of chips for a party. Stacy and Emily also buy chips for the party. If they need 10 bags of chips total, and Stacy buys 4 bags, how many bags of chips should Emily buy?",
+      "answer": "The answer is 3."
+    }
+  ],
+  "parent_id": "mipro-i1-c0",
+  "metadata": {
+    "instruction_idx": 3,
+    "demo_set_idx": 2,
+    "ucb": 1.1143
+  },
+  "origin": {
+    "parents": [
+      "mipro-i1-c0"
+    ],
+    "operation": "mipro_search",
+    "note": "UCB pair (instr=3, demos=2, k=1, ucb=1.114)"
+  },
+  "num_tokens": 100
+}

@@ -1,0 +1,22 @@
+{
+  "id": "rp-i4-explore-c3",
+  "instruction": "Step | var=val\nC1: input → r1\nC2: r2 = r1 + 1\nAnswer: r2",
+  "few_shot": [],
+  "parent_id": "rp-i3-compress-c0",
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "iteration": 4,
+    "operation": "explore",
+    "edit_budget": 2,
+    "optimizer_model": "/tmp/h034-merged/v5",
+    "paradigm": "delta-table"
+  },
+  "origin": {
+    "parents": [
+      "rp-i3-compress-c0"
+    ],
+    "operation": "explore",
+    "note": "Introduce a delta-table paradigm for minimal, step-by-step variable tracking in internal reasoning. [explore from rp-i3-compress-c0 (paradigm: delta-table)]"
+  },
+  "num_tokens": 29
+}

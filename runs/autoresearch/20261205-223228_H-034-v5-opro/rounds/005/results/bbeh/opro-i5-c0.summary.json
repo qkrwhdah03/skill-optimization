@@ -1,0 +1,14 @@
+{
+  "skill_id": "opro-i5-c0",
+  "benchmark": "bbeh",
+  "split": "train",
+  "n": 46,
+  "accuracy": 0.1956521739130435,
+  "avg_input_tokens": 1176.0217391304348,
+  "avg_output_tokens": 4457.630434782609,
+  "avg_reasoning_tokens": 4445.021739130435,
+  "avg_total_tokens": 5633.652173913043,
+  "avg_latency": 0.748734099695127,
+  "num_truncated": 14,
+  "truncation_rate": 0.30434782608695654
+}

@@ -1,0 +1,14 @@
+{
+  "skill_id": "opro-i3-c0",
+  "benchmark": "musr",
+  "split": "train",
+  "n": 30,
+  "accuracy": 0.5,
+  "avg_input_tokens": 1003.0,
+  "avg_output_tokens": 1610.8,
+  "avg_reasoning_tokens": 1579.2666666666667,
+  "avg_total_tokens": 2613.8,
+  "avg_latency": 0.6509808018075862,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

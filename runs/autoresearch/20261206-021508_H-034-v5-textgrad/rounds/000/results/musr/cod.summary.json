@@ -1,0 +1,14 @@
+{
+  "skill_id": "cod",
+  "benchmark": "musr",
+  "split": "train",
+  "n": 30,
+  "accuracy": 0.5333333333333333,
+  "avg_input_tokens": 1020.0,
+  "avg_output_tokens": 112.26666666666667,
+  "avg_reasoning_tokens": 99.56666666666666,
+  "avg_total_tokens": 1132.2666666666667,
+  "avg_latency": 0.5090857814841918,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

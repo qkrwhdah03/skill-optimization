@@ -1,0 +1,22 @@
+{
+  "id": "rp-i1-explore-c3",
+  "instruction": "Use only register-pseudocode (r1=..., r2=..., return r2) with symbolic variables and return statements. No prose, no filler, no rechecking. Output the exact final answer format requested.",
+  "few_shot": [],
+  "parent_id": "cot",
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "iteration": 1,
+    "operation": "explore",
+    "edit_budget": 3,
+    "optimizer_model": "/tmp/h034-merged/v5",
+    "paradigm": "register-pseudocode"
+  },
+  "origin": {
+    "parents": [
+      "cot"
+    ],
+    "operation": "explore",
+    "note": "Replace natural language thinking with single-assignment register-pseudocode using symbolic variables and return statements. [explore from cot (paradigm: register-pseudocode)]"
+  },
+  "num_tokens": 44
+}

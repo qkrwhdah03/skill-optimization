@@ -1,0 +1,21 @@
+{
+  "id": "rp-i2-compress-c0",
+  "instruction": "Use minimal algebraic equations and variable bindings. Define variables for all entities. End with the exact final answer format requested.",
+  "few_shot": [],
+  "parent_id": "cot",
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "iteration": 2,
+    "operation": "compress",
+    "edit_budget": 3,
+    "optimizer_model": "/tmp/h034-merged/v5"
+  },
+  "origin": {
+    "parents": [
+      "cot"
+    ],
+    "operation": "compress",
+    "note": "Replace verbose step-by-step prompts with symbolic variable bindings and direct answer formatting to reduce internal thinking tokens. [compress from cot]"
+  },
+  "num_tokens": 24
+}
