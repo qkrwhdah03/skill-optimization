@@ -1,0 +1,203 @@
+cost_sum = total think tokens / total cot think tokens; cost_med = median per-row ratio; B=inf = no cascade
+gate                  B abort       dAcc pp [95% CI] cost_sum cost_med
+base-a100-g0        500    55   +0.0 [ +0.0, +0.0]     1.15     1.17
+base-a100-g0       1000    35   +0.0 [ -4.1, +4.1]     1.17     1.13
+base-a100-g0       1500    28   +1.4 [ -2.7, +5.4]     1.21     1.18
+base-a100-g0       2000    24   +2.7 [ -2.7, +8.1]     1.23     1.22
+base-a100-g0       3000    20   +1.4 [ -4.1, +6.8]     1.25     1.05
+base-a100-g0       4000    13   +1.4 [ -5.4, +8.1]     1.21     0.98
+base-a100-g0       6000    10   +1.4 [ -5.4, +8.1]     1.24     0.95
+base-a100-g0        inf     0   +1.4 [ -5.4, +8.1]     0.91     0.93
+
+lora-v3b-g0         500    29   +2.7 [ -4.1,+10.8]     0.87     0.49
+lora-v3b-g0        1000    18   -1.4 [-10.8, +8.1]     0.68     0.32
+lora-v3b-g0        1500    18   -1.4 [-10.8, +8.1]     0.73     0.32
+lora-v3b-g0        2000    16   +0.0 [ -9.5, +9.5]     0.69     0.28
+lora-v3b-g0        3000    14   +0.0 [ -9.5, +9.5]     0.72     0.28
+lora-v3b-g0        4000    10   -1.4 [-10.8, +8.1]     0.68     0.28
+lora-v3b-g0        6000    10   -1.4 [-10.8, +8.1]     0.80     0.28
+lora-v3b-g0         inf     0   -8.1 [-18.9, +2.7]     0.68     0.28
+
+lora-v3b-g1         500    25   -6.8 [-13.5, +0.0]     0.76     0.45
+lora-v3b-g1        1000    19   -8.1 [-16.2, -1.4]     0.69     0.39
+lora-v3b-g1        1500    17   -8.1 [-16.2, -1.4]     0.69     0.39
+lora-v3b-g1        2000    16   -8.1 [-16.2, -1.4]     0.73     0.39
+lora-v3b-g1        3000    14   -8.1 [-16.2, -1.4]     0.72     0.36
+lora-v3b-g1        4000    12   -9.5 [-17.6, -2.7]     0.74     0.36
+lora-v3b-g1        6000    11   -9.5 [-17.6, -2.7]     0.83     0.36
+lora-v3b-g1         inf     0  -17.6 [-27.0, -8.1]     0.70     0.36
+
+lora-v3b-g2         500    27   -5.4 [-13.5, +1.4]     0.86     0.54
+lora-v3b-g2        1000    16   -9.5 [-18.9, -1.4]     0.63     0.32
+lora-v3b-g2        1500    15  -10.8 [-20.3, -1.4]     0.66     0.32
+lora-v3b-g2        2000    13  -12.2 [-21.6, -2.7]     0.64     0.31
+lora-v3b-g2        3000    11  -12.2 [-21.6, -2.7]     0.67     0.31
+lora-v3b-g2        4000    10  -12.2 [-21.6, -2.7]     0.69     0.31
+lora-v3b-g2        6000     8  -12.2 [-21.6, -2.7]     0.71     0.31
+lora-v3b-g2         inf     0  -17.6 [-28.4, -8.1]     0.61     0.31
+
+lora-v3c-g0         500    28   -2.7 [-10.8, +5.4]     0.89     0.46
+lora-v3c-g0        1000    19   -5.4 [-14.9, +4.1]     0.76     0.34
+lora-v3c-g0        1500    15   -5.4 [-16.2, +5.4]     0.75     0.32
+lora-v3c-g0        2000    12   -5.4 [-16.2, +5.4]     0.66     0.28
+lora-v3c-g0        3000    11   -5.4 [-16.2, +5.4]     0.69     0.28
+lora-v3c-g0        4000     9   -5.4 [-16.2, +5.4]     0.66     0.28
+lora-v3c-g0        6000     8   -5.4 [-16.2, +5.4]     0.74     0.28
+lora-v3c-g0         inf     0   -9.5 [-20.3, +2.7]     0.54     0.28
+
+lora-v3c-g1         500    22   -9.5 [-17.6, -1.4]     0.76     0.39
+lora-v3c-g1        1000    13  -13.5 [-23.0, -5.4]     0.58     0.28
+lora-v3c-g1        1500    12  -14.9 [-24.3, -6.8]     0.60     0.28
+lora-v3c-g1        2000    12  -14.9 [-24.3, -6.8]     0.63     0.28
+lora-v3c-g1        3000     9  -14.9 [-24.3, -6.8]     0.58     0.28
+lora-v3c-g1        4000     7  -16.2 [-25.7, -6.8]     0.56     0.28
+lora-v3c-g1        6000     5  -16.2 [-25.7, -6.8]     0.58     0.28
+lora-v3c-g1         inf     0  -16.2 [-27.0, -6.8]     0.45     0.28
+
+lora-v3c-g2         500    26  -10.8 [-20.3, -2.7]     0.83     0.42
+lora-v3c-g2        1000    19   -9.5 [-18.9, +0.0]     0.73     0.34
+lora-v3c-g2        1500    18   -9.5 [-18.9, +0.0]     0.76     0.34
+lora-v3c-g2        2000    18   -9.5 [-18.9, +0.0]     0.81     0.34
+lora-v3c-g2        3000    12  -10.8 [-20.3, -1.4]     0.69     0.33
+lora-v3c-g2        4000    11  -12.2 [-21.6, -2.7]     0.72     0.33
+lora-v3c-g2        6000    11  -12.2 [-21.6, -2.7]     0.85     0.33
+lora-v3c-g2         inf     0  -20.3 [-31.1, -9.5]     0.68     0.33
+
+lora-v3d-g0         500    24   -6.8 [-16.2, +1.4]     0.78     0.35
+lora-v3d-g0        1000    17   -9.5 [-18.9, +0.0]     0.70     0.29
+lora-v3d-g0        1500    15   -9.5 [-18.9, +0.0]     0.68     0.28
+lora-v3d-g0        2000    12   -8.1 [-17.6, +1.4]     0.66     0.27
+lora-v3d-g0        3000    10   -6.8 [-17.6, +2.7]     0.67     0.27
+lora-v3d-g0        4000     8   -5.4 [-16.2, +4.1]     0.67     0.27
+lora-v3d-g0        6000     6   -5.4 [-16.2, +4.1]     0.65     0.27
+lora-v3d-g0         inf     0   -6.8 [-17.6, +4.1]     0.50     0.27
+
+lora-v3d-g1         500    25  -10.8 [-17.6, -4.1]     0.84     0.43
+lora-v3d-g1        1000    16  -13.5 [-21.6, -5.4]     0.68     0.31
+lora-v3d-g1        1500    15  -13.5 [-21.6, -5.4]     0.72     0.31
+lora-v3d-g1        2000    15  -13.5 [-21.6, -5.4]     0.76     0.31
+lora-v3d-g1        3000    13  -13.5 [-21.6, -5.4]     0.74     0.29
+lora-v3d-g1        4000    13  -13.5 [-21.6, -5.4]     0.82     0.29
+lora-v3d-g1        6000    10  -14.9 [-23.0, -6.8]     0.87     0.29
+lora-v3d-g1         inf     0  -21.6 [-31.1,-12.2]     0.70     0.29
+
+lora-v3d-g2         500    27   -8.1 [-16.2, -1.4]     0.84     0.50
+lora-v3d-g2        1000    19   -9.5 [-17.6, -2.7]     0.68     0.31
+lora-v3d-g2        1500    16  -10.8 [-18.9, -2.7]     0.64     0.27
+lora-v3d-g2        2000    14  -12.2 [-21.6, -4.1]     0.63     0.26
+lora-v3d-g2        3000    11  -13.5 [-23.0, -5.4]     0.62     0.26
+lora-v3d-g2        4000    11  -13.5 [-23.0, -5.4]     0.69     0.26
+lora-v3d-g2        6000     9  -14.9 [-24.3, -6.8]     0.75     0.26
+lora-v3d-g2         inf     0  -20.3 [-31.1,-10.8]     0.64     0.26
+
+lora-v5-g0          500    21   -5.4 [-12.2, +0.0]     0.74     0.38
+lora-v5-g0         1000    11   -5.4 [-13.5, +2.7]     0.53     0.26
+lora-v5-g0         1500    10   -5.4 [-13.5, +2.7]     0.55     0.26
+lora-v5-g0         2000    10   -5.4 [-13.5, +2.7]     0.58     0.26
+lora-v5-g0         3000     7   -6.8 [-14.9, +1.4]     0.50     0.26
+lora-v5-g0         4000     5   -8.1 [-16.2, +0.0]     0.49     0.26
+lora-v5-g0         6000     4   -8.1 [-16.2, +0.0]     0.52     0.26
+lora-v5-g0          inf     0   -8.1 [-16.2, +0.0]     0.41     0.26
+
+lora-v5-g1          500    23   -5.4 [-12.2, +0.0]     0.79     0.47
+lora-v5-g1         1000    14   -6.8 [-13.5, +0.0]     0.59     0.32
+lora-v5-g1         1500    11   -6.8 [-13.5, +0.0]     0.53     0.29
+lora-v5-g1         2000     9   -9.5 [-17.6, -2.7]     0.49     0.26
+lora-v5-g1         3000     8   -9.5 [-17.6, -2.7]     0.50     0.26
+lora-v5-g1         4000     8   -9.5 [-17.6, -2.7]     0.54     0.26
+lora-v5-g1         6000     6   -8.1 [-16.2, +0.0]     0.55     0.26
+lora-v5-g1          inf     0  -10.8 [-18.9, -2.7]     0.43     0.26
+
+lora-v5-g2          500    21   +0.0 [ -8.1, +8.1]     0.69     0.35
+lora-v5-g2         1000    13   -4.1 [-12.2, +4.1]     0.59     0.26
+lora-v5-g2         1500    10   -8.1 [-17.6, +1.4]     0.54     0.24
+lora-v5-g2         2000     6   -8.1 [-17.6, +1.4]     0.44     0.24
+lora-v5-g2         3000     4   -8.1 [-17.6, +1.4]     0.41     0.24
+lora-v5-g2         4000     3   -8.1 [-17.6, +1.4]     0.38     0.24
+lora-v5-g2         6000     2   -8.1 [-17.6, +1.4]     0.38     0.24
+lora-v5-g2          inf     0   -6.8 [-16.2, +2.7]     0.31     0.24
+
+lora-v6b-g0         500    25   -2.7 [ -9.5, +4.1]     0.74     0.47
+lora-v6b-g0        1000    20   -1.4 [ -8.1, +5.4]     0.67     0.38
+lora-v6b-g0        1500    18   -2.7 [-10.8, +5.4]     0.67     0.37
+lora-v6b-g0        2000    15   -2.7 [-10.8, +5.4]     0.62     0.33
+lora-v6b-g0        3000    14   -2.7 [-10.8, +5.4]     0.67     0.33
+lora-v6b-g0        4000    12   -2.7 [-10.8, +5.4]     0.68     0.33
+lora-v6b-g0        6000    12   -2.7 [-10.8, +5.4]     0.82     0.33
+lora-v6b-g0         inf     0  -13.5 [-24.3, -2.7]     0.72     0.33
+
+lora-v6b-g1         500    24   +0.0 [ -6.8, +8.1]     0.76     0.49
+lora-v6b-g1        1000    17   -2.7 [-10.8, +5.4]     0.69     0.36
+lora-v6b-g1        1500    13   -6.8 [-16.2, +2.7]     0.60     0.32
+lora-v6b-g1        2000    10   -6.8 [-16.2, +2.7]     0.54     0.31
+lora-v6b-g1        3000     9   -6.8 [-16.2, +2.7]     0.55     0.31
+lora-v6b-g1        4000     8   -6.8 [-16.2, +2.7]     0.57     0.31
+lora-v6b-g1        6000     7   -6.8 [-16.2, +2.7]     0.61     0.31
+lora-v6b-g1         inf     0  -12.2 [-23.0, -1.4]     0.53     0.31
+
+lora-v6c-g0         500    23   -5.4 [-12.2, +0.0]     0.72     0.46
+lora-v6c-g0        1000    19   -5.4 [-12.2, +0.0]     0.70     0.36
+lora-v6c-g0        1500    17   -5.4 [-12.2, +0.0]     0.70     0.34
+lora-v6c-g0        2000    17   -5.4 [-12.2, +0.0]     0.74     0.34
+lora-v6c-g0        3000    16   -5.4 [-12.2, +0.0]     0.78     0.32
+lora-v6c-g0        4000    16   -5.4 [-12.2, +0.0]     0.87     0.32
+lora-v6c-g0        6000    16   -5.4 [-12.2, +0.0]     1.04     0.32
+lora-v6c-g0         inf     0  -16.2 [-25.7, -8.1]     0.78     0.32
+
+mean over decoding seeds per adapter:
+  base-a100    B=  500 seeds=1 dAcc   +0.0 cost_sum 1.15 aborted 55.0/74
+  base-a100    B= 1000 seeds=1 dAcc   +0.0 cost_sum 1.17 aborted 35.0/74
+  base-a100    B= 1500 seeds=1 dAcc   +1.4 cost_sum 1.21 aborted 28.0/74
+  base-a100    B= 2000 seeds=1 dAcc   +2.7 cost_sum 1.23 aborted 24.0/74
+  base-a100    B= 3000 seeds=1 dAcc   +1.4 cost_sum 1.25 aborted 20.0/74
+  base-a100    B= 4000 seeds=1 dAcc   +1.4 cost_sum 1.21 aborted 13.0/74
+  base-a100    B= 6000 seeds=1 dAcc   +1.4 cost_sum 1.24 aborted 10.0/74
+  base-a100    B=  inf seeds=1 dAcc   +1.4 cost_sum 0.91 aborted  0.0/74
+  lora-v3b     B=  500 seeds=3 dAcc   -3.2 cost_sum 0.83 aborted 27.0/74
+  lora-v3b     B= 1000 seeds=3 dAcc   -6.3 cost_sum 0.67 aborted 17.7/74
+  lora-v3b     B= 1500 seeds=3 dAcc   -6.8 cost_sum 0.69 aborted 16.7/74
+  lora-v3b     B= 2000 seeds=3 dAcc   -6.8 cost_sum 0.69 aborted 15.0/74
+  lora-v3b     B= 3000 seeds=3 dAcc   -6.8 cost_sum 0.70 aborted 13.0/74
+  lora-v3b     B= 4000 seeds=3 dAcc   -7.7 cost_sum 0.70 aborted 10.7/74
+  lora-v3b     B= 6000 seeds=3 dAcc   -7.7 cost_sum 0.78 aborted  9.7/74
+  lora-v3b     B=  inf seeds=3 dAcc  -14.4 cost_sum 0.67 aborted  0.0/74
+  lora-v3c     B=  500 seeds=3 dAcc   -7.7 cost_sum 0.83 aborted 25.3/74
+  lora-v3c     B= 1000 seeds=3 dAcc   -9.5 cost_sum 0.69 aborted 17.0/74
+  lora-v3c     B= 1500 seeds=3 dAcc   -9.9 cost_sum 0.70 aborted 15.0/74
+  lora-v3c     B= 2000 seeds=3 dAcc   -9.9 cost_sum 0.70 aborted 14.0/74
+  lora-v3c     B= 3000 seeds=3 dAcc  -10.4 cost_sum 0.65 aborted 10.7/74
+  lora-v3c     B= 4000 seeds=3 dAcc  -11.3 cost_sum 0.65 aborted  9.0/74
+  lora-v3c     B= 6000 seeds=3 dAcc  -11.3 cost_sum 0.72 aborted  8.0/74
+  lora-v3c     B=  inf seeds=3 dAcc  -15.3 cost_sum 0.56 aborted  0.0/74
+  lora-v3d     B=  500 seeds=3 dAcc   -8.6 cost_sum 0.82 aborted 25.3/74
+  lora-v3d     B= 1000 seeds=3 dAcc  -10.8 cost_sum 0.69 aborted 17.3/74
+  lora-v3d     B= 1500 seeds=3 dAcc  -11.3 cost_sum 0.68 aborted 15.3/74
+  lora-v3d     B= 2000 seeds=3 dAcc  -11.3 cost_sum 0.68 aborted 13.7/74
+  lora-v3d     B= 3000 seeds=3 dAcc  -11.3 cost_sum 0.68 aborted 11.3/74
+  lora-v3d     B= 4000 seeds=3 dAcc  -10.8 cost_sum 0.72 aborted 10.7/74
+  lora-v3d     B= 6000 seeds=3 dAcc  -11.7 cost_sum 0.76 aborted  8.3/74
+  lora-v3d     B=  inf seeds=3 dAcc  -16.2 cost_sum 0.61 aborted  0.0/74
+  lora-v5      B=  500 seeds=3 dAcc   -3.6 cost_sum 0.74 aborted 21.7/74
+  lora-v5      B= 1000 seeds=3 dAcc   -5.4 cost_sum 0.57 aborted 12.7/74
+  lora-v5      B= 1500 seeds=3 dAcc   -6.8 cost_sum 0.54 aborted 10.3/74
+  lora-v5      B= 2000 seeds=3 dAcc   -7.7 cost_sum 0.50 aborted  8.3/74
+  lora-v5      B= 3000 seeds=3 dAcc   -8.1 cost_sum 0.47 aborted  6.3/74
+  lora-v5      B= 4000 seeds=3 dAcc   -8.6 cost_sum 0.47 aborted  5.3/74
+  lora-v5      B= 6000 seeds=3 dAcc   -8.1 cost_sum 0.48 aborted  4.0/74
+  lora-v5      B=  inf seeds=3 dAcc   -8.6 cost_sum 0.38 aborted  0.0/74
+  lora-v6b     B=  500 seeds=2 dAcc   -1.4 cost_sum 0.75 aborted 24.5/74
+  lora-v6b     B= 1000 seeds=2 dAcc   -2.0 cost_sum 0.68 aborted 18.5/74
+  lora-v6b     B= 1500 seeds=2 dAcc   -4.7 cost_sum 0.64 aborted 15.5/74
+  lora-v6b     B= 2000 seeds=2 dAcc   -4.7 cost_sum 0.58 aborted 12.5/74
+  lora-v6b     B= 3000 seeds=2 dAcc   -4.7 cost_sum 0.61 aborted 11.5/74
+  lora-v6b     B= 4000 seeds=2 dAcc   -4.7 cost_sum 0.63 aborted 10.0/74
+  lora-v6b     B= 6000 seeds=2 dAcc   -4.7 cost_sum 0.71 aborted  9.5/74
+  lora-v6b     B=  inf seeds=2 dAcc  -12.8 cost_sum 0.63 aborted  0.0/74
+  lora-v6c     B=  500 seeds=1 dAcc   -5.4 cost_sum 0.72 aborted 23.0/74
+  lora-v6c     B= 1000 seeds=1 dAcc   -5.4 cost_sum 0.70 aborted 19.0/74
+  lora-v6c     B= 1500 seeds=1 dAcc   -5.4 cost_sum 0.70 aborted 17.0/74
+  lora-v6c     B= 2000 seeds=1 dAcc   -5.4 cost_sum 0.74 aborted 17.0/74
+  lora-v6c     B= 3000 seeds=1 dAcc   -5.4 cost_sum 0.78 aborted 16.0/74
+  lora-v6c     B= 4000 seeds=1 dAcc   -5.4 cost_sum 0.87 aborted 16.0/74
+  lora-v6c     B= 6000 seeds=1 dAcc   -5.4 cost_sum 1.04 aborted 16.0/74
+  lora-v6c     B=  inf seeds=1 dAcc  -16.2 cost_sum 0.78 aborted  0.0/74

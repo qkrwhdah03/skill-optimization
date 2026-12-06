@@ -170,6 +170,7 @@ broader row selection; the direction and ranking are the same.
 | v3d (g0–g2) | −6.8, −21.6, −20.3 | −16.2 | 0.26–0.29 | 0.58–0.62 | 0.07–0.14 |
 | v5 (g0–g2) | −8.1, −10.8, −6.8 | **−8.6** | 0.24–0.26 | 0.58–0.65 | 0.00–0.08 |
 | v6b (g0, g1) | −13.5, −12.2 | −12.9 | 0.31–0.33 | 0.68–0.69 | 0.09–0.16 |
+| v6c (g0) | −16.2 | −16.2 | 0.32 | **0.76** | **0.22** |
 
 Per-seed 95% CIs are about ±10 pp (74 paired rows), so differences between adapters below about 5 pp are noise;
 seed 0 is systematically the kindest seed for v3b–v3d. Read against §3: the v5 plug-in curve
@@ -194,8 +195,30 @@ drops the search:
   values kept). Compliance went up, but on lsat_ar it fell 65 pp, with 10/17 answers hitting the token cap: the model
   restates the constraints as numbered lines hundreds of times. The rewrites transcribe a *solved* derivation, so the
   model never learned to explore in the format.
-- v6c (running) rewrites while keeping the exploration (`try P=3 → … ✗`), adds 2 extra cot samples per hard item,
-  and loosens the filters (unparsed answer lines accepted, length floor 0.15).
+- v6c rewrites while keeping the exploration (`try P=3 → … ✗`), adds 2 extra cot samples per hard item and loosens
+  the filters (3696 SFT rows, lsat_ar 127). Best compliance so far (0.76), but −16.2 pp [−25.7, −8.1], with 22% of
+  format rows hitting the token cap (lsat_ar: 1.73× cot, 67% truncated). It learned to *search* in the format but not
+  to *stop*: the runaways are short-line loops (`λ = 2 | x = 0.5 → f(x) = x ✗` ×367) or endless enumerations
+  (`n = 3 … 528 → squares`).
+
+**Where the loss comes from** (gate data). For v6b and v6c, about two thirds of the format-row loss comes from runaway
+(truncated) rows. Rows that terminate lose only −3.2 / −7.5 pp (v6b g0 / g1) and −6.9 pp (v6c); for v5 truncation is
+rare and the loss is spread out (−8.6 pp on terminating rows).
+
+**Cascade** (`analysis/cascade.py`, exact on the gate data): reason in the format, abort at B think tokens, and answer
+with a fresh plain-cot run. Cost counts both runs.
+
+| Adapter | B = ∞ (format only) | B = 1000 | B = 2000 |
+|---|---|---|---|
+| v5 (3 seeds) | −8.6 pp at 0.38× | −5.4 at 0.57× | −7.7 at 0.50× |
+| v6b (2 seeds) | −12.8 at 0.63× | **−2.0 at 0.68×** | −4.7 at 0.58× |
+| v6c (1 seed) | −16.2 at 0.78× | −5.4 at 0.70× | −5.4 at 0.74× |
+| base (1 seed) | +1.4 at 0.91× | +0.0 at 1.17× | +2.7 at 1.23× |
+
+(Cost here = total think tokens / total cot think tokens, so it weights long items more than the median ratios above.)
+The cascade removes the runaway losses but lands back on the common curve: the v5 plug-in fit predicts −2.0 pp at
+0.68×, exactly v6b's cascade point. It does not beat the base model with a gepa instruction (≈0 pp at 0.43×). B was
+picked from a small grid on these same 74 rows (±8 pp CI), so this is indicative only.
 
 **Takeaway.** For a 4B reasoning model, accuracy lives in the long, verbose `<think>` search. Any skill that shortens it,
 vague or formatted, pays roughly the same price per token saved (§3). Formats are not a free compression channel.
@@ -209,7 +232,7 @@ rep_pareto 0.55.
 
 ## 6. Running / planned
 
-- #119 v6c: rewrites that keep the exploration plus extra hard-item cot; train; 1-seed gate (A100).
+- #119 v6c: done (negative, above). The LoRA line is closed for the report.
 - If v6c keeps format accuracy within a few pp: rep_pareto vs the instruction optimizers on v6c, compared on the
   *whole front* (area or cost at Δ = −2/−5 pp), not only the single feasible point.
 
@@ -221,5 +244,6 @@ rep_pareto 0.55.
 - `analysis/fig_tradeoff.svg` (`plot_tradeoff.py`): Figure 1, the search candidates on both models with the fitted curves.
 - `analysis/route_cv.py`, `per_bench_formats.py` (+ `.txt`): routing cross-validation, per-benchmark residuals.
 - `analysis/gate_metric.py` (+ `.txt`, `.json`): every LoRA gate scored on the same 74 representation rows.
+- `analysis/cascade.py` (+ `.txt`, `.json`): format-first cascade with a think budget, simulated on the gates.
 - `evals/adherence-*.json(.items.jsonl.gz)`: LoRA gates. `data/traces-v*.summary.json`: training data per version.
-- `lora/v3c`, `lora/v3d`, `lora/v5`: adapters. v6b is on `autoresearch/partial/block-119`.
+- `lora/v3c`, `lora/v3d`, `lora/v5`: adapters. v6b and v6c are on `autoresearch/partial/block-119`.
