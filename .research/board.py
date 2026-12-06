@@ -862,7 +862,7 @@ def cmd_run(args) -> int:
         if m.action == "wait":
             tgt = compute.queue_target(req, all_nodes, who, node_backlog(refs), only=args.node)
             if tgt is not None and not is_local(tgt, who):
-                return _queue_job(s, b, tgt, argv, lock, refs)
+                return _queue_job(s, b, tgt, argv, lock, refs, pinned=bool(args.node))
             print(f"no node available: {m.reason}")
             for h in m.hints:
                 print(f"  - {h}")
@@ -955,7 +955,8 @@ def _daemon_job(b: dagmod.Block, argv: list[str], node: compute.Node) -> dict | 
             "status": "queued", "submitted_at": now()}
 
 
-def _queue_job(s: RefStore, b: dagmod.Block, node: compute.Node, argv: list[str], lock, refs: dict) -> int:
+def _queue_job(s: RefStore, b: dagmod.Block, node: compute.Node, argv: list[str], lock, refs: dict,
+               pinned: bool = False) -> int:
     """No idle node: put the job in ``refs/queue/block-N`` for ``node``'s daemon, which starts it (highest priority
     first) as soon as the node frees. The agent goes on with other work; ``next`` hands the block back after."""
     job = _daemon_job(b, argv, node)
@@ -964,7 +965,8 @@ def _queue_job(s: RefStore, b: dagmod.Block, node: compute.Node, argv: list[str]
     ahead = node_backlog(refs).get(node.id, 0)
     payload = s.make_payload("queue", ttl("queue"), block=b.number, hypothesis=b.hypothesis, node=node.id,
                              priority=b.priority, checkpointable=bool(b.requires.get("checkpointable")),
-                             agent=lock.payload.get("agent"), validity_mode=b.requires.get("validity_mode"), job=job)
+                             agent=lock.payload.get("agent"), validity_mode=b.requires.get("validity_mode"), job=job,
+                             pinned=pinned)   # `run --node X`: only X's daemon may take it (no stand-in, #114)
     lock_payload = {**lock.payload, "expires_at": now() + ttl("lock")}
     ok, blockers = s.acquire([(queue_ref(b.number), payload), (lock_ref(b.number), lock_payload)], current=refs)
     if not ok:

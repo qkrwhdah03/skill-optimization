@@ -195,6 +195,12 @@ def execute_job(store: RefStore, node_id: str, job: dict, lease_ttl: float, log=
         _git("worktree", "remove", "--force", str(work), check=False)
 
 
+def pinned_argv(argv) -> bool:
+    """A job that names its node itself (``--node X`` or ``--node=X``, e.g. eval.py's record/baseline node) must run
+    there: a stand-in would leave the record naming another node than the lease (review #111)."""
+    return any(a == "--node" or str(a).startswith("--node=") for a in (argv or []))
+
+
 def queued_jobs(store: RefStore, node_id: str | None = None, adopt: frozenset = frozenset()) -> list:
     """Live queue entries (``refs/queue/block-N``), optionally for one node, in service order:
     highest priority first, then first submitted. ``adopt``: other nodes whose entries ``node_id`` may also take
@@ -202,7 +208,7 @@ def queued_jobs(store: RefStore, node_id: str | None = None, adopt: frozenset = 
     def mine(p: dict) -> bool:
         if node_id is None or p.get("node") == node_id:
             return True
-        return p.get("node") in adopt and "--node" not in ((p.get("job") or {}).get("argv") or [])
+        return p.get("node") in adopt and not p.get("pinned") and not pinned_argv((p.get("job") or {}).get("argv"))
     entries = [st for st in store.list("refs/queue/").values() if not st.expired and mine(st.payload)]
     return sorted(entries, key=lambda st: (-int(st.payload.get("priority", 50)),
                                            float((st.payload.get("job") or {}).get("submitted_at", 0))))

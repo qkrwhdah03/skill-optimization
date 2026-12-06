@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import socket
 import subprocess
 import sys
 
@@ -459,15 +460,53 @@ def test_a_free_shared_gpu_takes_a_job_queued_for_another_busy_one(remote_pair, 
     assert compute.stand_in_for(pool, "small") == frozenset()          # too little VRAM for the 24 GB nodes
     assert compute.stand_in_for(pool, "mine") == frozenset()           # owner_only nodes never adopt others' jobs
     job = lambda n, argv: {"commit": "c", "argv": argv, "block": n, "status": "queued", "submitted_at": float(n)}
-    for n, node, argv in ((1, "big", ["python", "run.py", "--node", "big"]), (2, "big", ["python", "run.py"])):
+    ev = ["python", "experiments/eval.py", "proxy", "--skill", "x.json"]
+    for n, node, argv, pin in ((1, "big", ev + ["--node", "big"], False), (3, "big", ev + ["--node=big"], False),
+                               (4, "big", ev, True), (2, "big", ["python", "run.py"], False)):
         assert st.acquire([(gitrefs.queue_ref(n), st.make_payload("queue", 600, block=n, node=node, priority=50,
-                                                                 job=job(n, argv)))])[0]
+                                                                 pinned=pin, job=job(n, argv)))])[0]
     runner.queue_pump(st, ["twin"], 600, once=True, log=lambda *_: None)       # no stand-in rule: nothing moves
     assert gitrefs.lease_is_free(st.get(gitrefs.lease_ref("twin")))
     runner.queue_pump(st, ["twin"], 600, once=True, log=lambda *_: None, adopt={"twin": compute.stand_in_for(pool, "twin")})
     lease = st.get(gitrefs.lease_ref("twin")).payload
     assert lease["block"] == 2 and lease["node"] == "twin" and lease["job"]["status"] == "queued"
-    assert st.get(gitrefs.queue_ref(2)) is None and st.get(gitrefs.queue_ref(1)) is not None
+    assert st.get(gitrefs.queue_ref(2)) is None
+    assert all(st.get(gitrefs.queue_ref(n)) is not None for n in (1, 3, 4))   # pinned by argv (both forms) or board
+
+
+def test_board_run_node_pin_survives_queueing(remote_pair, tmp_path, monkeypatch):
+    """Review #111: `board.py run --detach --node shared-0` must keep the job on shared-0 even when shared-1, an
+    equivalent node, frees first; without --node the free twin takes it."""
+    from boardlib import compute, runner
+    bare, (alice, _) = remote_pair
+    env = _board_env(tmp_path, bare)
+    assert _board(env, "spawn", "--block", "subset_experiment", "--hypothesis", "H-007", "--goal", "a").returncode == 0
+    monkeypatch.setenv("AUTORESEARCH_USER", "bob")
+    st = gitrefs.RefStore(alice)
+    for node, blk in (("shared-0", 90), ("shared-1", 91)):
+        assert st.acquire([(gitrefs.lease_ref(node), st.make_payload("lease", 600, node=node, block=blk,
+                                                                      job={"status": "running"}))])[0]
+    ev = ["python", "experiments/eval.py", "proxy", "--skill", "x.json"]
+    if socket.gethostname() in ("cs59900a-15",):     # shared-0's own host runs it, it does not queue it
+        pytest.skip("shared-0 is local here")
+    assert "claimed #1" in _board(env, "next").stdout
+    r = _board(env, "run", "--detach", "--node", "shared-0", "1", "--", *ev)
+    assert r.returncode == 0 and "queued for the shared-0" in r.stdout, r.stdout + r.stderr
+    st = gitrefs.RefStore(alice)
+    assert st.get(gitrefs.queue_ref(1)).payload.get("pinned") is True
+    q = st.get(gitrefs.queue_ref(1)).payload                         # same job queued without the board pin
+    assert st.acquire([(gitrefs.queue_ref(2), {**q, "block": 2, "pinned": False,
+                                               "job": {**q["job"], "block": 2}})])[0]
+    pool = compute.load_nodes({"nodes": [
+        {"id": "shared-0", "vram_gb": 24, "access": "shared_pool", "canonical_certified": True, "compute_capability": 7.5},
+        {"id": "shared-1", "vram_gb": 24, "access": "shared_pool", "canonical_certified": True, "compute_capability": 7.5}]})
+    adopt = {"shared-1": compute.stand_in_for(pool, "shared-1")}
+    free = "shared-1"
+    assert st.update(gitrefs.lease_ref(free), job={"status": "done"})
+    runner.queue_pump(st, [free], 600, once=True, log=lambda *_: None, adopt=adopt)
+    assert st.get(gitrefs.queue_ref(1)) is not None                     # pinned: still waits for shared-0
+    lease = st.get(gitrefs.lease_ref(free)).payload
+    assert lease["block"] == 2 and lease["node"] == free, lease
 
 
 def test_unrecorded_results_go_first_to_whoever_takes_the_block(remote_pair, tmp_path):
