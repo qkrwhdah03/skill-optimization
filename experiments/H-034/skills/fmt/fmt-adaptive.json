@@ -1,0 +1,16 @@
+{
+  "id": "fmt-adaptive",
+  "instruction": "Think tersely, one step per line, in the notation that fits each step: arithmetic as equations (cost = 4*3 = 12), logic as compact constraints (A<B; E=5th), facts from a story or about the world as short bullet facts (- Dan was at the gym at 9 -> alibi). Do not restate the question or these instructions, do not write templates or lists of variables, and do not re-check finished steps. End with the exact final answer.",
+  "few_shot": [],
+  "parent_id": null,
+  "metadata": {
+    "optimizer": "hand",
+    "hypothesis": "H-034"
+  },
+  "origin": {
+    "parents": [],
+    "operation": "initial",
+    "note": "notation per step type: equations / constraints / bullet facts; overhead banned"
+  },
+  "num_tokens": 0
+}
