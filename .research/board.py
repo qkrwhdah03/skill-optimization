@@ -36,7 +36,7 @@ from boardlib.common import (ROOT, SESSION, agents_cfg, block_spec, budgets_for,
                              save_state, state, steering, write_json)
 from boardlib.gitrefs import (FINISHED_JOB, GitError, RefStore, identity, lease_ref, lock_ref, now, preempt_ref,
                               queue_ref)  # noqa: E402
-from boardlib.runner import check_argv, daemon_loop, is_local, queue_pump, queued_jobs, run_with_lease  # noqa: E402
+from boardlib.runner import argv_node, check_argv, daemon_loop, is_local, queue_pump, queued_jobs, run_with_lease  # noqa: E402
 
 OUTCOMES = ("good", "bad", "engineer", "done", "pruned", "superseded")
 
@@ -837,6 +837,11 @@ def cmd_run(args) -> int:
         argv = argv[1:]
     if not argv:
         raise SystemExit("usage: board.py run N [--node X] -- python run.py|experiments/eval.py ...")
+    named = argv_node(argv)       # the job names its node (eval.py --node X): schedule it there, nowhere else (#116)
+    if named is not None:
+        if args.node not in (None, named):
+            raise SystemExit(f"run --node {args.node} conflicts with the job's own --node {named}")
+        args.node = named
     s = store()
     blocks = dagmod.backend().list()
     b = find_block(blocks, args.number)
@@ -862,7 +867,7 @@ def cmd_run(args) -> int:
         if m.action == "wait":
             tgt = compute.queue_target(req, all_nodes, who, node_backlog(refs), only=args.node)
             if tgt is not None and not is_local(tgt, who):
-                return _queue_job(s, b, tgt, argv, lock, refs)
+                return _queue_job(s, b, tgt, argv, lock, refs, pinned=bool(args.node))
             print(f"no node available: {m.reason}")
             for h in m.hints:
                 print(f"  - {h}")
@@ -955,7 +960,8 @@ def _daemon_job(b: dagmod.Block, argv: list[str], node: compute.Node) -> dict | 
             "status": "queued", "submitted_at": now()}
 
 
-def _queue_job(s: RefStore, b: dagmod.Block, node: compute.Node, argv: list[str], lock, refs: dict) -> int:
+def _queue_job(s: RefStore, b: dagmod.Block, node: compute.Node, argv: list[str], lock, refs: dict,
+               pinned: bool = False) -> int:
     """No idle node: put the job in ``refs/queue/block-N`` for ``node``'s daemon, which starts it (highest priority
     first) as soon as the node frees. The agent goes on with other work; ``next`` hands the block back after."""
     job = _daemon_job(b, argv, node)
@@ -964,7 +970,8 @@ def _queue_job(s: RefStore, b: dagmod.Block, node: compute.Node, argv: list[str]
     ahead = node_backlog(refs).get(node.id, 0)
     payload = s.make_payload("queue", ttl("queue"), block=b.number, hypothesis=b.hypothesis, node=node.id,
                              priority=b.priority, checkpointable=bool(b.requires.get("checkpointable")),
-                             agent=lock.payload.get("agent"), validity_mode=b.requires.get("validity_mode"), job=job)
+                             agent=lock.payload.get("agent"), validity_mode=b.requires.get("validity_mode"), job=job,
+                             pinned=pinned)   # `run --node X`: only X's daemon may take it (no stand-in, #114)
     lock_payload = {**lock.payload, "expires_at": now() + ttl("lock")}
     ok, blockers = s.acquire([(queue_ref(b.number), payload), (lock_ref(b.number), lock_payload)], current=refs)
     if not ok:
@@ -982,11 +989,13 @@ def cmd_daemon(args) -> int:
         if nid not in known:
             raise SystemExit(f"unknown node {nid}")
     if args.promote_only:
-        queue_pump(store(), args.node, ttl("lease"), interval=args.interval, once=args.once)
+        queue_pump(store(), args.node, ttl("lease"), interval=args.interval, once=args.once,
+                   adopt={nid: compute.stand_in_for(nodes(), nid) for nid in args.node})
         return 0
     if len(args.node) != 1:
         raise SystemExit("a daemon serves one node (several --node only with --promote-only)")
-    daemon_loop(store(), args.node[0], ttl("lease"), interval=args.interval, once=args.once)
+    daemon_loop(store(), args.node[0], ttl("lease"), interval=args.interval, once=args.once,
+                adopt=compute.stand_in_for(nodes(), args.node[0]))
     return 0
 
 

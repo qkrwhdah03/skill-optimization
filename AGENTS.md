@@ -125,6 +125,11 @@ human), since a request left on an `h/*` branch is invisible to them.
   whether a daemon is alive: if `status` still shows `job=queued` after ~15 min, write it under "Requests to
   humans" in `HUMAN_STEERING.md` (node id, block, commit) and tell the human in your session.
 - Push your branch before `run`: the daemon checks out your exact commit.
+- A queued job is not stuck behind its node: a free `shared_pool` daemon with at least the same VRAM, compute
+  capability and certification also takes it (the lease then names the node that runs it). A job queued with `board.py run --node <id>`, or whose
+  own argv names a node (`--node <id>`, `--node=<id>` or an abbreviation; eval.py; `run` then schedules it on that
+  node only), stays pinned. Queue entries written before this change carry no `pinned: false` and are never
+  adopted. Takes effect on a node once its daemon is restarted from `main`.
 - While your job is queued or running, do not wait on it: run `board.py next` and work on what it gives you (each
   `next` renews the locks of your parked blocks; otherwise `board.py renew N`, locks expire after 2 h).
 - When the job finishes, `run`/`status` prints a results branch; fetch the outputs with
