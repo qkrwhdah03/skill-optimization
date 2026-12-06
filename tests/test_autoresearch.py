@@ -464,6 +464,28 @@ def test_a_second_daemon_on_the_same_node_does_not_rerun_a_finished_job(remote_p
     assert calls == [] and real_get(gitrefs.lease_ref("shared-0")).payload["job"]["status"] == "done"
 
 
+def test_a_finishing_daemon_does_not_overwrite_a_replacement_job(remote_pair, monkeypatch):
+    """Review #118: while block 7 ran, its lease expired and block 8 took the node. Block 7's daemon must not mark
+    block 8 done with block 7's results, and its renewals must not extend block 8's lease."""
+    from boardlib import runner
+    _, (alice, _) = remote_pair
+    st = gitrefs.RefStore(alice)
+    ref = gitrefs.lease_ref("shared-0")
+    job7 = {"commit": "c", "argv": ["python", "run.py"], "block": 7, "status": "queued"}
+    assert st.acquire([(ref, st.make_payload("lease", 600, node="shared-0", block=7, job=job7))])[0]
+    def replaced(*a, **k):                              # block 7 runs; meanwhile the node is handed to block 8
+        cur = st.get(ref)
+        assert st.apply([gitrefs.Change(ref, {**cur.payload, "block": 8,
+                                              "job": {"block": 8, "status": "running", "started_at": 1.0}}, cur.sha)])
+        return {"status": "done", "results_branch": "autoresearch/results/block-7-x"}
+    monkeypatch.setattr(runner, "execute_job", replaced)
+    runner._daemon_step(st, "shared-0", 600, log=lambda *_: None)
+    lease = st.get(ref).payload
+    assert lease["block"] == 8 and lease["job"] == {"block": 8, "status": "running", "started_at": 1.0}
+    assert not runner.update_if(st, ref, lambda p: int(p.get("block", -1)) == 7, renewed_at=1.0)
+    assert runner.update_if(st, ref, lambda p: int(p.get("block", -1)) == 8, renewed_at=1.0)
+
+
 def test_unrecorded_results_go_first_to_whoever_takes_the_block(remote_pair, tmp_path):
     """Friction #24: the holder's lock expired after its job ran; the next agent gets the block first, told to
     record the existing results branch instead of rerunning."""
@@ -752,6 +774,8 @@ def test_monitor_crash_never_leaves_an_orphaned_job(tmp_path, monkeypatch):
     class BrokenStore:
         def update(self, *a, **k):
             raise ValueError("bug")
+
+        get = apply = update            # owner-agnostic renewal reads then CAS-applies (review #118)
 
     monkeypatch.setattr(rn.subprocess, "Popen", popen)
     with pytest.raises(ValueError):

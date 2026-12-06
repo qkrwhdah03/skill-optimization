@@ -60,6 +60,15 @@ def check_argv(argv: list[str]) -> list[str]:
     return [sys.executable, script, *argv[2:]]
 
 
+def update_if(store: RefStore, ref: str, keep, **fields) -> bool:
+    """CAS-update ``ref`` only while ``keep(payload)`` holds for the lease as read (friction #115, review #118: an
+    owner-agnostic update by node ref alone could extend or overwrite a replacement job's lease)."""
+    st = store.get(ref)
+    if st is None or not keep(st.payload):
+        return False
+    return store.apply([Change(ref, {**st.payload, **fields}, st.sha)])
+
+
 def run_with_lease(store: RefStore, *, node_id: str, block: int, argv: list[str], cwd: Path, lease_ttl: float,
                    lock_ttl: float | None, renew_lock: bool, owner_agnostic: bool = False,
                    log=print) -> JobResult:
@@ -79,7 +88,9 @@ def run_with_lease(store: RefStore, *, node_id: str, block: int, argv: list[str]
             if t - last_renew >= lease_ttl / 3:
                 # a transient git/GitHub failure must not kill a running job (friction #83): warn, retry next poll
                 try:
-                    ok = (store.update(lease_ref(node_id), expires_at=now() + lease_ttl, renewed_at=now())
+                    ok = (update_if(store, lease_ref(node_id), lambda p: int(p.get("block", -1)) == int(block)
+                                    and (p.get("job") or {}).get("status") == "running",
+                                    expires_at=now() + lease_ttl, renewed_at=now())
                           if owner_agnostic else store.renew(lease_ref(node_id), lease_ttl))
                     if renew_lock and lock_ttl:
                         store.renew(lock_ref(block), lock_ttl)
@@ -261,7 +272,8 @@ def _daemon_step(store: RefStore, node_id: str, lease_ttl: float, log=print) -> 
     if st and not st.expired and job.get("status") == "queued":
         # CAS on the lease *as read above*, not a re-read: a second daemon on the same node may have run and finished
         # this job in between, and re-reading would start it again (friction #115).
-        running = {**st.payload, "job": {**job, "status": "running", "started_at": now()},
+        started_at = now()
+        running = {**st.payload, "job": {**job, "status": "running", "started_at": started_at},
                    "expires_at": now() + lease_ttl}
         if not store.apply([Change(lease_ref(node_id), running, st.sha)]):
             log("[daemon] lost the race to update the lease; retrying")
@@ -271,8 +283,18 @@ def _daemon_step(store: RefStore, node_id: str, lease_ttl: float, log=print) -> 
             except Exception as exc:  # noqa: BLE001
                 out = {"status": "failed", "error": str(exc)[:500], "finished_at": now()}
                 log(f"[daemon] job failed: {exc}")
-            cur = store.get(lease_ref(node_id))
-            if cur is not None:
-                store.update(lease_ref(node_id), job={**(cur.payload.get("job") or job), **out},
-                             expires_at=now() + 600)
-            log(f"[daemon] #{job.get('block')} -> {out.get('status')} {out.get('results_branch', '')}")
+            # record the outcome only on *this* run's lease (same started_at), with a CAS on what was read: a lease
+            # that expired and now carries another job must not get this job's results (review #118)
+            mine = lambda p: (p.get("job") or {}).get("started_at") == started_at
+            recorded = False
+            for _ in range(3):
+                cur = store.get(lease_ref(node_id))
+                if cur is None or not mine(cur.payload):
+                    log(f"[daemon] #{job.get('block')}: lease on {node_id} now holds another job; outcome not recorded there")
+                    break
+                if store.apply([Change(lease_ref(node_id), {**cur.payload, "job": {**cur.payload["job"], **out},
+                                                            "expires_at": now() + 600}, cur.sha)]):
+                    recorded = True
+                    break
+            log(f"[daemon] #{job.get('block')} -> {out.get('status')} {out.get('results_branch', '')}"
+                + ("" if recorded else " (not recorded on the lease)"))
