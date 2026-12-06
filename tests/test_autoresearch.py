@@ -529,6 +529,62 @@ def test_board_run_node_pin_survives_queueing(remote_pair, tmp_path, monkeypatch
     assert st.get(gitrefs.queue_ref(1)) is not None                     # pinned: still waits for shared-0
     lease = st.get(gitrefs.lease_ref(free)).payload
     assert lease["block"] == 2 and lease["node"] == free, lease
+def test_a_second_daemon_on_the_same_node_does_not_rerun_a_finished_job(remote_pair, monkeypatch):
+    """Friction #115 (found in review #111): daemon A reads the lease while its job is queued; daemon B on the same
+    node runs and finishes it; A's queued->running transition must fail (CAS on what A read), not rerun the job."""
+    from boardlib import runner
+    _, (alice, _) = remote_pair
+    st = gitrefs.RefStore(alice)
+    job = {"commit": "c", "argv": ["python", "run.py"], "block": 7, "status": "queued"}
+    assert st.acquire([(gitrefs.lease_ref("shared-0"), st.make_payload("lease", 600, node="shared-0", block=7, job=job))])[0]
+    stale = st.get(gitrefs.lease_ref("shared-0"))                        # what daemon A saw
+    assert st.update(gitrefs.lease_ref("shared-0"), job={**job, "status": "done"})   # daemon B ran it meanwhile
+    calls, real_get = [], st.get
+    first = {"done": False}
+    def get(ref):
+        if ref == gitrefs.lease_ref("shared-0") and not first["done"]:
+            first["done"] = True
+            return stale
+        return real_get(ref)
+    monkeypatch.setattr(st, "get", get)
+    monkeypatch.setattr(runner, "execute_job", lambda *a, **k: calls.append(a) or {"status": "done"})
+    runner._daemon_step(st, "shared-0", 600, log=lambda *_: None)
+    assert calls == [] and real_get(gitrefs.lease_ref("shared-0")).payload["job"]["status"] == "done"
+
+
+def test_a_finishing_daemon_does_not_overwrite_a_replacement_job(remote_pair, monkeypatch):
+    """Review #118: while block 7 ran, its lease expired and block 8 took the node. Block 7's daemon must not mark
+    block 8 done with block 7's results, and its renewals must not extend block 8's lease."""
+    from boardlib import runner
+    _, (alice, _) = remote_pair
+    st = gitrefs.RefStore(alice)
+    ref = gitrefs.lease_ref("shared-0")
+    job7 = {"commit": "c", "argv": ["python", "run.py"], "block": 7, "status": "queued"}
+    assert st.acquire([(ref, st.make_payload("lease", 600, node="shared-0", block=7, job=job7))])[0]
+    def replaced(*a, **k):                              # block 7 runs; meanwhile the node is handed to block 8
+        cur = st.get(ref)
+        assert st.apply([gitrefs.Change(ref, {**cur.payload, "block": 8,
+                                              "job": {"block": 8, "status": "running", "started_at": 1.0}}, cur.sha)])
+        return {"status": "done", "results_branch": "autoresearch/results/block-7-x"}
+    monkeypatch.setattr(runner, "execute_job", replaced)
+    runner._daemon_step(st, "shared-0", 600, log=lambda *_: None)
+    lease = st.get(ref).payload
+    assert lease["block"] == 8 and lease["job"] == {"block": 8, "status": "running", "started_at": 1.0}
+    assert not runner.update_if(st, ref, lambda p: int(p.get("block", -1)) == 7, renewed_at=1.0)
+    assert runner.update_if(st, ref, lambda p: int(p.get("block", -1)) == 8, renewed_at=1.0)
+    # same block rerun with the same start timestamp: only the run_id tells the runs apart
+    cur = st.get(ref)
+    assert st.apply([gitrefs.Change(ref, {**cur.payload, "block": 7, "job": {**job7, "status": "queued"}}, cur.sha)])
+    seen = {}
+    def rerun(store, node_id, job, *a, **k):
+        seen["first"] = job["run_id"]
+        cur = st.get(ref)
+        assert st.apply([gitrefs.Change(ref, {**cur.payload, "job": {**cur.payload["job"], "run_id": "other"}}, cur.sha)])
+        return {"status": "done"}
+    monkeypatch.setattr(runner, "execute_job", rerun)
+    monkeypatch.setattr(runner, "now", lambda: 5.0)
+    runner._daemon_step(st, "shared-0", 600, log=lambda *_: None)
+    assert seen["first"] and st.get(ref).payload["job"]["status"] == "running"     # the other run is untouched
 
 
 def test_unrecorded_results_go_first_to_whoever_takes_the_block(remote_pair, tmp_path):
@@ -819,6 +875,8 @@ def test_monitor_crash_never_leaves_an_orphaned_job(tmp_path, monkeypatch):
     class BrokenStore:
         def update(self, *a, **k):
             raise ValueError("bug")
+
+        get = apply = update            # owner-agnostic renewal reads then CAS-applies (review #118)
 
     monkeypatch.setattr(rn.subprocess, "Popen", popen)
     with pytest.raises(ValueError):
