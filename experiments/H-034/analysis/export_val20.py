@@ -16,6 +16,7 @@ ROOT = HERE.parents[2]
 SOURCES = [
     ("base", 0, "origin/autoresearch/results/block-106-20261205-234132", "20261205-174709_H-034-base-eval-val20_eval"),
     ("base", 1, "origin/autoresearch/results/block-112-20261206-053501", "20261205-234413_H-034-base-s1-eval-val20_eval"),
+    ("base", 2, "origin/autoresearch/results/block-120-20261206-114339", "20261206-054134_H-034-base-s2-eval-val20_eval"),
     ("v3d", 0, "origin/autoresearch/results/block-107-20261205-223828", "20261205-174802_H-034-v3d-eval-val20_eval"),
     ("v5", 0, "origin/autoresearch/partial/block-108", "20261205-200450_H-034-v5-eval-val20_eval"),
     ("base", 0, "origin/autoresearch/partial/block-108", "20261206-032853_H-034-base-budget-eval-val20_eval"),

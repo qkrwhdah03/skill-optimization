@@ -132,12 +132,27 @@ def main() -> int:
         res = [p["dacc"] - (a0 + b0 * math.log(p["cost"])) for p in ps]
         print(f"  {cat:13} n={len(ps):2} mean {100 * st.fmean(res):+.1f}  sd {100 * (st.pstdev(res)):.1f}")
     print("\nper-task routing (select per benchmark on one seed, score on the other):")
+    seeds = [("base", e) for e in ("base-eval-val20", "base-s1-eval-val20", "base-s2-eval-val20") if ("base", e) in runs]
     for delta in (0.0, 0.05, 0.10):
-        for s, t in ((("base", "base-eval-val20"), ("base", "base-s1-eval-val20")),
-                     (("base", "base-s1-eval-val20"), ("base", "base-eval-val20"))):
-            r = routing(runs, s, t, delta)
-            print(f"  delta {delta:.2f} sel {s[1]:18} -> test: acc {r['acc']:.3f} dAcc {100 * r['dacc']:+.1f} pp "
-                  f"cost {r['cost']:.2f}  {r['choice']}")
+        rs = []
+        for s in seeds:
+            for t in seeds:
+                if s != t:
+                    r = routing(runs, s, t, delta)
+                    rs.append(r)
+                    print(f"  delta {delta:.2f} sel {s[1]:18} -> {t[1]:18}: acc {r['acc']:.3f} dAcc {100 * r['dacc']:+.1f} pp "
+                          f"cost {r['cost']:.2f}")
+        print(f"  delta {delta:.2f} MEAN over {len(rs)} ordered seed pairs: dAcc {100 * st.fmean(r['dacc'] for r in rs):+.1f} pp "
+              f"cost {st.fmean(r['cost'] for r in rs):.2f}")
+    print("\nbase model, per skill across decoding seeds (val20; mean, sd and range of dAcc vs that seed's cot):")
+    bp = [p for p in pts if p["model"] == "base" and p["eval"] in {e for _, e in seeds} and p["cat"] != "cot"]
+    for sk in sorted({p["skill"] for p in bp}, key=lambda k: st.fmean(p["cost"] for p in bp if p["skill"] == k)):
+        q = [p for p in bp if p["skill"] == sk]
+        if len(q) < 2:
+            continue
+        d = [100 * p["dacc"] for p in q]
+        print(f"  {sk:20} n_seeds={len(q)} cost {st.fmean(p['cost'] for p in q):.2f} (range {min(p['cost'] for p in q):.2f}-"
+              f"{max(p['cost'] for p in q):.2f})  dAcc mean {st.fmean(d):+5.1f} sd {st.pstdev(d):4.1f} range [{min(d):+.1f},{max(d):+.1f}]")
     return 0
 
 

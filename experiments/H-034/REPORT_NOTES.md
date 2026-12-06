@@ -21,30 +21,43 @@ run's cot; "feasible" in the protocol means Δ ≥ −2 pp. Below we also report
 
 - val20 = 20 items × 9 benchmarks = 180 items. One item = 0.55 pp of the macro score. Paired bootstrap 95% CI of Δacc
   per skill point is about ±5 pp (`analysis/tradeoff.txt`).
-- Same skills, two decoding seeds (base, #106/#112): costs replicate within 0.04, but accuracy does not. gepa moves
+- Same skills, three decoding seeds (base, #106/#112/#120): costs replicate within 0.04, but accuracy does not. gepa moves
   7.2 pp between seeds (0.667 → 0.739). Single-seed differences under ~5 pp are noise.
 - The cot macro score itself moves 0.711–0.733 across runs of the same model and items.
 
 ## 3. Main result: one accuracy-cost trade-off, whatever the skill type
 
-`analysis/tradeoff.py` over 54 skill points (base × 2 seeds, v3d, v5, plus budget sweeps), val20:
+`analysis/tradeoff.py` over 63 skill points (base × 3 seeds, v3d, v5, plus budget sweeps), val20:
 
-- Pooled fit: **Δacc ≈ −0.8 pp + 5.5 pp · ln(cost)**. Halving the tokens costs about 3.8 pp on average.
+- Pooled fit: **Δacc ≈ +0.9 pp + 6.1 pp · ln(cost)**. Halving the tokens costs about 4.2 pp on average.
 - Residual against this common curve, by skill category:
 
   | Category | n | Mean residual (pp) | sd |
   |---|---|---|---|
-  | hand-written vague (direct, cod) | 8 | +0.4 | 4.7 |
-  | instruction optimizers | 20 | +0.1 | 5.7 |
-  | length budgets ("at most N tokens / lines") | 18 | +0.2 | 1.7 |
-  | rep_pareto | 8 | −1.2 | 8.3 |
+  | hand-written vague (direct, cod) | 10 | +0.6 | 5.0 |
+  | instruction optimizers | 25 | +0.9 | 6.3 |
+  | length budgets ("at most N tokens / lines") | 18 | −1.1 | 1.8 |
+  | rep_pareto | 10 | −0.7 | 8.3 |
 
   **The trade-off does not depend on the format or the optimizer.** A skill buys a cost reduction and pays the curve's
   price. Optimizers differ mainly in *where* on the curve they land, not in beating it.
-- Per model: the base model has the flattest curve (−1.8 pp per halving); v3d (−3.7) and v5 (−4.2) are steeper but
+- Per model: the base model has the flattest curve (−0.9 pp per halving); v3d (−3.7) and v5 (−4.2) are steeper but
   reach much lower costs (v5 down to 0.06–0.3 of cot).
-- Base model, best points over 2 seeds: gepa 0.42 at −0.8 pp, skillopt 0.49, cod 0.50, rep_pareto (rp-i1) 0.55.
-  rep_pareto is not ahead on the base model.
+- Base model, 3 decoding seeds (#106, #112, #120), mean Δacc (sd across seeds) at cost:
+
+  | Skill | Cost | Δacc mean (sd) | Range over seeds |
+  |---|---|---|---|
+  | gepa-i1-c0 | 0.43 | +0.6 (3.5) | −4.4 to +3.3 |
+  | mipro-i4-c0 | 0.44 | +0.0 (4.0) | −3.3 to +5.6 |
+  | skillopt-i5-c1 | 0.49 | +1.1 (3.4) | −2.8 to +5.6 |
+  | cod | 0.50 | +0.6 (2.0) | −1.1 to +3.3 |
+  | tgd-i2-c1 | 0.51 | +1.1 (2.4) | −1.1 to +4.4 |
+  | rp-i1-compress-c0 (rep_pareto) | 0.55 | +1.5 (3.5) | −2.2 to +6.1 |
+  | direct | 0.66 | +2.2 (1.8) | 0.0 to +4.4 |
+  | opro-i1-c0 | 0.67 | +3.3 (2.1) | +1.1 to +6.1 |
+
+  On the base model every skill keeps cot accuracy within noise while cutting tokens to 0.43–0.67 of cot. Costs
+  replicate within 0.04 across seeds; single-seed accuracy swings up to 9 pp. rep_pareto is not ahead.
 
 ### Search candidates on the training split (`analysis/search_points.py`)
 
@@ -107,7 +120,9 @@ Pick per benchmark the cheapest skill within δ of cot on one seed, score it on 
 | 5 pp | +0.0 pp at 0.45 | −2.2 pp at 0.46 |
 | 10 pp | +1.1 pp at 0.44 | −1.1 pp at 0.46 |
 
-At 20 items per benchmark, routing is no better than the best single skill (gepa 0.42): per-benchmark selection
+Over all 6 ordered pairs of the 3 base seeds: +0.9 pp at 0.48 (δ = 0), +0.9 at 0.45 (5 pp), +1.1 at 0.45 (10 pp).
+
+At 20 items per benchmark, routing is no better than the best single skill (gepa 0.43): per-benchmark selection
 overfits the noise. A fair test of task-adapted skills needs ≥ 50 items per benchmark for selection.
 
 **Cross-validated on the v5 search items** (`analysis/route_cv.py`): 58 candidates with per-item results on 738
@@ -177,7 +192,6 @@ rep_pareto 0.55.
 ## 6. Running / planned
 
 - #119 v6c: rewrites that keep the exploration plus extra hard-item cot; train; 1-seed gate (A100).
-- #120 base plug-in seed 2 (shared-1): third seed of the base reference.
 - If v6c keeps format accuracy within a few pp: rep_pareto vs the instruction optimizers on v6c, compared on the
   *whole front* (area or cost at Δ = −2/−5 pp), not only the single feasible point.
 
