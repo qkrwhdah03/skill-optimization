@@ -46,6 +46,42 @@ run's cot; "feasible" in the protocol means Δ ≥ −2 pp. Below we also report
 - Base model, best points over 2 seeds: gepa 0.42 at −0.8 pp, skillopt 0.49, cod 0.50, rep_pareto (rp-i1) 0.55.
   rep_pareto is not ahead on the base model.
 
+### Search candidates on the training split (`analysis/search_points.py`)
+
+Every candidate the searches evaluated (train split, 50–260 items per benchmark, about 1,900 items per point), Δacc
+and NormCost against the same run's cot. 59 points on the base model, 58 on v5:
+
+| Model | Fit | Cost of halving tokens | Lowest cost reached |
+|---|---|---|---|
+| base | Δacc = +2.1 + 1.8·ln(cost) pp | −1.2 pp | 0.45 (mipro), 0.46 (gepa) |
+| v5 LoRA | Δacc = +1.0 + 7.6·ln(cost) pp | −5.2 pp | 0.09 (cod) |
+
+Residual from the model's curve, by candidate type:
+
+| Candidate type | base: n, mean (sd) | v5: n, mean (sd) |
+|---|---|---|
+| hand-written vague (direct, cod) | 10, −0.1 (1.2) | 9, +2.5 (1.2) |
+| instruction optimizers (gepa, mipro, opro, textgrad, skillopt) | 27, +0.3 to +1.7 | 9, −2.7 to +1.4 |
+| rep_pareto representation seeds (equations, state, symbolic, sketch) | 4, −0.3 (0.7) | 4, **−5.2** (3.1) |
+| rep_pareto compress | 8, −0.9 (1.2) | 6, +2.2 (1.8) |
+| rep_pareto explore | 5, −0.3 (1.6) | 10, −2.5 (5.7) |
+| rep_pareto crossover | 5, −0.7 (0.7) | 8, −0.8 (2.9) |
+| rep_pareto repair / mild seeds | — | 9, +0.4 / 3, +3.0 |
+
+- **Base model.** With ~10× more items than val20, every candidate type is within about 1 pp of one curve (sd ≤ 1.6).
+  The base model cannot go below about 0.45 of cot with any instruction: it mostly ignores what is asked inside
+  `<think>`, so all skills are vague in effect.
+- **v5.** The adapted model reaches much lower costs, along a steeper curve. At equal cost, the representation
+  seeds are 5 pp *below* the curve and the vague hand-written skills 2.5 pp *above* it. For example, at about 0.2
+  of cot: rep-equations −13.8, rep-state −15.4, rep-sketch −20.6 pp; at 0.09, cod −13.4 pp. At about 0.5, plain
+  "direct" costs −3.0 pp.
+- **Fronts.** Cheapest candidate within −2 / −5 / −10 pp of cot on v5: rep_pareto_mild 0.56 / 0.31 / 0.13;
+  opro 0.67 / 0.49 / 0.49; textgrad 0.77 / 0.50 / 0.30; strict rep_pareto — / — / 0.25. The mild seeds (vague text,
+  then compress/crossover moves) give the best front. Strict representation seeds give the worst.
+- **Reading.** Format-independence holds as "no format beats the curve". On the adapted model, imposing a
+  representation is *worse* than an equally short vague request, consistent with the model reasoning less well in a
+  format it was not pretrained to reason in (4 seed points; suggestive, not conclusive).
+
 ### Length budgets (#108)
 
 | Instruction | base: acc / cost | v3d: acc / cost | v5: acc / cost |
@@ -78,10 +114,14 @@ overfits the noise. A fair test of task-adapted skills needs ≥ 50 items per be
 
 | Model | No instruction (acc / think tok) | Format compliance (seen / held-out) | Representation formats vs same-item cot |
 |---|---|---|---|
-| base | 0.676 / 2561 (3 seeds) | 0.02 / 0.06 | −1.5 pp at 0.94× (format ignored) |
+| base | 0.676 / 2561 (3 seeds) | 0.02 / 0.06 | +1.4 pp at 0.93× (format ignored) |
 | v3d | 0.676 / 2560 | 0.44 / 0.30 | — |
-| v5 | 0.670 / 2522 | 0.53 / 0.39 | −9.0 pp at 0.24× |
-| v6b (seed 0) | 0.661 / 2488 | 0.56 / 0.34 (key_value 0.58) | −17.9 pp at 0.33× |
+| v5 | 0.670 / 2522 | 0.53 / 0.39 | −8.1 pp at 0.26× |
+| v6b (seeds 0, 1) | 0.661 / 2488, 0.689 / 2476 | 0.56 / 0.34, 0.53 / 0.36 | −13.5 pp at 0.33×, −12.2 at 0.31× |
+
+Last column: the 74 single-format rows (equations, symbolic, table, numbered, bullets; no length budget) paired with
+the same item's no-instruction cot, seed 0 unless stated. An earlier card row quoted −17.9 / −9.0 / −1.5 pp from a
+broader row selection; the direction and ranking are the same.
 
 **What the LoRAs achieve.** No-instruction accuracy is preserved within noise. Compliance goes from about 0 to 0.4–0.6
 (numbered and table 1.00, held-out key_value 0.58 for v6b). They also extend the reachable cost range (v5 plug-in down
@@ -118,11 +158,11 @@ rep_pareto 0.55.
 - #120 base plug-in seed 2 (shared-1): third seed of the base reference.
 - If v6c keeps format accuracy within a few pp: rep_pareto vs the instruction optimizers on v6c, compared on the
   *whole front* (area or cost at Δ = −2/−5 pp), not only the single feasible point.
-- To add: the optimizers' explored candidates from the training searches as more points on the trade-off plot.
 
 ## 7. Artifacts
 
 - `analysis/val20_items.jsonl.gz`: every val20 plug-in item (model, seed, skill, benchmark, correct, tokens).
 - `analysis/tradeoff.py`, `analysis/tradeoff.txt`, `analysis/tradeoff_points.json`: the curve, CIs, routing.
+- `analysis/search_points.py`, `analysis/search_points.txt`, `analysis/search_points.json`: all 129 search candidates.
 - `evals/adherence-*.json(.items.jsonl.gz)`: LoRA gates. `data/traces-v*.summary.json`: training data per version.
 - `lora/v3c`, `lora/v3d`, `lora/v5`: adapters. v6b is on `autoresearch/partial/block-119`.
