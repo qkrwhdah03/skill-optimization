@@ -1,0 +1,16 @@
+{
+  "id": "mild-no-recheck",
+  "instruction": "Think step by step, but once you reach an answer, do not re-check it or restart. End with the exact final answer.",
+  "few_shot": [],
+  "parent_id": null,
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "seed_archetype": "mild-no-recheck"
+  },
+  "origin": {
+    "parents": [],
+    "operation": "initial",
+    "note": "seed archetype 'mild-no-recheck': full reasoning without re-verification loops"
+  },
+  "num_tokens": 27
+}

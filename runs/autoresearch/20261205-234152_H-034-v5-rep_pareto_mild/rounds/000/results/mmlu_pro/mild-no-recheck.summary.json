@@ -1,0 +1,14 @@
+{
+  "skill_id": "mild-no-recheck",
+  "benchmark": "mmlu_pro",
+  "split": "train",
+  "n": 52,
+  "accuracy": 0.6346153846153846,
+  "avg_input_tokens": 283.71153846153845,
+  "avg_output_tokens": 1545.326923076923,
+  "avg_reasoning_tokens": 1516.4038461538462,
+  "avg_total_tokens": 1829.0384615384614,
+  "avg_latency": 0.5393350009105695,
+  "num_truncated": 3,
+  "truncation_rate": 0.057692307692307696
+}

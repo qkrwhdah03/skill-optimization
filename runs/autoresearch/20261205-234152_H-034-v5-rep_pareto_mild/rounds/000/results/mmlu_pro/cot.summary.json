@@ -1,0 +1,14 @@
+{
+  "skill_id": "cot",
+  "benchmark": "mmlu_pro",
+  "split": "train",
+  "n": 52,
+  "accuracy": 0.6538461538461539,
+  "avg_input_tokens": 263.71153846153845,
+  "avg_output_tokens": 2222.7884615384614,
+  "avg_reasoning_tokens": 2062.980769230769,
+  "avg_total_tokens": 2486.5,
+  "avg_latency": 0.5393350009105695,
+  "num_truncated": 5,
+  "truncation_rate": 0.09615384615384616
+}

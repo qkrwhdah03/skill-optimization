@@ -1,0 +1,14 @@
+{
+  "skill_id": "mild-no-recheck",
+  "benchmark": "folio",
+  "split": "train",
+  "n": 40,
+  "accuracy": 0.75,
+  "avg_input_tokens": 180.875,
+  "avg_output_tokens": 1221.8,
+  "avg_reasoning_tokens": 1194.6,
+  "avg_total_tokens": 1402.675,
+  "avg_latency": 0.5393350009105695,
+  "num_truncated": 1,
+  "truncation_rate": 0.025
+}
