@@ -1,0 +1,14 @@
+{
+  "skill_id": "budget-512",
+  "benchmark": "gsm8k",
+  "split": "val",
+  "n": 20,
+  "accuracy": 1.0,
+  "avg_input_tokens": 112.55,
+  "avg_output_tokens": 359.1,
+  "avg_reasoning_tokens": 294.9,
+  "avg_total_tokens": 471.65,
+  "avg_latency": 0.8389629397579281,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

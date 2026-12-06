@@ -1,0 +1,14 @@
+{
+  "skill_id": "lines-15",
+  "benchmark": "strategyqa",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.6,
+  "avg_input_tokens": 59.5,
+  "avg_output_tokens": 207.5,
+  "avg_reasoning_tokens": 192.35,
+  "avg_total_tokens": 267.0,
+  "avg_latency": 0.8389629397579281,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}
