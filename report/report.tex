@@ -427,8 +427,8 @@ verification loops, which a vague instruction does as well as a format.
 overhead (\texttt{fmt-concise-eq}: ``equations only; do not restate, template or re-check''), a task-adaptive
 notation (\texttt{fmt-adaptive}: equations for arithmetic, constraints for logic, bullet facts for stories) and both
 with three invented worked examples (\texttt{-demo}), and evaluated them on the two most obedient adapters (v6b, v6c;
-val, 20 items per benchmark, 180 items, \#134) and as seeds of a new rep\_pareto search on v5 (train, rounds 0--4 of
-5, 16 children).
+val, 20 items per benchmark, 180 items, \#134) and as seeds of a new rep\_pareto search on v5 (train, 5 rounds,
+20 children).
 
 \begin{table}[t]
 \centering\footnotesize
@@ -466,16 +466,15 @@ verification loop is not overhead but the error-correction mechanism.
 
 \paragraph{rep\_pareto from overhead-free seeds (v5, train).} The new seeds are cheap and obeyed on v5 too
 (0.12--0.17$\times$ CoT, 34--49\% terse lines vs 13--23\% for the \#108 formats) but lose 11--18\pp, 1--5\pp\
-\emph{below} the v5 curve, while ``be concise'' sits at $-$4.5\pp\ / 0.15 ($+$6.8\pp\ above it). After four
-rounds the 16 children split into those that drift back to CoT voice (cost 0.92--1.04, $+$1 to
-$+$3\pp), three in between (0.34--0.49, $-$5 to $-$8\pp) and terse ones at 0.16--0.28 with $-$8 to $-$18\pp; all
-lie within about $\pm$3\pp\ of the curve (a val fit, used here as reference) except three format-heavy children at
-$-$4, $-$7 and $-$11. The cheapest point within 5\pp\ of CoT is still the vague seed. The search
+\emph{below} the v5 curve, while ``be concise'' sits at $-$4.5\pp\ / 0.15 ($+$6.8\pp\ above it). After five
+rounds the 20 children split into those that drift back to CoT voice (cost 0.92--1.04, $+$1 to
+$+$4\pp), three in between (0.34--0.49, $-$5 to $-$8\pp) and terse ones at 0.16--0.28 with $-$8 to $-$18\pp; all
+lie within about $\pm$3\pp\ of the curve (a val fit, used here as reference) except four format-heavy children at
+$-$4 to $-$11. The cheapest point within 5\pp\ of CoT is still the vague seed. The search
 confirms the curve rather than escaping it.
 
 \paragraph{Still running.} \#123 (pre-registered held-out test of routing vs a single skill on 300 val items with v5)
-and the v5 evaluation of the same format skills (\#130) had not finished at the time of writing; the last
-round of the v5 search is also pending.
+and the v5 evaluation of the same format skills (\#130) had not finished at the time of writing.
 
 \section{Discussion}
 \paragraph{Tokens are the computation.} For a 4B reasoning model, accuracy lives in the long, verbose \thk\ search:
