@@ -1,0 +1,14 @@
+{
+  "skill_id": "lines-40",
+  "benchmark": "lsat_ar",
+  "split": "train",
+  "n": 20,
+  "accuracy": 0.4,
+  "avg_input_tokens": 273.7,
+  "avg_output_tokens": 2494.35,
+  "avg_reasoning_tokens": 2441.35,
+  "avg_total_tokens": 2768.05,
+  "avg_latency": 10.58382199844789,
+  "num_truncated": 1,
+  "truncation_rate": 0.05
+}

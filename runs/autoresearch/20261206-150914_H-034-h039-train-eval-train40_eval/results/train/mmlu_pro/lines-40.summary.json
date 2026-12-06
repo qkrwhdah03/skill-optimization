@@ -1,0 +1,14 @@
+{
+  "skill_id": "lines-40",
+  "benchmark": "mmlu_pro",
+  "split": "train",
+  "n": 40,
+  "accuracy": 0.675,
+  "avg_input_tokens": 294.975,
+  "avg_output_tokens": 876.175,
+  "avg_reasoning_tokens": 783.325,
+  "avg_total_tokens": 1171.15,
+  "avg_latency": 10.58382199844789,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

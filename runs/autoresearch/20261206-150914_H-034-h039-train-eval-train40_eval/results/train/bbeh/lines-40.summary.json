@@ -1,0 +1,14 @@
+{
+  "skill_id": "lines-40",
+  "benchmark": "bbeh",
+  "split": "train",
+  "n": 40,
+  "accuracy": 0.075,
+  "avg_input_tokens": 1140.9,
+  "avg_output_tokens": 2688.075,
+  "avg_reasoning_tokens": 2676.8,
+  "avg_total_tokens": 3828.975,
+  "avg_latency": 10.58382199844789,
+  "num_truncated": 8,
+  "truncation_rate": 0.2
+}
