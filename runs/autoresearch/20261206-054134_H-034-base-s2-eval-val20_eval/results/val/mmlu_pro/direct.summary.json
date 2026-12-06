@@ -1,0 +1,14 @@
+{
+  "skill_id": "direct",
+  "benchmark": "mmlu_pro",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.65,
+  "avg_input_tokens": 259.65,
+  "avg_output_tokens": 2040.25,
+  "avg_reasoning_tokens": 2030.15,
+  "avg_total_tokens": 2299.9,
+  "avg_latency": 11.97687703485342,
+  "num_truncated": 2,
+  "truncation_rate": 0.1
+}
