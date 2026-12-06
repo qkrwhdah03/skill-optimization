@@ -746,6 +746,18 @@ def test_spawn_with_missing_dependency_says_so_not_budget(remote_pair, tmp_path)
     assert r.returncode == 2 and "not found in the DAG" in r.stdout and "Invariant 2" not in r.stdout, r.stdout
 
 
+def test_a_long_spawn_goal_reaches_the_next_prompt_whole(remote_pair, tmp_path):
+    """Friction #128: issue titles are cut at 250 chars, so a longer goal must also be kept in the issue body,
+    which `next` prints."""
+    bare, _ = remote_pair
+    env = _board_env(tmp_path, bare)
+    goal = "measure " + "x" * 300 + " then KILL-IF-NO-GAIN"
+    assert _board(env, "spawn", "--block", "critic_triage", "--hypothesis", "H-007", "--goal", goal).returncode == 0
+    r = _board(env, "next", "--cpu-only")
+    assert r.returncode == 0 and "claimed #1" in r.stdout, r.stdout + r.stderr
+    assert "KILL-IF-NO-GAIN" in r.stdout, r.stdout
+
+
 def test_no_planning_while_gpu_experiments_are_pending(remote_pair, tmp_path):
     """Untested ideas are backlog too: with two GPU experiments claimed (running or queued) by others, an idle agent
     must not spawn yet another idea_evolver."""
