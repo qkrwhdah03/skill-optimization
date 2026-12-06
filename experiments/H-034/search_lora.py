@@ -144,23 +144,31 @@ def main() -> int:
     ap.add_argument("--limit", type=int, default=20)
     ap.add_argument("--merged-root", default="/tmp/h034-merged")
     ap.add_argument("--parallel", type=int, default=1, help="search mode: optimizer runs sharing the GPU at once. Slower on a 40 GB A100 (KV cache halves; #108)")
+    ap.add_argument("--models", default=None, help="eval mode: comma list of adapter dirs and/or 'base' (overrides --lora/--base)")
+    ap.add_argument("--eval-tag", default=None, help="eval mode: run-name tag (default --tag)")
+    ap.add_argument("--skills", default=None, help="eval mode: comma list of skills (default: the base-run finalists)")
     ap.add_argument("--set", action="append", default=[], help="extra run.py overrides")
     a = ap.parse_args()
     sys.path.insert(0, str(HERE))
     import ckpt
     ckpt.restore([RUNS])
-    model = []
-    if not a.base:
-        lora = (ROOT / a.lora).resolve()
-        m = merge(lora, Path(a.merged_root) / lora.name)
-        model = [f"llm.target.model={m}", f"llm.optimizer.model={m}"]
+    def target(lora: str | None) -> list[str]:
+        if not lora or lora == "base":
+            return []
+        m = merge((ROOT / lora).resolve(), Path(a.merged_root) / Path(lora).name)
+        return [f"llm.target.model={m}", f"llm.optimizer.model={m}"]
+    model = target(None if a.base else a.lora)
     rc = 0
     modes = a.mode.split(",")
     if "eval" in modes:
-        name = f"H-034-{a.tag}-eval-{a.split}{a.limit}"
-        if not done(name):
-            extra = ["--eval-only", "--skills", *SKILLS, "--split", a.split, "--limit", str(a.limit)]
-            rc |= run(REF + model + a.set, extra, name)
+        skills = a.skills.split(",") if a.skills else SKILLS
+        for lora in (a.models.split(",") if a.models else [None if a.base else a.lora]):
+            et = a.eval_tag or a.tag
+            tag = et if not a.models else f"{Path(lora).name if lora != 'base' else 'base'}-{et}"
+            name = f"H-034-{tag}-eval-{a.split}{a.limit}"
+            if not done(name):
+                extra = ["--eval-only", "--skills", *skills, "--split", a.split, "--limit", str(a.limit)]
+                rc |= run(REF + (target(lora) if a.models else model) + a.set, extra, name)
     if "h016" in modes:
         name = f"H-034-{a.tag}-rp-length"
         if not done(name):
