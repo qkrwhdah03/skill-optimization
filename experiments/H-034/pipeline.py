@@ -64,7 +64,11 @@ def main() -> int:
     data = HERE / "data" / f"traces-{a.traces.split(',')[0]}.jsonl.gz"
     for tg in a.traces.split(","):
         if not (HERE / "data" / f"traces-{tg}.jsonl.gz").exists() and not a.traces_ref:
-            if tg.startswith("v6r"):  # rewrites of correct cot into equations/symbolic (after the v6 tag)
+            if tg.startswith("v6c"):  # rewrites that keep the search, lenient filters, extra hard-item cot
+                step(f"sample {tg}", [str(HERE / "sample_v6r.py"), "--tag", tg, "--from", "v6", "--search",
+                                      "--lenient-answer", "--min-ratio", "0.15", "--max-think", "7000",
+                                      "--extra-cot", "2", "--per-bench", str(a.per_bench), "--seed", str(a.sample_seed)])
+            elif tg.startswith("v6r"):  # rewrites of correct cot into the five formats (after the v6 tag)
                 step(f"sample {tg}", [str(HERE / "sample_v6r.py"), "--tag", tg, "--from", a.traces.split(",")[0],
                                       "--seed", str(a.sample_seed)])
             elif tg.startswith("v6"):  # representation traces at natural length (min_tokens forcing)

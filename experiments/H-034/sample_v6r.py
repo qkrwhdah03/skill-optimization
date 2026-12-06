@@ -42,11 +42,17 @@ STYLE = {
 NUM_RE = re.compile(r"\d+(?:\.\d+)?")
 
 
-def rewrite_prompt(fam: str, question: str, think: str) -> str:
+SEARCH = ("- Keep the exploration, not only the final path: every option, assignment or case tried, the check that "
+          "rejected it and the backtracking, written in the same format (e.g. `try P=3 -> S=4, T=5 -> S!=T+-1 violated ✗`, "
+          "`case B: ... ✓`). Drop only filler words and verbatim repetitions.\n")
+
+
+def rewrite_prompt(fam: str, question: str, think: str, search: bool = False) -> str:
     return (f"Below are a problem and a worked solution written as free-form thinking.\n"
             f"Rewrite the whole reasoning {STYLE[fam]}.\n"
             "- Keep every step, every intermediate value, every case considered, every check and every dead end "
             "(mark rejected options).\n"
+            + (SEARCH if search else "") +
             "- Do not shorten, summarise or skip steps, and do not add new reasoning.\n"
             "- Output only the rewritten reasoning; its last line states the final answer (`∴ answer = <final answer>`), in the same format as the other lines.\n\n"
             f"### Problem\n{question}\n\n### Worked solution\n{think}\n\n### Rewritten reasoning\n")
@@ -65,6 +71,11 @@ def main() -> int:
     ap.add_argument("--min-ratio", type=float, default=0.25, help="rewrite tokens / cot think tokens")
     ap.add_argument("--min-cover", type=float, default=0.5, help="share of the cot's numbers kept in the rewrite")
     ap.add_argument("--seed", type=int, default=5)
+    ap.add_argument("--search", action="store_true", help="v6c: ask to keep the exploration/backtracking")
+    ap.add_argument("--lenient-answer", action="store_true", help="v6c: an unparsed final line is not a wrong answer")
+    ap.add_argument("--extra-cot", type=int, default=0, help="v6c: extra thinking cot samples per item of --hard")
+    ap.add_argument("--hard", default="math500,bbeh,lsat_ar,musr,folio,bbh")
+    ap.add_argument("--per-bench", type=int, default=120, help="items per benchmark for --extra-cot (as sample_v6)")
     a = ap.parse_args()
     rng = random.Random(a.seed)
     fams = a.fams.split(",")
@@ -81,10 +92,26 @@ def main() -> int:
         for f in fams:
             ins = sample_instruction(rng, (f,), TRAIN_BUDGETS, max_rules=1, combo_p=0.0, must_include=(f,))
             jobs.append((r, ex, f, ins))
-    print(f"[H-034 v6r] {len(cots)} correct cot traces -> {len(jobs)} rewrites", flush=True)
     eng = Engine()
     t0 = time.time()
-    gens = eng.generate([rewrite_prompt(f, build_prompt(bm[r["bench"]], ex, ""), r["think"]) for r, ex, f, _ in jobs],
+    if a.extra_cot:  # v6c: more correct derivations on hard benchmarks (several thinking samples per item)
+        hard = load_items("train", tuple(a.hard.split(",")), a.per_bench, a.seed)
+        for k in range(a.extra_cot):
+            gs = eng.generate([build_prompt(b, ex, "") for _, b, ex in hard], thinking=True, max_tokens=8192,
+                              seed=a.seed + 101 + k)
+            for (key, b, ex), g in zip(hard, gs):
+                pred, ok = score(b, ex, g.visible)
+                exs[(key, ex.id)], bm[key] = ex, b
+                if ok and not g.truncated and 0 < g.think_tokens <= a.max_think:
+                    r = {"bench": key, "item": ex.id, "think": g.think, "answer": g.visible,
+                         "think_tokens": g.think_tokens}
+                    for f in fams:
+                        jobs.append((r, ex, f, sample_instruction(rng, (f,), TRAIN_BUDGETS, max_rules=1, combo_p=0.0,
+                                                                  must_include=(f,))))
+            print(f"[H-034 v6r] extra cot {k}: {len(jobs)} rewrites queued ({time.time() - t0:.0f}s)", flush=True)
+    print(f"[H-034 v6r] {len(cots)} correct cot traces (+ extra) -> {len(jobs)} rewrites", flush=True)
+    gens = eng.generate([rewrite_prompt(f, build_prompt(bm[r["bench"]], ex, ""), r["think"], a.search)
+                         for r, ex, f, _ in jobs],
                         thinking=False, max_tokens=8000, seed=a.seed)
     rows = []
     for (r, ex, f, ins), g in zip(jobs, gens):
@@ -98,7 +125,8 @@ def main() -> int:
         cn = numbers(r["think"])
         cover = len(cn & numbers(text)) / len(cn) if len(cn) >= 3 else 1.0
         ratio = n / max(1, r["think_tokens"])
-        keep = bool(ok and comp["all"] and not g.truncated and ratio >= a.min_ratio and cover >= a.min_cover
+        ok_ans = ok or (a.lenient_answer and pred is None)
+        keep = bool(ok_ans and comp["all"] and not g.truncated and ratio >= a.min_ratio and cover >= a.min_cover
                     and dup_share(text) < 0.3)
         tg = Gen(text, r["answer"], n, n + max(1, eng.count(r["answer"])), g.truncated)
         row = _row("rewrite", r["bench"], ex, ins, build_prompt(bm[r["bench"]], ex, ins.text("native", rng)), tg, pred, ok,
