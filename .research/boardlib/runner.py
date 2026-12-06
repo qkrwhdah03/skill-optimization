@@ -195,10 +195,21 @@ def execute_job(store: RefStore, node_id: str, job: dict, lease_ttl: float, log=
         _git("worktree", "remove", "--force", str(work), check=False)
 
 
+def argv_node(argv) -> str | None:
+    """The node a job names itself (``--node X`` or ``--node=X``, e.g. eval.py's record/baseline node), or None."""
+    argv = [str(a) for a in (argv or [])]
+    for i, a in enumerate(argv):
+        if a == "--node" and i + 1 < len(argv):
+            return argv[i + 1]
+        if a.startswith("--node="):
+            return a.split("=", 1)[1]
+    return None
+
+
 def pinned_argv(argv) -> bool:
-    """A job that names its node itself (``--node X`` or ``--node=X``, e.g. eval.py's record/baseline node) must run
-    there: a stand-in would leave the record naming another node than the lease (review #111)."""
-    return any(a == "--node" or str(a).startswith("--node=") for a in (argv or []))
+    """A job that names its node itself must run there: a stand-in would leave the record naming another node than
+    the lease (review #111)."""
+    return argv_node(argv) is not None or "--node" in [str(a) for a in (argv or [])]
 
 
 def queued_jobs(store: RefStore, node_id: str | None = None, adopt: frozenset = frozenset()) -> list:
@@ -208,7 +219,9 @@ def queued_jobs(store: RefStore, node_id: str | None = None, adopt: frozenset = 
     def mine(p: dict) -> bool:
         if node_id is None or p.get("node") == node_id:
             return True
-        return p.get("node") in adopt and not p.get("pinned") and not pinned_argv((p.get("job") or {}).get("argv"))
+        # only entries that say pinned=False are movable: entries queued by an older board carry no flag and may
+        # have been queued with `run --node X` (review #116)
+        return p.get("node") in adopt and p.get("pinned") is False and not pinned_argv((p.get("job") or {}).get("argv"))
     entries = [st for st in store.list("refs/queue/").values() if not st.expired and mine(st.payload)]
     return sorted(entries, key=lambda st: (-int(st.payload.get("priority", 50)),
                                            float((st.payload.get("job") or {}).get("submitted_at", 0))))

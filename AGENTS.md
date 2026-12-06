@@ -127,7 +127,7 @@ human), since a request left on an `h/*` branch is invisible to them.
 - Push your branch before `run`: the daemon checks out your exact commit.
 - A queued job is not stuck behind its node: a free `shared_pool` daemon with at least the same VRAM, compute
   capability and certification also takes it (the lease then names the node that runs it). A job queued with `board.py run --node <id>`, or whose
-  own argv has `--node <id>` / `--node=<id>` (eval.py), stays pinned to that node.
+  own argv has `--node <id>` / `--node=<id>` (eval.py; `run` then schedules it on that node only), stays pinned.
 - While your job is queued or running, do not wait on it: run `board.py next` and work on what it gives you (each
   `next` renews the locks of your parked blocks; otherwise `board.py renew N`, locks expire after 2 h).
 - When the job finishes, `run`/`status` prints a results branch; fetch the outputs with

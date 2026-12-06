@@ -462,16 +462,18 @@ def test_a_free_shared_gpu_takes_a_job_queued_for_another_busy_one(remote_pair, 
     job = lambda n, argv: {"commit": "c", "argv": argv, "block": n, "status": "queued", "submitted_at": float(n)}
     ev = ["python", "experiments/eval.py", "proxy", "--skill", "x.json"]
     for n, node, argv, pin in ((1, "big", ev + ["--node", "big"], False), (3, "big", ev + ["--node=big"], False),
-                               (4, "big", ev, True), (2, "big", ["python", "run.py"], False)):
+                               (4, "big", ev, True), (5, "big", ev, None), (2, "big", ["python", "run.py"], False)):
         assert st.acquire([(gitrefs.queue_ref(n), st.make_payload("queue", 600, block=n, node=node, priority=50,
-                                                                 pinned=pin, job=job(n, argv)))])[0]
+                                                                 **({} if pin is None else {"pinned": pin}),
+                                                                 job=job(n, argv)))])[0]
     runner.queue_pump(st, ["twin"], 600, once=True, log=lambda *_: None)       # no stand-in rule: nothing moves
     assert gitrefs.lease_is_free(st.get(gitrefs.lease_ref("twin")))
     runner.queue_pump(st, ["twin"], 600, once=True, log=lambda *_: None, adopt={"twin": compute.stand_in_for(pool, "twin")})
     lease = st.get(gitrefs.lease_ref("twin")).payload
     assert lease["block"] == 2 and lease["node"] == "twin" and lease["job"]["status"] == "queued"
     assert st.get(gitrefs.queue_ref(2)) is None
-    assert all(st.get(gitrefs.queue_ref(n)) is not None for n in (1, 3, 4))   # pinned by argv (both forms) or board
+    # pinned by argv (both forms), by the board, or queued by an older board without the flag (#116)
+    assert all(st.get(gitrefs.queue_ref(n)) is not None for n in (1, 3, 4, 5))
 
 
 def test_board_run_node_pin_survives_queueing(remote_pair, tmp_path, monkeypatch):
@@ -489,11 +491,19 @@ def test_board_run_node_pin_survives_queueing(remote_pair, tmp_path, monkeypatch
     ev = ["python", "experiments/eval.py", "proxy", "--skill", "x.json"]
     if socket.gethostname() in ("cs59900a-15",):     # shared-0's own host runs it, it does not queue it
         pytest.skip("shared-0 is local here")
+    assert _board(env, "spawn", "--block", "subset_experiment", "--hypothesis", "H-007", "--goal", "b").returncode == 0
     assert "claimed #1" in _board(env, "next").stdout
     r = _board(env, "run", "--detach", "--node", "shared-0", "1", "--", *ev)
     assert r.returncode == 0 and "queued for the shared-0" in r.stdout, r.stdout + r.stderr
     st = gitrefs.RefStore(alice)
     assert st.get(gitrefs.queue_ref(1)).payload.get("pinned") is True
+    assert "claimed #2" in _board(env, "next").stdout                # the job's own --node=X schedules and pins it
+    r = _board(env, "run", "--detach", "2", "--", *ev, "--node=shared-0")
+    assert r.returncode == 0 and "queued for the shared-0" in r.stdout, r.stdout + r.stderr
+    assert st.get(gitrefs.queue_ref(2)).payload.get("pinned") is True
+    r = _board(env, "run", "--detach", "--node", "shared-1", "2", "--", *ev, "--node=shared-0")
+    assert r.returncode != 0 and "conflicts" in r.stderr, r.stdout + r.stderr
+    assert st.release([gitrefs.queue_ref(2)], force=True)
     q = st.get(gitrefs.queue_ref(1)).payload                         # same job queued without the board pin
     assert st.acquire([(gitrefs.queue_ref(2), {**q, "block": 2, "pinned": False,
                                                "job": {**q["job"], "block": 2}})])[0]

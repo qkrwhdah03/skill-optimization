@@ -36,7 +36,7 @@ from boardlib.common import (ROOT, SESSION, agents_cfg, block_spec, budgets_for,
                              save_state, state, steering, write_json)
 from boardlib.gitrefs import (FINISHED_JOB, GitError, RefStore, identity, lease_ref, lock_ref, now, preempt_ref,
                               queue_ref)  # noqa: E402
-from boardlib.runner import check_argv, daemon_loop, is_local, queue_pump, queued_jobs, run_with_lease  # noqa: E402
+from boardlib.runner import argv_node, check_argv, daemon_loop, is_local, queue_pump, queued_jobs, run_with_lease  # noqa: E402
 
 OUTCOMES = ("good", "bad", "engineer", "done", "pruned", "superseded")
 
@@ -837,6 +837,11 @@ def cmd_run(args) -> int:
         argv = argv[1:]
     if not argv:
         raise SystemExit("usage: board.py run N [--node X] -- python run.py|experiments/eval.py ...")
+    named = argv_node(argv)       # the job names its node (eval.py --node X): schedule it there, nowhere else (#116)
+    if named is not None:
+        if args.node not in (None, named):
+            raise SystemExit(f"run --node {args.node} conflicts with the job's own --node {named}")
+        args.node = named
     s = store()
     blocks = dagmod.backend().list()
     b = find_block(blocks, args.number)
