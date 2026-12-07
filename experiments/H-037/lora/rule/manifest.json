@@ -1,0 +1,151 @@
+{
+ "tag": "rule",
+ "base_model": "Qwen/Qwen3-4B",
+ "adapter_sha256": "4c456cbdba1e7a5b8fcc5b247ed382274378ca1c0a5b0d71f992cb7198c226b9",
+ "hyper": {
+  "rank": 16,
+  "alpha": 32,
+  "dropout": 0.05,
+  "lr": 0.0001,
+  "epochs": 2.0,
+  "accum": 16,
+  "max_len": 4096,
+  "per_item": 2,
+  "cot_frac": 0.25,
+  "seed": 0
+ },
+ "targets": [
+  "q_proj",
+  "k_proj",
+  "v_proj",
+  "o_proj",
+  "gate_proj",
+  "up_proj",
+  "down_proj"
+ ],
+ "traces": "data/traces-rule.jsonl.gz",
+ "sft": {
+  "n": 1293,
+  "instructed": 970,
+  "cot": 323,
+  "by_source": {
+   "rule": 970,
+   "cot": 323
+  },
+  "by_bench": {
+   "mmlu_pro": 96,
+   "gsm8k": 360,
+   "bbh": 433,
+   "math500": 100,
+   "strategyqa": 81,
+   "lsat_ar": 40,
+   "musr": 53,
+   "folio": 97,
+   "bbeh": 33
+  },
+  "by_family": {
+   "bullets": 499,
+   "numbered": 471
+  },
+  "dropped_too_long": 82
+ },
+ "train_log": [
+  {
+   "step": 10,
+   "loss": 0.2463,
+   "lr": 9.893584226636772e-05,
+   "secs": 166
+  },
+  {
+   "step": 20,
+   "loss": 0.179,
+   "lr": 9.578866633275288e-05,
+   "secs": 332
+  },
+  {
+   "step": 30,
+   "loss": 0.1715,
+   "lr": 9.069243586350975e-05,
+   "secs": 506
+  },
+  {
+   "step": 40,
+   "loss": 0.1583,
+   "lr": 8.386407858128706e-05,
+   "secs": 665
+  },
+  {
+   "step": 50,
+   "loss": 0.1522,
+   "lr": 7.559425245448006e-05,
+   "secs": 833
+  },
+  {
+   "step": 60,
+   "loss": 0.1586,
+   "lr": 6.623497346023418e-05,
+   "secs": 1014
+  },
+  {
+   "step": 70,
+   "loss": 0.1505,
+   "lr": 5.618463156346739e-05,
+   "secs": 1176
+  },
+  {
+   "step": 80,
+   "loss": 0.1465,
+   "lr": 4.5871032726383386e-05,
+   "secs": 1343
+  },
+  {
+   "step": 90,
+   "loss": 0.1323,
+   "lr": 3.5733188787544745e-05,
+   "secs": 1507
+  },
+  {
+   "step": 100,
+   "loss": 0.1389,
+   "lr": 2.6202630348146324e-05,
+   "secs": 1670
+  },
+  {
+   "step": 110,
+   "loss": 0.1358,
+   "lr": 1.768503810695295e-05,
+   "secs": 1835
+  },
+  {
+   "step": 120,
+   "loss": 0.1327,
+   "lr": 1.0542974530180327e-05,
+   "secs": 1994
+  },
+  {
+   "step": 130,
+   "loss": 0.1204,
+   "lr": 5.080450905401057e-06,
+   "secs": 2146
+  },
+  {
+   "step": 140,
+   "loss": 0.1339,
+   "lr": 1.5299867030334814e-06,
+   "secs": 2324
+  },
+  {
+   "step": 150,
+   "loss": 0.1389,
+   "lr": 4.2712080634949024e-08,
+   "secs": 2514
+  },
+  {
+   "step": 152,
+   "loss": 0.1447,
+   "lr": 0.0,
+   "secs": 2538
+  }
+ ],
+ "seconds": 2539
+}

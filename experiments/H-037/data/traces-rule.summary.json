@@ -1,0 +1,24 @@
+{
+ "cot_rows": 1137,
+ "rule_rows": 1137,
+ "rule_kept": 970,
+ "by_family_kept": {
+  "numbered": 471,
+  "bullets": 499
+ },
+ "median_word_ratio": {
+  "numbered": 1.0224719101123596,
+  "bullets": 1.0
+ },
+ "by_bench_kept": {
+  "bbeh": 16,
+  "folio": 54,
+  "bbh": 390,
+  "gsm8k": 317,
+  "math500": 57,
+  "mmlu_pro": 54,
+  "strategyqa": 39,
+  "lsat_ar": 19,
+  "musr": 24
+ }
+}
