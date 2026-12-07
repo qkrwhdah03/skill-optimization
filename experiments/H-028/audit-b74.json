@@ -1,0 +1,34 @@
+{
+ "block": 74, "hypothesis": "H-028", "split_read": "train only (no val/test/heldout files opened)",
+ "source": "shared-1:/root/skill-optimization-rp/runs/20261201-023336_rep_pareto_4b_all9 (not committed; per-item jsonl with question, reasoning_text, response_text, usage, truncated)",
+ "parents": {
+  "A": {"id": "rep-state", "file": "results/rep_pareto_4b_all9/rounds/000/skills/rep-state.json", "sha256_16": "79ab736e8d74fe9b", "train_acc": 0.786, "train_out_tokens_M": 0.94},
+  "B": {"id": "rp-i1-compress-c0", "file": "results/rep_pareto_4b_all9/rounds/001/skills/rp-i1-compress-c0.json", "sha256_16": "31a51d2f1ae8e392", "train_acc": 0.783, "train_out_tokens_M": 0.78,
+        "note": "not the H-018 skill of the same id (runs/autoresearch/*H-018-rp-nothink*)"}
+ },
+ "decoding": {"preset": "qwen3-4b-fp16-vllm", "temperature": 0.6, "top_p": 0.95, "seed": 0, "max_tokens": 8192, "enable_thinking": true},
+ "repeats_available": {"train": 1, "val": 0},
+ "train_single_seed": {
+  "n_paired": 738,
+  "by_bench": {
+   "bbeh":       {"n": 46,  "A_only": 5,  "B_only": 1, "trunc_A": 14, "trunc_B": 13},
+   "bbh":        {"n": 260, "A_only": 14, "B_only": 16, "trunc_A": 1, "trunc_B": 2},
+   "folio":      {"n": 40,  "A_only": 4,  "B_only": 0, "trunc_A": 0, "trunc_B": 0},
+   "gsm8k":      {"n": 200, "A_only": 4,  "B_only": 3, "trunc_A": 1, "trunc_B": 0},
+   "lsat_ar":    {"n": 20,  "A_only": 3,  "B_only": 1, "trunc_A": 2, "trunc_B": 2},
+   "math500":    {"n": 50,  "A_only": 7,  "B_only": 0, "trunc_A": 2, "trunc_B": 2},
+   "mmlu_pro":   {"n": 52,  "A_only": 0,  "B_only": 6, "trunc_A": 1, "trunc_B": 0},
+   "musr":       {"n": 30,  "A_only": 1,  "B_only": 6, "trunc_A": 0, "trunc_B": 0},
+   "strategyqa": {"n": 40,  "A_only": 3,  "B_only": 6, "trunc_A": 0, "trunc_B": 0}
+  },
+  "A_only": 41, "B_only": 39,
+  "definition": "winner correct and not truncated, other parent wrong; one seed, so these are candidates, not stable items"
+ },
+ "stable_counts": {"train": "not computable: second seed missing (missing data, not zero)", "val": "not computable: no val traces of either parent (missing data, not zero)"},
+ "gpu_budget_estimate": {
+  "pass": "one skill over the 738-item train or val set ~ 0.8-0.95 M output tokens, ~45 min on one 4B fp16 vLLM GPU (long tail of 8192-token truncations)",
+  "step1_parents": "train seed 1 (2 passes) + val seeds 0 and 1 (4 passes) = 6 passes ~ 4.5 GPU-h",
+  "step2_children": "3 control + 3 treatment children on the same val items = 6 passes ~ 4.5 GPU-h (+ proposer calls, negligible)",
+  "total": "~9 GPU-h; val must use all 738 items: at ~5% single-seed disagreement halved by the stability filter, a 180-item val subset would give ~4-5 stable items per side, below the card's 10-item floor"
+ }
+}
