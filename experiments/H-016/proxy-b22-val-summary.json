@@ -1,0 +1,325 @@
+{
+  "hypothesis": "H-016",
+  "block": 22,
+  "node": "shared-1",
+  "split": "val",
+  "limit": 20,
+  "n_items": 180,
+  "benchmarks": [
+    "bbeh",
+    "bbh",
+    "folio",
+    "gsm8k",
+    "lsat_ar",
+    "math500",
+    "mmlu_pro",
+    "musr",
+    "strategyqa"
+  ],
+  "reference": {
+    "skill_id": "gepa-i1-c0",
+    "macro_acc": 0.694444,
+    "mean_out": 1186.36,
+    "mean_think": 1162.7,
+    "mean_vis": 23.66,
+    "truncation_rate": 0.016667,
+    "per_benchmark": {
+      "bbeh": {
+        "n": 20,
+        "accuracy": 0.25,
+        "avg_output_tokens": 3005.95,
+        "avg_reasoning_tokens": 2995.5,
+        "truncation_rate": 0.1
+      },
+      "bbh": {
+        "n": 20,
+        "accuracy": 0.85,
+        "avg_output_tokens": 237.2,
+        "avg_reasoning_tokens": 218.65,
+        "truncation_rate": 0.0
+      },
+      "folio": {
+        "n": 20,
+        "accuracy": 0.65,
+        "avg_output_tokens": 466.0,
+        "avg_reasoning_tokens": 455.9,
+        "truncation_rate": 0.0
+      },
+      "gsm8k": {
+        "n": 20,
+        "accuracy": 0.95,
+        "avg_output_tokens": 233.0,
+        "avg_reasoning_tokens": 198.25,
+        "truncation_rate": 0.0
+      },
+      "lsat_ar": {
+        "n": 20,
+        "accuracy": 0.75,
+        "avg_output_tokens": 3179.15,
+        "avg_reasoning_tokens": 3142.7,
+        "truncation_rate": 0.0
+      },
+      "math500": {
+        "n": 20,
+        "accuracy": 0.95,
+        "avg_output_tokens": 1534.1,
+        "avg_reasoning_tokens": 1467.6,
+        "truncation_rate": 0.05
+      },
+      "mmlu_pro": {
+        "n": 20,
+        "accuracy": 0.7,
+        "avg_output_tokens": 1223.0,
+        "avg_reasoning_tokens": 1209.5,
+        "truncation_rate": 0.0
+      },
+      "musr": {
+        "n": 20,
+        "accuracy": 0.55,
+        "avg_output_tokens": 533.9,
+        "avg_reasoning_tokens": 522.9,
+        "truncation_rate": 0.0
+      },
+      "strategyqa": {
+        "n": 20,
+        "accuracy": 0.6,
+        "avg_output_tokens": 264.9,
+        "avg_reasoning_tokens": 253.3,
+        "truncation_rate": 0.0
+      }
+    }
+  },
+  "candidates": [
+    {
+      "skill_id": "rp-l-i1-compress-c0",
+      "eval_file": "experiments/H-016/evals/proxy-rp-l-i1-compress-c0-b22-20261203-220214.json",
+      "macro_acc": 0.733333,
+      "delta_acc": 0.038889,
+      "norm_cost": 1.278545,
+      "mean_out": 1452.14,
+      "mean_think": 1365.08,
+      "mean_vis": 87.06,
+      "truncation_rate": 0.044444,
+      "feasible": true,
+      "per_benchmark": {
+        "bbeh": {
+          "n": 20,
+          "accuracy": 0.3,
+          "avg_output_tokens": 3117.95,
+          "avg_reasoning_tokens": 3102.25,
+          "truncation_rate": 0.15
+        },
+        "bbh": {
+          "n": 20,
+          "accuracy": 0.85,
+          "avg_output_tokens": 306.7,
+          "avg_reasoning_tokens": 276.2,
+          "truncation_rate": 0.0
+        },
+        "folio": {
+          "n": 20,
+          "accuracy": 0.8,
+          "avg_output_tokens": 624.4,
+          "avg_reasoning_tokens": 600.85,
+          "truncation_rate": 0.0
+        },
+        "gsm8k": {
+          "n": 20,
+          "accuracy": 1.0,
+          "avg_output_tokens": 292.05,
+          "avg_reasoning_tokens": 232.6,
+          "truncation_rate": 0.0
+        },
+        "lsat_ar": {
+          "n": 20,
+          "accuracy": 0.8,
+          "avg_output_tokens": 3754.6,
+          "avg_reasoning_tokens": 3691.35,
+          "truncation_rate": 0.1
+        },
+        "math500": {
+          "n": 20,
+          "accuracy": 0.9,
+          "avg_output_tokens": 2200.2,
+          "avg_reasoning_tokens": 1946.8,
+          "truncation_rate": 0.1
+        },
+        "mmlu_pro": {
+          "n": 20,
+          "accuracy": 0.7,
+          "avg_output_tokens": 1742.6,
+          "avg_reasoning_tokens": 1447.0,
+          "truncation_rate": 0.05
+        },
+        "musr": {
+          "n": 20,
+          "accuracy": 0.6,
+          "avg_output_tokens": 708.65,
+          "avg_reasoning_tokens": 694.5,
+          "truncation_rate": 0.0
+        },
+        "strategyqa": {
+          "n": 20,
+          "accuracy": 0.65,
+          "avg_output_tokens": 322.1,
+          "avg_reasoning_tokens": 294.2,
+          "truncation_rate": 0.0
+        }
+      }
+    },
+    {
+      "skill_id": "rp-l-i2-crossover-c1",
+      "eval_file": "experiments/H-016/evals/proxy-rp-l-i2-crossover-c1-b22-20261203-220214.json",
+      "macro_acc": 0.7,
+      "delta_acc": 0.005556,
+      "norm_cost": 1.124242,
+      "mean_out": 1345.39,
+      "mean_think": 1308.29,
+      "mean_vis": 37.1,
+      "truncation_rate": 0.027778,
+      "feasible": true,
+      "per_benchmark": {
+        "bbeh": {
+          "n": 20,
+          "accuracy": 0.25,
+          "avg_output_tokens": 2993.85,
+          "avg_reasoning_tokens": 2975.0,
+          "truncation_rate": 0.15
+        },
+        "bbh": {
+          "n": 20,
+          "accuracy": 0.7,
+          "avg_output_tokens": 288.75,
+          "avg_reasoning_tokens": 261.1,
+          "truncation_rate": 0.0
+        },
+        "folio": {
+          "n": 20,
+          "accuracy": 0.7,
+          "avg_output_tokens": 548.75,
+          "avg_reasoning_tokens": 535.8,
+          "truncation_rate": 0.0
+        },
+        "gsm8k": {
+          "n": 20,
+          "accuracy": 0.95,
+          "avg_output_tokens": 265.25,
+          "avg_reasoning_tokens": 203.15,
+          "truncation_rate": 0.0
+        },
+        "lsat_ar": {
+          "n": 20,
+          "accuracy": 0.8,
+          "avg_output_tokens": 4152.8,
+          "avg_reasoning_tokens": 4124.6,
+          "truncation_rate": 0.05
+        },
+        "math500": {
+          "n": 20,
+          "accuracy": 0.95,
+          "avg_output_tokens": 1529.15,
+          "avg_reasoning_tokens": 1415.75,
+          "truncation_rate": 0.05
+        },
+        "mmlu_pro": {
+          "n": 20,
+          "accuracy": 0.65,
+          "avg_output_tokens": 1468.85,
+          "avg_reasoning_tokens": 1437.0,
+          "truncation_rate": 0.0
+        },
+        "musr": {
+          "n": 20,
+          "accuracy": 0.65,
+          "avg_output_tokens": 613.05,
+          "avg_reasoning_tokens": 597.9,
+          "truncation_rate": 0.0
+        },
+        "strategyqa": {
+          "n": 20,
+          "accuracy": 0.65,
+          "avg_output_tokens": 248.1,
+          "avg_reasoning_tokens": 224.35,
+          "truncation_rate": 0.0
+        }
+      }
+    },
+    {
+      "skill_id": "rp-l-i3-compress-c0",
+      "eval_file": "experiments/H-016/evals/proxy-rp-l-i3-compress-c0-b22-20261203-220214.json",
+      "macro_acc": 0.694444,
+      "delta_acc": 0.0,
+      "norm_cost": 1.191121,
+      "mean_out": 1317.62,
+      "mean_think": 1255.24,
+      "mean_vis": 62.38,
+      "truncation_rate": 0.033333,
+      "feasible": true,
+      "per_benchmark": {
+        "bbeh": {
+          "n": 20,
+          "accuracy": 0.3,
+          "avg_output_tokens": 2927.25,
+          "avg_reasoning_tokens": 2904.1,
+          "truncation_rate": 0.15
+        },
+        "bbh": {
+          "n": 20,
+          "accuracy": 0.7,
+          "avg_output_tokens": 299.15,
+          "avg_reasoning_tokens": 266.2,
+          "truncation_rate": 0.0
+        },
+        "folio": {
+          "n": 20,
+          "accuracy": 0.85,
+          "avg_output_tokens": 661.95,
+          "avg_reasoning_tokens": 620.55,
+          "truncation_rate": 0.0
+        },
+        "gsm8k": {
+          "n": 20,
+          "accuracy": 1.0,
+          "avg_output_tokens": 296.25,
+          "avg_reasoning_tokens": 224.2,
+          "truncation_rate": 0.0
+        },
+        "lsat_ar": {
+          "n": 20,
+          "accuracy": 0.75,
+          "avg_output_tokens": 3412.95,
+          "avg_reasoning_tokens": 3362.05,
+          "truncation_rate": 0.1
+        },
+        "math500": {
+          "n": 20,
+          "accuracy": 0.95,
+          "avg_output_tokens": 1759.3,
+          "avg_reasoning_tokens": 1536.75,
+          "truncation_rate": 0.05
+        },
+        "mmlu_pro": {
+          "n": 20,
+          "accuracy": 0.65,
+          "avg_output_tokens": 1531.05,
+          "avg_reasoning_tokens": 1476.4,
+          "truncation_rate": 0.0
+        },
+        "musr": {
+          "n": 20,
+          "accuracy": 0.55,
+          "avg_output_tokens": 706.25,
+          "avg_reasoning_tokens": 676.5,
+          "truncation_rate": 0.0
+        },
+        "strategyqa": {
+          "n": 20,
+          "accuracy": 0.5,
+          "avg_output_tokens": 264.4,
+          "avg_reasoning_tokens": 230.4,
+          "truncation_rate": 0.0
+        }
+      }
+    }
+  ]
+}
