@@ -96,8 +96,12 @@ def line_matches(line: str) -> dict[str, bool]:
     return {"equation": eq, "state": st, "short_6": s6, "short_5": s5, "prose": prose}
 
 
+# Which channel to score: the hidden trace ("reasoning_text") or the visible answer ("response_text").
+CHANNEL_FIELD = "reasoning_text"
+
+
 def score_item(item: dict[str, Any]) -> dict[str, Any]:
-    lines = split_think_lines(item.get("reasoning_text"))
+    lines = split_think_lines(item.get(CHANNEL_FIELD))
     n_lines = len(lines)
     counts = {g: 0 for g in ALL_GRAMMARS}
     recheck_lines = 0
@@ -404,7 +408,11 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--split", default="val", help="split subdirectory under results/ (default: val)")
     p.add_argument("--anchor", default="cot", help="anchor skill id (default: cot)")
     p.add_argument("--out", type=Path, default=None, help="optional JSON output path")
+    p.add_argument("--channel", choices=["think", "response"], default="think",
+                   help="score the hidden <think> trace (default) or the visible response as a contrast")
     args = p.parse_args(argv)
+    global CHANNEL_FIELD
+    CHANNEL_FIELD = "reasoning_text" if args.channel == "think" else "response_text"
 
     report = analyze_run(args.run_dir, split=args.split, anchor_id=args.anchor)
     if args.out is not None:
