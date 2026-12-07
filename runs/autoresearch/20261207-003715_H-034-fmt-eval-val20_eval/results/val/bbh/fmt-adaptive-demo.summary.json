@@ -1,0 +1,14 @@
+{
+  "skill_id": "fmt-adaptive-demo",
+  "benchmark": "bbh",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.8,
+  "avg_input_tokens": 522.7,
+  "avg_output_tokens": 70.6,
+  "avg_reasoning_tokens": 47.85,
+  "avg_total_tokens": 593.3,
+  "avg_latency": 0.5479044463349206,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

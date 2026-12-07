@@ -1,0 +1,14 @@
+{
+  "skill_id": "fmt-eq-demo",
+  "benchmark": "bbeh",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.25,
+  "avg_input_tokens": 1520.2,
+  "avg_output_tokens": 631.95,
+  "avg_reasoning_tokens": 617.65,
+  "avg_total_tokens": 2152.15,
+  "avg_latency": 0.5479044463349206,
+  "num_truncated": 1,
+  "truncation_rate": 0.05
+}
