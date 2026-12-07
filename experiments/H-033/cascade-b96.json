@@ -1,0 +1,816 @@
+{
+ "ref": "origin/autoresearch/results/block-61-20261204-105759",
+ "n_items": {
+  "bbeh": 20,
+  "bbh": 20,
+  "folio": 20,
+  "gsm8k": 20,
+  "lsat_ar": 20,
+  "math500": 20,
+  "mmlu_pro": 20,
+  "musr": 20,
+  "strategyqa": 20
+ },
+ "skills": {
+  "cot": {
+   "acc": 0.7278,
+   "norm_cost": 1.0,
+   "d_acc_vs_cot_ci": [
+    0.0,
+    0.0
+   ]
+  },
+  "nothink-plain": {
+   "acc": 0.6444,
+   "norm_cost": 0.1313,
+   "d_acc_vs_cot_ci": [
+    -0.1389,
+    -0.0333
+   ]
+  },
+  "direct": {
+   "acc": 0.7333,
+   "norm_cost": 0.6456,
+   "d_acc_vs_cot_ci": [
+    -0.0389,
+    0.05
+   ]
+  },
+  "cod2-direct": {
+   "acc": 0.7,
+   "norm_cost": 0.4634,
+   "d_acc_vs_cot_ci": [
+    -0.0778,
+    0.0222
+   ]
+  },
+  "gepa-i1-c0": {
+   "acc": 0.6778,
+   "norm_cost": 0.4252,
+   "d_acc_vs_cot_ci": [
+    -0.1111,
+    0.0056
+   ]
+  },
+  "budget-30": {
+   "acc": 0.7222,
+   "norm_cost": 0.4991,
+   "d_acc_vs_cot_ci": [
+    -0.0556,
+    0.05
+   ]
+  }
+ },
+ "cascades": {
+  "never (nothink-plain)": {
+   "acc": 0.6444,
+   "d_acc_vs_cot": -0.0834,
+   "d_acc_ci": [
+    -0.1389,
+    -0.0333
+   ],
+   "norm_cost": 0.1313,
+   "norm_cost_ci": [
+    0.1197,
+    0.1471
+   ],
+   "escalation": 0.0,
+   "per_bench_acc": {
+    "bbeh": 0.25,
+    "bbh": 0.8,
+    "folio": 0.8,
+    "gsm8k": 1.0,
+    "lsat_ar": 0.4,
+    "math500": 0.9,
+    "mmlu_pro": 0.55,
+    "musr": 0.6,
+    "strategyqa": 0.5
+   }
+  },
+  "always (nt then cot)": {
+   "acc": 0.7278,
+   "d_acc_vs_cot": -0.0,
+   "d_acc_ci": [
+    0.0,
+    0.0
+   ],
+   "norm_cost": 1.1313,
+   "norm_cost_ci": [
+    1.1197,
+    1.1471
+   ],
+   "escalation": 1.0,
+   "per_bench_acc": {
+    "bbeh": 0.3,
+    "bbh": 0.85,
+    "folio": 0.75,
+    "gsm8k": 1.0,
+    "lsat_ar": 0.65,
+    "math500": 0.95,
+    "mmlu_pro": 0.8,
+    "musr": 0.55,
+    "strategyqa": 0.7
+   }
+  },
+  "oracle (nt wrong)": {
+   "acc": 0.7667,
+   "d_acc_vs_cot": 0.0389,
+   "d_acc_ci": [
+    0.0167,
+    0.0667
+   ],
+   "norm_cost": 0.5692,
+   "norm_cost_ci": [
+    0.495,
+    0.6426
+   ],
+   "escalation": 0.3556,
+   "per_bench_acc": {
+    "bbeh": 0.3,
+    "bbh": 0.85,
+    "folio": 0.85,
+    "gsm8k": 1.0,
+    "lsat_ar": 0.7,
+    "math500": 0.95,
+    "mmlu_pro": 0.85,
+    "musr": 0.7,
+    "strategyqa": 0.7
+   }
+  },
+  "parse failure": {
+   "acc": 0.6444,
+   "d_acc_vs_cot": -0.0834,
+   "d_acc_ci": [
+    -0.1389,
+    -0.0333
+   ],
+   "norm_cost": 0.1313,
+   "norm_cost_ci": [
+    0.1197,
+    0.1471
+   ],
+   "escalation": 0.0,
+   "per_bench_acc": {
+    "bbeh": 0.25,
+    "bbh": 0.8,
+    "folio": 0.8,
+    "gsm8k": 1.0,
+    "lsat_ar": 0.4,
+    "math500": 0.9,
+    "mmlu_pro": 0.55,
+    "musr": 0.6,
+    "strategyqa": 0.5
+   }
+  },
+  "nt length > 1 x bench median": {
+   "acc": 0.6889,
+   "d_acc_vs_cot": -0.0389,
+   "d_acc_ci": [
+    -0.0778,
+    -0.0056
+   ],
+   "norm_cost": 0.7559,
+   "norm_cost_ci": [
+    0.6734,
+    0.8296
+   ],
+   "escalation": 0.4944,
+   "per_bench_acc": {
+    "bbeh": 0.3,
+    "bbh": 0.8,
+    "folio": 0.7,
+    "gsm8k": 1.0,
+    "lsat_ar": 0.5,
+    "math500": 0.95,
+    "mmlu_pro": 0.7,
+    "musr": 0.55,
+    "strategyqa": 0.7
+   }
+  },
+  "nt length > 1.5 x bench median": {
+   "acc": 0.6611,
+   "d_acc_vs_cot": -0.0667,
+   "d_acc_ci": [
+    -0.1056,
+    -0.0278
+   ],
+   "norm_cost": 0.5275,
+   "norm_cost_ci": [
+    0.443,
+    0.6069
+   ],
+   "escalation": 0.2722,
+   "per_bench_acc": {
+    "bbeh": 0.3,
+    "bbh": 0.8,
+    "folio": 0.7,
+    "gsm8k": 1.0,
+    "lsat_ar": 0.35,
+    "math500": 0.95,
+    "mmlu_pro": 0.6,
+    "musr": 0.6,
+    "strategyqa": 0.65
+   }
+  },
+  "nt length > 2 x bench median": {
+   "acc": 0.6611,
+   "d_acc_vs_cot": -0.0667,
+   "d_acc_ci": [
+    -0.1111,
+    -0.0222
+   ],
+   "norm_cost": 0.381,
+   "norm_cost_ci": [
+    0.3041,
+    0.4501
+   ],
+   "escalation": 0.1722,
+   "per_bench_acc": {
+    "bbeh": 0.3,
+    "bbh": 0.8,
+    "folio": 0.7,
+    "gsm8k": 1.0,
+    "lsat_ar": 0.35,
+    "math500": 0.95,
+    "mmlu_pro": 0.6,
+    "musr": 0.6,
+    "strategyqa": 0.65
+   }
+  },
+  "sc2: nt0 != nt1": {
+   "acc": 0.6944,
+   "d_acc_vs_cot": -0.0334,
+   "d_acc_ci": [
+    -0.0722,
+    0.0
+   ],
+   "norm_cost": 0.5832,
+   "norm_cost_ci": [
+    0.4971,
+    0.6623
+   ],
+   "escalation": 0.2167,
+   "per_bench_acc": {
+    "bbeh": 0.3,
+    "bbh": 0.8,
+    "folio": 0.7,
+    "gsm8k": 1.0,
+    "lsat_ar": 0.6,
+    "math500": 0.95,
+    "mmlu_pro": 0.65,
+    "musr": 0.6,
+    "strategyqa": 0.65
+   }
+  },
+  "sc3: not unanimous": {
+   "acc": 0.6944,
+   "d_acc_vs_cot": -0.0334,
+   "d_acc_ci": [
+    -0.0722,
+    0.0
+   ],
+   "norm_cost": 0.7816,
+   "norm_cost_ci": [
+    0.6915,
+    0.8677
+   ],
+   "escalation": 0.2611,
+   "per_bench_acc": {
+    "bbeh": 0.3,
+    "bbh": 0.8,
+    "folio": 0.7,
+    "gsm8k": 1.0,
+    "lsat_ar": 0.6,
+    "math500": 0.95,
+    "mmlu_pro": 0.65,
+    "musr": 0.6,
+    "strategyqa": 0.65
+   }
+  },
+  "disagree nt vs direct": {
+   "acc": 0.7111,
+   "d_acc_vs_cot": -0.0167,
+   "d_acc_ci": [
+    -0.05,
+    0.0111
+   ],
+   "norm_cost": 1.077,
+   "norm_cost_ci": [
+    0.9913,
+    1.1649
+   ],
+   "escalation": 0.2389,
+   "per_bench_acc": {
+    "bbeh": 0.25,
+    "bbh": 0.8,
+    "folio": 0.8,
+    "gsm8k": 1.0,
+    "lsat_ar": 0.65,
+    "math500": 0.95,
+    "mmlu_pro": 0.85,
+    "musr": 0.55,
+    "strategyqa": 0.55
+   }
+  },
+  "disagree nt vs cod2-direct": {
+   "acc": 0.7056,
+   "d_acc_vs_cot": -0.0222,
+   "d_acc_ci": [
+    -0.0556,
+    0.0111
+   ],
+   "norm_cost": 0.9528,
+   "norm_cost_ci": [
+    0.8479,
+    1.0504
+   ],
+   "escalation": 0.2667,
+   "per_bench_acc": {
+    "bbeh": 0.3,
+    "bbh": 0.8,
+    "folio": 0.75,
+    "gsm8k": 1.0,
+    "lsat_ar": 0.65,
+    "math500": 0.95,
+    "mmlu_pro": 0.8,
+    "musr": 0.55,
+    "strategyqa": 0.55
+   }
+  },
+  "disagree nt vs budget-30": {
+   "acc": 0.7111,
+   "d_acc_vs_cot": -0.0167,
+   "d_acc_ci": [
+    -0.0444,
+    0.0111
+   ],
+   "norm_cost": 1.0341,
+   "norm_cost_ci": [
+    0.9334,
+    1.1245
+   ],
+   "escalation": 0.3111,
+   "per_bench_acc": {
+    "bbeh": 0.3,
+    "bbh": 0.8,
+    "folio": 0.75,
+    "gsm8k": 1.0,
+    "lsat_ar": 0.65,
+    "math500": 0.95,
+    "mmlu_pro": 0.75,
+    "musr": 0.6,
+    "strategyqa": 0.6
+   }
+  },
+  "never (nothink-plain) -> direct": {
+   "acc": 0.6444,
+   "d_acc_vs_cot": -0.0834,
+   "d_acc_ci": [
+    -0.1389,
+    -0.0333
+   ],
+   "norm_cost": 0.1313,
+   "norm_cost_ci": [
+    0.1197,
+    0.1471
+   ],
+   "escalation": 0.0,
+   "per_bench_acc": {
+    "bbeh": 0.25,
+    "bbh": 0.8,
+    "folio": 0.8,
+    "gsm8k": 1.0,
+    "lsat_ar": 0.4,
+    "math500": 0.9,
+    "mmlu_pro": 0.55,
+    "musr": 0.6,
+    "strategyqa": 0.5
+   }
+  },
+  "always (nt then cot) -> direct": {
+   "acc": 0.7333,
+   "d_acc_vs_cot": 0.0055,
+   "d_acc_ci": [
+    -0.0389,
+    0.05
+   ],
+   "norm_cost": 0.7768,
+   "norm_cost_ci": [
+    0.7307,
+    0.8304
+   ],
+   "escalation": 1.0,
+   "per_bench_acc": {
+    "bbeh": 0.3,
+    "bbh": 0.8,
+    "folio": 0.8,
+    "gsm8k": 1.0,
+    "lsat_ar": 0.75,
+    "math500": 0.95,
+    "mmlu_pro": 0.85,
+    "musr": 0.6,
+    "strategyqa": 0.55
+   }
+  },
+  "oracle (nt wrong) -> direct": {
+   "acc": 0.7611,
+   "d_acc_vs_cot": 0.0333,
+   "d_acc_ci": [
+    -0.0167,
+    0.0778
+   ],
+   "norm_cost": 0.4449,
+   "norm_cost_ci": [
+    0.3883,
+    0.5064
+   ],
+   "escalation": 0.3556,
+   "per_bench_acc": {
+    "bbeh": 0.3,
+    "bbh": 0.8,
+    "folio": 0.85,
+    "gsm8k": 1.0,
+    "lsat_ar": 0.85,
+    "math500": 0.95,
+    "mmlu_pro": 0.85,
+    "musr": 0.7,
+    "strategyqa": 0.55
+   }
+  },
+  "parse failure -> direct": {
+   "acc": 0.6444,
+   "d_acc_vs_cot": -0.0834,
+   "d_acc_ci": [
+    -0.1389,
+    -0.0333
+   ],
+   "norm_cost": 0.1313,
+   "norm_cost_ci": [
+    0.1197,
+    0.1471
+   ],
+   "escalation": 0.0,
+   "per_bench_acc": {
+    "bbeh": 0.25,
+    "bbh": 0.8,
+    "folio": 0.8,
+    "gsm8k": 1.0,
+    "lsat_ar": 0.4,
+    "math500": 0.9,
+    "mmlu_pro": 0.55,
+    "musr": 0.6,
+    "strategyqa": 0.5
+   }
+  },
+  "nt length > 1 x bench median -> direct": {
+   "acc": 0.7,
+   "d_acc_vs_cot": -0.0278,
+   "d_acc_ci": [
+    -0.0778,
+    0.0222
+   ],
+   "norm_cost": 0.5375,
+   "norm_cost_ci": [
+    0.4739,
+    0.5991
+   ],
+   "escalation": 0.4944,
+   "per_bench_acc": {
+    "bbeh": 0.3,
+    "bbh": 0.8,
+    "folio": 0.75,
+    "gsm8k": 1.0,
+    "lsat_ar": 0.6,
+    "math500": 0.95,
+    "mmlu_pro": 0.75,
+    "musr": 0.6,
+    "strategyqa": 0.55
+   }
+  },
+  "nt length > 1.5 x bench median -> direct": {
+   "acc": 0.6778,
+   "d_acc_vs_cot": -0.05,
+   "d_acc_ci": [
+    -0.1056,
+    0.0
+   ],
+   "norm_cost": 0.3951,
+   "norm_cost_ci": [
+    0.3346,
+    0.4566
+   ],
+   "escalation": 0.2722,
+   "per_bench_acc": {
+    "bbeh": 0.3,
+    "bbh": 0.8,
+    "folio": 0.75,
+    "gsm8k": 1.0,
+    "lsat_ar": 0.4,
+    "math500": 0.95,
+    "mmlu_pro": 0.7,
+    "musr": 0.65,
+    "strategyqa": 0.55
+   }
+  },
+  "nt length > 2 x bench median -> direct": {
+   "acc": 0.6667,
+   "d_acc_vs_cot": -0.0611,
+   "d_acc_ci": [
+    -0.1167,
+    -0.0111
+   ],
+   "norm_cost": 0.3102,
+   "norm_cost_ci": [
+    0.2507,
+    0.371
+   ],
+   "escalation": 0.1722,
+   "per_bench_acc": {
+    "bbeh": 0.3,
+    "bbh": 0.8,
+    "folio": 0.75,
+    "gsm8k": 1.0,
+    "lsat_ar": 0.4,
+    "math500": 0.95,
+    "mmlu_pro": 0.65,
+    "musr": 0.6,
+    "strategyqa": 0.55
+   }
+  },
+  "sc2: nt0 != nt1 -> direct": {
+   "acc": 0.7111,
+   "d_acc_vs_cot": -0.0167,
+   "d_acc_ci": [
+    -0.0667,
+    0.0333
+   ],
+   "norm_cost": 0.4976,
+   "norm_cost_ci": [
+    0.4276,
+    0.5656
+   ],
+   "escalation": 0.2167,
+   "per_bench_acc": {
+    "bbeh": 0.3,
+    "bbh": 0.8,
+    "folio": 0.75,
+    "gsm8k": 1.0,
+    "lsat_ar": 0.75,
+    "math500": 0.95,
+    "mmlu_pro": 0.75,
+    "musr": 0.6,
+    "strategyqa": 0.5
+   }
+  },
+  "sc3: not unanimous -> direct": {
+   "acc": 0.7056,
+   "d_acc_vs_cot": -0.0222,
+   "d_acc_ci": [
+    -0.0778,
+    0.0278
+   ],
+   "norm_cost": 0.6811,
+   "norm_cost_ci": [
+    0.6043,
+    0.7608
+   ],
+   "escalation": 0.2611,
+   "per_bench_acc": {
+    "bbeh": 0.3,
+    "bbh": 0.8,
+    "folio": 0.75,
+    "gsm8k": 1.0,
+    "lsat_ar": 0.7,
+    "math500": 0.95,
+    "mmlu_pro": 0.75,
+    "musr": 0.6,
+    "strategyqa": 0.5
+   }
+  },
+  "never (nothink-plain) -> budget-30": {
+   "acc": 0.6444,
+   "d_acc_vs_cot": -0.0834,
+   "d_acc_ci": [
+    -0.1389,
+    -0.0333
+   ],
+   "norm_cost": 0.1313,
+   "norm_cost_ci": [
+    0.1197,
+    0.1471
+   ],
+   "escalation": 0.0,
+   "per_bench_acc": {
+    "bbeh": 0.25,
+    "bbh": 0.8,
+    "folio": 0.8,
+    "gsm8k": 1.0,
+    "lsat_ar": 0.4,
+    "math500": 0.9,
+    "mmlu_pro": 0.55,
+    "musr": 0.6,
+    "strategyqa": 0.5
+   }
+  },
+  "always (nt then cot) -> budget-30": {
+   "acc": 0.7222,
+   "d_acc_vs_cot": -0.0056,
+   "d_acc_ci": [
+    -0.0556,
+    0.05
+   ],
+   "norm_cost": 0.6304,
+   "norm_cost_ci": [
+    0.5829,
+    0.6826
+   ],
+   "escalation": 1.0,
+   "per_bench_acc": {
+    "bbeh": 0.3,
+    "bbh": 0.85,
+    "folio": 0.75,
+    "gsm8k": 1.0,
+    "lsat_ar": 0.85,
+    "math500": 0.9,
+    "mmlu_pro": 0.65,
+    "musr": 0.7,
+    "strategyqa": 0.5
+   }
+  },
+  "oracle (nt wrong) -> budget-30": {
+   "acc": 0.7833,
+   "d_acc_vs_cot": 0.0555,
+   "d_acc_ci": [
+    0.0,
+    0.1111
+   ],
+   "norm_cost": 0.4016,
+   "norm_cost_ci": [
+    0.3447,
+    0.4596
+   ],
+   "escalation": 0.3556,
+   "per_bench_acc": {
+    "bbeh": 0.4,
+    "bbh": 0.85,
+    "folio": 0.85,
+    "gsm8k": 1.0,
+    "lsat_ar": 0.9,
+    "math500": 0.9,
+    "mmlu_pro": 0.75,
+    "musr": 0.75,
+    "strategyqa": 0.65
+   }
+  },
+  "parse failure -> budget-30": {
+   "acc": 0.6444,
+   "d_acc_vs_cot": -0.0834,
+   "d_acc_ci": [
+    -0.1389,
+    -0.0333
+   ],
+   "norm_cost": 0.1313,
+   "norm_cost_ci": [
+    0.1197,
+    0.1471
+   ],
+   "escalation": 0.0,
+   "per_bench_acc": {
+    "bbeh": 0.25,
+    "bbh": 0.8,
+    "folio": 0.8,
+    "gsm8k": 1.0,
+    "lsat_ar": 0.4,
+    "math500": 0.9,
+    "mmlu_pro": 0.55,
+    "musr": 0.6,
+    "strategyqa": 0.5
+   }
+  },
+  "nt length > 1 x bench median -> budget-30": {
+   "acc": 0.7,
+   "d_acc_vs_cot": -0.0278,
+   "d_acc_ci": [
+    -0.0833,
+    0.0222
+   ],
+   "norm_cost": 0.459,
+   "norm_cost_ci": [
+    0.3986,
+    0.5212
+   ],
+   "escalation": 0.4944,
+   "per_bench_acc": {
+    "bbeh": 0.35,
+    "bbh": 0.85,
+    "folio": 0.7,
+    "gsm8k": 1.0,
+    "lsat_ar": 0.6,
+    "math500": 0.9,
+    "mmlu_pro": 0.65,
+    "musr": 0.7,
+    "strategyqa": 0.55
+   }
+  },
+  "nt length > 1.5 x bench median -> budget-30": {
+   "acc": 0.6611,
+   "d_acc_vs_cot": -0.0667,
+   "d_acc_ci": [
+    -0.1222,
+    -0.0111
+   ],
+   "norm_cost": 0.3426,
+   "norm_cost_ci": [
+    0.2857,
+    0.397
+   ],
+   "escalation": 0.2722,
+   "per_bench_acc": {
+    "bbeh": 0.35,
+    "bbh": 0.8,
+    "folio": 0.7,
+    "gsm8k": 1.0,
+    "lsat_ar": 0.4,
+    "math500": 0.9,
+    "mmlu_pro": 0.6,
+    "musr": 0.65,
+    "strategyqa": 0.55
+   }
+  },
+  "nt length > 2 x bench median -> budget-30": {
+   "acc": 0.65,
+   "d_acc_vs_cot": -0.0778,
+   "d_acc_ci": [
+    -0.1278,
+    -0.0278
+   ],
+   "norm_cost": 0.2829,
+   "norm_cost_ci": [
+    0.2254,
+    0.3378
+   ],
+   "escalation": 0.1722,
+   "per_bench_acc": {
+    "bbeh": 0.35,
+    "bbh": 0.8,
+    "folio": 0.7,
+    "gsm8k": 1.0,
+    "lsat_ar": 0.4,
+    "math500": 0.9,
+    "mmlu_pro": 0.55,
+    "musr": 0.6,
+    "strategyqa": 0.55
+   }
+  },
+  "sc2: nt0 != nt1 -> budget-30": {
+   "acc": 0.6833,
+   "d_acc_vs_cot": -0.0445,
+   "d_acc_ci": [
+    -0.0944,
+    0.0
+   ],
+   "norm_cost": 0.4671,
+   "norm_cost_ci": [
+    0.398,
+    0.534
+   ],
+   "escalation": 0.2167,
+   "per_bench_acc": {
+    "bbeh": 0.25,
+    "bbh": 0.8,
+    "folio": 0.7,
+    "gsm8k": 1.0,
+    "lsat_ar": 0.75,
+    "math500": 0.9,
+    "mmlu_pro": 0.6,
+    "musr": 0.6,
+    "strategyqa": 0.55
+   }
+  },
+  "sc3: not unanimous -> budget-30": {
+   "acc": 0.6889,
+   "d_acc_vs_cot": -0.0389,
+   "d_acc_ci": [
+    -0.0889,
+    0.0111
+   ],
+   "norm_cost": 0.6395,
+   "norm_cost_ci": [
+    0.562,
+    0.714
+   ],
+   "escalation": 0.2611,
+   "per_bench_acc": {
+    "bbeh": 0.25,
+    "bbh": 0.8,
+    "folio": 0.7,
+    "gsm8k": 1.0,
+    "lsat_ar": 0.8,
+    "math500": 0.9,
+    "mmlu_pro": 0.6,
+    "musr": 0.6,
+    "strategyqa": 0.55
+   }
+  }
+ }
+}
