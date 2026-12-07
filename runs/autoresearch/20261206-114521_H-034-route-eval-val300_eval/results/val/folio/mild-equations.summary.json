@@ -1,0 +1,14 @@
+{
+  "skill_id": "mild-equations",
+  "benchmark": "folio",
+  "split": "val",
+  "n": 40,
+  "accuracy": 0.775,
+  "avg_input_tokens": 181.4,
+  "avg_output_tokens": 305.0,
+  "avg_reasoning_tokens": 290.85,
+  "avg_total_tokens": 486.4,
+  "avg_latency": 5.137274369061945,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

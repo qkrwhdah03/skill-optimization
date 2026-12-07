@@ -1,0 +1,14 @@
+{
+  "skill_id": "rep-equations",
+  "benchmark": "math500",
+  "split": "val",
+  "n": 50,
+  "accuracy": 0.66,
+  "avg_input_tokens": 174.52,
+  "avg_output_tokens": 1174.32,
+  "avg_reasoning_tokens": 857.92,
+  "avg_total_tokens": 1348.84,
+  "avg_latency": 5.137274369061945,
+  "num_truncated": 4,
+  "truncation_rate": 0.08
+}

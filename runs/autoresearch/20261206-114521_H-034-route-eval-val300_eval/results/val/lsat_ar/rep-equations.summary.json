@@ -1,0 +1,14 @@
+{
+  "skill_id": "rep-equations",
+  "benchmark": "lsat_ar",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.4,
+  "avg_input_tokens": 313.85,
+  "avg_output_tokens": 1515.5,
+  "avg_reasoning_tokens": 1501.75,
+  "avg_total_tokens": 1829.35,
+  "avg_latency": 5.137274369061945,
+  "num_truncated": 2,
+  "truncation_rate": 0.1
+}

@@ -1,0 +1,14 @@
+{
+  "skill_id": "cod",
+  "benchmark": "gsm8k",
+  "split": "val",
+  "n": 200,
+  "accuracy": 0.855,
+  "avg_input_tokens": 110.36,
+  "avg_output_tokens": 84.72,
+  "avg_reasoning_tokens": 67.76,
+  "avg_total_tokens": 195.08,
+  "avg_latency": 5.137274369061945,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

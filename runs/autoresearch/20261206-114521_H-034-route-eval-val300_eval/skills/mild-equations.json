@@ -1,0 +1,16 @@
+{
+  "id": "mild-equations",
+  "instruction": "In both internal thinking and your response, use minimal algebraic equations and variable bindings (e.g., a=4; b=2a=8 -> ans=12). End with the exact final answer.",
+  "few_shot": [],
+  "parent_id": null,
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "seed_archetype": "mild-equations"
+  },
+  "origin": {
+    "parents": [],
+    "operation": "initial",
+    "note": "seed archetype 'mild-equations': plain algebraic equations, no prohibitions"
+  },
+  "num_tokens": 43
+}

@@ -1,0 +1,14 @@
+{
+  "skill_id": "cot",
+  "benchmark": "gsm8k",
+  "split": "val",
+  "n": 200,
+  "accuracy": 0.95,
+  "avg_input_tokens": 94.36,
+  "avg_output_tokens": 795.68,
+  "avg_reasoning_tokens": 686.02,
+  "avg_total_tokens": 890.04,
+  "avg_latency": 5.137274369061945,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

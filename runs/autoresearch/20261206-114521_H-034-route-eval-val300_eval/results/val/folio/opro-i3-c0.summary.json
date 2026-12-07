@@ -1,0 +1,14 @@
+{
+  "skill_id": "opro-i3-c0",
+  "benchmark": "folio",
+  "split": "val",
+  "n": 40,
+  "accuracy": 0.8,
+  "avg_input_tokens": 144.4,
+  "avg_output_tokens": 910.125,
+  "avg_reasoning_tokens": 865.2,
+  "avg_total_tokens": 1054.525,
+  "avg_latency": 5.137274369061945,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

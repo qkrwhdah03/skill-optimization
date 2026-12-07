@@ -1,0 +1,14 @@
+{
+  "skill_id": "rp-i5-repair-c1",
+  "benchmark": "bbh",
+  "split": "val",
+  "n": 260,
+  "accuracy": 0.7192307692307692,
+  "avg_input_tokens": 184.66923076923078,
+  "avg_output_tokens": 370.2576923076923,
+  "avg_reasoning_tokens": 250.46153846153845,
+  "avg_total_tokens": 554.9269230769231,
+  "avg_latency": 5.137274369061945,
+  "num_truncated": 4,
+  "truncation_rate": 0.015384615384615385
+}

@@ -1,0 +1,14 @@
+{
+  "skill_id": "rp-i2-compress-c0",
+  "benchmark": "strategyqa",
+  "split": "val",
+  "n": 40,
+  "accuracy": 0.7,
+  "avg_input_tokens": 62.225,
+  "avg_output_tokens": 73.35,
+  "avg_reasoning_tokens": 61.55,
+  "avg_total_tokens": 135.575,
+  "avg_latency": 5.137274369061945,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

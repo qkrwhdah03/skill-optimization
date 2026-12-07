@@ -1,0 +1,14 @@
+{
+  "skill_id": "rp-i3-explore-c3",
+  "benchmark": "gsm8k",
+  "split": "val",
+  "n": 200,
+  "accuracy": 0.89,
+  "avg_input_tokens": 140.36,
+  "avg_output_tokens": 212.325,
+  "avg_reasoning_tokens": 129.92,
+  "avg_total_tokens": 352.685,
+  "avg_latency": 5.137274369061945,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}
