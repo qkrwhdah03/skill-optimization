@@ -1,0 +1,14 @@
+{
+  "skill_id": "nt-plain",
+  "benchmark": "math500",
+  "split": "train",
+  "n": 20,
+  "accuracy": 0.85,
+  "avg_input_tokens": 100.75,
+  "avg_output_tokens": 672.95,
+  "avg_reasoning_tokens": 0.0,
+  "avg_total_tokens": 773.7,
+  "avg_latency": 5.806829979296371,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

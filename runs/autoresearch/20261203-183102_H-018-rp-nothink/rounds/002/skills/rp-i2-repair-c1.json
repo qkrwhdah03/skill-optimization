@@ -1,0 +1,22 @@
+{
+  "id": "rp-i2-repair-c1",
+  "instruction": "/no_think\nUse minimal symbolic steps (var=val, A=>B, elim X) and track all key variables. End with the exact final answer.",
+  "few_shot": [],
+  "parent_id": "rp-i1-repair-c1",
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "seed_mode": "nothink_rep",
+    "iteration": 2,
+    "operation": "repair",
+    "edit_budget": 3,
+    "optimizer_model": "Qwen/Qwen3-4B"
+  },
+  "origin": {
+    "parents": [
+      "rp-i1-repair-c1"
+    ],
+    "operation": "repair",
+    "note": "Add a rule to explicitly require symbolic representation of all key variables and operations. [repair from rp-i1-repair-c1]"
+  },
+  "num_tokens": 32
+}

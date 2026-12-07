@@ -1,0 +1,14 @@
+{
+  "skill_id": "nt-compact-state",
+  "benchmark": "folio",
+  "split": "train",
+  "n": 20,
+  "accuracy": 0.65,
+  "avg_input_tokens": 197.35,
+  "avg_output_tokens": 127.05,
+  "avg_reasoning_tokens": 0.0,
+  "avg_total_tokens": 324.4,
+  "avg_latency": 5.806829979296371,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

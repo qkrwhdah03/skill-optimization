@@ -1,0 +1,14 @@
+{
+  "skill_id": "nt-constraint-table",
+  "benchmark": "musr",
+  "split": "train",
+  "n": 15,
+  "accuracy": 0.4666666666666667,
+  "avg_input_tokens": 996.2,
+  "avg_output_tokens": 69.53333333333333,
+  "avg_reasoning_tokens": 0.0,
+  "avg_total_tokens": 1065.7333333333333,
+  "avg_latency": 5.806829979296371,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}
