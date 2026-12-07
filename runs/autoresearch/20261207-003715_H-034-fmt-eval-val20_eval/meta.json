@@ -1,0 +1,38 @@
+{
+  "seed": 0,
+  "created_at": "2026-12-07T00:37:15.749599",
+  "argv": [
+    "/tmp/autoresearch-b130-0rr0llpi/run.py",
+    "--eval-only",
+    "--skills",
+    "cot",
+    "experiments/H-034/skills/fmt/mild-concise.json",
+    "experiments/H-034/skills/fmt/rp-i4-crossover-c2.json",
+    "experiments/H-034/skills/fmt/fmt-concise-eq.json",
+    "experiments/H-034/skills/fmt/fmt-adaptive.json",
+    "experiments/H-034/skills/fmt/fmt-eq-demo.json",
+    "experiments/H-034/skills/fmt/fmt-adaptive-demo.json",
+    "--split",
+    "val",
+    "--limit",
+    "20",
+    "--set",
+    "llm.target.preset=qwen3-4b-fp16-vllm",
+    "--set",
+    "llm.optimizer.preset=qwen3-4b-fp16-vllm",
+    "--set",
+    "llm.target.generation.max_tokens=8192",
+    "--set",
+    "run.root=runs/autoresearch",
+    "--set",
+    "llm.target.model=/tmp/h034-merged/v5",
+    "--set",
+    "llm.optimizer.model=/tmp/h034-merged/v5",
+    "--set",
+    "run.name=H-034-fmt-eval-val20"
+  ],
+  "python": "3.13.16",
+  "scoring": {
+    "math_verify": "0.9.0"
+  }
+}
