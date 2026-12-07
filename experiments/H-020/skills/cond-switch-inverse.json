@@ -1,0 +1,9 @@
+{
+  "id": "cond-switch-inverse",
+  "instruction": "/no_think\nIf the question is a logic game, a constraint puzzle, or needs a multi-step search over several facts or options, write out your reasoning step by step before answering; otherwise answer after at most two short lines of reasoning. End with the exact final answer.",
+  "few_shot": [],
+  "parent_id": "nothink-plain",
+  "metadata": {
+    "hypothesis": "H-020"
+  }
+}
