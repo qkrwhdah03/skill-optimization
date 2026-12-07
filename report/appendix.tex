@@ -3,6 +3,49 @@
 \input{appendix_ai.tex}
 
 \section{Additional Results}
+\subsection{rep\_pareto}\label{app:rp}
+Our optimizer (Algorithm~\ref{alg:rp}) searches \emph{representations} rather than wording.
+Round~0 evaluates the CoT anchor and four representation archetypes: algebraic equations and variable bindings
+(\texttt{a=4; b=2a=8 -> ans=12}), key-value state transitions (\texttt{S0: vars -> S1: delta -> S2: goal}),
+symbolic shorthand ($=,\neq,\rightarrow,\Rightarrow,\wedge,\vee,\neg$) and a telegraphic sketch. Every evaluated skill
+enters an archive scored by NormCost and macro accuracy, both relative to the anchor of the same run, so long and
+short benchmarks weigh equally; the archive keeps the Pareto front and, per benchmark, the cheapest skill within
+$\varepsilon$ of the anchor (a \emph{specialist}). Each round fills $K$ candidate slots by cycling four operators,
+each written as a meta-prompt to the proposer with its parents' instructions, scores and evidence:
+\texttt{compress} shortens the cheapest feasible parent, using a \emph{bloat diagnosis} of its verbose but correct
+traces (restated questions, transition words, re-check loops); \texttt{repair} fixes a near-feasible parent using
+\emph{contrastive failures} (items it fails that the anchor or the most accurate skill solves); \texttt{crossover}
+merges two complementary parents (front members or specialists that solve different items); \texttt{explore}
+proposes an untried representation paradigm. When the front stagnates for two rounds, the cycle starts with
+\texttt{explore}. Edits are bounded by a cosine-annealed edit budget, rejected directions are listed in the prompt to
+avoid repeats, and every child records its parents and operator. Variants change only round 0: \emph{mild} seeds
+(vague brevity text), \emph{length} seeds (H-016), a \texttt{/no\_think} channel (H-018), and format seeds with
+worked examples (\S\ref{sec:formats}).
+
+\begin{figure}[h]
+\small
+\hrule\vspace{2pt}
+\refstepcounter{algorithm}\label{alg:rp}
+\textbf{Algorithm 1} rep\_pareto (one run on the train split)\vspace{2pt}
+\hrule\vspace{3pt}
+\begin{tabbing}
+\quad\=\quad\=\quad\=\kill
+\textbf{Input:} model $M$, proposer $P$, seeds $S_0$ (CoT + 4 represent-\\
+\> ations), rounds $R$, slots $K$, tolerance $\varepsilon$\\
+$\mathcal A \leftarrow \{(s,\ \mathrm{eval}_M(s)) : s\in S_0\}$ \quad \emph{(costs normalized by CoT)}\\
+\textbf{for} $r=1..R$:\\
+\> $F\leftarrow$ Pareto front of $\mathcal A$; \ $\Sigma\leftarrow$ per-benchmark specialists\\
+\> ops $\leftarrow$ cycle(compress, repair, crossover, explore)\\
+\> \> (explore first if $F$ stagnated 2 rounds)\\
+\> \textbf{for} $k=1..K$: pick parents for op$_k$ from $F,\Sigma,\mathcal A$\\
+\> \> evidence $\leftarrow$ bloat diagnosis $|$ contrastive failures\\
+\> \> $s_k\leftarrow P(\text{meta-prompt}(\text{op}_k,\text{parents},\text{evidence},L_r))$\\
+\> $\mathcal A\leftarrow \mathcal A\cup\{(s_k,\mathrm{eval}_M(s_k))\}$\\
+\textbf{return} cheapest $s\in\mathcal A$ with $\bar A(s)\ge\bar A(\text{CoT})-\varepsilon$, and $F$
+\end{tabbing}
+\vspace{-4pt}\hrule
+\end{figure}
+
 
 \begin{table}[h]
 \centering\small
@@ -33,7 +76,7 @@ H-030 & Fix weakest benchmarks first: clause from train errors does not transfer
 H-031 & Noise floor of the val proxy: paired sd $\approx$3.4\pp; decide on $\ge$3 seeds. & done\\
 H-032 & LoRA scaling dose; superseded by H-034. & superseded\\
 H-033 & No-think-first cascade: oracle +5.6\pp\ at 0.40, but no black-box signal recovers it. & done\\
-H-034 & Adherence LoRAs v3--v6c, searches on v5, trade-off curve, cascade (\S\ref{sec:curve}--\ref{sec:concise}). & active\\
+H-034 & Adherence LoRAs v3--v6c, searches on v5, trade-off curve, cascade (\S\ref{sec:lora}--\ref{sec:formats}). & active\\
 H-035 & Second parent after compression: vetoed (at most $\sim$1.1\pp\ recoverable). & vetoed\\
 H-036 & LoRA v1 drop = cost of shorter thinking without instruction; extra damage with instructions. & done\\
 H-037 & Rule-based reformatting: length-preserving only for bullets and numbered lists. & active\\
