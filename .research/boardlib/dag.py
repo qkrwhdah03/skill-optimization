@@ -24,9 +24,6 @@ import json
 import os
 import re
 import subprocess
-import urllib.error
-import urllib.parse
-import urllib.request
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -128,67 +125,6 @@ class DagBackend:
 class GitHubDag(DagBackend):
     def __init__(self, repo: str | None = None) -> None:
         self.repo = repo
-        self._use_rest = False
-        self._slug_cache: str | None = None
-        self._token_cache: str | None = None
-        self._known: set[str] = set()
-
-    @staticmethod
-    def _is_tls_err(exc: Exception) -> bool:
-        msg = str(exc).lower()
-        return any(tok in msg for tok in ("x509:", "certificate", "tls:"))
-
-    def _repo_slug(self) -> str:
-        if self.repo:
-            return self.repo
-        if self._slug_cache:
-            return self._slug_cache
-        remote = os.environ.get("AUTORESEARCH_REMOTE", "origin")
-        proc = subprocess.run(["git", "remote", "get-url", remote], cwd=ROOT, capture_output=True, text=True,
-                              encoding="utf-8", errors="replace")
-        url = proc.stdout.strip()
-        m = re.search(r"github\.com[:/]([^/]+/[^/.]+?)(?:\.git)?$", url)
-        if not m:
-            raise RuntimeError(f"could not determine GitHub repo slug from remote {remote!r}: {url!r}")
-        self._slug_cache = m.group(1)
-        return self._slug_cache
-
-    def _token(self) -> str:
-        if self._token_cache is not None:
-            return self._token_cache
-        tok = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
-        if not tok:
-            proc = subprocess.run(["gh", "auth", "token"], cwd=ROOT, capture_output=True, text=True,
-                                  encoding="utf-8", errors="replace")
-            tok = proc.stdout.strip() if proc.returncode == 0 else ""
-        self._token_cache = tok or ""
-        return self._token_cache
-
-    def _rest(self, method: str, path: str, payload: dict | None = None, *,
-              ignore_statuses: tuple[int, ...] = ()) -> dict | list | None:
-        url = f"https://api.github.com/repos/{self._repo_slug()}{path}"
-        headers = {
-            "Accept": "application/vnd.github+json",
-            "X-GitHub-Api-Version": "2022-11-28",
-            "User-Agent": "thoughtform-board",
-        }
-        tok = self._token()
-        if tok:
-            headers["Authorization"] = f"Bearer {tok}"
-        data = None
-        if payload is not None:
-            headers["Content-Type"] = "application/json"
-            data = json.dumps(payload).encode("utf-8")
-        req = urllib.request.Request(url, data=data, headers=headers, method=method)
-        try:
-            with urllib.request.urlopen(req) as resp:
-                raw = resp.read().decode("utf-8", errors="replace")
-                return json.loads(raw) if raw else None
-        except urllib.error.HTTPError as exc:
-            if exc.code in ignore_statuses:
-                return None
-            body = exc.read().decode("utf-8", errors="replace")
-            raise RuntimeError(f"GitHub REST {method} {path} failed ({exc.code}): {body.strip()}") from exc
 
     def _gh(self, *args: str, input: str | None = None) -> str:
         cmd = ["gh", *args]
@@ -200,132 +136,39 @@ class GitHubDag(DagBackend):
             raise RuntimeError(f"gh {' '.join(args[:2])} failed: {proc.stderr.strip()}")
         return proc.stdout
 
-    def _list_rest(self) -> list[Block]:
-        raw: list[dict] = []
-        page = 1
-        q_label = urllib.parse.quote(LABEL, safe="")
-        while True:
-            rows = self._rest("GET", f"/issues?labels={q_label}&state=all&per_page=100&page={page}") or []
-            if not isinstance(rows, list):
-                break
-            raw.extend(r for r in rows if "pull_request" not in r)
-            if len(rows) < 100:
-                break
-            page += 1
-        return sorted((b for b in (parse_issue(r) for r in raw) if b), key=lambda b: b.number)
-
-    def _create_rest(self, title: str, body: str, labels: list[str]) -> int:
-        self._ensure_labels_rest(labels)
-        resp = self._rest("POST", "/issues", {"title": title, "body": body, "labels": labels})
-        assert isinstance(resp, dict)
-        return int(resp["number"])
-
-    def _close_rest(self, number: int, outcome: str, comment: str) -> None:
-        self._add_labels_rest(number, [f"outcome:{outcome}"])
-        if comment:
-            self._comment_rest(number, comment)
-        self._rest("PATCH", f"/issues/{number}", {"state": "closed"})
-
-    def _comment_rest(self, number: int, text: str) -> None:
-        self._rest("POST", f"/issues/{number}/comments", {"body": text})
-
-    def _add_labels_rest(self, number: int, labels: list[str]) -> None:
-        self._ensure_labels_rest(labels)
-        self._rest("POST", f"/issues/{number}/labels", {"labels": labels})
-
-    def _ensure_labels_rest(self, labels: list[str]) -> None:
-        colors = {"block": "6f42c1", "hypothesis": "0e8a16", "outcome": "fbca04", LABEL: "1d76db"}
-        for lab in labels:
-            if lab in self._known:
-                continue
-            color = colors.get(lab.split(":", 1)[0], "c5def5")
-            self._rest("POST", "/labels", {"name": lab, "color": color}, ignore_statuses=(422,))
-            self._known.add(lab)
-
     def list(self) -> list[Block]:
-        if self._use_rest:
-            return self._list_rest()
-        try:
-            out = self._gh("issue", "list", "--label", LABEL, "--state", "all", "--limit", "2000",
-                           "--json", "number,title,state,labels,body,createdAt")
-            return sorted((b for b in (parse_issue(r) for r in json.loads(out or "[]")) if b), key=lambda b: b.number)
-        except RuntimeError as exc:
-            if not self._is_tls_err(exc):
-                raise
-            self._use_rest = True
-            return self._list_rest()
+        out = self._gh("issue", "list", "--label", LABEL, "--state", "all", "--limit", "2000",
+                       "--json", "number,title,state,labels,body,createdAt")
+        return sorted((b for b in (parse_issue(r) for r in json.loads(out or "[]")) if b), key=lambda b: b.number)
 
     def create(self, title: str, body: str, labels: list[str]) -> int:
-        if self._use_rest:
-            return self._create_rest(title, body, labels)
-        try:
-            self.ensure_labels(labels)
-            args = ["issue", "create", "--title", title, "--body-file", "-"]
-            for lab in labels:
-                args += ["--label", lab]
-            url = self._gh(*args, input=body).strip().splitlines()[-1]
-            return int(url.rstrip("/").rsplit("/", 1)[-1])
-        except RuntimeError as exc:
-            if not self._is_tls_err(exc):
-                raise
-            self._use_rest = True
-            return self._create_rest(title, body, labels)
+        self.ensure_labels(labels)
+        args = ["issue", "create", "--title", title, "--body-file", "-"]
+        for lab in labels:
+            args += ["--label", lab]
+        url = self._gh(*args, input=body).strip().splitlines()[-1]
+        return int(url.rstrip("/").rsplit("/", 1)[-1])
 
     def close(self, number: int, outcome: str, comment: str) -> None:
-        if self._use_rest:
-            self._close_rest(number, outcome, comment)
-            return
-        try:
-            self.add_labels(number, [f"outcome:{outcome}"])
-            self._gh("issue", "close", str(number), "--comment", comment)
-        except RuntimeError as exc:
-            if not self._is_tls_err(exc):
-                raise
-            self._use_rest = True
-            self._close_rest(number, outcome, comment)
+        self.add_labels(number, [f"outcome:{outcome}"])
+        self._gh("issue", "close", str(number), "--comment", comment)
 
     def comment(self, number: int, text: str) -> None:
-        if self._use_rest:
-            self._comment_rest(number, text)
-            return
-        try:
-            self._gh("issue", "comment", str(number), "--body-file", "-", input=text)
-        except RuntimeError as exc:
-            if not self._is_tls_err(exc):
-                raise
-            self._use_rest = True
-            self._comment_rest(number, text)
+        self._gh("issue", "comment", str(number), "--body-file", "-", input=text)
 
     def add_labels(self, number: int, labels: list[str]) -> None:
-        if self._use_rest:
-            self._add_labels_rest(number, labels)
-            return
-        try:
-            self.ensure_labels(labels)
-            self._gh("issue", "edit", str(number), *sum((["--add-label", lab] for lab in labels), []))
-        except RuntimeError as exc:
-            if not self._is_tls_err(exc):
-                raise
-            self._use_rest = True
-            self._add_labels_rest(number, labels)
+        self.ensure_labels(labels)
+        self._gh("issue", "edit", str(number), *sum((["--add-label", lab] for lab in labels), []))
+
+    _known: set[str] = set()
 
     def ensure_labels(self, labels: list[str]) -> None:
-        if self._use_rest:
-            self._ensure_labels_rest(labels)
-            return
         colors = {"block": "6f42c1", "hypothesis": "0e8a16", "outcome": "fbca04", LABEL: "1d76db"}
         for lab in labels:
             if lab in self._known:
                 continue
             color = colors.get(lab.split(":", 1)[0], "c5def5")
-            try:
-                self._gh("label", "create", lab, "--color", color, "--force")
-            except RuntimeError as exc:
-                if not self._is_tls_err(exc):
-                    raise
-                self._use_rest = True
-                self._ensure_labels_rest(labels)
-                return
+            self._gh("label", "create", lab, "--color", color, "--force")
             self._known.add(lab)
 
 
