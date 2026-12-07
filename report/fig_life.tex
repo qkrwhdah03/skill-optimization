@@ -1,0 +1,30 @@
+% Life of a hypothesis: the block types and how many of each our DAG produced (counts from report/dag_stats.json).
+\begin{tikzpicture}[
+  b/.style={draw, rounded corners=2pt, font=\scriptsize, align=center, inner sep=3pt, minimum height=0.8cm},
+  pl/.style={b, fill=yellow!15}, gp/.style={b, fill=green!12}, rv/.style={b, fill=blue!8},
+  fl/.style={-{Stealth[length=4pt]}, thick},
+  t/.style={font=\tiny, fill=white, inner sep=1pt, align=center}]
+\node[pl] (le) at (0,1.0) {\texttt{limitation\_extract}\\\textbf{2}};
+\node[pl] (ie) at (0,-1.0) {\texttt{idea\_evolver}\\\textbf{9} (7 auto,\\when agents were idle)};
+\node[gp] (se) at (4.3,0) {\texttt{subset\_experiment}\\\textbf{58} (51 GPU)\\14 good / 25 bad / 10 done};
+\node[rv] (ct) at (8.5,0) {\texttt{critic\_triage}\\\textbf{3} (most triage done\\inside the block)};
+\node[b, fill=red!10] (de) at (8.5,2.0) {dead-end card\\(reason recorded)};
+\node[gp] (ca) at (8.5,-2.1) {\texttt{causal\_ablation}\\\textbf{7}};
+\node[rv] (cr) at (13.0,0) {\texttt{cross\_review}\\\textbf{20} (other family)\\13 approve / 3 engineer\\/ 1 reject};
+\node[rv] (rb) at (13.0,2.1) {\texttt{rebuttal} ($\le$2 per card)\\\textbf{4}};
+\node[gp] (ce) at (13.0,-2.4) {\texttt{canonical\_eval}\\\textbf{2} (test split)};
+\node[b, fill=gray!10] (pr) at (13.0,-4.1) {\texttt{promote}: gate held,\\$h_{best}$ = genesis GEPA};
+\node[gp] (eng) at (4.3,-2.3) {\texttt{engineering\_fix} ($\le$2)\\\textbf{0} (fixes done inside\\the experiment block)};
+\node[b, fill=orange!15] (fr) at (4.3,-5.6) {any block: \texttt{board.py friction}\\$\rightarrow$ \texttt{board\_improvement}$^\ast$ \textbf{14}\\$\rightarrow$ 15 PRs to the board, merged};
+\node[rv] (cr2) at (9.3,-5.6) {\texttt{cross\_review}\\of the board PR};
+\draw[fl] (le) -- (se); \draw[fl] (ie) -- (se); \draw[fl] (se) -- (ct);
+\draw[fl, dashed] (se) -- node[t]{surprise} (eng);
+\draw[fl] (ct) -- node[t]{bad} (de);
+\draw[fl] (ct) -- node[t]{good, new\\mechanism} (ca);
+\draw[fl] (ct) -- node[t]{good} (cr); \draw[fl] (ca) -- (cr);
+\draw[fl] ([xshift=-6pt]cr.north) -- node[t, left]{changes\\requested} ([xshift=-6pt]rb.south);
+\draw[fl] ([xshift=6pt]rb.south) -- ([xshift=6pt]cr.north);
+\draw[fl] (cr) -- node[t, right]{approve} (ce); \draw[fl] (ce) -- (pr);
+\draw[fl] (fr) -- (cr2);
+\draw[fl, dashed] (pr.west) -- (0,-4.1) node[t, pos=0.5, above]{new bottlenecks} -- (ie.south);
+\end{tikzpicture}

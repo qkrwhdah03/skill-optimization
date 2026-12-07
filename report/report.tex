@@ -9,6 +9,7 @@
 \usepackage{xcolor}
 \usepackage{pgfplots}
 \usepgfplotslibrary{groupplots}
+\usetikzlibrary{positioning,arrows.meta,calc}
 \pgfplotsset{compat=1.17}
 
 % ICML-like page geometry without geometry.sty
@@ -81,8 +82,9 @@ every optimizer's saving is a format-free length prior (\S\ref{sec:channels}). (
 pooled over 192 skill evaluations, skills of every type buy cost reductions at the same exchange rate, and
 optimizers differ in where they land, not in beating the curve (\S\ref{sec:curve}). (5)~\emph{Adherence LoRAs} that
 make \thk\ obey format instructions, and the mechanism by which formatted reasoning loses accuracy (\S\ref{sec:lora}).
-(6)~\emph{An autonomous research loop} that produced these results with three AI agent families and human steering
-(Appendix~\ref{app:ai}).
+(6)~\emph{An autonomous research loop} adapted from ScientistTwo~\cite{scientisttwo} to subscription agents
+running on our own laptops and a scarce shared GPU pool, which produced these results (119 blocks in 4 days, three AI
+agent families, human steering; Appendix~\ref{app:ai}).
 
 \section{Related Work}
 \paragraph{Efficient reasoning.} Concise CoT~\cite{concise}, Chain of Draft~\cite{cod}, Sketch-of-Thought~\cite{sot}
@@ -97,6 +99,11 @@ optimize accuracy; we add a cost objective and a representation-level search spa
 reasoning, and Turpin et al.~\cite{turpin} show that a stated chain of thought need not reflect the computation. Latent reasoning
 \cite{coconut} removes the language bottleneck altogether. Our LoRA results connect these: when a 4B model is made
 to reason in a format, accuracy falls in proportion to the reasoning it no longer writes.
+\paragraph{Automated research.} The AI Scientist~\cite{aiscientist} and ScientistTwo~\cite{scientisttwo} run the
+research cycle (limitations, ideas, experiments, ablations, writing, review) as a pipeline of generator and critic
+agents on API models and cloud machines, about \$3.8k per paper for ScientistTwo. We keep its stages as reusable
+\emph{blocks} but drop the fixed pipeline and the API bill: subscription agents on our laptops pick blocks from a
+shared DAG on GitHub and share four GPUs (Appendix~\ref{app:ai}).
 
 \section{Problem and Setup}\label{sec:setup}
 \paragraph{Objective.} A skill $s$ is an instruction plus optional few-shot demonstrations, prepended to the question
@@ -523,7 +530,9 @@ artifact (Appendix~\ref{app:ai}).
 \bibitem{kojima} T.~Kojima et~al. Large language models are zero-shot reasoners. NeurIPS, 2022.
 \bibitem{vllm} W.~Kwon et~al. Efficient memory management for large language model serving with PagedAttention. SOSP, 2023.
 \bibitem{math500} H.~Lightman et~al. Let's verify step by step. ICLR, 2024.
+\bibitem{aiscientist} C.~Lu et~al. The AI Scientist: Towards fully automated open-ended scientific discovery. arXiv:2408.06292, 2024.
 \bibitem{s1} N.~Muennighoff et~al. s1: Simple test-time scaling. arXiv:2501.19393, 2025.
+\bibitem{scientisttwo} J.~Nam et~al. ScientistTwo: Pioneering the human knowledge frontier with autonomous AI. arXiv:2609.19644, 2026.
 \bibitem{mipro} K.~Opsahl-Ong et~al. Optimizing instructions and demonstrations for multi-stage language model programs. EMNLP, 2024.
 \bibitem{qwen3} Qwen Team. Qwen3 technical report. arXiv:2505.09388, 2025.
 \bibitem{concise} M.~Renze, E.~Guven. The benefits of a concise chain of thought on problem-solving in large language models. arXiv:2401.05618, 2024.

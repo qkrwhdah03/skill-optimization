@@ -1,0 +1,52 @@
+% Architecture of the autoresearch loop (adapted from docs/img/make_architecture.py and the README).
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners=3pt, align=left, font=\scriptsize, inner sep=5pt, text width=6.2cm, minimum height=1.9cm},
+  lay/.style={font=\scriptsize\bfseries, gray!60!black, anchor=west},
+  fl/.style={-{Stealth[length=5pt]}, thick},
+  lab/.style={font=\tiny, fill=white, inner sep=1.5pt, align=center},
+  node distance=1.5cm and 2.7cm]
+
+\node[box, fill=yellow!10] (hum) {\textbf{(1) Humans: steering \& Research Atlas}\\
+  4 teammates edit \textbf{one file}, \texttt{HUMAN\_STEERING.md}, \emph{on main}: pause, priorities, vetoes,
+  pinned work, budget overrides, rulings (e.g.\ ``\texttt{/no\_think} counts''). Read a 4-page static site rebuilt
+  by GitHub Actions on every push (frontier, DAG, works/doesn't, live ops). Merge \texttt{h/*} branches.};
+\node[box, fill=yellow!10, right=of hum] (lib) {\textbf{(2) Block library} (\texttt{.research/blocks/})\\
+  9 base specs adapted from the ScientistTwo stages (limitation extraction, idea evolution, subset experiment,
+  critic triage, engineering fix, causal ablation, cross review, rebuttal, canonical eval) + agent-written
+  \emph{custom} specs. Each: goal, inputs, outputs, exit rubric, \texttt{requires} (GPU, VRAM, priority).};
+
+\node[box, fill=blue!6, below=of hum] (bb) {\textbf{(3) GitHub blackboard}\\
+  Issues = blocks, linked by \texttt{Depends on: \#N}; cards \texttt{ledger/H-xxx.md} (hypothesis state + evidence
+  table). Coordination refs changed by compare-and-swap pushes: \texttt{refs/locks/block-N} (2\,h),
+  \texttt{refs/leases/node-X} (renewed), \texttt{refs/queue/block-N}, \texttt{refs/preempt/node-X}.
+  \texttt{state.json}: $(h_{best},E_{best},C_{best})$.};
+\node[box, fill=blue!6, right=of bb] (sw) {\textbf{(4) Agent swarm} (our own laptops, flat subscriptions)\\
+  Claude Code (Anthropic), Codex CLI (OpenAI), Antigravity (Google/Anthropic models). One contract,
+  \texttt{AGENTS.md}. No fixed roles: any agent takes any block it is eligible for; agents join and leave at any
+  time. Each block runs in a \emph{fresh, lean context}: contract + steering + 1 spec + 1 card.};
+
+\node[box, fill=green!6, below=of bb] (bp) {\textbf{(5) \texttt{board.py}} (deterministic, no LLM, runs inside each agent's command)\\
+  \texttt{next}: pick + atomically claim the best eligible block (priority, depth, family rule).
+  \texttt{run}: best-fit GPU match, lease, or queue on a node; renew; soft preemption at round boundaries.
+  \texttt{done}/\texttt{spawn}/\texttt{card}: enforce the three invariants. \texttt{friction}: file a
+  \texttt{board\_improvement} block.};
+\node[box, fill=green!6, right=of bp] (gpu) {\textbf{(6) Scarce GPU pool + frozen evaluator}\\
+  2$\times$ TITAN RTX 24\,GB (course servers, shared), RTX 2080S 8\,GB (home), Colab A100 (started on demand by
+  a launcher). A \emph{pull daemon} per node checks out the agent's exact commit, runs the job, pushes a results
+  branch. Evaluator, scorers, model configs: read-only, SHA-256 hashed.};
+
+\node[lay, rotate=90, anchor=south] at ($(hum.west)+(-0.1,0)$) {Layer 1: humans};
+\node[lay, rotate=90, anchor=south] at ($(bb.west)+(-0.1,0)$) {Layer 2: coordination};
+\node[lay, rotate=90, anchor=south] at ($(bp.west)+(-0.1,0)$) {Layer 3: execution};
+
+\draw[fl] ([xshift=-1.2cm]hum.south) -- node[lab]{steering YAML\\read from \texttt{origin/main}} ([xshift=-1.2cm]bb.north);
+\draw[fl] ([xshift=1.2cm]bb.north) -- node[lab]{Atlas\\(Actions)} ([xshift=1.2cm]hum.south);
+\draw[fl] ([xshift=-1.2cm]lib.south) -- node[lab]{load 1 spec} ([xshift=-1.2cm]sw.north);
+\draw[fl] ([xshift=1.2cm]sw.north) -- node[lab]{new custom\\block spec} ([xshift=1.2cm]lib.south);
+\draw[fl] ([yshift=0.45cm]bb.east) -- node[lab]{CAS lock + context} ([yshift=0.45cm]sw.west);
+\draw[fl] ([yshift=-0.45cm]sw.west) -- node[lab]{evidence rows, spawn,\\push branch} ([yshift=-0.45cm]bb.east);
+\draw[fl] ([xshift=-2.2cm]sw.south) -- node[lab]{\texttt{next / run / done}} (bp.north east);
+\draw[fl] ([xshift=-1.2cm]bp.north) -- node[lab]{lock / lease /\\queue refs} ([xshift=-1.2cm]bb.south);
+\draw[fl] ([yshift=0.4cm]bp.east) -- node[lab]{queue job\\(commit + argv)} ([yshift=0.4cm]gpu.west);
+\draw[fl] ([xshift=1.2cm]gpu.north) -- node[lab]{metrics, traces:\\results branch} ([xshift=1.2cm]sw.south);
+\end{tikzpicture}
