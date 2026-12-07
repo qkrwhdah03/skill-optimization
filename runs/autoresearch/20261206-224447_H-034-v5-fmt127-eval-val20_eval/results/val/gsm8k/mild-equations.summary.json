@@ -1,0 +1,14 @@
+{
+  "skill_id": "mild-equations",
+  "benchmark": "gsm8k",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.95,
+  "avg_input_tokens": 132.55,
+  "avg_output_tokens": 360.5,
+  "avg_reasoning_tokens": 292.05,
+  "avg_total_tokens": 493.05,
+  "avg_latency": 9.188473917616694,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

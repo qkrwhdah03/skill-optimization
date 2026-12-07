@@ -1,0 +1,11 @@
+{
+  "id": "cot",
+  "instruction": "Let's think step by step.",
+  "few_shot": [],
+  "parent_id": null,
+  "metadata": {
+    "baseline": true
+  },
+  "origin": null,
+  "num_tokens": 7
+}

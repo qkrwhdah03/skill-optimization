@@ -1,0 +1,14 @@
+{
+  "skill_id": "mild-concise",
+  "benchmark": "math500",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.8,
+  "avg_input_tokens": 160.05,
+  "avg_output_tokens": 706.4,
+  "avg_reasoning_tokens": 651.7,
+  "avg_total_tokens": 866.45,
+  "avg_latency": 9.188473917616694,
+  "num_truncated": 1,
+  "truncation_rate": 0.05
+}

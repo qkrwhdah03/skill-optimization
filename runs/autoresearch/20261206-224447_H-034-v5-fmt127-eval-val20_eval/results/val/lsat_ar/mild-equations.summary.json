@@ -1,0 +1,14 @@
+{
+  "skill_id": "mild-equations",
+  "benchmark": "lsat_ar",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.6,
+  "avg_input_tokens": 292.85,
+  "avg_output_tokens": 2521.1,
+  "avg_reasoning_tokens": 2439.95,
+  "avg_total_tokens": 2813.95,
+  "avg_latency": 9.188473917616694,
+  "num_truncated": 2,
+  "truncation_rate": 0.1
+}

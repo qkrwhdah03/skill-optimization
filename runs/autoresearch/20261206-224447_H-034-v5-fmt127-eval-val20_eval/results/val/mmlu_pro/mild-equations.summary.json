@@ -1,0 +1,14 @@
+{
+  "skill_id": "mild-equations",
+  "benchmark": "mmlu_pro",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.7,
+  "avg_input_tokens": 293.65,
+  "avg_output_tokens": 2300.55,
+  "avg_reasoning_tokens": 2261.5,
+  "avg_total_tokens": 2594.2,
+  "avg_latency": 9.188473917616694,
+  "num_truncated": 3,
+  "truncation_rate": 0.15
+}

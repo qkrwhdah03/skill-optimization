@@ -1,0 +1,14 @@
+{
+  "skill_id": "rep-symbolic",
+  "benchmark": "musr",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.45,
+  "avg_input_tokens": 1171.5,
+  "avg_output_tokens": 1357.75,
+  "avg_reasoning_tokens": 549.65,
+  "avg_total_tokens": 2529.25,
+  "avg_latency": 9.188473917616694,
+  "num_truncated": 3,
+  "truncation_rate": 0.15
+}

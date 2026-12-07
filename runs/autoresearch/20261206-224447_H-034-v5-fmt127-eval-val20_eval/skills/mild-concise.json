@@ -1,0 +1,16 @@
+{
+  "id": "mild-concise",
+  "instruction": "Keep your thinking concise: do not restate the question and skip filler words. End with the exact final answer.",
+  "few_shot": [],
+  "parent_id": null,
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "seed_archetype": "mild-concise"
+  },
+  "origin": {
+    "parents": [],
+    "operation": "initial",
+    "note": "seed archetype 'mild-concise': concise thinking without restatement or filler"
+  },
+  "num_tokens": 23
+}
