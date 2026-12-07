@@ -576,7 +576,14 @@ def wait_for_claim(args, s: RefStore, timeout: float | None) -> tuple[dict | Non
     deadline = None if not timeout else time.time() + timeout
     announced = None
     while True:
-        claim, info = try_claim(args, s)
+        try:
+            claim, info = try_claim(args, s)
+        except (RuntimeError, OSError, subprocess.SubprocessError) as e:   # gh/git network blips: poll again
+            if deadline is not None and time.time() >= deadline:
+                raise
+            print(f"[board] poll failed, retrying in {args.interval:g}s: {e}", flush=True)
+            time.sleep(args.interval if deadline is None else max(0.0, min(args.interval, deadline - time.time())))
+            continue
         if claim:
             return claim, info
         key = (info["paused"], info["ready"], info["busy"], len(info["ineligible"]), len(info["gpu_wait"]))

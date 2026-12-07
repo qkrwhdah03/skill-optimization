@@ -961,3 +961,38 @@ def test_never_lease_an_unreachable_owner_node_while_shared_gpus_can_queue():
     pool = [n for n in (colab, shared) if compute.reachable(n, local=False)]
     m = compute.match(req, pool, {"shared-0": {"block": 9}}, "alice")
     assert m.action == "wait" and compute.queue_target(req, pool, "alice", {"shared-0": 1}).id == "shared-0"
+
+
+def _board_module():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("board_cli_under_test", BOARD)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_wait_survives_a_transient_github_error(monkeypatch):
+    """Friction #138: one 'TLS handshake timeout' from `gh issue list` ended `next --wait` after 50 min; the wait
+    loop must log it and poll again. A failure that never clears is still raised at the deadline."""
+    import types
+    b = _board_module()
+    calls = []
+
+    def flaky(args, s):
+        calls.append(1)
+        if len(calls) == 1:
+            raise RuntimeError("gh issue list failed: Post https://api.github.com/graphql: net/http: TLS handshake timeout")
+        return {"block": 7}, {"paused": False}
+
+    monkeypatch.setattr(b, "try_claim", flaky)
+    monkeypatch.setattr(b.time, "sleep", lambda _s: None)
+    args = types.SimpleNamespace(interval=0.0)
+    claim, _ = b.wait_for_claim(args, None, 60)
+    assert claim == {"block": 7} and len(calls) == 2
+
+    def down(args, s):
+        raise RuntimeError("gh issue list failed: TLS handshake timeout")
+
+    monkeypatch.setattr(b, "try_claim", down)
+    with pytest.raises(RuntimeError):
+        b.wait_for_claim(args, None, 0.001)
