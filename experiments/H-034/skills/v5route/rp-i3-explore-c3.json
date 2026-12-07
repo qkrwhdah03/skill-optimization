@@ -1,0 +1,22 @@
+{
+  "id": "rp-i3-explore-c3",
+  "instruction": "In both internal thinking and your response, represent reasoning as a dependency chain (e.g., x=3; y=2x=6; ans=y=6). Use arrows (->) to show value flow. End with the exact final answer format requested.",
+  "few_shot": [],
+  "parent_id": "rep-equations",
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "iteration": 3,
+    "operation": "explore",
+    "edit_budget": 2,
+    "optimizer_model": "/tmp/h034-merged/v5",
+    "paradigm": "dependency-chain"
+  },
+  "origin": {
+    "parents": [
+      "rep-equations"
+    ],
+    "operation": "explore",
+    "note": "Introduce a directed dependency chain where each step explicitly defines how values flow from inputs to subgoals and finally to the answer, using simple symbolics and arrows. [explore from rep-equations (paradigm: dependency-chain)]"
+  },
+  "num_tokens": 53
+}

@@ -1,0 +1,23 @@
+{
+  "id": "opro-i3-c0",
+  "instruction": "Think briefly and answer directly.",
+  "few_shot": [],
+  "parent_id": "opro-i1-c0",
+  "metadata": {
+    "optimizer": "opro",
+    "iteration": 3,
+    "optimizer_model": "/tmp/h034-merged/v5"
+  },
+  "origin": {
+    "parents": [
+      "opro-i1-c0",
+      "cot",
+      "opro-i2-c0",
+      "direct",
+      "cod"
+    ],
+    "operation": "opro",
+    "note": "rewritten from the top 5 instructions in the meta-prompt (this optimizer's ranking: mean accuracy desc, then mean output tokens asc); few-shot and failure examples from opro-i1-c0"
+  },
+  "num_tokens": 6
+}

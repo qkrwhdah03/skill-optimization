@@ -1,0 +1,35 @@
+{
+ "0.0": {
+  "bbeh": "gepa/cod",
+  "bbh": "textgrad/tgd-i2-c0",
+  "folio": "textgrad/tgd-i1-c0",
+  "gsm8k": "rep_pareto_mild/rp-i2-explore-c3",
+  "lsat_ar": "rep_pareto/rp-i3-explore-c3",
+  "math500": "rep_pareto_mild/rp-i1-crossover-c2",
+  "mmlu_pro": "rep_pareto_mild/rp-i1-repair-c1",
+  "musr": "gepa/cod",
+  "strategyqa": "rep_pareto_mild/rp-i1-repair-c1"
+ },
+ "0.02": {
+  "bbeh": "gepa/cod",
+  "bbh": "textgrad/tgd-i2-c0",
+  "folio": "textgrad/tgd-i1-c0",
+  "gsm8k": "rep_pareto_mild/mild-equations",
+  "lsat_ar": "rep_pareto/rp-i3-explore-c3",
+  "math500": "rep_pareto/rp-i5-repair-c1",
+  "mmlu_pro": "rep_pareto_mild/rp-i1-repair-c1",
+  "musr": "gepa/cod",
+  "strategyqa": "rep_pareto_mild/rp-i1-repair-c1"
+ },
+ "0.05": {
+  "bbeh": "rep_pareto_mild/rp-i2-compress-c0",
+  "bbh": "opro/opro-i3-c0",
+  "folio": "rep_pareto/rep-equations",
+  "gsm8k": "rep_pareto/rep-symbolic",
+  "lsat_ar": "rep_pareto_mild/mild-concise",
+  "math500": "rep_pareto_mild/mild-concise",
+  "mmlu_pro": "rep_pareto_mild/rp-i1-repair-c1",
+  "musr": "gepa/cod",
+  "strategyqa": "rep_pareto/rp-i1-explore-c3"
+ }
+}
