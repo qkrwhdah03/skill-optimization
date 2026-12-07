@@ -46,7 +46,7 @@ STYLE = {  # group -> (pgf mark options, legend)
 
 def fig_canonical() -> str:
     pts = canonical_points()
-    L = [r"\begin{tikzpicture}", r"\begin{axis}[width=\columnwidth, height=6.2cm, xmode=log, xmin=0.15, xmax=1.15,",
+    L = [r"\begin{tikzpicture}", r"\begin{axis}[width=0.93\columnwidth, height=6.2cm, xmode=log, xmin=0.15, xmax=1.15,",
          r"  ymin=0.58, ymax=0.77, xtick={0.2,0.3,0.5,0.7,1}, xticklabels={0.2,0.3,0.5,0.7,1},",
          r"  xlabel={NormCost (output tokens / CoT, log)}, ylabel={macro accuracy}, grid=major, grid style={gray!20},",
          r"  legend cell align=left, legend style={font=\tiny, at={(0.5,-0.30)}, anchor=north, legend columns=2, column sep=4pt},",

@@ -289,7 +289,7 @@ symbolic beats CoD by $+5.5$\pp\ at the same cost. For arithmetic word problems,
 \emph{short} form than draft sentences.
 
 \begin{table}[t]
-\centering\small
+\centering\small\setlength{\tabcolsep}{4.5pt}
 \caption{Cheapest search candidate (train, NormCost) within $-2/-5/-10$\pp\ of CoT, per optimizer run.}
 \label{tab:fronts}
 \begin{tabular}{llccc}
@@ -326,7 +326,7 @@ and, for 74 rows asking for one of five representation formats (equations, symbo
 the accuracy against the same item's CoT.
 
 \begin{table}[t]
-\centering\footnotesize\setlength{\tabcolsep}{3.5pt}
+\centering\footnotesize\setlength{\tabcolsep}{3.2pt}
 \caption{Adherence LoRA gates (val, 180 items per decoding seed). Acc: no-instruction accuracy (mean over seeds).
 On the 74 format rows: compliance, $\Delta$acc vs the same item's CoT (pp, mean over seeds; per-seed CI
 $\approx\pm$10\pp), median \thk\ ratio to CoT, truncation.}
@@ -436,7 +436,7 @@ val, 20 items per benchmark, 180 items, \#134) and as seeds of a new rep\_pareto
 share of traces opening in default CoT voice (``Okay, let me''); terse: share of \thk\ lines that are symbolic with
 $\le$6 words; re-chk: ``wait/verify/double-check'' per trace. 95\% paired bootstrap CI on $\Delta$acc is about
 $\pm$6\pp.}\label{tab:fmt}
-\setlength{\tabcolsep}{3pt}
+\setlength{\tabcolsep}{2pt}\scriptsize
 \begin{tabular}{llrrrrrr}
 \tr
  & Skill & $\Delta$acc & Cost & Trunc & Voice & Terse & Re-chk\\ \tr
