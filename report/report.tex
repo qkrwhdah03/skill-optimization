@@ -434,12 +434,13 @@ verification loops, which a vague instruction does as well as a format.
 overhead (\texttt{fmt-concise-eq}: ``equations only; do not restate, template or re-check''), a task-adaptive
 notation (\texttt{fmt-adaptive}: equations for arithmetic, constraints for logic, bullet facts for stories) and both
 with three invented worked examples (\texttt{-demo}), and evaluated them on the two most obedient adapters (v6b, v6c;
-val, 20 items per benchmark, 180 items, \#134) and as seeds of a new rep\_pareto search on v5 (train, 5 rounds,
-20 children).
+val, 20 items per benchmark, 180 items, \#134), on v5 (same items, \#130) and as seeds of a new rep\_pareto search
+on v5 (train, 5 rounds, 20 children).
 
 \begin{table}[t]
 \centering\footnotesize
-\caption{Format skills that ban the overhead, on the obedient adapters (val, 180 items, seed 0, \#134). Voice:
+\caption{Format skills that ban the overhead, on the obedient adapters v6b/v6c (\#134) and on v5 (\#130); val,
+the same 180 items, seed 0. rp-i4-crossover-c2: a format candidate found by rep\_pareto on v5 (\S\ref{sec:concise}). Voice:
 share of traces opening in default CoT voice (``Okay, let me''); terse: share of \thk\ lines that are symbolic with
 $\le$6 words; re-chk: ``wait/verify/double-check'' per trace. 95\% paired bootstrap CI on $\Delta$acc is about
 $\pm$6\pp.}\label{tab:fmt}
@@ -452,13 +453,22 @@ v6b & CoT & 0.0 & 1.00 & .07 & 1.00 & .05 & 12.3\\
  & fmt-concise-eq & $-$20.6 & 1.53 & .29 & .02 & .72 & 2.8\\
  & fmt-eq-demo & $-$16.7 & 0.86 & .20 & .00 & .74 & 0.0\\
  & fmt-adaptive & $-$20.6 & 0.98 & .21 & .06 & .51 & 0.5\\
- & fmt-adaptive-demo & $-$15.0 & 0.60 & .13 & .00 & .60 & 0.2\\ \tr
+ & fmt-adaptive-demo & $-$15.0 & 0.60 & .13 & .00 & .60 & 0.2\\
+ & rp-i4-crossover-c2 & $-$19.4 & 0.95 & .13 & .33 & .57 & 5.0\\ \tr
 v6c & CoT & 0.0 & 1.00 & .11 & 1.00 & .06 & 14.1\\
  & be concise & $+$2.2 & 0.40 & .04 & .95 & .03 & 5.9\\
  & fmt-concise-eq & $-$10.6 & 0.73 & .19 & .02 & .73 & 0.2\\
  & fmt-eq-demo & $-$12.8 & 0.67 & .20 & .00 & .76 & 0.0\\
  & fmt-adaptive & $-$17.2 & 0.97 & .23 & .03 & .74 & 0.1\\
- & fmt-adaptive-demo & $-$13.9 & 0.54 & .17 & .00 & .65 & 0.0\\ \tr
+ & fmt-adaptive-demo & $-$13.9 & 0.54 & .17 & .00 & .65 & 0.0\\
+ & rp-i4-crossover-c2 & $-$16.7 & 1.06 & .19 & .01 & .71 & 0.3\\ \tr
+v5 & CoT & 0.0 & 1.00 & .10 & .98 & .05 & 12.9\\
+ & be concise & $-$8.9 & 0.17 & .03 & .11 & .04 & 1.1\\
+ & fmt-concise-eq & $-$8.9 & 0.14 & .03 & .00 & .46 & 1.9\\
+ & fmt-eq-demo & $-$10.0 & 0.14 & .03 & .00 & .48 & 0.0\\
+ & fmt-adaptive & $-$6.7 & 0.19 & .05 & .01 & .22 & 0.4\\
+ & fmt-adaptive-demo & $-$11.1 & 0.19 & .02 & .00 & .31 & 0.2\\
+ & rp-i4-crossover-c2 & $-$3.9 & 0.33 & .03 & .24 & .15 & 3.2\\ \tr
 \end{tabular}
 \end{table}
 
@@ -480,8 +490,18 @@ lie within about $\pm$3\pp\ of the curve (a val fit, used here as reference) exc
 $-$4 to $-$11. The cheapest point within 5\pp\ of CoT is still the vague seed. The search
 confirms the curve rather than escaping it.
 
-\paragraph{Still running.} \#123 (pre-registered held-out test of routing vs a single skill on 300 val items with v5)
-and the v5 evaluation of the same format skills (\#130) had not finished at the time of writing.
+\paragraph{On v5 the same formats are free, and buy nothing.} On the same 180 val items, v5 compresses every skill
+to 0.14--0.19$\times$ CoT (Table~\ref{tab:fmt}, \#130). The formats are obeyed (default voice $\le$1\%, 22--48\%
+terse lines), do not run away (truncation 2--5\%, below CoT's 10\%) and lose 7--11\pp; ``be concise'' loses
+8.9\pp\ at 0.17. All of them lie within $-$1.4 to $+$3.2\pp\ of the v5 curve, i.e.\ at the accuracy their length
+predicts, and no format is distinguishable from ``be concise'' (paired CIs about $\pm$6\pp). The rep\_pareto
+candidate keeps some re-checks (3.2 per trace) and stays closest to CoT ($-$3.9\pp, CI [$-$9.4, $+$1.7], at
+0.33$\times$). The two adapter families thus bracket the claim: when the trace is short enough to stop (v5), the
+representation costs nothing beyond its length; when it is not (v6b/v6c), the representation removes the stopping
+signal and falls 9--24\pp\ below the curve. In neither case does the format beat a plain length instruction.
+
+\paragraph{Still running.} \#123, the pre-registered held-out test of routing vs a single skill on 300 val items
+with v5, had not finished at the time of writing.
 
 \section{Discussion}
 \paragraph{Tokens are the computation.} For a 4B reasoning model, accuracy lives in the long, verbose \thk\ search:
@@ -508,7 +528,8 @@ We searched the representation of a small model's chain of thought for token sav
 tokens on held-out test items while improving accuracy, but the saving is a length prior: the hidden trace ignores
 the representation. Making the trace obey does not help: across optimizers, skill types and adapters, accuracy follows
 one curve in the log of the cost, and asking for a representation puts the model below it. When the adapters do
-obey an overhead-free format, the verification loop disappears and so does the accuracy. Formats are not a free
+obey an overhead-free format, the verification loop disappears and so does the accuracy; on the adapter that keeps
+traces short, the same formats land exactly where their length predicts. Formats are not a free
 compression channel for a 4B reasoner; ``be concise'' halves the re-checks and keeps accuracy, removing them all
 loses it, and learning how much to verify and when to stop (not how to write) is the open problem.
 
