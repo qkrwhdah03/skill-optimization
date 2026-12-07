@@ -1,0 +1,11 @@
+{
+ "bbeh": "lines-15",
+ "bbh": "budget-512",
+ "folio": "budget-1024",
+ "gsm8k": "cot",
+ "lsat_ar": "budget-256",
+ "math500": "lines-15",
+ "mmlu_pro": "lines-15",
+ "musr": "lines-15",
+ "strategyqa": "lines-15"
+}
