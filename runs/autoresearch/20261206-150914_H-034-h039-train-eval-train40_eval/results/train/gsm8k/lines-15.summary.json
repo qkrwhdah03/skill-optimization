@@ -1,0 +1,14 @@
+{
+  "skill_id": "lines-15",
+  "benchmark": "gsm8k",
+  "split": "train",
+  "n": 40,
+  "accuracy": 0.9,
+  "avg_input_tokens": 106.475,
+  "avg_output_tokens": 173.175,
+  "avg_reasoning_tokens": 145.225,
+  "avg_total_tokens": 279.65,
+  "avg_latency": 10.58382199844789,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}
