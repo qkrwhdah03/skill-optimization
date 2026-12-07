@@ -17,7 +17,7 @@ priorities: {}                # override block priority: {"#12": 95, "H-007": 80
 vetoes: []                    # hypotheses ("H-004") or blocks ("#31") the board must not hand out
 pinned_blocks: ["#30"]        # blocks served first ("#12")
 pinned_hypotheses: []         # hypotheses whose blocks are served first ("H-007")
-budget_overrides: {}          # Invariant 2 per hypothesis: {"H-007": {engineering_fix: 4, max_depth: 10}}
+budget_overrides: {"H-000": {max_blocks: 50}}          # Invariant 2 per hypothesis: {"H-007": {engineering_fix: 4, max_depth: 10}}
 ```
 
 ## Notes for agents

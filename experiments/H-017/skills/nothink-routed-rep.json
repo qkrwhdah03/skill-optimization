@@ -1,0 +1,9 @@
+{
+  "id": "nothink-routed-rep",
+  "instruction": "/no_think\nUse minimal notation with zero prose: algebraic equations for math; a compact elimination table for logic/constraints; a 1-line fact chain for knowledge. End with the exact final answer.",
+  "few_shot": [],
+  "parent_id": "nothink-plain",
+  "metadata": {
+    "hypothesis": "H-017"
+  }
+}

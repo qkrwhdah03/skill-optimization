@@ -1,0 +1,11 @@
+{
+  "id": "cond-switch",
+  "instruction": "First decide the question type.\n- Logic game, constraint puzzle, or a multi-step search over several facts or options: /think. Think step by step, but only keep a minimum draft for each thinking step, with 5 words at most.\n- Anything else (arithmetic, math, knowledge multiple choice, reading a story, yes/no facts): /no_think. Reason briefly in your answer.\nEnd with the exact final answer.",
+  "few_shot": [],
+  "parent_id": "gepa-i1-c0",
+  "metadata": {
+    "hypothesis": "H-020"
+  },
+  "origin": null,
+  "num_tokens": 88
+}

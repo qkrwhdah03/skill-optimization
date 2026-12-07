@@ -15,7 +15,10 @@ from thoughtform.llm import BaseLLM, RawGeneration, TokenUsage, register_llm
 from thoughtform.optimizer import OPTIMIZER_REGISTRY, Optimizer, build_optimizer, discover_optimizers
 from thoughtform.optimizer.algorithms.rep_pareto import (
     _EXPLORE_PARADIGMS,
+    _LENGTH_EXPLORE_PARADIGMS,
     DEFAULT_INITIAL,
+    LENGTH_INITIAL,
+    LENGTH_SEED_ARCHETYPES,
     SEED_ARCHETYPES,
     RepParetoOptimizer,
     _cluster_failures,
@@ -779,6 +782,41 @@ def test_self_routed_hybrid_paradigm_present():
     assert names[-1] == "self-routed-hybrid"
 
 
+def test_seed_mode_length_initial_and_explore():
+    llm = _ScriptedLLM({"model": "mock-opt"})
+    opt = RepParetoOptimizer(llm, seed_mode="length", num_candidates=4)
+    seeds = opt.initial_prompts()
+    assert [s.id for s in seeds] == list(LENGTH_INITIAL)
+    assert set(LENGTH_SEED_ARCHETYPES) == {"len-gepa-hbest", "len-brief-only", "len-budget-30", "len-budget-100"}
+    assert all(s.metadata.get("seed_mode") == "length" for s in seeds if s.id != "cot")
+
+    r0 = [
+        make_evaluation(seeds[0].id, {"gsm8k": (0.80, 200), "folio": (0.80, 200)}, split="train", skill=seeds[0]),
+        make_evaluation(seeds[1].id, {"gsm8k": (0.80, 90), "folio": (0.80, 90)}, split="train", skill=seeds[1]),
+        make_evaluation(seeds[2].id, {"gsm8k": (0.80, 110), "folio": (0.80, 110)}, split="train", skill=seeds[2]),
+        make_evaluation(seeds[3].id, {"gsm8k": (0.85, 100), "folio": (0.75, 100)}, split="train", skill=seeds[3]),
+        make_evaluation(seeds[4].id, {"gsm8k": (0.75, 105), "folio": (0.85, 105)}, split="train", skill=seeds[4]),
+    ]
+    llm.script = [
+        ("<skill>Cut filler words and state answer only.</skill>", False),
+        ("<skill>Merge brief drafting with direct answer output.</skill>", False),
+        ("<skill>Keep reasoning to a crisp minimum; reply directly.</skill>", False),
+        ("<skill>Think briefly without re-checking; output only the final answer.</skill>", False),
+    ]
+    out = opt.update(r0, [])
+    assert len(out) == 4
+    explore_skills = [s for s in out if s.origin.operation == "explore"]
+    assert explore_skills
+    length_paradigms = {name for name, _ in _LENGTH_EXPLORE_PARADIGMS}
+    assert all(s.metadata.get("paradigm") in length_paradigms for s in explore_skills)
+    assert any("brevity & length-prior skill" in call for call in llm.calls)
+    assert all("register-pseudocode" not in call for call in llm.calls)
+
+
+def test_seed_mode_invalid_raises():
+    llm = _ScriptedLLM({"model": "mock-opt"})
+    with pytest.raises(ValueError, match="seed_mode"):
+        RepParetoOptimizer(llm, seed_mode="invalid_mode")
 def test_fmt_seed_carries_worked_examples():
     from thoughtform.optimizer.algorithms.rep_pareto import FMT_INITIAL, SEED_FEW_SHOT
     assert set(FMT_INITIAL) - {"cot"} <= set(SEED_ARCHETYPES)

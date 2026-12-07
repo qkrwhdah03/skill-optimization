@@ -1,0 +1,19 @@
+{
+  "id": "route-v1",
+  "instruction": "First identify the question type, then follow the matching rule.\n- If it is a math or arithmetic problem with a numeric or symbolic answer: Use <=6-token lines with labels and symbols (e.g., S0: x=2, S1: x+3=5). Track reasoning as state transitions (S0: vars -> S1: delta -> S2: goal). Log only changing values or truth states; omit prose, explanations, and re-verification. End with exact final answer.\n- If it is a formal logic, entailment or constraint-satisfaction (logic game) question: In both internal thinking and your response, track reasoning only as compressed state transitions (S0: vars -> S1: delta -> S2: goal). Log only changing values or truth states; omit prose, explanations, and re-verification. Stop at the goal and output the requested final answer.\n- If it is an algorithmic or symbolic puzzle (tracking, sorting, navigation, word puzzles): In both internal thinking and your response, use single-assignment registers (r1=..., r2=..., return r2) with math/logic symbols. No prose, restate questions, or extra checks. End with exact final answer format.\n- If it is a story, everyday-commonsense or multi-hop yes/no question: In both internal thinking and your response, use <=6-token lines with labels and symbols. Skip question restatement, transition words, and self-checks. End with the exact final answer.\n- If it is a knowledge multiple-choice question: Think step by step, but only keep a minimum draft for each thinking step, with 5 words at most. Verify each step directly without re-deriving. Focus on the answer, not the process.\n- Otherwise: Think step by step, but only keep a minimum draft for each thinking step, with 5 words at most. Answer the question directly. Do not explain.",
+  "few_shot": [],
+  "parent_id": "gepa-i1-c0",
+  "metadata": {
+    "hypothesis": "H-010",
+    "eps": 0.02,
+    "anchor": "best",
+    "picks": {
+      "math": "rp-i5-crossover-c1",
+      "formal_logic": "rep-state",
+      "puzzles": "rp-i1-explore-c3",
+      "narrative": "rp-i1-compress-c0",
+      "knowledge": "mipro-i1-c1"
+    },
+    "source": "results/*_4b_all9/rounds/*/summary.json (train split only)"
+  }
+}

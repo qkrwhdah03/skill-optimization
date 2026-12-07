@@ -36,7 +36,7 @@ from boardlib.common import (ROOT, SESSION, agents_cfg, block_spec, budgets_for,
                              save_state, state, steering, write_json)
 from boardlib.gitrefs import (FINISHED_JOB, GitError, RefStore, identity, lease_ref, lock_ref, now, preempt_ref,
                               queue_ref)  # noqa: E402
-from boardlib.runner import check_argv, daemon_loop, is_local, queue_pump, queued_jobs, run_with_lease  # noqa: E402
+from boardlib.runner import argv_node, check_argv, daemon_loop, is_local, queue_pump, queued_jobs, run_with_lease  # noqa: E402
 
 OUTCOMES = ("good", "bad", "engineer", "done", "pruned", "superseded")
 
@@ -748,8 +748,10 @@ def cmd_spawn(args) -> int:
     meta = {"block": args.block, "hypothesis": args.hypothesis, "depends_on": deps, "requires": req,
             "spawned_by": args.spawned_by, "depth": dagmod.depth_for(deps, idx),
             "author": {"human": me()["owner"], "agent": agent_name(args), "family": family_of(args)}}
-    title = f"[{args.block}] {args.hypothesis}: {args.goal}"[:250]
-    body = dagmod.render_body(meta, args.details or "")
+    full = f"[{args.block}] {args.hypothesis}: {args.goal}"
+    title = full[:250]
+    goal = f"Goal (the title is cut at 250 chars): {args.goal}" if len(full) > 250 else ""
+    body = dagmod.render_body(meta, "\n\n".join(x for x in (goal, args.details or "") if x))
     labels = [dagmod.LABEL, f"block:{args.block}", f"hypothesis:{args.hypothesis}"]
     if args.dry_run:
         print(title + "\n" + body)
@@ -837,6 +839,11 @@ def cmd_run(args) -> int:
         argv = argv[1:]
     if not argv:
         raise SystemExit("usage: board.py run N [--node X] -- python run.py|experiments/eval.py ...")
+    named = argv_node(argv)       # the job names its node (eval.py --node X): schedule it there, nowhere else (#116)
+    if named is not None:
+        if args.node not in (None, named):
+            raise SystemExit(f"run --node {args.node} conflicts with the job's own --node {named}")
+        args.node = named
     s = store()
     blocks = dagmod.backend().list()
     b = find_block(blocks, args.number)
@@ -860,9 +867,10 @@ def cmd_run(args) -> int:
         req = b.requires if b.needs_gpu else {**b.requires, "gpu": True}
         m = compute.match(req, all_nodes, leases, who, only=args.node)
         if m.action == "wait":
-            tgt = compute.queue_target(req, all_nodes, who, node_backlog(refs), only=args.node)
+            remote = [n for n in all_nodes if not is_local(n, who)]   # this machine runs jobs, it does not queue them
+            tgt = compute.queue_target(req, remote, who, node_backlog(refs), only=args.node)
             if tgt is not None and not is_local(tgt, who):
-                return _queue_job(s, b, tgt, argv, lock, refs)
+                return _queue_job(s, b, tgt, argv, lock, refs, pinned=bool(args.node))
             print(f"no node available: {m.reason}")
             for h in m.hints:
                 print(f"  - {h}")
@@ -955,7 +963,8 @@ def _daemon_job(b: dagmod.Block, argv: list[str], node: compute.Node) -> dict | 
             "status": "queued", "submitted_at": now()}
 
 
-def _queue_job(s: RefStore, b: dagmod.Block, node: compute.Node, argv: list[str], lock, refs: dict) -> int:
+def _queue_job(s: RefStore, b: dagmod.Block, node: compute.Node, argv: list[str], lock, refs: dict,
+               pinned: bool = False) -> int:
     """No idle node: put the job in ``refs/queue/block-N`` for ``node``'s daemon, which starts it (highest priority
     first) as soon as the node frees. The agent goes on with other work; ``next`` hands the block back after."""
     job = _daemon_job(b, argv, node)
@@ -964,7 +973,8 @@ def _queue_job(s: RefStore, b: dagmod.Block, node: compute.Node, argv: list[str]
     ahead = node_backlog(refs).get(node.id, 0)
     payload = s.make_payload("queue", ttl("queue"), block=b.number, hypothesis=b.hypothesis, node=node.id,
                              priority=b.priority, checkpointable=bool(b.requires.get("checkpointable")),
-                             agent=lock.payload.get("agent"), validity_mode=b.requires.get("validity_mode"), job=job)
+                             agent=lock.payload.get("agent"), validity_mode=b.requires.get("validity_mode"), job=job,
+                             pinned=pinned)   # `run --node X`: only X's daemon may take it (no stand-in, #114)
     lock_payload = {**lock.payload, "expires_at": now() + ttl("lock")}
     ok, blockers = s.acquire([(queue_ref(b.number), payload), (lock_ref(b.number), lock_payload)], current=refs)
     if not ok:
@@ -982,11 +992,13 @@ def cmd_daemon(args) -> int:
         if nid not in known:
             raise SystemExit(f"unknown node {nid}")
     if args.promote_only:
-        queue_pump(store(), args.node, ttl("lease"), interval=args.interval, once=args.once)
+        queue_pump(store(), args.node, ttl("lease"), interval=args.interval, once=args.once,
+                   adopt={nid: compute.stand_in_for(nodes(), nid) for nid in args.node})
         return 0
     if len(args.node) != 1:
         raise SystemExit("a daemon serves one node (several --node only with --promote-only)")
-    daemon_loop(store(), args.node[0], ttl("lease"), interval=args.interval, once=args.once)
+    daemon_loop(store(), args.node[0], ttl("lease"), interval=args.interval, once=args.once,
+                adopt=compute.stand_in_for(nodes(), args.node[0]))
     return 0
 
 

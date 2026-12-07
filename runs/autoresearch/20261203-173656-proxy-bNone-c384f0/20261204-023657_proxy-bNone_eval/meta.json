@@ -1,0 +1,31 @@
+{
+  "seed": 0,
+  "created_at": "2026-12-04T02:36:57.091813",
+  "argv": [
+    "run.py",
+    "--config",
+    "C:/Users/virgi/Projects/school/KAIST_3A/CS599008_AGI/skill-optimization/.claude/worktrees/rep-pareto-contribution-861d43/configs/.eval-subset-65aea801.yml",
+    "--mock",
+    "--eval-only",
+    "--split",
+    "val",
+    "--skills",
+    "results/methods_4b_test_all12/skills/gepa-i1-c0.json",
+    "experiments/H-020/skills/cond-switch.json",
+    "experiments/H-020/skills/cond-switch-inverse.json",
+    "experiments/H-021/skills/zh-think.json",
+    "experiments/H-021/skills/zh-nothink.json",
+    "--set",
+    "seed=0",
+    "--set",
+    "run.root=C:/Users/virgi/Projects/school/KAIST_3A/CS599008_AGI/skill-optimization/.claude/worktrees/rep-pareto-contribution-861d43/runs/autoresearch/20261203-173656-proxy-bNone-c384f0",
+    "--set",
+    "run.name=proxy-bNone",
+    "--limit",
+    "1"
+  ],
+  "python": "3.13.5",
+  "scoring": {
+    "math_verify": null
+  }
+}

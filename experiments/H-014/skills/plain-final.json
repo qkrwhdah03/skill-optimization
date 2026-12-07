@@ -1,0 +1,10 @@
+{
+  "id": "plain-final",
+  "instruction": "End with the exact final answer.",
+  "few_shot": [],
+  "parent_id": "nothink-plain",
+  "metadata": {
+    "hypothesis": "H-014",
+    "block": 29
+  }
+}

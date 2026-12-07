@@ -1,0 +1,9 @@
+{
+  "id": "nothink-equations",
+  "instruction": "/no_think\nSolve using only minimal algebraic equations and variable bindings (e.g., a=4; b=2a=8 -> ans=12), with zero prose or re-checking. End with the exact final answer.",
+  "few_shot": [],
+  "parent_id": "nothink-plain",
+  "metadata": {
+    "hypothesis": "H-017"
+  }
+}

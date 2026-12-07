@@ -1,0 +1,237 @@
+{
+  "schema": 1,
+  "validity_mode": "proxy",
+  "hypothesis": "H-006",
+  "block": 7,
+  "node": "shared-1",
+  "created_at": "2026-12-03T07:58:11Z",
+  "git_commit": "8eb07a02d6ea230293e6f333c9d4943b1c351ffc",
+  "git_dirty": false,
+  "eval_sha256": "1effebb8d1843b5980928151fbdb5feb3c449acc7e5a31d6372973922c999a80",
+  "skill_id": "direct",
+  "skill_path": "direct",
+  "split": "val",
+  "limit": 10,
+  "benchmarks": [
+    "gsm8k",
+    "bbh",
+    "math500",
+    "bbeh",
+    "musr",
+    "folio",
+    "lsat_ar",
+    "strategyqa",
+    "mmlu_pro"
+  ],
+  "reference": "gepa-i1-c0",
+  "baseline_cache": ".research/baselines/shared-1/258d80ffa3064e3a.json",
+  "run_dir": "runs/autoresearch/20261203-070708-proxy-b7-936a58/20261203-070710_proxy-b7_eval",
+  "summary": {
+    "skill_id": "direct",
+    "split": "val",
+    "benchmarks": {
+      "gsm8k": {
+        "skill_id": "direct",
+        "benchmark": "gsm8k",
+        "split": "val",
+        "n": 10,
+        "accuracy": 1.0,
+        "avg_input_tokens": 91.5,
+        "avg_output_tokens": 285.4,
+        "avg_reasoning_tokens": 252.8,
+        "avg_total_tokens": 376.9,
+        "avg_latency": 8.147915036147202,
+        "num_truncated": 0,
+        "truncation_rate": 0.0
+      },
+      "bbh": {
+        "skill_id": "direct",
+        "benchmark": "bbh",
+        "split": "val",
+        "n": 10,
+        "accuracy": 0.9,
+        "avg_input_tokens": 50.0,
+        "avg_output_tokens": 261.0,
+        "avg_reasoning_tokens": 250.0,
+        "avg_total_tokens": 311.0,
+        "avg_latency": 8.147915036147202,
+        "num_truncated": 0,
+        "truncation_rate": 0.0
+      },
+      "math500": {
+        "skill_id": "direct",
+        "benchmark": "math500",
+        "split": "val",
+        "n": 10,
+        "accuracy": 0.9,
+        "avg_input_tokens": 142.9,
+        "avg_output_tokens": 2414.4,
+        "avg_reasoning_tokens": 2088.2,
+        "avg_total_tokens": 2557.3,
+        "avg_latency": 8.147915036147202,
+        "num_truncated": 1,
+        "truncation_rate": 0.1
+      },
+      "bbeh": {
+        "skill_id": "direct",
+        "benchmark": "bbeh",
+        "split": "val",
+        "n": 10,
+        "accuracy": 0.5,
+        "avg_input_tokens": 1330.6,
+        "avg_output_tokens": 2772.4,
+        "avg_reasoning_tokens": 2763.3,
+        "avg_total_tokens": 4103.0,
+        "avg_latency": 8.147915036147202,
+        "num_truncated": 2,
+        "truncation_rate": 0.2
+      },
+      "musr": {
+        "skill_id": "direct",
+        "benchmark": "musr",
+        "split": "val",
+        "n": 10,
+        "accuracy": 0.6,
+        "avg_input_tokens": 1195.8,
+        "avg_output_tokens": 928.7,
+        "avg_reasoning_tokens": 917.7,
+        "avg_total_tokens": 2124.5,
+        "avg_latency": 8.147915036147202,
+        "num_truncated": 0,
+        "truncation_rate": 0.0
+      },
+      "folio": {
+        "skill_id": "direct",
+        "benchmark": "folio",
+        "split": "val",
+        "n": 10,
+        "accuracy": 0.8,
+        "avg_input_tokens": 134.1,
+        "avg_output_tokens": 943.5,
+        "avg_reasoning_tokens": 933.4,
+        "avg_total_tokens": 1077.6,
+        "avg_latency": 8.147915036147202,
+        "num_truncated": 0,
+        "truncation_rate": 0.0
+      },
+      "lsat_ar": {
+        "skill_id": "direct",
+        "benchmark": "lsat_ar",
+        "split": "val",
+        "n": 10,
+        "accuracy": 0.9,
+        "avg_input_tokens": 258.8,
+        "avg_output_tokens": 3685.4,
+        "avg_reasoning_tokens": 3675.3,
+        "avg_total_tokens": 3944.2,
+        "avg_latency": 8.147915036147202,
+        "num_truncated": 1,
+        "truncation_rate": 0.1
+      },
+      "strategyqa": {
+        "skill_id": "direct",
+        "benchmark": "strategyqa",
+        "split": "val",
+        "n": 10,
+        "accuracy": 0.7,
+        "avg_input_tokens": 48.6,
+        "avg_output_tokens": 438.9,
+        "avg_reasoning_tokens": 428.9,
+        "avg_total_tokens": 487.5,
+        "avg_latency": 8.147915036147202,
+        "num_truncated": 0,
+        "truncation_rate": 0.0
+      },
+      "mmlu_pro": {
+        "skill_id": "direct",
+        "benchmark": "mmlu_pro",
+        "split": "val",
+        "n": 10,
+        "accuracy": 1.0,
+        "avg_input_tokens": 221.8,
+        "avg_output_tokens": 737.2,
+        "avg_reasoning_tokens": 726.2,
+        "avg_total_tokens": 959.0,
+        "avg_latency": 8.147915036147202,
+        "num_truncated": 0,
+        "truncation_rate": 0.0
+      }
+    }
+  },
+  "E_vs_reference": {
+    "skill_id": "direct",
+    "benchmarks": [
+      "gsm8k",
+      "bbh",
+      "math500",
+      "bbeh",
+      "musr",
+      "folio",
+      "lsat_ar",
+      "strategyqa",
+      "mmlu_pro"
+    ],
+    "n_items": 90,
+    "macro_acc": 0.811111,
+    "micro_acc": 0.811111,
+    "macro_cost": 1385.211,
+    "norm_cost": 1.720265,
+    "anchor_skill_id": "gepa-i1-c0",
+    "anchor_macro_acc": 0.766667,
+    "delta_acc": 0.044444,
+    "feasible": true,
+    "truncation_rate": 0.044444,
+    "per_benchmark": {
+      "gsm8k": {
+        "accuracy": 1.0,
+        "cost": 285.4,
+        "n": 10
+      },
+      "bbh": {
+        "accuracy": 0.9,
+        "cost": 261.0,
+        "n": 10
+      },
+      "math500": {
+        "accuracy": 0.9,
+        "cost": 2414.4,
+        "n": 10
+      },
+      "bbeh": {
+        "accuracy": 0.5,
+        "cost": 2772.4,
+        "n": 10
+      },
+      "musr": {
+        "accuracy": 0.6,
+        "cost": 928.7,
+        "n": 10
+      },
+      "folio": {
+        "accuracy": 0.8,
+        "cost": 943.5,
+        "n": 10
+      },
+      "lsat_ar": {
+        "accuracy": 0.9,
+        "cost": 3685.4,
+        "n": 10
+      },
+      "strategyqa": {
+        "accuracy": 0.7,
+        "cost": 438.9,
+        "n": 10
+      },
+      "mmlu_pro": {
+        "accuracy": 1.0,
+        "cost": 737.2,
+        "n": 10
+      }
+    }
+  },
+  "delta_pct": {
+    "cost": 72.03,
+    "macro_acc_pp": 4.44,
+    "latency_node_bound": 0.0
+  }
+}

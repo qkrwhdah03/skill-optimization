@@ -1,0 +1,16 @@
+{
+  "id": "rp-adaptive-gate",
+  "instruction": "Inside <think>, line 1 is [FAST] (<=2 steps: solve in <=3 short lines) or [LEDGER] (multi-step/constraints: <=6-token lines with C1: ...; elim X; => Y, stop on first verified answer, never restart). Outside <think>, output ONLY the exact final answer with no explanation.",
+  "few_shot": [],
+  "parent_id": null,
+  "metadata": {
+    "hypothesis": "H-013",
+    "optimizer": "rep_pareto",
+    "paradigm": "complexity-gated"
+  },
+  "origin": {
+    "parents": [],
+    "operation": "fresh_seed",
+    "note": "Fresh seed: item-level complexity gate [FAST] vs [LEDGER] inside <think> with commit-and-stop on [LEDGER] and visible-output suppression."
+  }
+}

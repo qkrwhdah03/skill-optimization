@@ -1,0 +1,14 @@
+{
+  "skill_id": "nt-equations",
+  "benchmark": "bbeh",
+  "split": "train",
+  "n": 23,
+  "accuracy": 0.043478260869565216,
+  "avg_input_tokens": 1304.5652173913043,
+  "avg_output_tokens": 1271.5652173913043,
+  "avg_reasoning_tokens": 0.0,
+  "avg_total_tokens": 2576.1304347826085,
+  "avg_latency": 5.806829979296371,
+  "num_truncated": 2,
+  "truncation_rate": 0.08695652173913043
+}

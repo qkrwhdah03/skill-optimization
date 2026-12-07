@@ -1,0 +1,10 @@
+{
+  "id": "prefix-cod-repeat",
+  "instruction": "Think step by step, but only keep a minimum draft for each thinking step, with 5 words at most.\nKeep each thinking step to 5 words at most. Answer the question directly. Do not explain.",
+  "few_shot": [],
+  "parent_id": "sandwich-gepa",
+  "metadata": {
+    "hypothesis": "H-024",
+    "role": "causal_ablation"
+  }
+}

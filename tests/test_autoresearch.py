@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import socket
 import subprocess
 import sys
 
@@ -252,9 +253,9 @@ def test_board_cli_spawn_next_race_done_gate(remote_pair, tmp_path):
         return subprocess.run([sys.executable, str(BOARD), *args], cwd=PROJECT_ROOT, env=e, capture_output=True,
                               text=True, encoding="utf-8")
 
-    r = board("spawn", "--block", "critic_triage", "--hypothesis", "H-007", "--goal", "triage")
+    r = board("spawn", "--block", "critic_triage", "--hypothesis", "H-001", "--goal", "triage")
     assert r.returncode == 0, r.stdout + r.stderr
-    r = board("spawn", "--block", "cross_review", "--hypothesis", "H-007", "--goal", "review", "--depends-on", "1")
+    r = board("spawn", "--block", "cross_review", "--hypothesis", "H-001", "--goal", "review", "--depends-on", "1")
     assert r.returncode == 0, r.stdout + r.stderr
     r = board("next", "--cpu-only")
     assert r.returncode == 0 and "claimed #1" in r.stdout, r.stdout + r.stderr
@@ -265,7 +266,7 @@ def test_board_cli_spawn_next_race_done_gate(remote_pair, tmp_path):
     assert r.returncode == 1 and "No block for you" in r.stdout
     r = board("claim", "1", user="bob")
     assert r.returncode == 1 and "held" in r.stdout
-    r = board("done", "1", "--outcome", "good")           # Invariant 3: no evidence row for #1 in ledger/H-007.md
+    r = board("done", "1", "--outcome", "good")           # Invariant 3: no evidence row for #1 in ledger/H-001.md (H-007 now has a real #1 row)
     assert r.returncode == 2 and "Invariant 3" in r.stdout
     r = board("status")
     assert r.returncode == 0 and "ACTIVE" in r.stdout
@@ -441,6 +442,172 @@ def test_busy_gpus_queue_jobs_and_the_daemon_starts_them(remote_pair, tmp_path, 
     assert st.get(gitrefs.queue_ref(1)) is None
 
 
+def test_argv_node_follows_argparse():
+    """Review #116: abbreviations and repeats resolve the way eval.py's argparse resolves them."""
+    from boardlib.runner import argv_node, pinned_argv
+    ev = ["python", "experiments/eval.py", "proxy"]
+    assert argv_node(ev + ["--nod", "shared-0"]) == "shared-0"
+    assert argv_node(ev + ["--nod=shared-1"]) == "shared-1"
+    assert argv_node(["python", "experiments/eval.py", "score", "--no=review-note"]) is None   # ambiguous with --note
+    assert argv_node(ev + ["--node", "shared-0", "--node=shared-1"]) == "shared-1"      # last wins
+    assert argv_node(ev + ["--no-base", "--nodes", "x"]) is None                        # not the flag
+    assert pinned_argv(ev + ["--nod"]) and not pinned_argv(ev + ["--limit", "20"])
+
+
+def test_a_free_shared_gpu_takes_a_job_queued_for_another_busy_one(remote_pair, tmp_path, monkeypatch):
+    """Friction #109: #105 and #103 waited 5 h in shared-0's queue while shared-1 (same 24 GB TITAN) sat idle,
+    because a daemon only promoted entries queued for its own node. A free shared_pool node now also takes a job
+    queued for another shared_pool node it can stand in for (enough VRAM and compute capability, certified if the
+    original is); the lease is rewritten to the node that runs it and the queue entry is consumed, so no double run.
+    A job pinned with --node in its argv stays where it was queued."""
+    from boardlib import compute, runner
+    bare, (alice, _) = remote_pair
+    st = gitrefs.RefStore(alice)
+    big = compute.Node(id="big", vram_gb=24, access="shared_pool", canonical_certified=True, compute_capability=7.5)
+    small = compute.Node(id="small", vram_gb=8, access="shared_pool", compute_capability=7.5)
+    mine = compute.Node(id="mine", vram_gb=40, access="owner_only", owner="bob", compute_capability=8.0)
+    twin = compute.Node(id="twin", vram_gb=24, access="shared_pool", canonical_certified=True, compute_capability=7.5)
+    pool = [big, small, mine, twin]
+    assert compute.stand_in_for(pool, "twin") == frozenset({"big", "small"})
+    assert compute.stand_in_for(pool, "small") == frozenset()          # too little VRAM for the 24 GB nodes
+    assert compute.stand_in_for(pool, "mine") == frozenset()           # owner_only nodes never adopt others' jobs
+    job = lambda n, argv: {"commit": "c", "argv": argv, "block": n, "status": "queued", "submitted_at": float(n)}
+    ev = ["python", "experiments/eval.py", "proxy", "--skill", "x.json"]
+    for n, node, argv, pin in ((1, "big", ev + ["--node", "big"], False), (3, "big", ev + ["--node=big"], False),
+                               (4, "big", ev, True), (5, "big", ev, None), (2, "big", ["python", "run.py"], False)):
+        assert st.acquire([(gitrefs.queue_ref(n), st.make_payload("queue", 600, block=n, node=node, priority=50,
+                                                                 **({} if pin is None else {"pinned": pin}),
+                                                                 job=job(n, argv)))])[0]
+    runner.queue_pump(st, ["twin"], 600, once=True, log=lambda *_: None)       # no stand-in rule: nothing moves
+    assert gitrefs.lease_is_free(st.get(gitrefs.lease_ref("twin")))
+    runner.queue_pump(st, ["twin"], 600, once=True, log=lambda *_: None, adopt={"twin": compute.stand_in_for(pool, "twin")})
+    lease = st.get(gitrefs.lease_ref("twin")).payload
+    assert lease["block"] == 2 and lease["node"] == "twin" and lease["job"]["status"] == "queued"
+    assert st.get(gitrefs.queue_ref(2)) is None
+    # pinned by argv (both forms), by the board, or queued by an older board without the flag (#116)
+    assert all(st.get(gitrefs.queue_ref(n)) is not None for n in (1, 3, 4, 5))
+
+
+def test_board_run_node_pin_survives_queueing(remote_pair, tmp_path, monkeypatch):
+    """Review #111: `board.py run --detach --node shared-0` must keep the job on shared-0 even when shared-1, an
+    equivalent node, frees first; without --node the free twin takes it."""
+    from boardlib import compute, runner
+    bare, (alice, _) = remote_pair
+    env = _board_env(tmp_path, bare)
+    assert _board(env, "spawn", "--block", "subset_experiment", "--hypothesis", "H-007", "--goal", "a").returncode == 0
+    monkeypatch.setenv("AUTORESEARCH_USER", "bob")
+    st = gitrefs.RefStore(alice)
+    for node, blk in (("shared-0", 90), ("shared-1", 91)):
+        assert st.acquire([(gitrefs.lease_ref(node), st.make_payload("lease", 600, node=node, block=blk,
+                                                                      job={"status": "running"}))])[0]
+    ev = ["python", "experiments/eval.py", "proxy", "--skill", "x.json"]
+    if socket.gethostname() in ("cs59900a-15",):     # shared-0's own host runs it, it does not queue it
+        pytest.skip("shared-0 is local here")
+    assert _board(env, "spawn", "--block", "subset_experiment", "--hypothesis", "H-007", "--goal", "b").returncode == 0
+    assert "claimed #1" in _board(env, "next").stdout
+    r = _board(env, "run", "--detach", "--node", "shared-0", "1", "--", *ev)
+    assert r.returncode == 0 and "queued for the shared-0" in r.stdout, r.stdout + r.stderr
+    st = gitrefs.RefStore(alice)
+    assert st.get(gitrefs.queue_ref(1)).payload.get("pinned") is True
+    assert "claimed #2" in _board(env, "next").stdout                # the job's own --node=X schedules and pins it
+    r = _board(env, "run", "--detach", "2", "--", *ev, "--node=shared-1", "--nod", "shared-0")   # argparse: last wins
+    assert r.returncode == 0 and "queued for the shared-0" in r.stdout, r.stdout + r.stderr
+    assert st.get(gitrefs.queue_ref(2)).payload.get("pinned") is True
+    r = _board(env, "run", "--detach", "--node", "shared-1", "2", "--", *ev, "--node=shared-0")
+    assert r.returncode != 0 and "conflicts" in r.stderr, r.stdout + r.stderr
+    assert st.release([gitrefs.queue_ref(2)], force=True)
+    q = st.get(gitrefs.queue_ref(1)).payload                         # same job queued without the board pin
+    assert st.acquire([(gitrefs.queue_ref(2), {**q, "block": 2, "pinned": False,
+                                               "job": {**q["job"], "block": 2}})])[0]
+    pool = compute.load_nodes({"nodes": [
+        {"id": "shared-0", "vram_gb": 24, "access": "shared_pool", "canonical_certified": True, "compute_capability": 7.5},
+        {"id": "shared-1", "vram_gb": 24, "access": "shared_pool", "canonical_certified": True, "compute_capability": 7.5}]})
+    adopt = {"shared-1": compute.stand_in_for(pool, "shared-1")}
+    free = "shared-1"
+    assert st.update(gitrefs.lease_ref(free), job={"status": "done"})
+    runner.queue_pump(st, [free], 600, once=True, log=lambda *_: None, adopt=adopt)
+    assert st.get(gitrefs.queue_ref(1)) is not None                     # pinned: still waits for shared-0
+    lease = st.get(gitrefs.lease_ref(free)).payload
+    assert lease["block"] == 2 and lease["node"] == free, lease
+def test_run_detach_queues_on_a_remote_node_when_the_shortest_queue_is_local(remote_pair, tmp_path, monkeypatch):
+    """Friction #129: with every GPU busy, queue_target picked the node with the shortest backlog, which was the
+    agent's own machine; cmd_run refuses to queue on a local node, so `run --detach` printed 'no node available'.
+    The queue target is now chosen among nodes this machine is not."""
+    bare, (alice, _) = remote_pair
+    if socket.gethostname() in ("cs59900a-15",):     # shared-0's own host: both nodes would be local
+        pytest.skip("shared-0 is local here")
+    env = dict(_board_env(tmp_path, bare), AUTORESEARCH_NODE="shared-1")
+    assert _board(env, "spawn", "--block", "subset_experiment", "--hypothesis", "H-007", "--goal", "a").returncode == 0
+    monkeypatch.setenv("AUTORESEARCH_USER", "bob")
+    st = gitrefs.RefStore(alice)
+    for node, blk in (("shared-0", 90), ("shared-1", 91)):
+        assert st.acquire([(gitrefs.lease_ref(node), st.make_payload("lease", 600, node=node, block=blk,
+                                                                      job={"status": "running"}))])[0]
+    assert st.acquire([(gitrefs.queue_ref(92), st.make_payload("queue", 600, block=92, node="shared-0", priority=50,
+                                                              job={"status": "queued", "block": 92}))])[0]
+    assert "claimed #1" in _board(env, "next").stdout
+    r = _board(env, "run", "--detach", "1", "--", "python", "experiments/eval.py", "proxy", "--skill", "x.json")
+    assert r.returncode == 0 and "queued for the shared-0" in r.stdout, r.stdout + r.stderr
+
+
+def test_a_second_daemon_on_the_same_node_does_not_rerun_a_finished_job(remote_pair, monkeypatch):
+    """Friction #115 (found in review #111): daemon A reads the lease while its job is queued; daemon B on the same
+    node runs and finishes it; A's queued->running transition must fail (CAS on what A read), not rerun the job."""
+    from boardlib import runner
+    _, (alice, _) = remote_pair
+    st = gitrefs.RefStore(alice)
+    job = {"commit": "c", "argv": ["python", "run.py"], "block": 7, "status": "queued"}
+    assert st.acquire([(gitrefs.lease_ref("shared-0"), st.make_payload("lease", 600, node="shared-0", block=7, job=job))])[0]
+    stale = st.get(gitrefs.lease_ref("shared-0"))                        # what daemon A saw
+    assert st.update(gitrefs.lease_ref("shared-0"), job={**job, "status": "done"})   # daemon B ran it meanwhile
+    calls, real_get = [], st.get
+    first = {"done": False}
+    def get(ref):
+        if ref == gitrefs.lease_ref("shared-0") and not first["done"]:
+            first["done"] = True
+            return stale
+        return real_get(ref)
+    monkeypatch.setattr(st, "get", get)
+    monkeypatch.setattr(runner, "execute_job", lambda *a, **k: calls.append(a) or {"status": "done"})
+    runner._daemon_step(st, "shared-0", 600, log=lambda *_: None)
+    assert calls == [] and real_get(gitrefs.lease_ref("shared-0")).payload["job"]["status"] == "done"
+
+
+def test_a_finishing_daemon_does_not_overwrite_a_replacement_job(remote_pair, monkeypatch):
+    """Review #118: while block 7 ran, its lease expired and block 8 took the node. Block 7's daemon must not mark
+    block 8 done with block 7's results, and its renewals must not extend block 8's lease."""
+    from boardlib import runner
+    _, (alice, _) = remote_pair
+    st = gitrefs.RefStore(alice)
+    ref = gitrefs.lease_ref("shared-0")
+    job7 = {"commit": "c", "argv": ["python", "run.py"], "block": 7, "status": "queued"}
+    assert st.acquire([(ref, st.make_payload("lease", 600, node="shared-0", block=7, job=job7))])[0]
+    def replaced(*a, **k):                              # block 7 runs; meanwhile the node is handed to block 8
+        cur = st.get(ref)
+        assert st.apply([gitrefs.Change(ref, {**cur.payload, "block": 8,
+                                              "job": {"block": 8, "status": "running", "started_at": 1.0}}, cur.sha)])
+        return {"status": "done", "results_branch": "autoresearch/results/block-7-x"}
+    monkeypatch.setattr(runner, "execute_job", replaced)
+    runner._daemon_step(st, "shared-0", 600, log=lambda *_: None)
+    lease = st.get(ref).payload
+    assert lease["block"] == 8 and lease["job"] == {"block": 8, "status": "running", "started_at": 1.0}
+    assert not runner.update_if(st, ref, lambda p: int(p.get("block", -1)) == 7, renewed_at=1.0)
+    assert runner.update_if(st, ref, lambda p: int(p.get("block", -1)) == 8, renewed_at=1.0)
+    # same block rerun with the same start timestamp: only the run_id tells the runs apart
+    cur = st.get(ref)
+    assert st.apply([gitrefs.Change(ref, {**cur.payload, "block": 7, "job": {**job7, "status": "queued"}}, cur.sha)])
+    seen = {}
+    def rerun(store, node_id, job, *a, **k):
+        seen["first"] = job["run_id"]
+        cur = st.get(ref)
+        assert st.apply([gitrefs.Change(ref, {**cur.payload, "job": {**cur.payload["job"], "run_id": "other"}}, cur.sha)])
+        return {"status": "done"}
+    monkeypatch.setattr(runner, "execute_job", rerun)
+    monkeypatch.setattr(runner, "now", lambda: 5.0)
+    runner._daemon_step(st, "shared-0", 600, log=lambda *_: None)
+    assert seen["first"] and st.get(ref).payload["job"]["status"] == "running"     # the other run is untouched
+
+
 def test_unrecorded_results_go_first_to_whoever_takes_the_block(remote_pair, tmp_path):
     """Friction #24: the holder's lock expired after its job ran; the next agent gets the block first, told to
     record the existing results branch instead of rerunning."""
@@ -600,6 +767,18 @@ def test_spawn_with_missing_dependency_says_so_not_budget(remote_pair, tmp_path)
     assert r.returncode == 2 and "not found in the DAG" in r.stdout and "Invariant 2" not in r.stdout, r.stdout
 
 
+def test_a_long_spawn_goal_reaches_the_next_prompt_whole(remote_pair, tmp_path):
+    """Friction #128: issue titles are cut at 250 chars, so a longer goal must also be kept in the issue body,
+    which `next` prints."""
+    bare, _ = remote_pair
+    env = _board_env(tmp_path, bare)
+    goal = "measure " + "x" * 300 + " then KILL-IF-NO-GAIN"
+    assert _board(env, "spawn", "--block", "critic_triage", "--hypothesis", "H-007", "--goal", goal).returncode == 0
+    r = _board(env, "next", "--cpu-only")
+    assert r.returncode == 0 and "claimed #1" in r.stdout, r.stdout + r.stderr
+    assert "KILL-IF-NO-GAIN" in r.stdout, r.stdout
+
+
 def test_no_planning_while_gpu_experiments_are_pending(remote_pair, tmp_path):
     """Untested ideas are backlog too: with two GPU experiments claimed (running or queued) by others, an idle agent
     must not spawn yet another idea_evolver."""
@@ -729,6 +908,8 @@ def test_monitor_crash_never_leaves_an_orphaned_job(tmp_path, monkeypatch):
     class BrokenStore:
         def update(self, *a, **k):
             raise ValueError("bug")
+
+        get = apply = update            # owner-agnostic renewal reads then CAS-applies (review #118)
 
     monkeypatch.setattr(rn.subprocess, "Popen", popen)
     with pytest.raises(ValueError):

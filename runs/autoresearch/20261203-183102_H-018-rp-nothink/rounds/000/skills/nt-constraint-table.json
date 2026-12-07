@@ -1,0 +1,17 @@
+{
+  "id": "nt-constraint-table",
+  "instruction": "/no_think\nTrack entities, slots, and rules in a compact elimination table (item: options | rule -> elim -> assign), with zero prose. End with the exact final answer.",
+  "few_shot": [],
+  "parent_id": null,
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "seed_mode": "nothink_rep",
+    "seed_archetype": "nt-constraint-table"
+  },
+  "origin": {
+    "parents": [],
+    "operation": "initial",
+    "note": "seed archetype 'nt-constraint-table': visible-channel constraint elimination table under /no_think"
+  },
+  "num_tokens": 38
+}

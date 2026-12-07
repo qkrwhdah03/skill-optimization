@@ -1,0 +1,14 @@
+{
+  "skill_id": "nothink-fs-logic",
+  "benchmark": "lsat_ar",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.4,
+  "avg_input_tokens": 406.85,
+  "avg_output_tokens": 1216.25,
+  "avg_reasoning_tokens": 0.0,
+  "avg_total_tokens": 1623.1,
+  "avg_latency": 3.480158836712751,
+  "num_truncated": 1,
+  "truncation_rate": 0.05
+}

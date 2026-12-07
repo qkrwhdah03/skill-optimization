@@ -1,0 +1,22 @@
+{
+  "id": "rp-i1-compress-c0",
+  "instruction": "/no_think\nUse minimal algebraic equations and variable bindings (e.g., a=4; b=2a=8 -> ans=12), with zero prose or re-checking. End with the exact final answer.",
+  "few_shot": [],
+  "parent_id": "cot",
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "seed_mode": "nothink_rep",
+    "iteration": 1,
+    "operation": "compress",
+    "edit_budget": 3,
+    "optimizer_model": "Qwen/Qwen3-4B"
+  },
+  "origin": {
+    "parents": [
+      "cot"
+    ],
+    "operation": "compress",
+    "note": "Replace verbose step-by-step prompts with compact, direct instructions for minimal token use while maintaining clarity and accuracy. [compress from cot]"
+  },
+  "num_tokens": 47
+}

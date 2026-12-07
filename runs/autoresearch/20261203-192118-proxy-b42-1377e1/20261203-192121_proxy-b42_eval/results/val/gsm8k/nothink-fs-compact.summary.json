@@ -1,0 +1,14 @@
+{
+  "skill_id": "nothink-fs-compact",
+  "benchmark": "gsm8k",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.9,
+  "avg_input_tokens": 240.55,
+  "avg_output_tokens": 112.4,
+  "avg_reasoning_tokens": 0.0,
+  "avg_total_tokens": 352.95,
+  "avg_latency": 3.480158836712751,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

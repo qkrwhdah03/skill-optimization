@@ -1,0 +1,28 @@
+{
+  "id": "rp-fmt-exemplars",
+  "instruction": "Inside <think>, use <=6-token lines and log constraints as C1: ...; elim X; => Y; skip restatement, transition words, and self-checks. Outside <think>, output ONLY the exact final answer with no explanation.",
+  "few_shot": [
+    {
+      "question": "A box has 3 red and 5 blue balls; 2 blue are removed. Fraction red?",
+      "answer": "<think>\nC1: R=3, B=5\nB'=5-2=3 -> tot=6\n=> R/tot = 3/6 = 1/2\n</think>\n1/2"
+    },
+    {
+      "question": "If P -> Q and Q -> R, and P is true, is R true? (Yes/No)",
+      "answer": "<think>\nC1: P->Q; C2: Q->R; C3: P=T\nC1+C3 => Q=T\nC2 => R=T\n</think>\nYes"
+    }
+  ],
+  "parent_id": "rp-dual-ledger",
+  "metadata": {
+    "hypothesis": "H-012",
+    "optimizer": "rep_pareto",
+    "paradigm": "format-exemplars"
+  },
+  "origin": {
+    "parents": [
+      "rp-i2-explore-c3",
+      "mipro-i4-c0"
+    ],
+    "operation": "format_exemplar_seed",
+    "note": "Attach two ultra-short cross-domain format exemplars demonstrating constraint-ledger <think> syntax without domain overfitting."
+  }
+}

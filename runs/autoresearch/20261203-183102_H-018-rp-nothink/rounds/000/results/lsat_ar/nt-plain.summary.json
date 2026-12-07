@@ -1,0 +1,14 @@
+{
+  "skill_id": "nt-plain",
+  "benchmark": "lsat_ar",
+  "split": "train",
+  "n": 15,
+  "accuracy": 0.4666666666666667,
+  "avg_input_tokens": 269.46666666666664,
+  "avg_output_tokens": 1212.0,
+  "avg_reasoning_tokens": 0.0,
+  "avg_total_tokens": 1481.4666666666667,
+  "avg_latency": 5.806829979296371,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

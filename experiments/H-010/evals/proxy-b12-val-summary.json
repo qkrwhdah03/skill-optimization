@@ -1,0 +1,154 @@
+[
+  {
+    "skill_id": "gepa-i1-c0",
+    "split": "val",
+    "benchmarks": {
+      "gsm8k": {
+        "skill_id": "gepa-i1-c0",
+        "benchmark": "gsm8k",
+        "split": "val",
+        "n": 10,
+        "accuracy": 1.0,
+        "avg_input_tokens": 114.5,
+        "avg_output_tokens": 186.5,
+        "avg_reasoning_tokens": 152.7,
+        "avg_total_tokens": 301.0,
+        "avg_latency": 3.2175605466286656,
+        "num_truncated": 0,
+        "truncation_rate": 0.0
+      },
+      "bbh": {
+        "skill_id": "gepa-i1-c0",
+        "benchmark": "bbh",
+        "split": "val",
+        "n": 10,
+        "accuracy": 0.9,
+        "avg_input_tokens": 73.0,
+        "avg_output_tokens": 154.2,
+        "avg_reasoning_tokens": 139.4,
+        "avg_total_tokens": 227.2,
+        "avg_latency": 3.2175605466286656,
+        "num_truncated": 0,
+        "truncation_rate": 0.0
+      },
+      "math500": {
+        "skill_id": "gepa-i1-c0",
+        "benchmark": "math500",
+        "split": "val",
+        "n": 10,
+        "accuracy": 0.9,
+        "avg_input_tokens": 165.9,
+        "avg_output_tokens": 1553.1,
+        "avg_reasoning_tokens": 1499.6,
+        "avg_total_tokens": 1719.0,
+        "avg_latency": 3.2175605466286656,
+        "num_truncated": 1,
+        "truncation_rate": 0.1
+      },
+      "folio": {
+        "skill_id": "gepa-i1-c0",
+        "benchmark": "folio",
+        "split": "val",
+        "n": 10,
+        "accuracy": 0.7,
+        "avg_input_tokens": 157.1,
+        "avg_output_tokens": 278.6,
+        "avg_reasoning_tokens": 268.6,
+        "avg_total_tokens": 435.7,
+        "avg_latency": 3.2175605466286656,
+        "num_truncated": 0,
+        "truncation_rate": 0.0
+      },
+      "strategyqa": {
+        "skill_id": "gepa-i1-c0",
+        "benchmark": "strategyqa",
+        "split": "val",
+        "n": 10,
+        "accuracy": 0.6,
+        "avg_input_tokens": 71.6,
+        "avg_output_tokens": 256.0,
+        "avg_reasoning_tokens": 242.7,
+        "avg_total_tokens": 327.6,
+        "avg_latency": 3.2175605466286656,
+        "num_truncated": 0,
+        "truncation_rate": 0.0
+      }
+    }
+  },
+  {
+    "skill_id": "route-v1",
+    "split": "val",
+    "benchmarks": {
+      "gsm8k": {
+        "skill_id": "route-v1",
+        "benchmark": "gsm8k",
+        "split": "val",
+        "n": 10,
+        "accuracy": 1.0,
+        "avg_input_tokens": 476.5,
+        "avg_output_tokens": 322.9,
+        "avg_reasoning_tokens": 269.1,
+        "avg_total_tokens": 799.4,
+        "avg_latency": 3.2175605466286656,
+        "num_truncated": 0,
+        "truncation_rate": 0.0
+      },
+      "bbh": {
+        "skill_id": "route-v1",
+        "benchmark": "bbh",
+        "split": "val",
+        "n": 10,
+        "accuracy": 0.9,
+        "avg_input_tokens": 435.0,
+        "avg_output_tokens": 254.5,
+        "avg_reasoning_tokens": 217.8,
+        "avg_total_tokens": 689.5,
+        "avg_latency": 3.2175605466286656,
+        "num_truncated": 0,
+        "truncation_rate": 0.0
+      },
+      "math500": {
+        "skill_id": "route-v1",
+        "benchmark": "math500",
+        "split": "val",
+        "n": 10,
+        "accuracy": 0.9,
+        "avg_input_tokens": 527.9,
+        "avg_output_tokens": 1787.7,
+        "avg_reasoning_tokens": 1660.3,
+        "avg_total_tokens": 2315.6,
+        "avg_latency": 3.2175605466286656,
+        "num_truncated": 1,
+        "truncation_rate": 0.1
+      },
+      "folio": {
+        "skill_id": "route-v1",
+        "benchmark": "folio",
+        "split": "val",
+        "n": 10,
+        "accuracy": 0.8,
+        "avg_input_tokens": 519.1,
+        "avg_output_tokens": 859.4,
+        "avg_reasoning_tokens": 806.6,
+        "avg_total_tokens": 1378.5,
+        "avg_latency": 3.2175605466286656,
+        "num_truncated": 0,
+        "truncation_rate": 0.0
+      },
+      "strategyqa": {
+        "skill_id": "route-v1",
+        "benchmark": "strategyqa",
+        "split": "val",
+        "n": 10,
+        "accuracy": 0.6,
+        "avg_input_tokens": 433.6,
+        "avg_output_tokens": 393.5,
+        "avg_reasoning_tokens": 382.8,
+        "avg_total_tokens": 827.1,
+        "avg_latency": 3.2175605466286656,
+        "num_truncated": 0,
+        "truncation_rate": 0.0
+      }
+    }
+  }
+]

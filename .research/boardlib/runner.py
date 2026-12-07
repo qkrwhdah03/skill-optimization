@@ -22,6 +22,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import uuid
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -60,9 +61,18 @@ def check_argv(argv: list[str]) -> list[str]:
     return [sys.executable, script, *argv[2:]]
 
 
+def update_if(store: RefStore, ref: str, keep, **fields) -> bool:
+    """CAS-update ``ref`` only while ``keep(payload)`` holds for the lease as read (friction #115, review #118: an
+    owner-agnostic update by node ref alone could extend or overwrite a replacement job's lease)."""
+    st = store.get(ref)
+    if st is None or not keep(st.payload):
+        return False
+    return store.apply([Change(ref, {**st.payload, **fields}, st.sha)])
+
+
 def run_with_lease(store: RefStore, *, node_id: str, block: int, argv: list[str], cwd: Path, lease_ttl: float,
                    lock_ttl: float | None, renew_lock: bool, owner_agnostic: bool = False,
-                   log=print) -> JobResult:
+                   log=print, run_id: str | None = None) -> JobResult:
     """Run ``argv`` while renewing the lease (and the block lock) and watching for preemption."""
     SESSION.mkdir(parents=True, exist_ok=True)
     flag = SESSION / f"preempt-{node_id}-b{block}"
@@ -79,7 +89,10 @@ def run_with_lease(store: RefStore, *, node_id: str, block: int, argv: list[str]
             if t - last_renew >= lease_ttl / 3:
                 # a transient git/GitHub failure must not kill a running job (friction #83): warn, retry next poll
                 try:
-                    ok = (store.update(lease_ref(node_id), expires_at=now() + lease_ttl, renewed_at=now())
+                    ok = (update_if(store, lease_ref(node_id), lambda p: (p.get("job") or {}).get("run_id") == run_id
+                                    if run_id else (int(p.get("block", -1)) == int(block)
+                                                    and (p.get("job") or {}).get("status") == "running"),
+                                    expires_at=now() + lease_ttl, renewed_at=now())
                           if owner_agnostic else store.renew(lease_ref(node_id), lease_ttl))
                     if renew_lock and lock_ttl:
                         store.renew(lock_ref(block), lock_ttl)
@@ -171,7 +184,7 @@ def execute_job(store: RefStore, node_id: str, job: dict, lease_ttl: float, log=
             argv[0] = venv_hint
         log(f"[daemon] #{block} on {node_id}: {' '.join(argv)} @ {commit[:10]}")
         res = run_with_lease(store, node_id=node_id, block=block, argv=argv, cwd=work, lease_ttl=lease_ttl,
-                             lock_ttl=None, renew_lock=False, owner_agnostic=True, log=log)
+                             lock_ttl=None, renew_lock=False, owner_agnostic=True, log=log, run_id=job.get("run_id"))
         branch = f"autoresearch/results/block-{block}-{time.strftime('%Y%m%d-%H%M%S')}"
         _git("checkout", "--quiet", "-b", branch, cwd=work)
         paths = [p for p in ("runs/autoresearch", "experiments", ".research/baselines") if (work / p).exists()]
@@ -195,25 +208,60 @@ def execute_job(store: RefStore, node_id: str, job: dict, lease_ttl: float, log=
         _git("worktree", "remove", "--force", str(work), check=False)
 
 
-def queued_jobs(store: RefStore, node_id: str | None = None) -> list:
+def _is_node_flag(key: str) -> bool:
+    """argparse accepts unambiguous prefixes: ``--nod`` is eval.py's ``--node``; ``--no`` is ambiguous there (``--note``)
+    and is rejected by argparse, so it is not a node flag (review #116 re-check)."""
+    return len(key) >= 5 and "--node".startswith(key)
+
+
+def argv_node(argv) -> str | None:
+    """The node a job names itself (``--node X``, ``--node=X`` or an abbreviation, e.g. eval.py's record/baseline
+    node), or None. Like argparse, the last occurrence wins (review #116)."""
+    argv = [str(a) for a in (argv or [])]
+    found = None
+    for i, a in enumerate(argv):
+        key, eq, val = a.partition("=")
+        if _is_node_flag(key):
+            if eq:
+                found = val
+            elif i + 1 < len(argv):
+                found = argv[i + 1]
+    return found
+
+
+def pinned_argv(argv) -> bool:
+    """A job that names its node itself must run there: a stand-in would leave the record naming another node than
+    the lease (review #111)."""
+    return argv_node(argv) is not None or any(_is_node_flag(str(a).partition("=")[0]) for a in (argv or []))
+
+
+def queued_jobs(store: RefStore, node_id: str | None = None, adopt: frozenset = frozenset()) -> list:
     """Live queue entries (``refs/queue/block-N``), optionally for one node, in service order:
-    highest priority first, then first submitted."""
-    entries = [st for st in store.list("refs/queue/").values()
-               if not st.expired and (node_id is None or st.payload.get("node") == node_id)]
+    highest priority first, then first submitted. ``adopt``: other nodes whose entries ``node_id`` may also take
+    (``compute.stand_in_for``), except jobs pinned to their node by ``--node`` in their argv."""
+    def mine(p: dict) -> bool:
+        if node_id is None or p.get("node") == node_id:
+            return True
+        # only entries that say pinned=False are movable: entries queued by an older board carry no flag and may
+        # have been queued with `run --node X` (review #116)
+        return p.get("node") in adopt and p.get("pinned") is False and not pinned_argv((p.get("job") or {}).get("argv"))
+    entries = [st for st in store.list("refs/queue/").values() if not st.expired and mine(st.payload)]
     return sorted(entries, key=lambda st: (-int(st.payload.get("priority", 50)),
                                            float((st.payload.get("job") or {}).get("submitted_at", 0))))
 
 
-def promote_queued(store: RefStore, node_id: str, lease_ttl: float, current=None, log=print) -> bool:
+def promote_queued(store: RefStore, node_id: str, lease_ttl: float, current=None, log=print,
+                   adopt: frozenset = frozenset()) -> bool:
     """Move the next queued job for ``node_id`` onto its (free) lease, in one atomic push. The lease keeps the
     submitter's identity, so ``run``/``status``/``next`` treat it exactly like a job they queued directly."""
-    for q in queued_jobs(store, node_id):
+    for q in queued_jobs(store, node_id, adopt):
         t = now()
-        payload = {**q.payload, "kind": "lease", "acquired_at": t, "expires_at": t + lease_ttl, "ttl_s": lease_ttl,
+        payload = {**q.payload, "kind": "lease", "node": node_id, "acquired_at": t, "expires_at": t + lease_ttl, "ttl_s": lease_ttl,
                    "job": {**(q.payload.get("job") or {}), "status": "queued", "dequeued_at": t}}
         expect = current.sha if current is not None else ""
         if store.apply([Change(lease_ref(node_id), payload, expect), Change(q.ref, None, q.sha)]):
-            log(f"[daemon] {node_id} free: took queued #{q.payload.get('block')} "
+            moved = "" if q.payload.get("node") == node_id else f" (queued for {q.payload.get('node')})"
+            log(f"[daemon] {node_id} free: took queued #{q.payload.get('block')}{moved} "
                 f"(priority {q.payload.get('priority', 50)}, by {q.payload.get('owner')})")
             return True
         return False          # lost a race (an agent leased the node meanwhile): retry at the next poll
@@ -221,7 +269,7 @@ def promote_queued(store: RefStore, node_id: str, lease_ttl: float, current=None
 
 
 def queue_pump(store: RefStore, node_ids: list[str], lease_ttl: float, interval: float = 30.0, once: bool = False,
-               log=print) -> None:
+               log=print, adopt: dict | None = None) -> None:
     """Promote queued jobs onto free leases of ``node_ids`` and nothing else (CAS-safe next to real daemons)."""
     log(f"[queue] promoting queued jobs for {', '.join(node_ids)} (poll {interval:g}s)")
     while True:
@@ -229,7 +277,7 @@ def queue_pump(store: RefStore, node_ids: list[str], lease_ttl: float, interval:
             try:
                 st = store.get(lease_ref(nid))
                 if lease_is_free(st):
-                    promote_queued(store, nid, lease_ttl, current=st, log=log)
+                    promote_queued(store, nid, lease_ttl, current=st, log=log, adopt=(adopt or {}).get(nid, frozenset()))
             except Exception as exc:  # noqa: BLE001  (network / ref races: retry at the next poll, never die)
                 log(f"[queue] {nid}: {str(exc)[:200]}; retrying next poll")
         if once:
@@ -238,13 +286,13 @@ def queue_pump(store: RefStore, node_ids: list[str], lease_ttl: float, interval:
 
 
 def daemon_loop(store: RefStore, node_id: str, lease_ttl: float, interval: float = 30.0, once: bool = False,
-                log=print) -> None:
+                log=print, adopt: frozenset = frozenset()) -> None:
     log(f"[daemon] serving node {node_id} as {identity()['owner']}@{socket.gethostname()} (poll {interval:g}s)")
     while True:
         # a transient git/GitHub error (timeout, a lease ref deleted between listing and fetching) must not kill the
         # daemon: friction #83, shared-1's daemon died on one and left its node unserved. Log and poll again.
         try:
-            _daemon_step(store, node_id, lease_ttl, log)
+            _daemon_step(store, node_id, lease_ttl, log, adopt)
         except (GitError, RuntimeError, OSError) as exc:
             log(f"[daemon] WARNING: {exc}; polling again in {interval:g}s")
         if once:
@@ -252,24 +300,38 @@ def daemon_loop(store: RefStore, node_id: str, lease_ttl: float, interval: float
         time.sleep(interval)
 
 
-def _daemon_step(store: RefStore, node_id: str, lease_ttl: float, log=print) -> None:
+def _daemon_step(store: RefStore, node_id: str, lease_ttl: float, log=print, adopt: frozenset = frozenset()) -> None:
     """One daemon poll: promote a queued job onto the free node, run it, record its outcome on the lease."""
     st = store.get(lease_ref(node_id))
-    if lease_is_free(st) and promote_queued(store, node_id, lease_ttl, current=st, log=log):
+    if lease_is_free(st) and promote_queued(store, node_id, lease_ttl, current=st, log=log, adopt=adopt):
         st = store.get(lease_ref(node_id))
     job = (st.payload.get("job") if st else None) or {}
     if st and not st.expired and job.get("status") == "queued":
-        if not store.update(lease_ref(node_id), job={**job, "status": "running", "started_at": now()},
-                            expires_at=now() + lease_ttl):
+        # CAS on the lease *as read above*, not a re-read: a second daemon on the same node may have run and finished
+        # this job in between, and re-reading would start it again (friction #115).
+        run_id = uuid.uuid4().hex        # identifies this run: timestamps can repeat (review #118 re-check)
+        running = {**st.payload, "job": {**job, "status": "running", "started_at": now(), "run_id": run_id},
+                   "expires_at": now() + lease_ttl}
+        if not store.apply([Change(lease_ref(node_id), running, st.sha)]):
             log("[daemon] lost the race to update the lease; retrying")
         else:
             try:
-                out = execute_job(store, node_id, job, lease_ttl, log=log)
+                out = execute_job(store, node_id, {**job, "run_id": run_id}, lease_ttl, log=log)
             except Exception as exc:  # noqa: BLE001
                 out = {"status": "failed", "error": str(exc)[:500], "finished_at": now()}
                 log(f"[daemon] job failed: {exc}")
-            cur = store.get(lease_ref(node_id))
-            if cur is not None:
-                store.update(lease_ref(node_id), job={**(cur.payload.get("job") or job), **out},
-                             expires_at=now() + 600)
-            log(f"[daemon] #{job.get('block')} -> {out.get('status')} {out.get('results_branch', '')}")
+            # record the outcome only on *this* run's lease (same run_id), with a CAS on what was read: a lease
+            # that expired and now carries another job must not get this job's results (review #118)
+            mine = lambda p: (p.get("job") or {}).get("run_id") == run_id
+            recorded = False
+            for _ in range(3):
+                cur = store.get(lease_ref(node_id))
+                if cur is None or not mine(cur.payload):
+                    log(f"[daemon] #{job.get('block')}: lease on {node_id} now holds another job; outcome not recorded there")
+                    break
+                if store.apply([Change(lease_ref(node_id), {**cur.payload, "job": {**cur.payload["job"], **out},
+                                                            "expires_at": now() + 600}, cur.sha)]):
+                    recorded = True
+                    break
+            log(f"[daemon] #{job.get('block')} -> {out.get('status')} {out.get('results_branch', '')}"
+                + ("" if recorded else " (not recorded on the lease)"))

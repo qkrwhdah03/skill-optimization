@@ -54,6 +54,18 @@ def load_nodes(cfg: dict) -> list[Node]:
     return [Node.from_dict(n) for n in (cfg.get("nodes") or []) if n.get("enabled", True)]
 
 
+def stand_in_for(nodes: list[Node], node_id: str) -> frozenset[str]:
+    """Ids of the other shared_pool nodes whose queued jobs ``node_id`` may run when it is free (friction #109: a
+    job queued for a busy GPU waited hours next to an idle twin). The stand-in must itself be shared_pool and at
+    least match the original on VRAM and compute capability, and be canonical_certified if the original is."""
+    me = next((n for n in nodes if n.id == node_id), None)
+    if me is None or me.access != "shared_pool":
+        return frozenset()
+    return frozenset(n.id for n in nodes if n.id != me.id and n.access == "shared_pool" and n.vram_gb <= me.vram_gb
+                     and n.compute_capability <= me.compute_capability
+                     and (me.canonical_certified or not n.canonical_certified))
+
+
 def can_use(node: Node, user: str) -> bool:
     return node.access == "shared_pool" or node.owner in (None, user)
 

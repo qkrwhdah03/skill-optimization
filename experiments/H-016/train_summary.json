@@ -1,0 +1,1160 @@
+{
+  "hypothesis": "H-016",
+  "block": 22,
+  "node": "shared-1",
+  "results_branch": "autoresearch/results/block-22-20261203-192023",
+  "run_dir": "runs/autoresearch/20261203-120353_H-016-rp-length",
+  "split": "train",
+  "benchmarks": [
+    "bbeh",
+    "bbh",
+    "folio",
+    "gsm8k",
+    "lsat_ar",
+    "math500",
+    "mmlu_pro",
+    "musr",
+    "strategyqa"
+  ],
+  "cot_anchor": {
+    "round": 0,
+    "skill_id": "cot",
+    "macro_acc": 0.698644,
+    "norm_cot": 1.0,
+    "mean_output_tokens": 2655.84,
+    "mean_reasoning_tokens": 2417.61,
+    "truncation_rate": 0.069571,
+    "instruction": "Let's think step by step.",
+    "origin": {
+      "parents": [],
+      "operation": "initial",
+      "note": "anchor baseline 'cot'"
+    },
+    "per_benchmark": {
+      "bbeh": {
+        "n": 23,
+        "accuracy": 0.2608695652173913,
+        "avg_output_tokens": 4985.95652173913,
+        "avg_reasoning_tokens": 4957.0,
+        "truncation_rate": 0.30434782608695654
+      },
+      "bbh": {
+        "n": 26,
+        "accuracy": 0.8846153846153846,
+        "avg_output_tokens": 1351.923076923077,
+        "avg_reasoning_tokens": 1182.6923076923076,
+        "truncation_rate": 0.0
+      },
+      "folio": {
+        "n": 20,
+        "accuracy": 0.9,
+        "avg_output_tokens": 2164.15,
+        "avg_reasoning_tokens": 2028.5,
+        "truncation_rate": 0.0
+      },
+      "gsm8k": {
+        "n": 20,
+        "accuracy": 0.85,
+        "avg_output_tokens": 1099.45,
+        "avg_reasoning_tokens": 974.55,
+        "truncation_rate": 0.0
+      },
+      "lsat_ar": {
+        "n": 15,
+        "accuracy": 0.8,
+        "avg_output_tokens": 4632.066666666667,
+        "avg_reasoning_tokens": 4034.6666666666665,
+        "truncation_rate": 0.13333333333333333
+      },
+      "math500": {
+        "n": 20,
+        "accuracy": 0.85,
+        "avg_output_tokens": 5026.1,
+        "avg_reasoning_tokens": 4382.85,
+        "truncation_rate": 0.15
+      },
+      "mmlu_pro": {
+        "n": 26,
+        "accuracy": 0.6923076923076923,
+        "avg_output_tokens": 2031.8076923076924,
+        "avg_reasoning_tokens": 1740.5,
+        "truncation_rate": 0.038461538461538464
+      },
+      "musr": {
+        "n": 15,
+        "accuracy": 0.4,
+        "avg_output_tokens": 1976.0,
+        "avg_reasoning_tokens": 1848.6666666666667,
+        "truncation_rate": 0.0
+      },
+      "strategyqa": {
+        "n": 20,
+        "accuracy": 0.65,
+        "avg_output_tokens": 635.1,
+        "avg_reasoning_tokens": 609.05,
+        "truncation_rate": 0.0
+      }
+    }
+  },
+  "skills": [
+    {
+      "round": 0,
+      "skill_id": "cot",
+      "macro_acc": 0.698644,
+      "norm_cot": 1.0,
+      "mean_output_tokens": 2655.84,
+      "mean_reasoning_tokens": 2417.61,
+      "truncation_rate": 0.069571,
+      "instruction": "Let's think step by step.",
+      "origin": {
+        "parents": [],
+        "operation": "initial",
+        "note": "anchor baseline 'cot'"
+      },
+      "per_benchmark": {
+        "bbeh": {
+          "n": 23,
+          "accuracy": 0.2608695652173913,
+          "avg_output_tokens": 4985.95652173913,
+          "avg_reasoning_tokens": 4957.0,
+          "truncation_rate": 0.30434782608695654
+        },
+        "bbh": {
+          "n": 26,
+          "accuracy": 0.8846153846153846,
+          "avg_output_tokens": 1351.923076923077,
+          "avg_reasoning_tokens": 1182.6923076923076,
+          "truncation_rate": 0.0
+        },
+        "folio": {
+          "n": 20,
+          "accuracy": 0.9,
+          "avg_output_tokens": 2164.15,
+          "avg_reasoning_tokens": 2028.5,
+          "truncation_rate": 0.0
+        },
+        "gsm8k": {
+          "n": 20,
+          "accuracy": 0.85,
+          "avg_output_tokens": 1099.45,
+          "avg_reasoning_tokens": 974.55,
+          "truncation_rate": 0.0
+        },
+        "lsat_ar": {
+          "n": 15,
+          "accuracy": 0.8,
+          "avg_output_tokens": 4632.066666666667,
+          "avg_reasoning_tokens": 4034.6666666666665,
+          "truncation_rate": 0.13333333333333333
+        },
+        "math500": {
+          "n": 20,
+          "accuracy": 0.85,
+          "avg_output_tokens": 5026.1,
+          "avg_reasoning_tokens": 4382.85,
+          "truncation_rate": 0.15
+        },
+        "mmlu_pro": {
+          "n": 26,
+          "accuracy": 0.6923076923076923,
+          "avg_output_tokens": 2031.8076923076924,
+          "avg_reasoning_tokens": 1740.5,
+          "truncation_rate": 0.038461538461538464
+        },
+        "musr": {
+          "n": 15,
+          "accuracy": 0.4,
+          "avg_output_tokens": 1976.0,
+          "avg_reasoning_tokens": 1848.6666666666667,
+          "truncation_rate": 0.0
+        },
+        "strategyqa": {
+          "n": 20,
+          "accuracy": 0.65,
+          "avg_output_tokens": 635.1,
+          "avg_reasoning_tokens": 609.05,
+          "truncation_rate": 0.0
+        }
+      }
+    },
+    {
+      "round": 0,
+      "skill_id": "len-gepa-hbest",
+      "macro_acc": 0.684126,
+      "norm_cot": 0.468765,
+      "mean_output_tokens": 1357.54,
+      "mean_reasoning_tokens": 1316.02,
+      "truncation_rate": 0.038815,
+      "instruction": "Think step by step, but only keep a minimum draft for each thinking step, with 5 words at most.\nAnswer the question directly. Do not explain.",
+      "origin": {
+        "parents": [],
+        "operation": "initial",
+        "note": "seed archetype 'len-gepa-hbest': h_best (gepa-i1-c0) drafting + direct brevity baseline"
+      },
+      "per_benchmark": {
+        "bbeh": {
+          "n": 23,
+          "accuracy": 0.21739130434782608,
+          "avg_output_tokens": 4067.217391304348,
+          "avg_reasoning_tokens": 4057.1739130434785,
+          "truncation_rate": 0.2608695652173913
+        },
+        "bbh": {
+          "n": 26,
+          "accuracy": 0.7307692307692307,
+          "avg_output_tokens": 757.0769230769231,
+          "avg_reasoning_tokens": 718.1153846153846,
+          "truncation_rate": 0.0
+        },
+        "folio": {
+          "n": 20,
+          "accuracy": 0.9,
+          "avg_output_tokens": 591.0,
+          "avg_reasoning_tokens": 580.65,
+          "truncation_rate": 0.0
+        },
+        "gsm8k": {
+          "n": 20,
+          "accuracy": 0.85,
+          "avg_output_tokens": 273.8,
+          "avg_reasoning_tokens": 215.05,
+          "truncation_rate": 0.0
+        },
+        "lsat_ar": {
+          "n": 15,
+          "accuracy": 0.8666666666666667,
+          "avg_output_tokens": 2435.733333333333,
+          "avg_reasoning_tokens": 2414.6,
+          "truncation_rate": 0.0
+        },
+        "math500": {
+          "n": 20,
+          "accuracy": 0.75,
+          "avg_output_tokens": 1941.0,
+          "avg_reasoning_tokens": 1742.55,
+          "truncation_rate": 0.05
+        },
+        "mmlu_pro": {
+          "n": 26,
+          "accuracy": 0.6923076923076923,
+          "avg_output_tokens": 958.5,
+          "avg_reasoning_tokens": 946.6923076923077,
+          "truncation_rate": 0.038461538461538464
+        },
+        "musr": {
+          "n": 15,
+          "accuracy": 0.4,
+          "avg_output_tokens": 881.6,
+          "avg_reasoning_tokens": 869.7333333333333,
+          "truncation_rate": 0.0
+        },
+        "strategyqa": {
+          "n": 20,
+          "accuracy": 0.75,
+          "avg_output_tokens": 311.9,
+          "avg_reasoning_tokens": 299.65,
+          "truncation_rate": 0.0
+        }
+      }
+    },
+    {
+      "round": 0,
+      "skill_id": "len-brief-only",
+      "macro_acc": 0.697814,
+      "norm_cot": 0.547581,
+      "mean_output_tokens": 1506.35,
+      "mean_reasoning_tokens": 1421.88,
+      "truncation_rate": 0.033259,
+      "instruction": "Keep your thinking brief. End with the exact final answer.",
+      "origin": {
+        "parents": [],
+        "operation": "initial",
+        "note": "seed archetype 'len-brief-only': format-free brevity control (H-008)"
+      },
+      "per_benchmark": {
+        "bbeh": {
+          "n": 23,
+          "accuracy": 0.17391304347826086,
+          "avg_output_tokens": 3467.608695652174,
+          "avg_reasoning_tokens": 3455.0434782608695,
+          "truncation_rate": 0.2608695652173913
+        },
+        "bbh": {
+          "n": 26,
+          "accuracy": 0.7307692307692307,
+          "avg_output_tokens": 868.3076923076923,
+          "avg_reasoning_tokens": 811.6923076923077,
+          "truncation_rate": 0.0
+        },
+        "folio": {
+          "n": 20,
+          "accuracy": 0.85,
+          "avg_output_tokens": 863.65,
+          "avg_reasoning_tokens": 831.4,
+          "truncation_rate": 0.0
+        },
+        "gsm8k": {
+          "n": 20,
+          "accuracy": 0.85,
+          "avg_output_tokens": 373.25,
+          "avg_reasoning_tokens": 327.3,
+          "truncation_rate": 0.0
+        },
+        "lsat_ar": {
+          "n": 15,
+          "accuracy": 1.0,
+          "avg_output_tokens": 2789.733333333333,
+          "avg_reasoning_tokens": 2762.4666666666667,
+          "truncation_rate": 0.0
+        },
+        "math500": {
+          "n": 20,
+          "accuracy": 0.95,
+          "avg_output_tokens": 2718.65,
+          "avg_reasoning_tokens": 2224.15,
+          "truncation_rate": 0.0
+        },
+        "mmlu_pro": {
+          "n": 26,
+          "accuracy": 0.6923076923076923,
+          "avg_output_tokens": 1058.0384615384614,
+          "avg_reasoning_tokens": 1006.9615384615385,
+          "truncation_rate": 0.038461538461538464
+        },
+        "musr": {
+          "n": 15,
+          "accuracy": 0.3333333333333333,
+          "avg_output_tokens": 977.6,
+          "avg_reasoning_tokens": 950.4,
+          "truncation_rate": 0.0
+        },
+        "strategyqa": {
+          "n": 20,
+          "accuracy": 0.7,
+          "avg_output_tokens": 440.3,
+          "avg_reasoning_tokens": 427.55,
+          "truncation_rate": 0.0
+        }
+      }
+    },
+    {
+      "round": 0,
+      "skill_id": "len-budget-30",
+      "macro_acc": 0.721176,
+      "norm_cot": 0.499483,
+      "mean_output_tokens": 1406.87,
+      "mean_reasoning_tokens": 1331.06,
+      "truncation_rate": 0.02971,
+      "instruction": "Think in at most 30 words. End with the exact final answer.",
+      "origin": {
+        "parents": [],
+        "operation": "initial",
+        "note": "seed archetype 'len-budget-30': tight 30-word budget seed (H-015 top val accuracy)"
+      },
+      "per_benchmark": {
+        "bbeh": {
+          "n": 23,
+          "accuracy": 0.17391304347826086,
+          "avg_output_tokens": 3292.1739130434785,
+          "avg_reasoning_tokens": 3275.2608695652175,
+          "truncation_rate": 0.21739130434782608
+        },
+        "bbh": {
+          "n": 26,
+          "accuracy": 0.7692307692307693,
+          "avg_output_tokens": 778.2307692307693,
+          "avg_reasoning_tokens": 730.0769230769231,
+          "truncation_rate": 0.0
+        },
+        "folio": {
+          "n": 20,
+          "accuracy": 0.85,
+          "avg_output_tokens": 764.8,
+          "avg_reasoning_tokens": 726.4,
+          "truncation_rate": 0.0
+        },
+        "gsm8k": {
+          "n": 20,
+          "accuracy": 0.85,
+          "avg_output_tokens": 403.65,
+          "avg_reasoning_tokens": 338.8,
+          "truncation_rate": 0.0
+        },
+        "lsat_ar": {
+          "n": 15,
+          "accuracy": 0.9333333333333333,
+          "avg_output_tokens": 2847.4,
+          "avg_reasoning_tokens": 2818.4,
+          "truncation_rate": 0.0
+        },
+        "math500": {
+          "n": 20,
+          "accuracy": 0.9,
+          "avg_output_tokens": 2208.0,
+          "avg_reasoning_tokens": 1844.1,
+          "truncation_rate": 0.05
+        },
+        "mmlu_pro": {
+          "n": 26,
+          "accuracy": 0.7307692307692307,
+          "avg_output_tokens": 1062.8076923076924,
+          "avg_reasoning_tokens": 1004.9615384615385,
+          "truncation_rate": 0.0
+        },
+        "musr": {
+          "n": 15,
+          "accuracy": 0.5333333333333333,
+          "avg_output_tokens": 1022.6,
+          "avg_reasoning_tokens": 983.9333333333333,
+          "truncation_rate": 0.0
+        },
+        "strategyqa": {
+          "n": 20,
+          "accuracy": 0.75,
+          "avg_output_tokens": 282.15,
+          "avg_reasoning_tokens": 257.6,
+          "truncation_rate": 0.0
+        }
+      }
+    },
+    {
+      "round": 0,
+      "skill_id": "len-budget-100",
+      "macro_acc": 0.728013,
+      "norm_cot": 0.485786,
+      "mean_output_tokens": 1361.36,
+      "mean_reasoning_tokens": 1258.7,
+      "truncation_rate": 0.030435,
+      "instruction": "Think in at most 100 words. End with the exact final answer.",
+      "origin": {
+        "parents": [],
+        "operation": "initial",
+        "note": "seed archetype 'len-budget-100': 100-word budget seed (H-015 lowest budget cost)"
+      },
+      "per_benchmark": {
+        "bbeh": {
+          "n": 23,
+          "accuracy": 0.17391304347826086,
+          "avg_output_tokens": 3175.5652173913045,
+          "avg_reasoning_tokens": 3152.8695652173915,
+          "truncation_rate": 0.17391304347826086
+        },
+        "bbh": {
+          "n": 26,
+          "accuracy": 0.7692307692307693,
+          "avg_output_tokens": 695.9230769230769,
+          "avg_reasoning_tokens": 618.9230769230769,
+          "truncation_rate": 0.0
+        },
+        "folio": {
+          "n": 20,
+          "accuracy": 0.8,
+          "avg_output_tokens": 750.15,
+          "avg_reasoning_tokens": 668.95,
+          "truncation_rate": 0.0
+        },
+        "gsm8k": {
+          "n": 20,
+          "accuracy": 0.9,
+          "avg_output_tokens": 391.85,
+          "avg_reasoning_tokens": 304.25,
+          "truncation_rate": 0.0
+        },
+        "lsat_ar": {
+          "n": 15,
+          "accuracy": 1.0,
+          "avg_output_tokens": 2603.6666666666665,
+          "avg_reasoning_tokens": 2535.6,
+          "truncation_rate": 0.0
+        },
+        "math500": {
+          "n": 20,
+          "accuracy": 0.9,
+          "avg_output_tokens": 2333.7,
+          "avg_reasoning_tokens": 1968.95,
+          "truncation_rate": 0.1
+        },
+        "mmlu_pro": {
+          "n": 26,
+          "accuracy": 0.6923076923076923,
+          "avg_output_tokens": 1030.5,
+          "avg_reasoning_tokens": 922.7307692307693,
+          "truncation_rate": 0.0
+        },
+        "musr": {
+          "n": 15,
+          "accuracy": 0.4666666666666667,
+          "avg_output_tokens": 952.0666666666667,
+          "avg_reasoning_tokens": 888.5333333333333,
+          "truncation_rate": 0.0
+        },
+        "strategyqa": {
+          "n": 20,
+          "accuracy": 0.85,
+          "avg_output_tokens": 318.8,
+          "avg_reasoning_tokens": 267.45,
+          "truncation_rate": 0.0
+        }
+      }
+    },
+    {
+      "round": 1,
+      "skill_id": "rp-i1-compress-c0",
+      "macro_acc": 0.73028,
+      "norm_cot": 0.518824,
+      "mean_output_tokens": 1491.13,
+      "mean_reasoning_tokens": 1417.19,
+      "truncation_rate": 0.02971,
+      "instruction": "Think steps, each ≤5 words. Answer directly.",
+      "origin": {
+        "parents": [
+          "len-gepa-hbest"
+        ],
+        "operation": "compress",
+        "note": "Shorten the step limit and remove redundant explanation phrases to reduce token waste in internal thinking. [compress from len-gepa-hbest]"
+      },
+      "per_benchmark": {
+        "bbeh": {
+          "n": 23,
+          "accuracy": 0.21739130434782608,
+          "avg_output_tokens": 3616.086956521739,
+          "avg_reasoning_tokens": 3604.8695652173915,
+          "truncation_rate": 0.21739130434782608
+        },
+        "bbh": {
+          "n": 26,
+          "accuracy": 0.8076923076923077,
+          "avg_output_tokens": 898.9230769230769,
+          "avg_reasoning_tokens": 844.6923076923077,
+          "truncation_rate": 0.0
+        },
+        "folio": {
+          "n": 20,
+          "accuracy": 0.9,
+          "avg_output_tokens": 800.75,
+          "avg_reasoning_tokens": 784.65,
+          "truncation_rate": 0.0
+        },
+        "gsm8k": {
+          "n": 20,
+          "accuracy": 0.85,
+          "avg_output_tokens": 350.0,
+          "avg_reasoning_tokens": 281.65,
+          "truncation_rate": 0.0
+        },
+        "lsat_ar": {
+          "n": 15,
+          "accuracy": 0.9333333333333333,
+          "avg_output_tokens": 3035.8,
+          "avg_reasoning_tokens": 2960.4,
+          "truncation_rate": 0.0
+        },
+        "math500": {
+          "n": 20,
+          "accuracy": 0.9,
+          "avg_output_tokens": 2456.15,
+          "avg_reasoning_tokens": 2101.3,
+          "truncation_rate": 0.05
+        },
+        "mmlu_pro": {
+          "n": 26,
+          "accuracy": 0.7307692307692307,
+          "avg_output_tokens": 1043.1923076923076,
+          "avg_reasoning_tokens": 1002.9615384615385,
+          "truncation_rate": 0.0
+        },
+        "musr": {
+          "n": 15,
+          "accuracy": 0.5333333333333333,
+          "avg_output_tokens": 923.1333333333333,
+          "avg_reasoning_tokens": 898.7333333333333,
+          "truncation_rate": 0.0
+        },
+        "strategyqa": {
+          "n": 20,
+          "accuracy": 0.7,
+          "avg_output_tokens": 296.1,
+          "avg_reasoning_tokens": 275.45,
+          "truncation_rate": 0.0
+        }
+      }
+    },
+    {
+      "round": 1,
+      "skill_id": "rp-i1-crossover-c1",
+      "macro_acc": 0.725294,
+      "norm_cot": 0.596347,
+      "mean_output_tokens": 1605.29,
+      "mean_reasoning_tokens": 1521.4,
+      "truncation_rate": 0.04284,
+      "instruction": "Think in at most 30 words. Step by step. End with the exact final answer.",
+      "origin": {
+        "parents": [
+          "len-budget-30",
+          "cot"
+        ],
+        "operation": "crossover",
+        "note": "Combine the brevity of len-budget-30 with the structured thinking of cot. [crossover from len-budget-30, cot]"
+      },
+      "per_benchmark": {
+        "bbeh": {
+          "n": 23,
+          "accuracy": 0.21739130434782608,
+          "avg_output_tokens": 3604.217391304348,
+          "avg_reasoning_tokens": 3586.1304347826085,
+          "truncation_rate": 0.13043478260869565
+        },
+        "bbh": {
+          "n": 26,
+          "accuracy": 0.8846153846153846,
+          "avg_output_tokens": 758.0384615384615,
+          "avg_reasoning_tokens": 696.4230769230769,
+          "truncation_rate": 0.0
+        },
+        "folio": {
+          "n": 20,
+          "accuracy": 0.9,
+          "avg_output_tokens": 842.75,
+          "avg_reasoning_tokens": 784.6,
+          "truncation_rate": 0.0
+        },
+        "gsm8k": {
+          "n": 20,
+          "accuracy": 0.85,
+          "avg_output_tokens": 811.55,
+          "avg_reasoning_tokens": 740.15,
+          "truncation_rate": 0.05
+        },
+        "lsat_ar": {
+          "n": 15,
+          "accuracy": 0.9333333333333333,
+          "avg_output_tokens": 3368.0666666666666,
+          "avg_reasoning_tokens": 3272.9333333333334,
+          "truncation_rate": 0.06666666666666667
+        },
+        "math500": {
+          "n": 20,
+          "accuracy": 0.85,
+          "avg_output_tokens": 2294.6,
+          "avg_reasoning_tokens": 1991.5,
+          "truncation_rate": 0.1
+        },
+        "mmlu_pro": {
+          "n": 26,
+          "accuracy": 0.6923076923076923,
+          "avg_output_tokens": 1234.3461538461538,
+          "avg_reasoning_tokens": 1174.2692307692307,
+          "truncation_rate": 0.038461538461538464
+        },
+        "musr": {
+          "n": 15,
+          "accuracy": 0.4,
+          "avg_output_tokens": 1170.4,
+          "avg_reasoning_tokens": 1116.6,
+          "truncation_rate": 0.0
+        },
+        "strategyqa": {
+          "n": 20,
+          "accuracy": 0.8,
+          "avg_output_tokens": 363.6,
+          "avg_reasoning_tokens": 329.95,
+          "truncation_rate": 0.0
+        }
+      }
+    },
+    {
+      "round": 1,
+      "skill_id": "rp-i1-compress-c2",
+      "macro_acc": 0.718587,
+      "norm_cot": 0.545827,
+      "mean_output_tokens": 1518.79,
+      "mean_reasoning_tokens": 1427.24,
+      "truncation_rate": 0.039539,
+      "instruction": "Think in 100 words. Final answer only.",
+      "origin": {
+        "parents": [
+          "len-budget-100"
+        ],
+        "operation": "compress",
+        "note": "Shorten the instruction to emphasize strict word limit and direct answer requirement without redundant phrasing. [compress from len-budget-100]"
+      },
+      "per_benchmark": {
+        "bbeh": {
+          "n": 23,
+          "accuracy": 0.2608695652173913,
+          "avg_output_tokens": 3449.391304347826,
+          "avg_reasoning_tokens": 3431.5652173913045,
+          "truncation_rate": 0.21739130434782608
+        },
+        "bbh": {
+          "n": 26,
+          "accuracy": 0.7692307692307693,
+          "avg_output_tokens": 933.7307692307693,
+          "avg_reasoning_tokens": 862.2307692307693,
+          "truncation_rate": 0.0
+        },
+        "folio": {
+          "n": 20,
+          "accuracy": 0.9,
+          "avg_output_tokens": 896.1,
+          "avg_reasoning_tokens": 825.85,
+          "truncation_rate": 0.0
+        },
+        "gsm8k": {
+          "n": 20,
+          "accuracy": 0.85,
+          "avg_output_tokens": 403.45,
+          "avg_reasoning_tokens": 323.75,
+          "truncation_rate": 0.0
+        },
+        "lsat_ar": {
+          "n": 15,
+          "accuracy": 0.8666666666666667,
+          "avg_output_tokens": 2808.3333333333335,
+          "avg_reasoning_tokens": 2745.133333333333,
+          "truncation_rate": 0.0
+        },
+        "math500": {
+          "n": 20,
+          "accuracy": 0.85,
+          "avg_output_tokens": 2564.9,
+          "avg_reasoning_tokens": 2213.75,
+          "truncation_rate": 0.1
+        },
+        "mmlu_pro": {
+          "n": 26,
+          "accuracy": 0.6538461538461539,
+          "avg_output_tokens": 1170.576923076923,
+          "avg_reasoning_tokens": 1094.076923076923,
+          "truncation_rate": 0.038461538461538464
+        },
+        "musr": {
+          "n": 15,
+          "accuracy": 0.4666666666666667,
+          "avg_output_tokens": 1137.3333333333333,
+          "avg_reasoning_tokens": 1077.9333333333334,
+          "truncation_rate": 0.0
+        },
+        "strategyqa": {
+          "n": 20,
+          "accuracy": 0.85,
+          "avg_output_tokens": 305.25,
+          "avg_reasoning_tokens": 270.9,
+          "truncation_rate": 0.0
+        }
+      }
+    },
+    {
+      "round": 2,
+      "skill_id": "rp-i2-compress-c0",
+      "macro_acc": 0.703394,
+      "norm_cot": 0.565774,
+      "mean_output_tokens": 1591.7,
+      "mean_reasoning_tokens": 1516.41,
+      "truncation_rate": 0.033984,
+      "instruction": "Think in 30 words. Final answer only.",
+      "origin": {
+        "parents": [
+          "len-budget-30"
+        ],
+        "operation": "compress",
+        "note": "Shorten the instruction to emphasize strict word limit and direct answer requirement. [compress from len-budget-30]"
+      },
+      "per_benchmark": {
+        "bbeh": {
+          "n": 23,
+          "accuracy": 0.08695652173913043,
+          "avg_output_tokens": 4143.478260869565,
+          "avg_reasoning_tokens": 4127.782608695652,
+          "truncation_rate": 0.21739130434782608
+        },
+        "bbh": {
+          "n": 26,
+          "accuracy": 0.8461538461538461,
+          "avg_output_tokens": 1019.1923076923077,
+          "avg_reasoning_tokens": 974.8846153846154,
+          "truncation_rate": 0.038461538461538464
+        },
+        "folio": {
+          "n": 20,
+          "accuracy": 0.9,
+          "avg_output_tokens": 1111.25,
+          "avg_reasoning_tokens": 1079.8,
+          "truncation_rate": 0.0
+        },
+        "gsm8k": {
+          "n": 20,
+          "accuracy": 0.85,
+          "avg_output_tokens": 457.1,
+          "avg_reasoning_tokens": 386.95,
+          "truncation_rate": 0.0
+        },
+        "lsat_ar": {
+          "n": 15,
+          "accuracy": 0.8,
+          "avg_output_tokens": 2859.0,
+          "avg_reasoning_tokens": 2822.4666666666667,
+          "truncation_rate": 0.0
+        },
+        "math500": {
+          "n": 20,
+          "accuracy": 0.9,
+          "avg_output_tokens": 2310.05,
+          "avg_reasoning_tokens": 1931.3,
+          "truncation_rate": 0.05
+        },
+        "mmlu_pro": {
+          "n": 26,
+          "accuracy": 0.7307692307692307,
+          "avg_output_tokens": 1161.5384615384614,
+          "avg_reasoning_tokens": 1126.923076923077,
+          "truncation_rate": 0.0
+        },
+        "musr": {
+          "n": 15,
+          "accuracy": 0.4666666666666667,
+          "avg_output_tokens": 992.5333333333333,
+          "avg_reasoning_tokens": 950.8,
+          "truncation_rate": 0.0
+        },
+        "strategyqa": {
+          "n": 20,
+          "accuracy": 0.75,
+          "avg_output_tokens": 271.2,
+          "avg_reasoning_tokens": 246.8,
+          "truncation_rate": 0.0
+        }
+      }
+    },
+    {
+      "round": 2,
+      "skill_id": "rp-i2-crossover-c1",
+      "macro_acc": 0.680992,
+      "norm_cot": 0.470775,
+      "mean_output_tokens": 1330.54,
+      "mean_reasoning_tokens": 1290.12,
+      "truncation_rate": 0.024322,
+      "instruction": "Think in at most 30 words. Each step ≤5 words. Answer directly. No explanations.",
+      "origin": {
+        "parents": [
+          "len-budget-30",
+          "len-gepa-hbest"
+        ],
+        "operation": "crossover",
+        "note": "Combine the strict word limit from len-budget-30 with the minimal draft requirement from len-gepa-hbest to enforce both brevity and directness. [crossover from len-budget-30, len-gepa-hbest]"
+      },
+      "per_benchmark": {
+        "bbeh": {
+          "n": 23,
+          "accuracy": 0.21739130434782608,
+          "avg_output_tokens": 3371.1739130434785,
+          "avg_reasoning_tokens": 3357.521739130435,
+          "truncation_rate": 0.13043478260869565
+        },
+        "bbh": {
+          "n": 26,
+          "accuracy": 0.7307692307692307,
+          "avg_output_tokens": 1033.423076923077,
+          "avg_reasoning_tokens": 986.6538461538462,
+          "truncation_rate": 0.038461538461538464
+        },
+        "folio": {
+          "n": 20,
+          "accuracy": 0.95,
+          "avg_output_tokens": 636.4,
+          "avg_reasoning_tokens": 620.85,
+          "truncation_rate": 0.0
+        },
+        "gsm8k": {
+          "n": 20,
+          "accuracy": 0.85,
+          "avg_output_tokens": 324.2,
+          "avg_reasoning_tokens": 258.4,
+          "truncation_rate": 0.0
+        },
+        "lsat_ar": {
+          "n": 15,
+          "accuracy": 0.9333333333333333,
+          "avg_output_tokens": 2667.9333333333334,
+          "avg_reasoning_tokens": 2642.133333333333,
+          "truncation_rate": 0.0
+        },
+        "math500": {
+          "n": 20,
+          "accuracy": 0.65,
+          "avg_output_tokens": 1975.25,
+          "avg_reasoning_tokens": 1851.75,
+          "truncation_rate": 0.05
+        },
+        "mmlu_pro": {
+          "n": 26,
+          "accuracy": 0.7307692307692307,
+          "avg_output_tokens": 889.3461538461538,
+          "avg_reasoning_tokens": 858.2307692307693,
+          "truncation_rate": 0.0
+        },
+        "musr": {
+          "n": 15,
+          "accuracy": 0.4666666666666667,
+          "avg_output_tokens": 837.8666666666667,
+          "avg_reasoning_tokens": 819.8666666666667,
+          "truncation_rate": 0.0
+        },
+        "strategyqa": {
+          "n": 20,
+          "accuracy": 0.6,
+          "avg_output_tokens": 239.3,
+          "avg_reasoning_tokens": 215.65,
+          "truncation_rate": 0.0
+        }
+      }
+    },
+    {
+      "round": 3,
+      "skill_id": "rp-i3-compress-c0",
+      "macro_acc": 0.696532,
+      "norm_cot": 0.469853,
+      "mean_output_tokens": 1386.73,
+      "mean_reasoning_tokens": 1319.46,
+      "truncation_rate": 0.020048,
+      "instruction": "Think in 30 words. Each step ≤5 words. Answer directly.",
+      "origin": {
+        "parents": [
+          "rp-i2-crossover-c1"
+        ],
+        "operation": "compress",
+        "note": "Remove redundant \"step\" references and simplify phrasing to reduce internal thinking tokens. [compress from rp-i2-crossover-c1]"
+      },
+      "per_benchmark": {
+        "bbeh": {
+          "n": 23,
+          "accuracy": 0.17391304347826086,
+          "avg_output_tokens": 3710.2608695652175,
+          "avg_reasoning_tokens": 3695.9565217391305,
+          "truncation_rate": 0.13043478260869565
+        },
+        "bbh": {
+          "n": 26,
+          "accuracy": 0.7307692307692307,
+          "avg_output_tokens": 647.9230769230769,
+          "avg_reasoning_tokens": 586.8846153846154,
+          "truncation_rate": 0.0
+        },
+        "folio": {
+          "n": 20,
+          "accuracy": 0.85,
+          "avg_output_tokens": 783.45,
+          "avg_reasoning_tokens": 745.1,
+          "truncation_rate": 0.0
+        },
+        "gsm8k": {
+          "n": 20,
+          "accuracy": 0.85,
+          "avg_output_tokens": 317.35,
+          "avg_reasoning_tokens": 241.9,
+          "truncation_rate": 0.0
+        },
+        "lsat_ar": {
+          "n": 15,
+          "accuracy": 0.8,
+          "avg_output_tokens": 3057.0666666666666,
+          "avg_reasoning_tokens": 2998.9333333333334,
+          "truncation_rate": 0.0
+        },
+        "math500": {
+          "n": 20,
+          "accuracy": 0.95,
+          "avg_output_tokens": 1934.4,
+          "avg_reasoning_tokens": 1694.65,
+          "truncation_rate": 0.05
+        },
+        "mmlu_pro": {
+          "n": 26,
+          "accuracy": 0.7307692307692307,
+          "avg_output_tokens": 698.8076923076923,
+          "avg_reasoning_tokens": 651.3846153846154,
+          "truncation_rate": 0.0
+        },
+        "musr": {
+          "n": 15,
+          "accuracy": 0.5333333333333333,
+          "avg_output_tokens": 1058.0,
+          "avg_reasoning_tokens": 1020.2,
+          "truncation_rate": 0.0
+        },
+        "strategyqa": {
+          "n": 20,
+          "accuracy": 0.65,
+          "avg_output_tokens": 273.35,
+          "avg_reasoning_tokens": 240.15,
+          "truncation_rate": 0.0
+        }
+      }
+    },
+    {
+      "round": 3,
+      "skill_id": "rp-i3-crossover-c1",
+      "macro_acc": 0.696532,
+      "norm_cot": 0.490268,
+      "mean_output_tokens": 1389.6,
+      "mean_reasoning_tokens": 1349.58,
+      "truncation_rate": 0.024879,
+      "instruction": "Think in 30 words. Each step ≤5 words. Answer directly. No explanations.",
+      "origin": {
+        "parents": [
+          "rp-i2-compress-c0",
+          "rp-i2-crossover-c1"
+        ],
+        "operation": "crossover",
+        "note": "Combine the strict word limit from Parent A with the step-wise brevity and direct answer requirement from Parent B. [crossover from rp-i2-compress-c0, rp-i2-crossover-c1]"
+      },
+      "per_benchmark": {
+        "bbeh": {
+          "n": 23,
+          "accuracy": 0.17391304347826086,
+          "avg_output_tokens": 3721.608695652174,
+          "avg_reasoning_tokens": 3709.6521739130435,
+          "truncation_rate": 0.17391304347826086
+        },
+        "bbh": {
+          "n": 26,
+          "accuracy": 0.7692307692307693,
+          "avg_output_tokens": 948.7307692307693,
+          "avg_reasoning_tokens": 893.5384615384615,
+          "truncation_rate": 0.0
+        },
+        "folio": {
+          "n": 20,
+          "accuracy": 0.85,
+          "avg_output_tokens": 625.35,
+          "avg_reasoning_tokens": 607.4,
+          "truncation_rate": 0.0
+        },
+        "gsm8k": {
+          "n": 20,
+          "accuracy": 0.85,
+          "avg_output_tokens": 411.45,
+          "avg_reasoning_tokens": 342.0,
+          "truncation_rate": 0.0
+        },
+        "lsat_ar": {
+          "n": 15,
+          "accuracy": 0.8,
+          "avg_output_tokens": 3033.0666666666666,
+          "avg_reasoning_tokens": 2980.4,
+          "truncation_rate": 0.0
+        },
+        "math500": {
+          "n": 20,
+          "accuracy": 0.8,
+          "avg_output_tokens": 1703.65,
+          "avg_reasoning_tokens": 1625.45,
+          "truncation_rate": 0.05
+        },
+        "mmlu_pro": {
+          "n": 26,
+          "accuracy": 0.6923076923076923,
+          "avg_output_tokens": 892.1538461538462,
+          "avg_reasoning_tokens": 871.1923076923077,
+          "truncation_rate": 0.0
+        },
+        "musr": {
+          "n": 15,
+          "accuracy": 0.5333333333333333,
+          "avg_output_tokens": 912.2,
+          "avg_reasoning_tokens": 889.7333333333333,
+          "truncation_rate": 0.0
+        },
+        "strategyqa": {
+          "n": 20,
+          "accuracy": 0.8,
+          "avg_output_tokens": 258.2,
+          "avg_reasoning_tokens": 226.85,
+          "truncation_rate": 0.0
+        }
+      }
+    },
+    {
+      "round": 3,
+      "skill_id": "rp-i3-compress-c2",
+      "macro_acc": 0.698229,
+      "norm_cot": 0.523042,
+      "mean_output_tokens": 1519.1,
+      "mean_reasoning_tokens": 1458.64,
+      "truncation_rate": 0.037118,
+      "instruction": "Think in ≤5 words per step. Answer directly.",
+      "origin": {
+        "parents": [
+          "rp-i1-compress-c0"
+        ],
+        "operation": "compress",
+        "note": "Shorten the instruction to emphasize strict word limits and direct answers without redundant phrasing. [compress from rp-i1-compress-c0]"
+      },
+      "per_benchmark": {
+        "bbeh": {
+          "n": 23,
+          "accuracy": 0.21739130434782608,
+          "avg_output_tokens": 4094.4347826086955,
+          "avg_reasoning_tokens": 4083.0,
+          "truncation_rate": 0.21739130434782608
+        },
+        "bbh": {
+          "n": 26,
+          "accuracy": 0.7692307692307693,
+          "avg_output_tokens": 793.0,
+          "avg_reasoning_tokens": 756.5384615384615,
+          "truncation_rate": 0.0
+        },
+        "folio": {
+          "n": 20,
+          "accuracy": 0.85,
+          "avg_output_tokens": 942.0,
+          "avg_reasoning_tokens": 920.2,
+          "truncation_rate": 0.0
+        },
+        "gsm8k": {
+          "n": 20,
+          "accuracy": 0.85,
+          "avg_output_tokens": 329.15,
+          "avg_reasoning_tokens": 268.95,
+          "truncation_rate": 0.0
+        },
+        "lsat_ar": {
+          "n": 15,
+          "accuracy": 0.8,
+          "avg_output_tokens": 3132.2,
+          "avg_reasoning_tokens": 3066.733333333333,
+          "truncation_rate": 0.06666666666666667
+        },
+        "math500": {
+          "n": 20,
+          "accuracy": 0.9,
+          "avg_output_tokens": 2168.35,
+          "avg_reasoning_tokens": 1891.9,
+          "truncation_rate": 0.05
+        },
+        "mmlu_pro": {
+          "n": 26,
+          "accuracy": 0.7307692307692307,
+          "avg_output_tokens": 980.5769230769231,
+          "avg_reasoning_tokens": 956.9230769230769,
+          "truncation_rate": 0.0
+        },
+        "musr": {
+          "n": 15,
+          "accuracy": 0.4666666666666667,
+          "avg_output_tokens": 903.5333333333333,
+          "avg_reasoning_tokens": 874.0666666666667,
+          "truncation_rate": 0.0
+        },
+        "strategyqa": {
+          "n": 20,
+          "accuracy": 0.7,
+          "avg_output_tokens": 328.65,
+          "avg_reasoning_tokens": 309.45,
+          "truncation_rate": 0.0
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "id": "nt-equations",
+  "instruction": "/no_think\nSolve using only minimal algebraic equations and variable bindings (e.g., a=4; b=2a=8 -> ans=12), with zero prose or re-checking. End with the exact final answer.",
+  "few_shot": [],
+  "parent_id": null,
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "seed_mode": "nothink_rep",
+    "seed_archetype": "nt-equations"
+  },
+  "origin": {
+    "parents": [],
+    "operation": "initial",
+    "note": "seed archetype 'nt-equations': visible-channel algebraic equations under /no_think"
+  },
+  "num_tokens": 50
+}

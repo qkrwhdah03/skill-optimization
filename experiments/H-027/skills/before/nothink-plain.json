@@ -1,0 +1,9 @@
+{
+  "id": "nothink-plain",
+  "instruction": "/no_think\nEnd with the exact final answer.",
+  "few_shot": [],
+  "parent_id": null,
+  "metadata": {
+    "hypothesis": "H-014"
+  }
+}

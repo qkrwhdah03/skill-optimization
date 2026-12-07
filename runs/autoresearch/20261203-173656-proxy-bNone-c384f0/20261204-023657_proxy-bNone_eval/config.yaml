@@ -1,0 +1,47 @@
+seed: 0
+run:
+  root: C:/Users/virgi/Projects/school/KAIST_3A/CS599008_AGI/skill-optimization/.claude/worktrees/rep-pareto-contribution-861d43/runs/autoresearch/20261203-173656-proxy-bNone-c384f0
+  name: proxy-bNone
+hardware:
+  vram_gb: 24
+llm:
+  target:
+    backend: mock
+    model: mock-qwen3
+    think_words: 20
+    seed: 0
+    generation:
+      enable_thinking: true
+  optimizer:
+    backend: mock
+    model: mock-qwen3
+    think_words: 20
+    seed: 0
+    generation:
+      enable_thinking: false
+      temperature: 0.8
+      max_tokens: 1024
+    responses:
+    - <skill>Solve it step by step, keeping each step short.</skill>
+    - <skill>Write only the essential computations, then the answer.</skill>
+    - <skill>Compute directly and state the final answer.</skill>
+benchmarks:
+  gsm8k:
+    source: local
+    train: 4
+    val: 2
+    data_dir: data/sample/gsm8k
+evaluator:
+  batch_size: 16
+optimizer:
+  name: my_optimizer
+max_iterations: 2
+eval:
+  skills:
+  - results/methods_4b_test_all12/skills/gepa-i1-c0.json
+  - experiments/H-020/skills/cond-switch.json
+  - experiments/H-020/skills/cond-switch-inverse.json
+  - experiments/H-021/skills/zh-think.json
+  - experiments/H-021/skills/zh-nothink.json
+  split: val
+  limit: 1

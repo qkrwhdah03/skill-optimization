@@ -1,0 +1,237 @@
+{
+  "schema": 1,
+  "validity_mode": "proxy",
+  "hypothesis": "H-027",
+  "block": 61,
+  "node": "shared-1",
+  "created_at": "2026-12-04T10:57:52Z",
+  "git_commit": "9613bbfaef6d8735a9dfbd142a5fb9bcddb88c64",
+  "git_dirty": false,
+  "eval_sha256": "1effebb8d1843b5980928151fbdb5feb3c449acc7e5a31d6372973922c999a80",
+  "skill_id": "cot",
+  "skill_path": "cot",
+  "split": "val",
+  "limit": 20,
+  "benchmarks": [
+    "gsm8k",
+    "bbh",
+    "math500",
+    "bbeh",
+    "musr",
+    "folio",
+    "lsat_ar",
+    "strategyqa",
+    "mmlu_pro"
+  ],
+  "reference": "gepa-i1-c0",
+  "baseline_cache": ".research/baselines/shared-1/ddacd17a4b113125.json",
+  "run_dir": "runs/autoresearch/20261204-045153-proxy-b61-a8cb03/20261204-045155_proxy-b61_eval",
+  "summary": {
+    "skill_id": "cot",
+    "split": "val",
+    "benchmarks": {
+      "gsm8k": {
+        "skill_id": "cot",
+        "benchmark": "gsm8k",
+        "split": "val",
+        "n": 20,
+        "accuracy": 1.0,
+        "avg_input_tokens": 96.55,
+        "avg_output_tokens": 671.3,
+        "avg_reasoning_tokens": 559.5,
+        "avg_total_tokens": 767.85,
+        "avg_latency": 11.019433664549094,
+        "num_truncated": 0,
+        "truncation_rate": 0.0
+      },
+      "bbh": {
+        "skill_id": "cot",
+        "benchmark": "bbh",
+        "split": "val",
+        "n": 20,
+        "accuracy": 0.85,
+        "avg_input_tokens": 146.7,
+        "avg_output_tokens": 665.6,
+        "avg_reasoning_tokens": 581.85,
+        "avg_total_tokens": 812.3,
+        "avg_latency": 11.019433664549094,
+        "num_truncated": 0,
+        "truncation_rate": 0.0
+      },
+      "math500": {
+        "skill_id": "cot",
+        "benchmark": "math500",
+        "split": "val",
+        "n": 20,
+        "accuracy": 0.95,
+        "avg_input_tokens": 144.05,
+        "avg_output_tokens": 4427.4,
+        "avg_reasoning_tokens": 3861.1,
+        "avg_total_tokens": 4571.45,
+        "avg_latency": 11.019433664549094,
+        "num_truncated": 2,
+        "truncation_rate": 0.1
+      },
+      "bbeh": {
+        "skill_id": "cot",
+        "benchmark": "bbeh",
+        "split": "val",
+        "n": 20,
+        "accuracy": 0.3,
+        "avg_input_tokens": 1168.2,
+        "avg_output_tokens": 4312.8,
+        "avg_reasoning_tokens": 4290.55,
+        "avg_total_tokens": 5481.0,
+        "avg_latency": 11.019433664549094,
+        "num_truncated": 5,
+        "truncation_rate": 0.25
+      },
+      "musr": {
+        "skill_id": "cot",
+        "benchmark": "musr",
+        "split": "val",
+        "n": 20,
+        "accuracy": 0.55,
+        "avg_input_tokens": 1122.5,
+        "avg_output_tokens": 1594.55,
+        "avg_reasoning_tokens": 1464.15,
+        "avg_total_tokens": 2717.05,
+        "avg_latency": 11.019433664549094,
+        "num_truncated": 0,
+        "truncation_rate": 0.0
+      },
+      "folio": {
+        "skill_id": "cot",
+        "benchmark": "folio",
+        "split": "val",
+        "n": 20,
+        "accuracy": 0.75,
+        "avg_input_tokens": 142.15,
+        "avg_output_tokens": 1851.15,
+        "avg_reasoning_tokens": 1737.65,
+        "avg_total_tokens": 1993.3,
+        "avg_latency": 11.019433664549094,
+        "num_truncated": 1,
+        "truncation_rate": 0.05
+      },
+      "lsat_ar": {
+        "skill_id": "cot",
+        "benchmark": "lsat_ar",
+        "split": "val",
+        "n": 20,
+        "accuracy": 0.65,
+        "avg_input_tokens": 256.85,
+        "avg_output_tokens": 5445.55,
+        "avg_reasoning_tokens": 4833.6,
+        "avg_total_tokens": 5702.4,
+        "avg_latency": 11.019433664549094,
+        "num_truncated": 4,
+        "truncation_rate": 0.2
+      },
+      "strategyqa": {
+        "skill_id": "cot",
+        "benchmark": "strategyqa",
+        "split": "val",
+        "n": 20,
+        "accuracy": 0.7,
+        "avg_input_tokens": 47.5,
+        "avg_output_tokens": 588.2,
+        "avg_reasoning_tokens": 563.45,
+        "avg_total_tokens": 635.7,
+        "avg_latency": 11.019433664549094,
+        "num_truncated": 0,
+        "truncation_rate": 0.0
+      },
+      "mmlu_pro": {
+        "skill_id": "cot",
+        "benchmark": "mmlu_pro",
+        "split": "val",
+        "n": 20,
+        "accuracy": 0.8,
+        "avg_input_tokens": 257.65,
+        "avg_output_tokens": 3033.65,
+        "avg_reasoning_tokens": 2821.9,
+        "avg_total_tokens": 3291.3,
+        "avg_latency": 11.019433664549094,
+        "num_truncated": 1,
+        "truncation_rate": 0.05
+      }
+    }
+  },
+  "E_vs_reference": {
+    "skill_id": "cot",
+    "benchmarks": [
+      "gsm8k",
+      "bbh",
+      "math500",
+      "bbeh",
+      "musr",
+      "folio",
+      "lsat_ar",
+      "strategyqa",
+      "mmlu_pro"
+    ],
+    "n_items": 180,
+    "macro_acc": 0.727778,
+    "micro_acc": 0.727778,
+    "macro_cost": 2510.022,
+    "norm_cost": 2.539834,
+    "anchor_skill_id": "gepa-i1-c0",
+    "anchor_macro_acc": 0.677778,
+    "delta_acc": 0.05,
+    "feasible": true,
+    "truncation_rate": 0.072222,
+    "per_benchmark": {
+      "gsm8k": {
+        "accuracy": 1.0,
+        "cost": 671.3,
+        "n": 20
+      },
+      "bbh": {
+        "accuracy": 0.85,
+        "cost": 665.6,
+        "n": 20
+      },
+      "math500": {
+        "accuracy": 0.95,
+        "cost": 4427.4,
+        "n": 20
+      },
+      "bbeh": {
+        "accuracy": 0.3,
+        "cost": 4312.8,
+        "n": 20
+      },
+      "musr": {
+        "accuracy": 0.55,
+        "cost": 1594.55,
+        "n": 20
+      },
+      "folio": {
+        "accuracy": 0.75,
+        "cost": 1851.15,
+        "n": 20
+      },
+      "lsat_ar": {
+        "accuracy": 0.65,
+        "cost": 5445.55,
+        "n": 20
+      },
+      "strategyqa": {
+        "accuracy": 0.7,
+        "cost": 588.2,
+        "n": 20
+      },
+      "mmlu_pro": {
+        "accuracy": 0.8,
+        "cost": 3033.65,
+        "n": 20
+      }
+    }
+  },
+  "delta_pct": {
+    "cost": 153.98,
+    "macro_acc_pp": 5.0,
+    "latency_node_bound": 0.0
+  }
+}
