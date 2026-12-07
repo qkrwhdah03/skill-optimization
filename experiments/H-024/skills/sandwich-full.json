@@ -1,0 +1,10 @@
+{
+  "id": "sandwich-full",
+  "instruction": "Think step by step, but only keep a minimum draft for each thinking step, with 5 words at most.\nAnswer the question directly. Do not explain.\n\nQ: {question}\n\nThink step by step, but only keep a minimum draft for each thinking step, with 5 words at most.\nAnswer the question directly. Do not explain.",
+  "few_shot": [],
+  "parent_id": "sandwich-gepa",
+  "metadata": {
+    "hypothesis": "H-024",
+    "role": "causal_ablation"
+  }
+}

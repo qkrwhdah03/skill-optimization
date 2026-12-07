@@ -1,0 +1,9 @@
+{
+  "id": "sandwich-gepa",
+  "instruction": "Think step by step, but only keep a minimum draft for each thinking step, with 5 words at most.\n\nQ: {question}\n\nKeep each thinking step to 5 words at most. Answer the question directly. Do not explain.",
+  "few_shot": [],
+  "parent_id": "gepa-i1-c0",
+  "metadata": {
+    "hypothesis": "H-024"
+  }
+}

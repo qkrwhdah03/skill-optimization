@@ -1,0 +1,9 @@
+{
+  "id": "post-direct",
+  "instruction": "Q: {question}\n\nAnswer the question directly. Do not explain.",
+  "few_shot": [],
+  "parent_id": "direct",
+  "metadata": {
+    "hypothesis": "H-024"
+  }
+}
