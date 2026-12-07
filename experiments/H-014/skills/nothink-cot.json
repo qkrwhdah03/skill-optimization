@@ -1,0 +1,10 @@
+{
+  "id": "nothink-cot",
+  "instruction": "/no_think\nReason briefly step by step in your answer, then end with the exact final answer.",
+  "few_shot": [],
+  "parent_id": "nothink-plain",
+  "metadata": {
+    "hypothesis": "H-014",
+    "block": 29
+  }
+}
