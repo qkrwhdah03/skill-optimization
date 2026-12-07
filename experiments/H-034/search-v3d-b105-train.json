@@ -1,0 +1,143 @@
+{
+ "block": 105,
+ "split": "train",
+ "model": "Qwen3-4B + LoRA v3d (merged fp16)",
+ "settings": "H-016 #22: rep_pareto seed_mode=length, 3 cand, 3 iters, same train sizes, max_tokens 8192",
+ "results_branch": "autoresearch/results/block-105-20261206-050800",
+ "run": "runs/autoresearch/20261205-234243_H-034-v3d-rp-length",
+ "base_reference_H016_b22": {
+  "cot": {
+   "accuracy": 0.6986,
+   "think_tokens": 2417.6
+  },
+  "best_evolved": {
+   "skill": "rp-l-i1-compress-c0",
+   "accuracy": 0.7303,
+   "norm_cost": 0.519
+  },
+  "think_floor": "1.26-1.32k"
+ },
+ "criterion": "evolved skill with train think <= 1000 and acc >= cot - 2 pp",
+ "skills": [
+  {
+   "round": "000",
+   "skill": "cot",
+   "benchmarks": 9,
+   "accuracy": 0.7227,
+   "think_tokens": 2432.2998,
+   "output_tokens": 2678.7704,
+   "truncation_rate": 0.0694,
+   "norm_cost_vs_cot": 1.0
+  },
+  {
+   "round": "000",
+   "skill": "rep-equations",
+   "benchmarks": 9,
+   "accuracy": 0.4587,
+   "think_tokens": 686.435,
+   "output_tokens": 781.1375,
+   "truncation_rate": 0.0525,
+   "norm_cost_vs_cot": 0.4076
+  },
+  {
+   "round": "000",
+   "skill": "rep-sketch",
+   "benchmarks": 9,
+   "accuracy": 0.5205,
+   "think_tokens": 1671.5496,
+   "output_tokens": 1740.4169,
+   "truncation_rate": 0.1646,
+   "norm_cost_vs_cot": 0.8124
+  },
+  {
+   "round": "000",
+   "skill": "rep-state",
+   "benchmarks": 9,
+   "accuracy": 0.5044,
+   "think_tokens": 528.9008,
+   "output_tokens": 624.6092,
+   "truncation_rate": 0.0267,
+   "norm_cost_vs_cot": 0.3097
+  },
+  {
+   "round": "000",
+   "skill": "rep-symbolic",
+   "benchmarks": 9,
+   "accuracy": 0.542,
+   "think_tokens": 1061.5444,
+   "output_tokens": 1153.308,
+   "truncation_rate": 0.1052,
+   "norm_cost_vs_cot": 0.6389
+  },
+  {
+   "round": "001",
+   "skill": "rp-i1-compress-c0",
+   "benchmarks": 9,
+   "accuracy": 0.6267,
+   "think_tokens": 1141.8752,
+   "output_tokens": 1219.0964,
+   "truncation_rate": 0.0353,
+   "norm_cost_vs_cot": 0.5494
+  },
+  {
+   "round": "001",
+   "skill": "rp-i1-crossover-c2",
+   "benchmarks": 9,
+   "accuracy": 0.689,
+   "think_tokens": 1191.4588,
+   "output_tokens": 1350.4487,
+   "truncation_rate": 0.0419,
+   "norm_cost_vs_cot": 0.5296
+  },
+  {
+   "round": "001",
+   "skill": "rp-i1-repair-c1",
+   "benchmarks": 9,
+   "accuracy": 0.529,
+   "think_tokens": 1082.7469,
+   "output_tokens": 1263.5566,
+   "truncation_rate": 0.1126,
+   "norm_cost_vs_cot": 0.7395
+  },
+  {
+   "round": "002",
+   "skill": "rp-i2-crossover-c2",
+   "benchmarks": 9,
+   "accuracy": 0.5094,
+   "think_tokens": 964.8878,
+   "output_tokens": 1021.3191,
+   "truncation_rate": 0.0588,
+   "norm_cost_vs_cot": 0.4174
+  },
+  {
+   "round": "003",
+   "skill": "rp-i3-compress-c0",
+   "benchmarks": 9,
+   "accuracy": 0.5377,
+   "think_tokens": 689.6631,
+   "output_tokens": 769.9758,
+   "truncation_rate": 0.0488,
+   "norm_cost_vs_cot": 0.3585
+  },
+  {
+   "round": "003",
+   "skill": "rp-i3-crossover-c2",
+   "benchmarks": 9,
+   "accuracy": 0.5143,
+   "think_tokens": 470.5444,
+   "output_tokens": 549.487,
+   "truncation_rate": 0.0182,
+   "norm_cost_vs_cot": 0.3267
+  },
+  {
+   "round": "003",
+   "skill": "rp-i3-repair-c1",
+   "benchmarks": 9,
+   "accuracy": 0.5258,
+   "think_tokens": 629.5162,
+   "output_tokens": 702.7651,
+   "truncation_rate": 0.0412,
+   "norm_cost_vs_cot": 0.3368
+  }
+ ]
+}

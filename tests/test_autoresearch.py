@@ -253,9 +253,9 @@ def test_board_cli_spawn_next_race_done_gate(remote_pair, tmp_path):
         return subprocess.run([sys.executable, str(BOARD), *args], cwd=PROJECT_ROOT, env=e, capture_output=True,
                               text=True, encoding="utf-8")
 
-    r = board("spawn", "--block", "critic_triage", "--hypothesis", "H-007", "--goal", "triage")
+    r = board("spawn", "--block", "critic_triage", "--hypothesis", "H-001", "--goal", "triage")
     assert r.returncode == 0, r.stdout + r.stderr
-    r = board("spawn", "--block", "cross_review", "--hypothesis", "H-007", "--goal", "review", "--depends-on", "1")
+    r = board("spawn", "--block", "cross_review", "--hypothesis", "H-001", "--goal", "review", "--depends-on", "1")
     assert r.returncode == 0, r.stdout + r.stderr
     r = board("next", "--cpu-only")
     assert r.returncode == 0 and "claimed #1" in r.stdout, r.stdout + r.stderr
@@ -266,7 +266,7 @@ def test_board_cli_spawn_next_race_done_gate(remote_pair, tmp_path):
     assert r.returncode == 1 and "No block for you" in r.stdout
     r = board("claim", "1", user="bob")
     assert r.returncode == 1 and "held" in r.stdout
-    r = board("done", "1", "--outcome", "good")           # Invariant 3: no evidence row for #1 in ledger/H-007.md
+    r = board("done", "1", "--outcome", "good")           # Invariant 3: no evidence row for #1 in ledger/H-001.md (H-007 now has a real #1 row)
     assert r.returncode == 2 and "Invariant 3" in r.stdout
     r = board("status")
     assert r.returncode == 0 and "ACTIVE" in r.stdout

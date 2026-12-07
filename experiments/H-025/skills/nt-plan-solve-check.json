@@ -1,0 +1,9 @@
+{
+  "id": "nt-plan-solve-check",
+  "instruction": "/no_think\nUse three clear sections in your response:\n1. Plan: identify all facts, rules, or equations needed.\n2. Solve: work through every step and edge case completely without skipping steps.\n3. Verify: check your candidate answer against every constraint in the question; if anything fails, revise.\nThen give the exact final answer.",
+  "few_shot": [],
+  "parent_id": "nothink-plain",
+  "metadata": {
+    "hypothesis": "H-025"
+  }
+}

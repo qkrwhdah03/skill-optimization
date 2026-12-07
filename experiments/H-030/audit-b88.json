@@ -1,0 +1,10 @@
+{"block": 88, "hypothesis": "H-030", "inputs": ["h/H-027-adherence-lora: experiments/H-027/data/traces-v1.jsonl.gz (TRAIN, base cot, seed 0, 6144 think cap)", "experiments/H-027/evals/adherence-v1-b58-20261204-224652.items.jsonl.gz (VAL, base cot, 8192 cap)"],
+ "bbeh": {"train": {"n": 46, "acc": 0.15, "errors": {"truncated": 22, "wrong": 17}, "median_think_err": 6141, "median_think_ok": 2380},
+          "val": {"n": 20, "acc": 0.20, "errors": {"truncated": 5, "wrong": 11}, "median_think_err": 7665, "median_think_ok": 2916},
+          "mode": "non-termination: 56% of train errors are truncations; a length problem (base-model <think> brevity prompts are paused and did not move think length in H-015/H-023), so no accuracy clause proposed"},
+ "musr": {"train": {"n": 30, "acc": 0.40, "by_subtask_correct/total": {"object_placement": "2/11", "murder": "4/10", "team_allocation": "6/9"}},
+          "val": {"n": 20, "acc": 0.40, "by_subtask_correct/total": {"object_placement": "2/7", "murder": "4/6", "team_allocation": "2/7"}},
+          "mode": "object placement ('where would X look for the item') near chance (train 18%, val 29%, chance ~30%): 9/18 train musr errors (50% >= 30% threshold). It is a false-belief task: the person looks where THEY last saw the item, not where it is.",
+          "clause": "For questions about where someone would look for an object: list each move of the object and who witnessed it; the person looks where they themselves last saw it, not where it actually is now.",
+          "think_answer_inconsistency": "rare: visible letter disagrees with the think conclusion in 2/240 untruncated letter-answer train traces, so not a mode"},
+ "opportunity": "object items ~1/3 of musr; 20% -> 70% would be +17 pp musr = ~+1.9 pp macro (about epsilon). Small: worth one cheap GPU check, not a search."}

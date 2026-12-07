@@ -1,0 +1,76 @@
+{
+ "by_source": {
+  "cot": {
+   "n": 1476,
+   "acc": 0.771,
+   "comply": 1.0,
+   "median_ratio": 1.0,
+   "kept": 1137
+  },
+  "rewrite": {
+   "n": 2202,
+   "acc": 0.965,
+   "comply": 0.601,
+   "median_ratio": 0.419,
+   "kept": 237
+  }
+ },
+ "by_family": {
+  "bullets": {
+   "n": 438,
+   "acc": 0.975,
+   "comply": 0.639,
+   "median_ratio": 0.401,
+   "kept": 21
+  },
+  "equations": {
+   "n": 433,
+   "acc": 0.945,
+   "comply": 0.145,
+   "median_ratio": 0.271,
+   "kept": 0
+  },
+  "lang_es": {
+   "n": 487,
+   "acc": 0.955,
+   "comply": 0.704,
+   "median_ratio": 0.519,
+   "kept": 92
+  },
+  "lang_fr": {
+   "n": 517,
+   "acc": 0.969,
+   "comply": 0.663,
+   "median_ratio": 0.51,
+   "kept": 107
+  },
+  "numbered": {
+   "n": 467,
+   "acc": 0.981,
+   "comply": 0.587,
+   "median_ratio": 0.41,
+   "kept": 34
+  },
+  "symbolic": {
+   "n": 474,
+   "acc": 0.964,
+   "comply": 0.352,
+   "median_ratio": 0.395,
+   "kept": 14
+  },
+  "table": {
+   "n": 402,
+   "acc": 0.99,
+   "comply": 0.719,
+   "median_ratio": 0.393,
+   "kept": 42
+  }
+ },
+ "tag": "v2",
+ "n_items": 738,
+ "mock": false,
+ "seconds": 15523,
+ "min_ratio": 0.8,
+ "min_kept": 600,
+ "stop_rule_passed": false
+}

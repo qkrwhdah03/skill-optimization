@@ -1,0 +1,14 @@
+{
+  "skill_id": "nothink-plain",
+  "benchmark": "amc2023",
+  "split": "test",
+  "n": 40,
+  "accuracy": 0.65,
+  "avg_input_tokens": 116.575,
+  "avg_output_tokens": 1308.575,
+  "avg_reasoning_tokens": 0.0,
+  "avg_total_tokens": 1425.15,
+  "avg_latency": 2.6019431093597616,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

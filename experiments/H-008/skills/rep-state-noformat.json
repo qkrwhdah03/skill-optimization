@@ -1,0 +1,11 @@
+{
+  "id": "rep-state-noformat",
+  "instruction": "In both internal thinking and your response, log only what changes; omit prose, explanations, and re-verification. Stop at the goal and output the requested final answer.",
+  "few_shot": [],
+  "parent_id": "rep-state",
+  "metadata": {
+    "hypothesis": "H-008",
+    "block": 16,
+    "role": "ablation: representation removed"
+  }
+}

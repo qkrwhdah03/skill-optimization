@@ -1,0 +1,9 @@
+{
+  "id": "post-gepa-sharp",
+  "instruction": "Q: {question}\n\nThink step by step, with 3 words at most per step. Do not re-check or repeat steps.\nAnswer the question directly. Do not explain.",
+  "few_shot": [],
+  "parent_id": "gepa-i1-c0",
+  "metadata": {
+    "hypothesis": "H-024"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "id": "nothink-fs-logic",
+  "instruction": "/no_think\nEnd with the exact final answer.",
+  "few_shot": [
+    {
+      "question": "Order J, K, L, M from 1st to 4th: L is 2nd; M is immediately before J; K is not 4th.",
+      "answer": "pos2=L; free={1,3,4}; (M,J) adj => (M,J)=(3,4) => pos1=K (K!=4 ok)\nK, L, M, J"
+    },
+    {
+      "question": "Each of P, Q, R picks red, blue, or green (all distinct). P does not pick red. R picks blue. What color does P pick?",
+      "answer": "R=blue => {P,Q}={red,green}; P!=red => P=green\ngreen"
+    }
+  ],
+  "parent_id": null,
+  "metadata": {
+    "hypothesis": "H-019",
+    "fresh_seed": true
+  },
+  "origin": null,
+  "num_tokens": 156
+}

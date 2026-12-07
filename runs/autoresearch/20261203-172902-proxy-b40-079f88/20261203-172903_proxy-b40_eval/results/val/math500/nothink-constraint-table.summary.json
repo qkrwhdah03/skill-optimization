@@ -1,0 +1,14 @@
+{
+  "skill_id": "nothink-constraint-table",
+  "benchmark": "math500",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.5,
+  "avg_input_tokens": 175.05,
+  "avg_output_tokens": 254.75,
+  "avg_reasoning_tokens": 0.0,
+  "avg_total_tokens": 429.8,
+  "avg_latency": 3.244922627061304,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

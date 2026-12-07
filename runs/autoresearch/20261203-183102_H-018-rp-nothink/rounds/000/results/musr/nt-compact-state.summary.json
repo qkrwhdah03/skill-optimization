@@ -1,0 +1,14 @@
+{
+  "skill_id": "nt-compact-state",
+  "benchmark": "musr",
+  "split": "train",
+  "n": 15,
+  "accuracy": 0.4,
+  "avg_input_tokens": 1000.2,
+  "avg_output_tokens": 57.93333333333333,
+  "avg_reasoning_tokens": 0.0,
+  "avg_total_tokens": 1058.1333333333334,
+  "avg_latency": 5.806829979296371,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

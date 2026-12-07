@@ -1,0 +1,9 @@
+{
+  "id": "cod3-direct",
+  "instruction": "Think step by step, but only keep a minimum draft for each thinking step, with 3 words at most.\nAnswer the question directly. Do not explain.",
+  "few_shot": [],
+  "parent_id": "gepa-i1-c0",
+  "metadata": {
+    "hypothesis": "H-023"
+  }
+}

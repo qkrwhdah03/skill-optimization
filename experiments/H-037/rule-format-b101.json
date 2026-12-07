@@ -1,0 +1,220 @@
+{
+ "pool_traces": 1137,
+ "pool_items": 581,
+ "pool_per_bench": {
+  "gsm8k": 375,
+  "bbh": 454,
+  "math500": 66,
+  "bbeh": 17,
+  "musr": 29,
+  "folio": 64,
+  "lsat_ar": 21,
+  "strategyqa": 49,
+  "mmlu_pro": 62
+ },
+ "families": {
+  "bullets": {
+   "kind": "transform",
+   "passing": 1137,
+   "items": 581,
+   "per_bench": {
+    "gsm8k": 375,
+    "bbh": 454,
+    "math500": 66,
+    "bbeh": 17,
+    "musr": 29,
+    "folio": 64,
+    "lsat_ar": 21,
+    "strategyqa": 49,
+    "mmlu_pro": 62
+   },
+   "word_ratio_median": 1.0,
+   "note": ""
+  },
+  "numbered": {
+   "kind": "transform",
+   "passing": 1137,
+   "items": 581,
+   "per_bench": {
+    "gsm8k": 375,
+    "bbh": 454,
+    "math500": 66,
+    "bbeh": 17,
+    "musr": 29,
+    "folio": 64,
+    "lsat_ar": 21,
+    "strategyqa": 49,
+    "mmlu_pro": 62
+   },
+   "word_ratio_median": 1.022508038585209,
+   "note": ""
+  },
+  "table": {
+   "kind": "degenerate",
+   "passing": 1137,
+   "items": 581,
+   "per_bench": {
+    "gsm8k": 375,
+    "bbh": 454,
+    "math500": 66,
+    "bbeh": 17,
+    "musr": 29,
+    "folio": 64,
+    "lsat_ar": 21,
+    "strategyqa": 49,
+    "mmlu_pro": 62
+   },
+   "word_ratio_median": 1.0298507462686568,
+   "note": ""
+  },
+  "step_words_3": {
+   "kind": "degenerate",
+   "passing": 1122,
+   "items": 575,
+   "per_bench": {
+    "gsm8k": 375,
+    "bbh": 445,
+    "math500": 63,
+    "bbeh": 16,
+    "musr": 29,
+    "folio": 64,
+    "lsat_ar": 21,
+    "strategyqa": 49,
+    "mmlu_pro": 60
+   },
+   "word_ratio_median": 1.0,
+   "note": ""
+  },
+  "step_words_6": {
+   "kind": "degenerate",
+   "passing": 1084,
+   "items": 557,
+   "per_bench": {
+    "gsm8k": 361,
+    "bbh": 437,
+    "math500": 55,
+    "bbeh": 16,
+    "musr": 29,
+    "folio": 64,
+    "lsat_ar": 21,
+    "strategyqa": 49,
+    "mmlu_pro": 52
+   },
+   "word_ratio_median": 1.0,
+   "note": ""
+  },
+  "step_words_10": {
+   "kind": "degenerate",
+   "passing": 1048,
+   "items": 538,
+   "per_bench": {
+    "gsm8k": 339,
+    "bbh": 434,
+    "math500": 49,
+    "bbeh": 16,
+    "musr": 29,
+    "folio": 64,
+    "lsat_ar": 20,
+    "strategyqa": 49,
+    "mmlu_pro": 48
+   },
+   "word_ratio_median": 1.0,
+   "note": ""
+  },
+  "total_words": {
+   "kind": "natural",
+   "passing": 694,
+   "items": 352,
+   "per_bench": {
+    "gsm8k": 322,
+    "bbh": 262,
+    "math500": 4,
+    "musr": 2,
+    "folio": 28,
+    "strategyqa": 44,
+    "mmlu_pro": 32
+   },
+   "word_ratio_median": 1.0,
+   "note": "smallest budget met: {75: 2, 120: 34, 250: 296, 500: 362}"
+  },
+  "total_tokens": {
+   "kind": "natural",
+   "passing": 820,
+   "items": 420,
+   "per_bench": {
+    "gsm8k": 336,
+    "bbh": 331,
+    "math500": 9,
+    "bbeh": 2,
+    "musr": 13,
+    "folio": 38,
+    "lsat_ar": 1,
+    "strategyqa": 47,
+    "mmlu_pro": 43
+   },
+   "word_ratio_median": 1.0,
+   "note": "smallest budget met: {128: 4, 256: 128, 512: 376, 1024: 312}"
+  },
+  "draft": {
+   "kind": "natural",
+   "passing": 0,
+   "items": 0,
+   "per_bench": {},
+   "word_ratio_median": null,
+   "note": ""
+  },
+  "no_recheck": {
+   "kind": "natural",
+   "passing": 34,
+   "items": 17,
+   "per_bench": {
+    "gsm8k": 4,
+    "bbh": 18,
+    "bbeh": 2,
+    "folio": 4,
+    "strategyqa": 4,
+    "mmlu_pro": 2
+   },
+   "word_ratio_median": 1.0,
+   "note": ""
+  },
+  "equations": {
+   "kind": "impossible",
+   "passing": 0,
+   "items": 0,
+   "per_bench": {},
+   "word_ratio_median": null,
+   "note": "no rule; count = traces already compliant as written"
+  },
+  "symbolic": {
+   "kind": "impossible",
+   "passing": 30,
+   "items": 16,
+   "per_bench": {
+    "bbh": 21,
+    "bbeh": 1,
+    "folio": 6,
+    "mmlu_pro": 2
+   },
+   "word_ratio_median": 1.0,
+   "note": "no rule; count = traces already compliant as written"
+  },
+  "lang_fr": {
+   "kind": "impossible",
+   "passing": 0,
+   "items": 0,
+   "per_bench": {},
+   "word_ratio_median": null,
+   "note": "no rule; count = traces already compliant as written"
+  },
+  "lang_es": {
+   "kind": "impossible",
+   "passing": 0,
+   "items": 0,
+   "per_bench": {},
+   "word_ratio_median": null,
+   "note": "no rule; count = traces already compliant as written"
+  }
+ },
+ "pool_think_tokens_median": 637
+}

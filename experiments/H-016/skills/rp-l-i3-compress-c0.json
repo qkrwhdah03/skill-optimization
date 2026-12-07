@@ -1,0 +1,23 @@
+{
+  "id": "rp-l-i3-compress-c0",
+  "instruction": "Think in 30 words. Each step ≤5 words. Answer directly.",
+  "few_shot": [],
+  "parent_id": "rp-i2-crossover-c1",
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "iteration": 3,
+    "operation": "compress",
+    "edit_budget": 2,
+    "optimizer_model": "Qwen/Qwen3-4B",
+    "hypothesis": "H-016",
+    "block": 22,
+    "source_run_skill_id": "rp-i3-compress-c0"
+  },
+  "origin": {
+    "parents": [
+      "rp-i2-crossover-c1"
+    ],
+    "operation": "compress",
+    "note": "Remove redundant \"step\" references and simplify phrasing to reduce internal thinking tokens. [compress from rp-i2-crossover-c1]"
+  }
+}

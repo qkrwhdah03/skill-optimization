@@ -1,0 +1,11 @@
+{
+  "id": "brief-only",
+  "instruction": "Keep your thinking brief. End with the exact final answer.",
+  "few_shot": [],
+  "parent_id": "rep-state",
+  "metadata": {
+    "hypothesis": "H-008",
+    "block": 16,
+    "role": "ablation: representation removed"
+  }
+}

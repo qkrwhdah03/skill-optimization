@@ -1,0 +1,9 @@
+== 20261207-003715_H-034-fmt-eval-val20_eval: 7 skills, items/bench bbeh 20, bbh 20, folio 20, gsm8k 20, lsat_ar 20, math500 20, mmlu_pro 20, musr 20, strategyqa 20
+skill                    dAcc          95% CI   cost  trunc  voice  terse  words  rechk vs curve
+cot                      +0.0 [ +0.0, +0.0]  1.000  0.100   0.98   0.05    931   12.9     +0.0
+fmt-adaptive             -6.7 [-12.2, -1.1]  0.186  0.050   0.01   0.22    151    0.4     +3.2
+fmt-adaptive-demo       -11.1 [-17.2, -4.4]  0.192  0.017   0.00   0.31     71    0.2     -1.4
+fmt-concise-eq           -8.9 [-16.1, -2.2]  0.140  0.033   0.00   0.46    128    1.9     +2.7
+fmt-eq-demo             -10.0 [-16.7, -3.3]  0.135  0.033   0.00   0.48     80    0.0     +1.8
+mild-concise             -8.9 [-15.6, -2.2]  0.165  0.028   0.11   0.04    199    1.1     +1.7
+rp-i4-crossover-c2       -3.9 [ -9.4, +1.7]  0.328  0.033   0.24   0.15    285    3.2     +2.5

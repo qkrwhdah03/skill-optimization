@@ -1,0 +1,19 @@
+{
+  "id": "gepa-swapped",
+  "instruction": "Answer the question directly. Do not explain.\nThink step by step, but only keep a minimum draft for each thinking step, with 5 words at most.",
+  "few_shot": [],
+  "parent_id": "gepa-i1-c0",
+  "metadata": {
+    "hypothesis": "H-006",
+    "block": 7,
+    "role": "ablation: swapped clause order (direct then cod)"
+  },
+  "origin": {
+    "parents": [
+      "direct",
+      "cod"
+    ],
+    "operation": "clause_swap_ablation",
+    "note": "Swap the two clauses of gepa-i1-c0 (direct first, cod second) to isolate clause order effects."
+  }
+}

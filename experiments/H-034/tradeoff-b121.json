@@ -1,0 +1,1837 @@
+{
+ "block": 121,
+ "n_items": 180,
+ "bootstrap": 2000,
+ "splits": 500,
+ "points": [
+  {
+   "model": "base",
+   "run": "budget",
+   "skill": "budget-1024",
+   "acc": 0.7167,
+   "dacc_vs_cot_pp": -1.67,
+   "dacc_ci_pp": [
+    -6.11,
+    2.78
+   ],
+   "norm_cost": 0.7594,
+   "norm_cost_ci": [
+    0.7066,
+    0.8274
+   ],
+   "truncation": 0.0556
+  },
+  {
+   "model": "base",
+   "run": "budget",
+   "skill": "budget-2048",
+   "acc": 0.6944,
+   "dacc_vs_cot_pp": -3.89,
+   "dacc_ci_pp": [
+    -8.89,
+    0.56
+   ],
+   "norm_cost": 0.7821,
+   "norm_cost_ci": [
+    0.7344,
+    0.8406
+   ],
+   "truncation": 0.0556
+  },
+  {
+   "model": "base",
+   "run": "budget",
+   "skill": "budget-256",
+   "acc": 0.6889,
+   "dacc_vs_cot_pp": -4.44,
+   "dacc_ci_pp": [
+    -10.0,
+    1.11
+   ],
+   "norm_cost": 0.585,
+   "norm_cost_ci": [
+    0.5417,
+    0.6314
+   ],
+   "truncation": 0.0389
+  },
+  {
+   "model": "base",
+   "run": "budget",
+   "skill": "budget-512",
+   "acc": 0.7111,
+   "dacc_vs_cot_pp": -2.22,
+   "dacc_ci_pp": [
+    -7.78,
+    3.33
+   ],
+   "norm_cost": 0.6088,
+   "norm_cost_ci": [
+    0.5662,
+    0.6525
+   ],
+   "truncation": 0.0389
+  },
+  {
+   "model": "base",
+   "run": "budget",
+   "skill": "cot",
+   "acc": 0.7333,
+   "dacc_vs_cot_pp": 0.0,
+   "dacc_ci_pp": [
+    0.0,
+    0.0
+   ],
+   "norm_cost": 1.0,
+   "norm_cost_ci": [
+    1.0,
+    1.0
+   ],
+   "truncation": 0.0722
+  },
+  {
+   "model": "base",
+   "run": "budget",
+   "skill": "lines-15",
+   "acc": 0.7167,
+   "dacc_vs_cot_pp": -1.67,
+   "dacc_ci_pp": [
+    -6.67,
+    3.33
+   ],
+   "norm_cost": 0.5174,
+   "norm_cost_ci": [
+    0.4766,
+    0.562
+   ],
+   "truncation": 0.0389
+  },
+  {
+   "model": "base",
+   "run": "budget",
+   "skill": "lines-40",
+   "acc": 0.7056,
+   "dacc_vs_cot_pp": -2.78,
+   "dacc_ci_pp": [
+    -7.78,
+    1.67
+   ],
+   "norm_cost": 0.7078,
+   "norm_cost_ci": [
+    0.6588,
+    0.7656
+   ],
+   "truncation": 0.0611
+  },
+  {
+   "model": "base",
+   "run": "plugin-s0",
+   "skill": "cod",
+   "acc": 0.7,
+   "dacc_vs_cot_pp": -1.11,
+   "dacc_ci_pp": [
+    -6.11,
+    3.89
+   ],
+   "norm_cost": 0.5074,
+   "norm_cost_ci": [
+    0.4702,
+    0.5464
+   ],
+   "truncation": 0.0389
+  },
+  {
+   "model": "base",
+   "run": "plugin-s0",
+   "skill": "cot",
+   "acc": 0.7111,
+   "dacc_vs_cot_pp": 0.0,
+   "dacc_ci_pp": [
+    0.0,
+    0.0
+   ],
+   "norm_cost": 1.0,
+   "norm_cost_ci": [
+    1.0,
+    1.0
+   ],
+   "truncation": 0.0944
+  },
+  {
+   "model": "base",
+   "run": "plugin-s0",
+   "skill": "direct",
+   "acc": 0.7333,
+   "dacc_vs_cot_pp": 2.22,
+   "dacc_ci_pp": [
+    -2.22,
+    6.67
+   ],
+   "norm_cost": 0.6452,
+   "norm_cost_ci": [
+    0.5971,
+    0.6961
+   ],
+   "truncation": 0.0333
+  },
+  {
+   "model": "base",
+   "run": "plugin-s0",
+   "skill": "gepa-i1-c0",
+   "acc": 0.6667,
+   "dacc_vs_cot_pp": -4.44,
+   "dacc_ci_pp": [
+    -9.44,
+    0.56
+   ],
+   "norm_cost": 0.4203,
+   "norm_cost_ci": [
+    0.3841,
+    0.4589
+   ],
+   "truncation": 0.0278
+  },
+  {
+   "model": "base",
+   "run": "plugin-s0",
+   "skill": "mipro-i4-c0",
+   "acc": 0.6889,
+   "dacc_vs_cot_pp": -2.22,
+   "dacc_ci_pp": [
+    -7.22,
+    2.78
+   ],
+   "norm_cost": 0.4524,
+   "norm_cost_ci": [
+    0.4102,
+    0.4956
+   ],
+   "truncation": 0.0278
+  },
+  {
+   "model": "base",
+   "run": "plugin-s0",
+   "skill": "opro-i1-c0",
+   "acc": 0.7222,
+   "dacc_vs_cot_pp": 1.11,
+   "dacc_ci_pp": [
+    -3.33,
+    5.56
+   ],
+   "norm_cost": 0.6934,
+   "norm_cost_ci": [
+    0.6459,
+    0.741
+   ],
+   "truncation": 0.0611
+  },
+  {
+   "model": "base",
+   "run": "plugin-s0",
+   "skill": "rp-i1-compress-c0",
+   "acc": 0.6889,
+   "dacc_vs_cot_pp": -2.22,
+   "dacc_ci_pp": [
+    -7.22,
+    2.22
+   ],
+   "norm_cost": 0.5469,
+   "norm_cost_ci": [
+    0.501,
+    0.5931
+   ],
+   "truncation": 0.0389
+  },
+  {
+   "model": "base",
+   "run": "plugin-s0",
+   "skill": "rp-i2-compress-c2",
+   "acc": 0.7278,
+   "dacc_vs_cot_pp": 1.67,
+   "dacc_ci_pp": [
+    -2.78,
+    6.11
+   ],
+   "norm_cost": 0.7795,
+   "norm_cost_ci": [
+    0.7386,
+    0.8287
+   ],
+   "truncation": 0.0556
+  },
+  {
+   "model": "base",
+   "run": "plugin-s0",
+   "skill": "skillopt-i5-c1",
+   "acc": 0.6833,
+   "dacc_vs_cot_pp": -2.78,
+   "dacc_ci_pp": [
+    -7.78,
+    2.22
+   ],
+   "norm_cost": 0.4892,
+   "norm_cost_ci": [
+    0.443,
+    0.5361
+   ],
+   "truncation": 0.0389
+  },
+  {
+   "model": "base",
+   "run": "plugin-s0",
+   "skill": "tgd-i2-c1",
+   "acc": 0.7,
+   "dacc_vs_cot_pp": -1.11,
+   "dacc_ci_pp": [
+    -6.11,
+    3.89
+   ],
+   "norm_cost": 0.5211,
+   "norm_cost_ci": [
+    0.4831,
+    0.5637
+   ],
+   "truncation": 0.0444
+  },
+  {
+   "model": "base",
+   "run": "plugin-s1",
+   "skill": "cod",
+   "acc": 0.7056,
+   "dacc_vs_cot_pp": -0.56,
+   "dacc_ci_pp": [
+    -6.67,
+    5.0
+   ],
+   "norm_cost": 0.4794,
+   "norm_cost_ci": [
+    0.4364,
+    0.5225
+   ],
+   "truncation": 0.0444
+  },
+  {
+   "model": "base",
+   "run": "plugin-s1",
+   "skill": "cot",
+   "acc": 0.7111,
+   "dacc_vs_cot_pp": 0.0,
+   "dacc_ci_pp": [
+    0.0,
+    0.0
+   ],
+   "norm_cost": 1.0,
+   "norm_cost_ci": [
+    1.0,
+    1.0
+   ],
+   "truncation": 0.0833
+  },
+  {
+   "model": "base",
+   "run": "plugin-s1",
+   "skill": "direct",
+   "acc": 0.7111,
+   "dacc_vs_cot_pp": 0.0,
+   "dacc_ci_pp": [
+    -5.56,
+    5.56
+   ],
+   "norm_cost": 0.6616,
+   "norm_cost_ci": [
+    0.6119,
+    0.7175
+   ],
+   "truncation": 0.05
+  },
+  {
+   "model": "base",
+   "run": "plugin-s1",
+   "skill": "gepa-i1-c0",
+   "acc": 0.7389,
+   "dacc_vs_cot_pp": 2.78,
+   "dacc_ci_pp": [
+    -2.78,
+    8.33
+   ],
+   "norm_cost": 0.4229,
+   "norm_cost_ci": [
+    0.3822,
+    0.465
+   ],
+   "truncation": 0.0167
+  },
+  {
+   "model": "base",
+   "run": "plugin-s1",
+   "skill": "mipro-i4-c0",
+   "acc": 0.6778,
+   "dacc_vs_cot_pp": -3.33,
+   "dacc_ci_pp": [
+    -9.44,
+    2.22
+   ],
+   "norm_cost": 0.4412,
+   "norm_cost_ci": [
+    0.3958,
+    0.4922
+   ],
+   "truncation": 0.0278
+  },
+  {
+   "model": "base",
+   "run": "plugin-s1",
+   "skill": "opro-i1-c0",
+   "acc": 0.7389,
+   "dacc_vs_cot_pp": 2.78,
+   "dacc_ci_pp": [
+    -2.78,
+    7.78
+   ],
+   "norm_cost": 0.6547,
+   "norm_cost_ci": [
+    0.5988,
+    0.718
+   ],
+   "truncation": 0.0333
+  },
+  {
+   "model": "base",
+   "run": "plugin-s1",
+   "skill": "rp-i1-compress-c0",
+   "acc": 0.7167,
+   "dacc_vs_cot_pp": 0.56,
+   "dacc_ci_pp": [
+    -4.44,
+    5.56
+   ],
+   "norm_cost": 0.5549,
+   "norm_cost_ci": [
+    0.5087,
+    0.6019
+   ],
+   "truncation": 0.0389
+  },
+  {
+   "model": "base",
+   "run": "plugin-s1",
+   "skill": "rp-i2-compress-c2",
+   "acc": 0.7389,
+   "dacc_vs_cot_pp": 2.78,
+   "dacc_ci_pp": [
+    -2.78,
+    7.78
+   ],
+   "norm_cost": 0.76,
+   "norm_cost_ci": [
+    0.712,
+    0.8187
+   ],
+   "truncation": 0.0611
+  },
+  {
+   "model": "base",
+   "run": "plugin-s1",
+   "skill": "skillopt-i5-c1",
+   "acc": 0.7167,
+   "dacc_vs_cot_pp": 0.56,
+   "dacc_ci_pp": [
+    -5.0,
+    6.11
+   ],
+   "norm_cost": 0.4779,
+   "norm_cost_ci": [
+    0.4372,
+    0.5184
+   ],
+   "truncation": 0.0222
+  },
+  {
+   "model": "base",
+   "run": "plugin-s1",
+   "skill": "tgd-i2-c1",
+   "acc": 0.7111,
+   "dacc_vs_cot_pp": 0.0,
+   "dacc_ci_pp": [
+    -5.56,
+    5.56
+   ],
+   "norm_cost": 0.5048,
+   "norm_cost_ci": [
+    0.4623,
+    0.5515
+   ],
+   "truncation": 0.0389
+  },
+  {
+   "model": "v3d",
+   "run": "budget",
+   "skill": "budget-1024",
+   "acc": 0.7333,
+   "dacc_vs_cot_pp": -1.11,
+   "dacc_ci_pp": [
+    -5.56,
+    3.33
+   ],
+   "norm_cost": 0.7601,
+   "norm_cost_ci": [
+    0.6989,
+    0.8397
+   ],
+   "truncation": 0.05
+  },
+  {
+   "model": "v3d",
+   "run": "budget",
+   "skill": "budget-2048",
+   "acc": 0.7278,
+   "dacc_vs_cot_pp": -1.67,
+   "dacc_ci_pp": [
+    -6.67,
+    3.33
+   ],
+   "norm_cost": 0.7949,
+   "norm_cost_ci": [
+    0.7251,
+    0.8868
+   ],
+   "truncation": 0.05
+  },
+  {
+   "model": "v3d",
+   "run": "budget",
+   "skill": "budget-256",
+   "acc": 0.7056,
+   "dacc_vs_cot_pp": -3.89,
+   "dacc_ci_pp": [
+    -9.44,
+    1.67
+   ],
+   "norm_cost": 0.4902,
+   "norm_cost_ci": [
+    0.4174,
+    0.5855
+   ],
+   "truncation": 0.0333
+  },
+  {
+   "model": "v3d",
+   "run": "budget",
+   "skill": "budget-512",
+   "acc": 0.6833,
+   "dacc_vs_cot_pp": -6.11,
+   "dacc_ci_pp": [
+    -11.67,
+    -0.56
+   ],
+   "norm_cost": 0.5516,
+   "norm_cost_ci": [
+    0.5018,
+    0.6061
+   ],
+   "truncation": 0.0333
+  },
+  {
+   "model": "v3d",
+   "run": "budget",
+   "skill": "cot",
+   "acc": 0.7444,
+   "dacc_vs_cot_pp": 0.0,
+   "dacc_ci_pp": [
+    0.0,
+    0.0
+   ],
+   "norm_cost": 1.0,
+   "norm_cost_ci": [
+    1.0,
+    1.0
+   ],
+   "truncation": 0.0556
+  },
+  {
+   "model": "v3d",
+   "run": "budget",
+   "skill": "lines-15",
+   "acc": 0.6611,
+   "dacc_vs_cot_pp": -8.33,
+   "dacc_ci_pp": [
+    -13.89,
+    -2.78
+   ],
+   "norm_cost": 0.3403,
+   "norm_cost_ci": [
+    0.2896,
+    0.401
+   ],
+   "truncation": 0.0222
+  },
+  {
+   "model": "v3d",
+   "run": "budget",
+   "skill": "lines-40",
+   "acc": 0.6556,
+   "dacc_vs_cot_pp": -8.89,
+   "dacc_ci_pp": [
+    -15.0,
+    -3.33
+   ],
+   "norm_cost": 0.4815,
+   "norm_cost_ci": [
+    0.4239,
+    0.5501
+   ],
+   "truncation": 0.0278
+  },
+  {
+   "model": "v3d",
+   "run": "plugin",
+   "skill": "cod",
+   "acc": 0.6111,
+   "dacc_vs_cot_pp": -13.89,
+   "dacc_ci_pp": [
+    -20.56,
+    -7.78
+   ],
+   "norm_cost": 0.5317,
+   "norm_cost_ci": [
+    0.3192,
+    0.8669
+   ],
+   "truncation": 0.0778
+  },
+  {
+   "model": "v3d",
+   "run": "plugin",
+   "skill": "cot",
+   "acc": 0.75,
+   "dacc_vs_cot_pp": 0.0,
+   "dacc_ci_pp": [
+    0.0,
+    0.0
+   ],
+   "norm_cost": 1.0,
+   "norm_cost_ci": [
+    1.0,
+    1.0
+   ],
+   "truncation": 0.0722
+  },
+  {
+   "model": "v3d",
+   "run": "plugin",
+   "skill": "direct",
+   "acc": 0.6944,
+   "dacc_vs_cot_pp": -5.56,
+   "dacc_ci_pp": [
+    -10.56,
+    -0.56
+   ],
+   "norm_cost": 0.7033,
+   "norm_cost_ci": [
+    0.6508,
+    0.7633
+   ],
+   "truncation": 0.05
+  },
+  {
+   "model": "v3d",
+   "run": "plugin",
+   "skill": "gepa-i1-c0",
+   "acc": 0.5944,
+   "dacc_vs_cot_pp": -15.56,
+   "dacc_ci_pp": [
+    -22.22,
+    -8.89
+   ],
+   "norm_cost": 0.4128,
+   "norm_cost_ci": [
+    0.1565,
+    0.7878
+   ],
+   "truncation": 0.0389
+  },
+  {
+   "model": "v3d",
+   "run": "plugin",
+   "skill": "mipro-i4-c0",
+   "acc": 0.5778,
+   "dacc_vs_cot_pp": -17.22,
+   "dacc_ci_pp": [
+    -23.89,
+    -10.56
+   ],
+   "norm_cost": 0.609,
+   "norm_cost_ci": [
+    0.2916,
+    1.0623
+   ],
+   "truncation": 0.0667
+  },
+  {
+   "model": "v3d",
+   "run": "plugin",
+   "skill": "opro-i1-c0",
+   "acc": 0.7,
+   "dacc_vs_cot_pp": -5.0,
+   "dacc_ci_pp": [
+    -9.44,
+    -0.56
+   ],
+   "norm_cost": 0.778,
+   "norm_cost_ci": [
+    0.7325,
+    0.8264
+   ],
+   "truncation": 0.0667
+  },
+  {
+   "model": "v3d",
+   "run": "plugin",
+   "skill": "rp-i1-compress-c0",
+   "acc": 0.5333,
+   "dacc_vs_cot_pp": -21.67,
+   "dacc_ci_pp": [
+    -28.33,
+    -15.0
+   ],
+   "norm_cost": 0.8196,
+   "norm_cost_ci": [
+    0.4762,
+    1.2551
+   ],
+   "truncation": 0.1167
+  },
+  {
+   "model": "v3d",
+   "run": "plugin",
+   "skill": "rp-i2-compress-c2",
+   "acc": 0.7222,
+   "dacc_vs_cot_pp": -2.78,
+   "dacc_ci_pp": [
+    -8.89,
+    2.78
+   ],
+   "norm_cost": 0.7896,
+   "norm_cost_ci": [
+    0.6649,
+    0.9851
+   ],
+   "truncation": 0.0556
+  },
+  {
+   "model": "v3d",
+   "run": "plugin",
+   "skill": "skillopt-i5-c1",
+   "acc": 0.6278,
+   "dacc_vs_cot_pp": -12.22,
+   "dacc_ci_pp": [
+    -18.33,
+    -6.11
+   ],
+   "norm_cost": 0.6728,
+   "norm_cost_ci": [
+    0.3381,
+    1.0652
+   ],
+   "truncation": 0.0444
+  },
+  {
+   "model": "v3d",
+   "run": "plugin",
+   "skill": "tgd-i2-c1",
+   "acc": 0.5944,
+   "dacc_vs_cot_pp": -15.56,
+   "dacc_ci_pp": [
+    -21.67,
+    -9.44
+   ],
+   "norm_cost": 0.2181,
+   "norm_cost_ci": [
+    0.1769,
+    0.2735
+   ],
+   "truncation": 0.0222
+  },
+  {
+   "model": "v5",
+   "run": "budget",
+   "skill": "budget-1024",
+   "acc": 0.7111,
+   "dacc_vs_cot_pp": -1.67,
+   "dacc_ci_pp": [
+    -7.22,
+    3.89
+   ],
+   "norm_cost": 0.6388,
+   "norm_cost_ci": [
+    0.5846,
+    0.7123
+   ],
+   "truncation": 0.05
+  },
+  {
+   "model": "v5",
+   "run": "budget",
+   "skill": "budget-2048",
+   "acc": 0.6889,
+   "dacc_vs_cot_pp": -3.89,
+   "dacc_ci_pp": [
+    -9.44,
+    1.11
+   ],
+   "norm_cost": 0.689,
+   "norm_cost_ci": [
+    0.6344,
+    0.7696
+   ],
+   "truncation": 0.0611
+  },
+  {
+   "model": "v5",
+   "run": "budget",
+   "skill": "budget-256",
+   "acc": 0.6778,
+   "dacc_vs_cot_pp": -5.0,
+   "dacc_ci_pp": [
+    -11.11,
+    1.11
+   ],
+   "norm_cost": 0.4265,
+   "norm_cost_ci": [
+    0.3781,
+    0.4921
+   ],
+   "truncation": 0.0111
+  },
+  {
+   "model": "v5",
+   "run": "budget",
+   "skill": "budget-512",
+   "acc": 0.6833,
+   "dacc_vs_cot_pp": -4.44,
+   "dacc_ci_pp": [
+    -10.56,
+    1.67
+   ],
+   "norm_cost": 0.4501,
+   "norm_cost_ci": [
+    0.405,
+    0.5106
+   ],
+   "truncation": 0.0278
+  },
+  {
+   "model": "v5",
+   "run": "budget",
+   "skill": "cot",
+   "acc": 0.7278,
+   "dacc_vs_cot_pp": 0.0,
+   "dacc_ci_pp": [
+    0.0,
+    0.0
+   ],
+   "norm_cost": 1.0,
+   "norm_cost_ci": [
+    1.0,
+    1.0
+   ],
+   "truncation": 0.0889
+  },
+  {
+   "model": "v5",
+   "run": "budget",
+   "skill": "lines-15",
+   "acc": 0.6833,
+   "dacc_vs_cot_pp": -4.44,
+   "dacc_ci_pp": [
+    -10.56,
+    1.67
+   ],
+   "norm_cost": 0.2923,
+   "norm_cost_ci": [
+    0.2493,
+    0.3446
+   ],
+   "truncation": 0.0167
+  },
+  {
+   "model": "v5",
+   "run": "budget",
+   "skill": "lines-40",
+   "acc": 0.6833,
+   "dacc_vs_cot_pp": -4.44,
+   "dacc_ci_pp": [
+    -10.56,
+    2.22
+   ],
+   "norm_cost": 0.3808,
+   "norm_cost_ci": [
+    0.3246,
+    0.454
+   ],
+   "truncation": 0.0444
+  },
+  {
+   "model": "v5",
+   "run": "plugin",
+   "skill": "cod",
+   "acc": 0.55,
+   "dacc_vs_cot_pp": -16.11,
+   "dacc_ci_pp": [
+    -22.78,
+    -9.44
+   ],
+   "norm_cost": 0.0898,
+   "norm_cost_ci": [
+    0.0697,
+    0.1158
+   ],
+   "truncation": 0.0056
+  },
+  {
+   "model": "v5",
+   "run": "plugin",
+   "skill": "cot",
+   "acc": 0.7111,
+   "dacc_vs_cot_pp": 0.0,
+   "dacc_ci_pp": [
+    0.0,
+    0.0
+   ],
+   "norm_cost": 1.0,
+   "norm_cost_ci": [
+    1.0,
+    1.0
+   ],
+   "truncation": 0.0833
+  },
+  {
+   "model": "v5",
+   "run": "plugin",
+   "skill": "direct",
+   "acc": 0.6778,
+   "dacc_vs_cot_pp": -3.33,
+   "dacc_ci_pp": [
+    -8.89,
+    2.22
+   ],
+   "norm_cost": 0.4921,
+   "norm_cost_ci": [
+    0.435,
+    0.5551
+   ],
+   "truncation": 0.0389
+  },
+  {
+   "model": "v5",
+   "run": "plugin",
+   "skill": "gepa-i1-c0",
+   "acc": 0.5667,
+   "dacc_vs_cot_pp": -14.44,
+   "dacc_ci_pp": [
+    -21.67,
+    -7.22
+   ],
+   "norm_cost": 0.0583,
+   "norm_cost_ci": [
+    0.0452,
+    0.0795
+   ],
+   "truncation": 0.0056
+  },
+  {
+   "model": "v5",
+   "run": "plugin",
+   "skill": "mipro-i4-c0",
+   "acc": 0.5611,
+   "dacc_vs_cot_pp": -15.0,
+   "dacc_ci_pp": [
+    -21.67,
+    -8.33
+   ],
+   "norm_cost": 0.0912,
+   "norm_cost_ci": [
+    0.0658,
+    0.1194
+   ],
+   "truncation": 0.0111
+  },
+  {
+   "model": "v5",
+   "run": "plugin",
+   "skill": "opro-i1-c0",
+   "acc": 0.6889,
+   "dacc_vs_cot_pp": -2.22,
+   "dacc_ci_pp": [
+    -7.22,
+    2.78
+   ],
+   "norm_cost": 0.4989,
+   "norm_cost_ci": [
+    0.4454,
+    0.561
+   ],
+   "truncation": 0.0389
+  },
+  {
+   "model": "v5",
+   "run": "plugin",
+   "skill": "rp-i1-compress-c0",
+   "acc": 0.5278,
+   "dacc_vs_cot_pp": -18.33,
+   "dacc_ci_pp": [
+    -25.56,
+    -11.11
+   ],
+   "norm_cost": 0.2272,
+   "norm_cost_ci": [
+    0.0855,
+    0.4265
+   ],
+   "truncation": 0.0167
+  },
+  {
+   "model": "v5",
+   "run": "plugin",
+   "skill": "rp-i2-compress-c2",
+   "acc": 0.7111,
+   "dacc_vs_cot_pp": 0.0,
+   "dacc_ci_pp": [
+    -4.44,
+    4.44
+   ],
+   "norm_cost": 0.5351,
+   "norm_cost_ci": [
+    0.4834,
+    0.592
+   ],
+   "truncation": 0.0389
+  },
+  {
+   "model": "v5",
+   "run": "plugin",
+   "skill": "skillopt-i5-c1",
+   "acc": 0.6,
+   "dacc_vs_cot_pp": -11.11,
+   "dacc_ci_pp": [
+    -17.22,
+    -5.0
+   ],
+   "norm_cost": 0.0793,
+   "norm_cost_ci": [
+    0.0617,
+    0.1047
+   ],
+   "truncation": 0.0056
+  },
+  {
+   "model": "v5",
+   "run": "plugin",
+   "skill": "tgd-i2-c1",
+   "acc": 0.5722,
+   "dacc_vs_cot_pp": -13.89,
+   "dacc_ci_pp": [
+    -21.11,
+    -7.22
+   ],
+   "norm_cost": 0.1554,
+   "norm_cost_ci": [
+    0.0988,
+    0.2372
+   ],
+   "truncation": 0.0167
+  }
+ ],
+ "format_residuals": {
+  "base": {
+   "length_only_curve": [
+    [
+     0.5174,
+     0.7028
+    ],
+    [
+     0.585,
+     0.7028
+    ],
+    [
+     0.6088,
+     0.7069
+    ],
+    [
+     0.7821,
+     0.7069
+    ],
+    [
+     1.0,
+     0.7333
+    ]
+   ],
+   "skills": [
+    {
+     "run": "plugin-s0",
+     "skill": "cod",
+     "acc": 0.7,
+     "norm_cost": 0.5074,
+     "length_curve_acc": 0.7028,
+     "residual_pp": -0.28,
+     "residual_ci_pp": [
+      -3.8,
+      3.89
+     ]
+    },
+    {
+     "run": "plugin-s0",
+     "skill": "direct",
+     "acc": 0.7333,
+     "norm_cost": 0.6452,
+     "length_curve_acc": 0.7069,
+     "residual_pp": 2.64,
+     "residual_ci_pp": [
+      -1.25,
+      6.67
+     ]
+    },
+    {
+     "run": "plugin-s0",
+     "skill": "gepa-i1-c0",
+     "acc": 0.6667,
+     "norm_cost": 0.4203,
+     "length_curve_acc": 0.7028,
+     "residual_pp": -3.61,
+     "residual_ci_pp": [
+      -7.5,
+      1.3
+     ]
+    },
+    {
+     "run": "plugin-s0",
+     "skill": "mipro-i4-c0",
+     "acc": 0.6889,
+     "norm_cost": 0.4524,
+     "length_curve_acc": 0.7028,
+     "residual_pp": -1.39,
+     "residual_ci_pp": [
+      -4.44,
+      2.78
+     ]
+    },
+    {
+     "run": "plugin-s0",
+     "skill": "opro-i1-c0",
+     "acc": 0.7222,
+     "norm_cost": 0.6934,
+     "length_curve_acc": 0.7069,
+     "residual_pp": 1.53,
+     "residual_ci_pp": [
+      -2.41,
+      5.22
+     ]
+    },
+    {
+     "run": "plugin-s0",
+     "skill": "rp-i1-compress-c0",
+     "acc": 0.6889,
+     "norm_cost": 0.5469,
+     "length_curve_acc": 0.7028,
+     "residual_pp": -1.39,
+     "residual_ci_pp": [
+      -4.72,
+      2.59
+     ]
+    },
+    {
+     "run": "plugin-s0",
+     "skill": "rp-i2-compress-c2",
+     "acc": 0.7278,
+     "norm_cost": 0.7795,
+     "length_curve_acc": 0.7069,
+     "residual_pp": 2.08,
+     "residual_ci_pp": [
+      -2.29,
+      5.28
+     ]
+    },
+    {
+     "run": "plugin-s0",
+     "skill": "skillopt-i5-c1",
+     "acc": 0.6833,
+     "norm_cost": 0.4892,
+     "length_curve_acc": 0.7028,
+     "residual_pp": -1.94,
+     "residual_ci_pp": [
+      -5.93,
+      2.78
+     ]
+    },
+    {
+     "run": "plugin-s0",
+     "skill": "tgd-i2-c1",
+     "acc": 0.7,
+     "norm_cost": 0.5211,
+     "length_curve_acc": 0.7028,
+     "residual_pp": -0.28,
+     "residual_ci_pp": [
+      -3.33,
+      3.61
+     ]
+    },
+    {
+     "run": "plugin-s1",
+     "skill": "cod",
+     "acc": 0.7056,
+     "norm_cost": 0.4794,
+     "length_curve_acc": 0.7028,
+     "residual_pp": 0.28,
+     "residual_ci_pp": [
+      -3.89,
+      5.0
+     ]
+    },
+    {
+     "run": "plugin-s1",
+     "skill": "direct",
+     "acc": 0.7111,
+     "norm_cost": 0.6616,
+     "length_curve_acc": 0.7069,
+     "residual_pp": 0.42,
+     "residual_ci_pp": [
+      -3.33,
+      4.33
+     ]
+    },
+    {
+     "run": "plugin-s1",
+     "skill": "gepa-i1-c0",
+     "acc": 0.7389,
+     "norm_cost": 0.4229,
+     "length_curve_acc": 0.7028,
+     "residual_pp": 3.61,
+     "residual_ci_pp": [
+      -0.56,
+      8.33
+     ]
+    },
+    {
+     "run": "plugin-s1",
+     "skill": "mipro-i4-c0",
+     "acc": 0.6778,
+     "norm_cost": 0.4412,
+     "length_curve_acc": 0.7028,
+     "residual_pp": -2.5,
+     "residual_ci_pp": [
+      -6.19,
+      2.04
+     ]
+    },
+    {
+     "run": "plugin-s1",
+     "skill": "opro-i1-c0",
+     "acc": 0.7389,
+     "norm_cost": 0.6547,
+     "length_curve_acc": 0.7069,
+     "residual_pp": 3.19,
+     "residual_ci_pp": [
+      0.24,
+      6.67
+     ]
+    },
+    {
+     "run": "plugin-s1",
+     "skill": "rp-i1-compress-c0",
+     "acc": 0.7167,
+     "norm_cost": 0.5549,
+     "length_curve_acc": 0.7028,
+     "residual_pp": 1.39,
+     "residual_ci_pp": [
+      -2.78,
+      6.39
+     ]
+    },
+    {
+     "run": "plugin-s1",
+     "skill": "rp-i2-compress-c2",
+     "acc": 0.7389,
+     "norm_cost": 0.76,
+     "length_curve_acc": 0.7069,
+     "residual_pp": 3.19,
+     "residual_ci_pp": [
+      -1.11,
+      6.94
+     ]
+    },
+    {
+     "run": "plugin-s1",
+     "skill": "skillopt-i5-c1",
+     "acc": 0.7167,
+     "norm_cost": 0.4779,
+     "length_curve_acc": 0.7028,
+     "residual_pp": 1.39,
+     "residual_ci_pp": [
+      -2.22,
+      5.83
+     ]
+    },
+    {
+     "run": "plugin-s1",
+     "skill": "tgd-i2-c1",
+     "acc": 0.7111,
+     "norm_cost": 0.5048,
+     "length_curve_acc": 0.7028,
+     "residual_pp": 0.83,
+     "residual_ci_pp": [
+      -2.59,
+      5.14
+     ]
+    }
+   ]
+  },
+  "v3d": {
+   "length_only_curve": [
+    [
+     0.3403,
+     0.6583
+    ],
+    [
+     0.4815,
+     0.6583
+    ],
+    [
+     0.4902,
+     0.6944
+    ],
+    [
+     0.5516,
+     0.6944
+    ],
+    [
+     0.7601,
+     0.7306
+    ],
+    [
+     0.7949,
+     0.7306
+    ],
+    [
+     1.0,
+     0.7444
+    ]
+   ],
+   "skills": [
+    {
+     "run": "plugin",
+     "skill": "cod",
+     "acc": 0.6111,
+     "norm_cost": 0.5317,
+     "length_curve_acc": 0.6944,
+     "residual_pp": -8.33,
+     "residual_ci_pp": [
+      -16.42,
+      0.33
+     ]
+    },
+    {
+     "run": "plugin",
+     "skill": "direct",
+     "acc": 0.6944,
+     "norm_cost": 0.7033,
+     "length_curve_acc": 0.7207,
+     "residual_pp": -2.63,
+     "residual_ci_pp": [
+      -6.73,
+      2.14
+     ]
+    },
+    {
+     "run": "plugin",
+     "skill": "gepa-i1-c0",
+     "acc": 0.5944,
+     "norm_cost": 0.4128,
+     "length_curve_acc": 0.6583,
+     "residual_pp": -6.39,
+     "residual_ci_pp": [
+      -16.93,
+      -1.11
+     ]
+    },
+    {
+     "run": "plugin",
+     "skill": "mipro-i4-c0",
+     "acc": 0.5778,
+     "norm_cost": 0.609,
+     "length_curve_acc": 0.7044,
+     "residual_pp": -12.66,
+     "residual_ci_pp": [
+      -21.46,
+      -3.89
+     ]
+    },
+    {
+     "run": "plugin",
+     "skill": "opro-i1-c0",
+     "acc": 0.7,
+     "norm_cost": 0.778,
+     "length_curve_acc": 0.7306,
+     "residual_pp": -3.06,
+     "residual_ci_pp": [
+      -6.94,
+      1.36
+     ]
+    },
+    {
+     "run": "plugin",
+     "skill": "rp-i1-compress-c0",
+     "acc": 0.5333,
+     "norm_cost": 0.8196,
+     "length_curve_acc": 0.7322,
+     "residual_pp": -19.89,
+     "residual_ci_pp": [
+      -27.22,
+      -10.68
+     ]
+    },
+    {
+     "run": "plugin",
+     "skill": "rp-i2-compress-c2",
+     "acc": 0.7222,
+     "norm_cost": 0.7896,
+     "length_curve_acc": 0.7306,
+     "residual_pp": -0.83,
+     "residual_ci_pp": [
+      -6.65,
+      4.63
+     ]
+    },
+    {
+     "run": "plugin",
+     "skill": "skillopt-i5-c1",
+     "acc": 0.6278,
+     "norm_cost": 0.6728,
+     "length_curve_acc": 0.7154,
+     "residual_pp": -8.77,
+     "residual_ci_pp": [
+      -16.07,
+      0.83
+     ]
+    },
+    {
+     "run": "plugin",
+     "skill": "tgd-i2-c1",
+     "acc": 0.5944,
+     "norm_cost": 0.2181,
+     "length_curve_acc": 0.6583,
+     "residual_pp": -6.39,
+     "residual_ci_pp": [
+      -11.85,
+      -0.56
+     ]
+    }
+   ]
+  },
+  "v5": {
+   "length_only_curve": [
+    [
+     0.2923,
+     0.6815
+    ],
+    [
+     0.4265,
+     0.6815
+    ],
+    [
+     0.4501,
+     0.6833
+    ],
+    [
+     0.6388,
+     0.7
+    ],
+    [
+     0.689,
+     0.7
+    ],
+    [
+     1.0,
+     0.7278
+    ]
+   ],
+   "skills": [
+    {
+     "run": "plugin",
+     "skill": "cod",
+     "acc": 0.55,
+     "norm_cost": 0.0898,
+     "length_curve_acc": 0.6815,
+     "residual_pp": -13.15,
+     "residual_ci_pp": [
+      -18.11,
+      -6.67
+     ]
+    },
+    {
+     "run": "plugin",
+     "skill": "direct",
+     "acc": 0.6778,
+     "norm_cost": 0.4921,
+     "length_curve_acc": 0.687,
+     "residual_pp": -0.93,
+     "residual_ci_pp": [
+      -5.93,
+      3.29
+     ]
+    },
+    {
+     "run": "plugin",
+     "skill": "gepa-i1-c0",
+     "acc": 0.5667,
+     "norm_cost": 0.0583,
+     "length_curve_acc": 0.6815,
+     "residual_pp": -11.48,
+     "residual_ci_pp": [
+      -16.25,
+      -5.56
+     ]
+    },
+    {
+     "run": "plugin",
+     "skill": "mipro-i4-c0",
+     "acc": 0.5611,
+     "norm_cost": 0.0912,
+     "length_curve_acc": 0.6815,
+     "residual_pp": -12.04,
+     "residual_ci_pp": [
+      -17.5,
+      -5.56
+     ]
+    },
+    {
+     "run": "plugin",
+     "skill": "opro-i1-c0",
+     "acc": 0.6889,
+     "norm_cost": 0.4989,
+     "length_curve_acc": 0.6876,
+     "residual_pp": 0.12,
+     "residual_ci_pp": [
+      -4.08,
+      3.99
+     ]
+    },
+    {
+     "run": "plugin",
+     "skill": "rp-i1-compress-c0",
+     "acc": 0.5278,
+     "norm_cost": 0.2272,
+     "length_curve_acc": 0.6815,
+     "residual_pp": -15.37,
+     "residual_ci_pp": [
+      -20.56,
+      -8.33
+     ]
+    },
+    {
+     "run": "plugin",
+     "skill": "rp-i2-compress-c2",
+     "acc": 0.7111,
+     "norm_cost": 0.5351,
+     "length_curve_acc": 0.6908,
+     "residual_pp": 2.03,
+     "residual_ci_pp": [
+      -2.78,
+      6.57
+     ]
+    },
+    {
+     "run": "plugin",
+     "skill": "skillopt-i5-c1",
+     "acc": 0.6,
+     "norm_cost": 0.0793,
+     "length_curve_acc": 0.6815,
+     "residual_pp": -8.15,
+     "residual_ci_pp": [
+      -13.06,
+      -1.94
+     ]
+    },
+    {
+     "run": "plugin",
+     "skill": "tgd-i2-c1",
+     "acc": 0.5722,
+     "norm_cost": 0.1554,
+     "length_curve_acc": 0.6815,
+     "residual_pp": -10.93,
+     "residual_ci_pp": [
+      -15.93,
+      -4.44
+     ]
+    }
+   ]
+  }
+ },
+ "routing": {
+  "base/budget": {
+   "cot_acc": 0.7333,
+   "routing": {
+    "acc": 0.7178,
+    "acc_ci": [
+     0.6444,
+     0.7778
+    ],
+    "norm_cost": 0.6205,
+    "norm_cost_ci": [
+     0.5506,
+     0.7078
+    ]
+   },
+   "single": {
+    "acc": 0.7075,
+    "acc_ci": [
+     0.6444,
+     0.7667
+    ],
+    "norm_cost": 0.7701,
+    "norm_cost_ci": [
+     0.4881,
+     1.0
+    ]
+   },
+   "most_picked": {
+    "bbeh": "lines-15",
+    "bbh": "lines-15",
+    "folio": "lines-15",
+    "gsm8k": "lines-15",
+    "lsat_ar": "budget-256",
+    "math500": "budget-512",
+    "mmlu_pro": "lines-15",
+    "musr": "lines-15",
+    "strategyqa": "cot"
+   }
+  },
+  "base/plugin-s0": {
+   "cot_acc": 0.7111,
+   "routing": {
+    "acc": 0.6833,
+    "acc_ci": [
+     0.6222,
+     0.7556
+    ],
+    "norm_cost": 0.493,
+    "norm_cost_ci": [
+     0.4256,
+     0.5788
+    ]
+   },
+   "single": {
+    "acc": 0.6872,
+    "acc_ci": [
+     0.6111,
+     0.7667
+    ],
+    "norm_cost": 0.5541,
+    "norm_cost_ci": [
+     0.4111,
+     0.804
+    ]
+   },
+   "most_picked": {
+    "bbeh": "rp-i1-compress-c0",
+    "bbh": "skillopt-i5-c1",
+    "folio": "mipro-i4-c0",
+    "gsm8k": "mipro-i4-c0",
+    "lsat_ar": "mipro-i4-c0",
+    "math500": "gepa-i1-c0",
+    "mmlu_pro": "gepa-i1-c0",
+    "musr": "mipro-i4-c0",
+    "strategyqa": "gepa-i1-c0"
+   }
+  },
+  "base/plugin-s1": {
+   "cot_acc": 0.7111,
+   "routing": {
+    "acc": 0.6975,
+    "acc_ci": [
+     0.6222,
+     0.7778
+    ],
+    "norm_cost": 0.4899,
+    "norm_cost_ci": [
+     0.4161,
+     0.5953
+    ]
+   },
+   "single": {
+    "acc": 0.7272,
+    "acc_ci": [
+     0.6444,
+     0.7889
+    ],
+    "norm_cost": 0.4554,
+    "norm_cost_ci": [
+     0.3805,
+     0.7619
+    ]
+   },
+   "most_picked": {
+    "bbeh": "skillopt-i5-c1",
+    "bbh": "cod",
+    "folio": "cod",
+    "gsm8k": "gepa-i1-c0",
+    "lsat_ar": "gepa-i1-c0",
+    "math500": "rp-i1-compress-c0",
+    "mmlu_pro": "gepa-i1-c0",
+    "musr": "mipro-i4-c0",
+    "strategyqa": "gepa-i1-c0"
+   }
+  },
+  "v3d/budget": {
+   "cot_acc": 0.7444,
+   "routing": {
+    "acc": 0.7162,
+    "acc_ci": [
+     0.6333,
+     0.7889
+    ],
+    "norm_cost": 0.4977,
+    "norm_cost_ci": [
+     0.3861,
+     0.6075
+    ]
+   },
+   "single": {
+    "acc": 0.7184,
+    "acc_ci": [
+     0.6333,
+     0.7778
+    ],
+    "norm_cost": 0.848,
+    "norm_cost_ci": [
+     0.4669,
+     1.0
+    ]
+   },
+   "most_picked": {
+    "bbeh": "lines-15",
+    "bbh": "budget-256",
+    "folio": "lines-15",
+    "gsm8k": "lines-15",
+    "lsat_ar": "budget-256",
+    "math500": "lines-15",
+    "mmlu_pro": "budget-1024",
+    "musr": "lines-40",
+    "strategyqa": "cot"
+   }
+  },
+  "v3d/plugin": {
+   "cot_acc": 0.75,
+   "routing": {
+    "acc": 0.6543,
+    "acc_ci": [
+     0.5778,
+     0.7333
+    ],
+    "norm_cost": 0.6687,
+    "norm_cost_ci": [
+     0.3692,
+     1.1466
+    ]
+   },
+   "single": {
+    "acc": 0.7316,
+    "acc_ci": [
+     0.6556,
+     0.7889
+    ],
+    "norm_cost": 0.9505,
+    "norm_cost_ci": [
+     0.7008,
+     1.0
+    ]
+   },
+   "most_picked": {
+    "bbeh": "skillopt-i5-c1",
+    "bbh": "tgd-i2-c1",
+    "folio": "rp-i2-compress-c2",
+    "gsm8k": "direct",
+    "lsat_ar": "rp-i2-compress-c2",
+    "math500": "rp-i2-compress-c2",
+    "mmlu_pro": "direct",
+    "musr": "gepa-i1-c0",
+    "strategyqa": "gepa-i1-c0"
+   }
+  },
+  "v5/budget": {
+   "cot_acc": 0.7278,
+   "routing": {
+    "acc": 0.6784,
+    "acc_ci": [
+     0.6111,
+     0.7444
+    ],
+    "norm_cost": 0.4668,
+    "norm_cost_ci": [
+     0.3407,
+     0.6203
+    ]
+   },
+   "single": {
+    "acc": 0.6984,
+    "acc_ci": [
+     0.6222,
+     0.7667
+    ],
+    "norm_cost": 0.7988,
+    "norm_cost_ci": [
+     0.2815,
+     1.0
+    ]
+   },
+   "most_picked": {
+    "bbeh": "lines-15",
+    "bbh": "lines-15",
+    "folio": "lines-15",
+    "gsm8k": "lines-15",
+    "lsat_ar": "cot",
+    "math500": "budget-256",
+    "mmlu_pro": "cot",
+    "musr": "lines-15",
+    "strategyqa": "lines-15"
+   }
+  },
+  "v5/plugin": {
+   "cot_acc": 0.7111,
+   "routing": {
+    "acc": 0.6494,
+    "acc_ci": [
+     0.5667,
+     0.7222
+    ],
+    "norm_cost": 0.3021,
+    "norm_cost_ci": [
+     0.178,
+     0.452
+    ]
+   },
+   "single": {
+    "acc": 0.687,
+    "acc_ci": [
+     0.6111,
+     0.7556
+    ],
+    "norm_cost": 0.6816,
+    "norm_cost_ci": [
+     0.4687,
+     1.0
+    ]
+   },
+   "most_picked": {
+    "bbeh": "cod",
+    "bbh": "gepa-i1-c0",
+    "folio": "rp-i2-compress-c2",
+    "gsm8k": "gepa-i1-c0",
+    "lsat_ar": "opro-i1-c0",
+    "math500": "direct",
+    "mmlu_pro": "opro-i1-c0",
+    "musr": "gepa-i1-c0",
+    "strategyqa": "skillopt-i5-c1"
+   }
+  }
+ }
+}

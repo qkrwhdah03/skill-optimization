@@ -1,0 +1,195 @@
+{
+  "schema": 1,
+  "validity_mode": "proxy",
+  "hypothesis": "H-011",
+  "block": 13,
+  "node": "shared-1",
+  "created_at": "2026-12-03T04:07:44Z",
+  "git_commit": "843f048dc9bc04623c7668adce32746cdf86eadd",
+  "git_dirty": false,
+  "eval_sha256": "1effebb8d1843b5980928151fbdb5feb3c449acc7e5a31d6372973922c999a80",
+  "skill_id": "rp-dual-ledger",
+  "skill_path": "experiments/H-011/skills/rp-dual-ledger.json",
+  "split": "val",
+  "limit": 10,
+  "benchmarks": [
+    "gsm8k",
+    "math500",
+    "bbeh",
+    "folio",
+    "lsat_ar",
+    "musr",
+    "strategyqa"
+  ],
+  "reference": "gepa-i1-c0",
+  "baseline_cache": ".research/baselines/shared-1/634655ddf49a6618.json",
+  "run_dir": "runs/autoresearch/20261203-031733-proxy-b13-b751d7/20261203-031736_proxy-b13_eval",
+  "summary": {
+    "skill_id": "rp-dual-ledger",
+    "split": "val",
+    "benchmarks": {
+      "gsm8k": {
+        "skill_id": "rp-dual-ledger",
+        "benchmark": "gsm8k",
+        "split": "val",
+        "n": 10,
+        "accuracy": 1.0,
+        "avg_input_tokens": 132.5,
+        "avg_output_tokens": 360.2,
+        "avg_reasoning_tokens": 314.0,
+        "avg_total_tokens": 492.7,
+        "avg_latency": 10.424364597543276,
+        "num_truncated": 0,
+        "truncation_rate": 0.0
+      },
+      "math500": {
+        "skill_id": "rp-dual-ledger",
+        "benchmark": "math500",
+        "split": "val",
+        "n": 10,
+        "accuracy": 0.9,
+        "avg_input_tokens": 183.9,
+        "avg_output_tokens": 1814.8,
+        "avg_reasoning_tokens": 1802.3,
+        "avg_total_tokens": 1998.7,
+        "avg_latency": 10.424364597543276,
+        "num_truncated": 1,
+        "truncation_rate": 0.1
+      },
+      "bbeh": {
+        "skill_id": "rp-dual-ledger",
+        "benchmark": "bbeh",
+        "split": "val",
+        "n": 10,
+        "accuracy": 0.6,
+        "avg_input_tokens": 1371.6,
+        "avg_output_tokens": 2937.7,
+        "avg_reasoning_tokens": 2929.4,
+        "avg_total_tokens": 4309.3,
+        "avg_latency": 10.424364597543276,
+        "num_truncated": 2,
+        "truncation_rate": 0.2
+      },
+      "musr": {
+        "skill_id": "rp-dual-ledger",
+        "benchmark": "musr",
+        "split": "val",
+        "n": 10,
+        "accuracy": 0.6,
+        "avg_input_tokens": 1236.8,
+        "avg_output_tokens": 1104.5,
+        "avg_reasoning_tokens": 1093.5,
+        "avg_total_tokens": 2341.3,
+        "avg_latency": 10.424364597543276,
+        "num_truncated": 0,
+        "truncation_rate": 0.0
+      },
+      "folio": {
+        "skill_id": "rp-dual-ledger",
+        "benchmark": "folio",
+        "split": "val",
+        "n": 10,
+        "accuracy": 0.9,
+        "avg_input_tokens": 175.1,
+        "avg_output_tokens": 706.2,
+        "avg_reasoning_tokens": 695.2,
+        "avg_total_tokens": 881.3,
+        "avg_latency": 10.424364597543276,
+        "num_truncated": 0,
+        "truncation_rate": 0.0
+      },
+      "lsat_ar": {
+        "skill_id": "rp-dual-ledger",
+        "benchmark": "lsat_ar",
+        "split": "val",
+        "n": 10,
+        "accuracy": 0.9,
+        "avg_input_tokens": 299.8,
+        "avg_output_tokens": 3329.2,
+        "avg_reasoning_tokens": 3317.2,
+        "avg_total_tokens": 3629.0,
+        "avg_latency": 10.424364597543276,
+        "num_truncated": 1,
+        "truncation_rate": 0.1
+      },
+      "strategyqa": {
+        "skill_id": "rp-dual-ledger",
+        "benchmark": "strategyqa",
+        "split": "val",
+        "n": 10,
+        "accuracy": 0.7,
+        "avg_input_tokens": 89.6,
+        "avg_output_tokens": 447.3,
+        "avg_reasoning_tokens": 415.2,
+        "avg_total_tokens": 536.9,
+        "avg_latency": 10.424364597543276,
+        "num_truncated": 0,
+        "truncation_rate": 0.0
+      }
+    }
+  },
+  "E_vs_reference": {
+    "skill_id": "rp-dual-ledger",
+    "benchmarks": [
+      "gsm8k",
+      "math500",
+      "bbeh",
+      "musr",
+      "folio",
+      "lsat_ar",
+      "strategyqa"
+    ],
+    "n_items": 70,
+    "macro_acc": 0.8,
+    "micro_acc": 0.8,
+    "macro_cost": 1528.557,
+    "norm_cost": 1.638553,
+    "anchor_skill_id": "gepa-i1-c0",
+    "anchor_macro_acc": 0.728571,
+    "delta_acc": 0.071429,
+    "feasible": true,
+    "truncation_rate": 0.057143,
+    "per_benchmark": {
+      "gsm8k": {
+        "accuracy": 1.0,
+        "cost": 360.2,
+        "n": 10
+      },
+      "math500": {
+        "accuracy": 0.9,
+        "cost": 1814.8,
+        "n": 10
+      },
+      "bbeh": {
+        "accuracy": 0.6,
+        "cost": 2937.7,
+        "n": 10
+      },
+      "musr": {
+        "accuracy": 0.6,
+        "cost": 1104.5,
+        "n": 10
+      },
+      "folio": {
+        "accuracy": 0.9,
+        "cost": 706.2,
+        "n": 10
+      },
+      "lsat_ar": {
+        "accuracy": 0.9,
+        "cost": 3329.2,
+        "n": 10
+      },
+      "strategyqa": {
+        "accuracy": 0.7,
+        "cost": 447.3,
+        "n": 10
+      }
+    }
+  },
+  "delta_pct": {
+    "cost": 63.86,
+    "macro_acc_pp": 7.14,
+    "latency_node_bound": 0.0
+  }
+}

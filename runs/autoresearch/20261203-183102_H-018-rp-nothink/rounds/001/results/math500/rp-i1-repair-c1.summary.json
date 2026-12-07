@@ -1,0 +1,14 @@
+{
+  "skill_id": "rp-i1-repair-c1",
+  "benchmark": "math500",
+  "split": "train",
+  "n": 20,
+  "accuracy": 0.8,
+  "avg_input_tokens": 109.75,
+  "avg_output_tokens": 995.45,
+  "avg_reasoning_tokens": 0.0,
+  "avg_total_tokens": 1105.2,
+  "avg_latency": 3.609373864949773,
+  "num_truncated": 1,
+  "truncation_rate": 0.05
+}

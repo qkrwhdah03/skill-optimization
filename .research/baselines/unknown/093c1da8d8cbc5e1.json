@@ -1,0 +1,91 @@
+{
+  "key": "093c1da8d8cbc5e1",
+  "node": null,
+  "split": "val",
+  "limit": 10,
+  "benchmarks": [
+    "gsm8k",
+    "math500",
+    "folio",
+    "lsat_ar",
+    "musr"
+  ],
+  "reference": "gepa-i1-c0",
+  "created_at": "2026-12-03T06:06:04Z",
+  "summary": {
+    "skill_id": "gepa-i1-c0",
+    "split": "val",
+    "benchmarks": {
+      "gsm8k": {
+        "skill_id": "gepa-i1-c0",
+        "benchmark": "gsm8k",
+        "split": "val",
+        "n": 10,
+        "accuracy": 1.0,
+        "avg_input_tokens": 114.5,
+        "avg_output_tokens": 186.2,
+        "avg_reasoning_tokens": 152.4,
+        "avg_total_tokens": 300.7,
+        "avg_latency": 8.777252741269768,
+        "num_truncated": 0,
+        "truncation_rate": 0.0
+      },
+      "math500": {
+        "skill_id": "gepa-i1-c0",
+        "benchmark": "math500",
+        "split": "val",
+        "n": 10,
+        "accuracy": 0.9,
+        "avg_input_tokens": 165.9,
+        "avg_output_tokens": 1567.9,
+        "avg_reasoning_tokens": 1499.2,
+        "avg_total_tokens": 1733.8,
+        "avg_latency": 8.777252741269768,
+        "num_truncated": 1,
+        "truncation_rate": 0.1
+      },
+      "musr": {
+        "skill_id": "gepa-i1-c0",
+        "benchmark": "musr",
+        "split": "val",
+        "n": 10,
+        "accuracy": 0.6,
+        "avg_input_tokens": 1218.8,
+        "avg_output_tokens": 581.4,
+        "avg_reasoning_tokens": 570.4,
+        "avg_total_tokens": 1800.2,
+        "avg_latency": 8.777252741269768,
+        "num_truncated": 0,
+        "truncation_rate": 0.0
+      },
+      "folio": {
+        "skill_id": "gepa-i1-c0",
+        "benchmark": "folio",
+        "split": "val",
+        "n": 10,
+        "accuracy": 0.8,
+        "avg_input_tokens": 157.1,
+        "avg_output_tokens": 291.2,
+        "avg_reasoning_tokens": 281.2,
+        "avg_total_tokens": 448.3,
+        "avg_latency": 8.777252741269768,
+        "num_truncated": 0,
+        "truncation_rate": 0.0
+      },
+      "lsat_ar": {
+        "skill_id": "gepa-i1-c0",
+        "benchmark": "lsat_ar",
+        "split": "val",
+        "n": 10,
+        "accuracy": 0.9,
+        "avg_input_tokens": 281.8,
+        "avg_output_tokens": 2803.2,
+        "avg_reasoning_tokens": 2789.4,
+        "avg_total_tokens": 3085.0,
+        "avg_latency": 8.777252741269768,
+        "num_truncated": 0,
+        "truncation_rate": 0.0
+      }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "id": "rep-state",
+  "instruction": "In both internal thinking and your response, track reasoning only as compressed state transitions (S0: vars -> S1: delta -> S2: goal). Log only changing values or truth states; omit prose, explanations, and re-verification. Stop at the goal and output the requested final answer.",
+  "few_shot": [],
+  "parent_id": null,
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "seed_archetype": "rep-state"
+  },
+  "origin": {
+    "parents": [],
+    "operation": "initial",
+    "note": "seed archetype 'rep-state': minimal key-value state transitions"
+  },
+  "num_tokens": 60
+}

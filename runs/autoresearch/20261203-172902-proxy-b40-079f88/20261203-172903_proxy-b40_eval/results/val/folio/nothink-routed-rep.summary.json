@@ -1,0 +1,14 @@
+{
+  "skill_id": "nothink-routed-rep",
+  "benchmark": "folio",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.55,
+  "avg_input_tokens": 177.15,
+  "avg_output_tokens": 156.35,
+  "avg_reasoning_tokens": 0.0,
+  "avg_total_tokens": 333.5,
+  "avg_latency": 3.244922627061304,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

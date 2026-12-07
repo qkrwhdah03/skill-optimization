@@ -1,0 +1,9 @@
+{
+  "id": "nt-post-thorough",
+  "instruction": "/no_think\n\nQ: {question}\n\nWork through the problem carefully and thoroughly step by step in your response. Explicitly check every constraint, option, or calculation and verify your answer before writing the exact final answer.",
+  "few_shot": [],
+  "parent_id": "nothink-plain",
+  "metadata": {
+    "hypothesis": "H-025"
+  }
+}

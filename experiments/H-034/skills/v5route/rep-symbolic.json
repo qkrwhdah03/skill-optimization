@@ -1,0 +1,16 @@
+{
+  "id": "rep-symbolic",
+  "instruction": "In both internal thinking and your response, use only symbolic shorthand (=, !=, ->, =>, &, |, ~, short entity tags) with zero filler prose. Do not repeat prompt facts or test alternative paths once derived. Output the final answer in the exact format requested.",
+  "few_shot": [],
+  "parent_id": null,
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "seed_archetype": "rep-symbolic"
+  },
+  "origin": {
+    "parents": [],
+    "operation": "initial",
+    "note": "seed archetype 'rep-symbolic': compressed symbolic and logical shorthand"
+  },
+  "num_tokens": 56
+}

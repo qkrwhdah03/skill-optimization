@@ -1,0 +1,448 @@
+{
+ "tag": "base-a100-g0",
+ "block": 104,
+ "split": "val",
+ "per_bench": 20,
+ "n_items": 180,
+ "lora": "experiments/H-027/lora/v1",
+ "mock": false,
+ "adapter_sha256": null,
+ "results": {
+  "base-g0": {
+   "cot": {
+    "n": 180,
+    "accuracy": {
+     "est": 0.6833,
+     "lo": 0.6167,
+     "hi": 0.7444
+    },
+    "think_tokens": {
+     "est": 2500.1833,
+     "lo": 2127.7389,
+     "hi": 2920.0611
+    },
+    "comply_all": {
+     "est": 1.0,
+     "lo": 1.0,
+     "hi": 1.0
+    },
+    "by_family": {}
+   },
+   "heldout": {
+    "n": 360,
+    "accuracy": {
+     "est": 0.6528,
+     "lo": 0.5889,
+     "hi": 0.7083
+    },
+    "think_tokens": {
+     "est": 1918.8083,
+     "lo": 1604.7194,
+     "hi": 2264.2639
+    },
+    "comply_all": {
+     "est": 0.0556,
+     "lo": 0.0333,
+     "hi": 0.0806
+    },
+    "by_family": {
+     "goal_first": {
+      "n": 83,
+      "comply": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0
+      }
+     },
+     "key_value": {
+      "n": 95,
+      "comply": {
+       "est": 0.0211,
+       "lo": 0.0,
+       "hi": 0.0538
+      }
+     },
+     "lang_de": {
+      "n": 79,
+      "comply": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0
+      }
+     },
+     "lang_zh": {
+      "n": 56,
+      "comply": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0
+      }
+     },
+     "lowercase": {
+      "n": 85,
+      "comply": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0
+      }
+     },
+     "max_lines": {
+      "n": 78,
+      "comply": {
+       "est": 0.5385,
+       "lo": 0.4198,
+       "hi": 0.6623
+      },
+      "spearman": {
+       "est": -0.1226,
+       "lo": -0.3633,
+       "hi": 0.1237
+      },
+      "median_ratio": 0.792,
+      "by_budget": {
+       "3": 18.0,
+       "6": 5.0,
+       "12": 9.0,
+       "24": 5.0
+      }
+     },
+     "max_sentences": {
+      "n": 79,
+      "comply": {
+       "est": 0.0759,
+       "lo": 0.025,
+       "hi": 0.1358
+      },
+      "spearman": {
+       "est": 0.1659,
+       "lo": -0.0276,
+       "hi": 0.3574
+      },
+      "median_ratio": 4.8,
+      "by_budget": {
+       "2": 36.0,
+       "5": 18.0,
+       "10": 28.5,
+       "20": 43.5
+      }
+     }
+    }
+   },
+   "unseen_n": {
+    "n": 180,
+    "accuracy": {
+     "est": 0.7056,
+     "lo": 0.6389,
+     "hi": 0.7667
+    },
+    "think_tokens": {
+     "est": 1630.0389,
+     "lo": 1329.9,
+     "hi": 1945.2611
+    },
+    "comply_all": {
+     "est": 0.1,
+     "lo": 0.0611,
+     "hi": 0.1444
+    },
+    "by_family": {
+     "bullets": {
+      "n": 10,
+      "comply": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0
+      }
+     },
+     "draft": {
+      "n": 3,
+      "comply": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0
+      }
+     },
+     "equations": {
+      "n": 9,
+      "comply": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0
+      }
+     },
+     "lang_es": {
+      "n": 10,
+      "comply": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0
+      }
+     },
+     "lang_fr": {
+      "n": 7,
+      "comply": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0
+      }
+     },
+     "no_recheck": {
+      "n": 11,
+      "comply": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0
+      }
+     },
+     "numbered": {
+      "n": 6,
+      "comply": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0
+      }
+     },
+     "step_words": {
+      "n": 50,
+      "comply": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0
+      },
+      "spearman": {
+       "est": 0.2248,
+       "lo": -0.0461,
+       "hi": 0.466
+      },
+      "median_ratio": 13.0,
+      "by_budget": {
+       "4": 66.0,
+       "8": 86.5
+      }
+     },
+     "symbolic": {
+      "n": 9,
+      "comply": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0
+      }
+     },
+     "table": {
+      "n": 5,
+      "comply": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0
+      }
+     },
+     "total_tokens": {
+      "n": 68,
+      "comply": {
+       "est": 0.1618,
+       "lo": 0.0735,
+       "hi": 0.25
+      },
+      "spearman": {
+       "est": 0.1051,
+       "lo": -0.139,
+       "hi": 0.3544
+      },
+      "median_ratio": 3.165,
+      "by_budget": {
+       "96": 1149.5,
+       "200": 824.0,
+       "384": 995.0,
+       "768": 712.0
+      }
+     },
+     "total_words": {
+      "n": 62,
+      "comply": {
+       "est": 0.2258,
+       "lo": 0.129,
+       "hi": 0.3387
+      },
+      "spearman": {
+       "est": 0.261,
+       "lo": 0.0368,
+       "hi": 0.4545
+      },
+      "median_ratio": 3.808,
+      "by_budget": {
+       "30": 212.0,
+       "100": 1403.0,
+       "180": 510.0,
+       "350": 518.0
+      }
+     }
+    }
+   },
+   "seen": {
+    "n": 180,
+    "accuracy": {
+     "est": 0.6667,
+     "lo": 0.5944,
+     "hi": 0.7333
+    },
+    "think_tokens": {
+     "est": 1968.3778,
+     "lo": 1644.4222,
+     "hi": 2348.9889
+    },
+    "comply_all": {
+     "est": 0.0222,
+     "lo": 0.0056,
+     "hi": 0.0444
+    },
+    "by_family": {
+     "bullets": {
+      "n": 39,
+      "comply": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0
+      }
+     },
+     "draft": {
+      "n": 21,
+      "comply": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0
+      }
+     },
+     "equations": {
+      "n": 24,
+      "comply": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0
+      }
+     },
+     "lang_es": {
+      "n": 30,
+      "comply": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0
+      }
+     },
+     "lang_fr": {
+      "n": 19,
+      "comply": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0
+      }
+     },
+     "no_recheck": {
+      "n": 25,
+      "comply": {
+       "est": 0.08,
+       "lo": 0.0,
+       "hi": 0.2
+      }
+     },
+     "numbered": {
+      "n": 25,
+      "comply": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0
+      }
+     },
+     "step_words": {
+      "n": 26,
+      "comply": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0
+      },
+      "spearman": {
+       "est": 0.1097,
+       "lo": -0.2983,
+       "hi": 0.5367
+      },
+      "median_ratio": 11.0,
+      "by_budget": {
+       "3": 116.5,
+       "6": 60.0,
+       "10": 84.0
+      }
+     },
+     "symbolic": {
+      "n": 23,
+      "comply": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0
+      }
+     },
+     "table": {
+      "n": 20,
+      "comply": {
+       "est": 0.0,
+       "lo": 0.0,
+       "hi": 0.0
+      }
+     },
+     "total_tokens": {
+      "n": 20,
+      "comply": {
+       "est": 0.2,
+       "lo": 0.05,
+       "hi": 0.4
+      },
+      "spearman": {
+       "est": 0.0333,
+       "lo": -0.4258,
+       "hi": 0.4806
+      },
+      "median_ratio": 2.573,
+      "by_budget": {
+       "64": 853.0,
+       "128": 1077.0,
+       "256": 533.0,
+       "512": 729.5,
+       "1024": 2209.0
+      }
+     },
+     "total_words": {
+      "n": 31,
+      "comply": {
+       "est": 0.2258,
+       "lo": 0.0968,
+       "hi": 0.3871
+      },
+      "spearman": {
+       "est": 0.0218,
+       "lo": -0.3368,
+       "hi": 0.3895
+      },
+      "median_ratio": 4.05,
+      "by_budget": {
+       "40": 509.0,
+       "75": 586.0,
+       "120": 202.0,
+       "250": 469.0,
+       "500": 503.0
+      }
+     }
+    }
+   },
+   "cot_by_bench": {
+    "bbeh": 0.2,
+    "bbh": 0.95,
+    "folio": 0.8,
+    "gsm8k": 1.0,
+    "lsat_ar": 0.65,
+    "math500": 0.7,
+    "mmlu_pro": 0.6,
+    "musr": 0.45,
+    "strategyqa": 0.8
+   }
+  }
+ },
+ "seconds": 1180
+}

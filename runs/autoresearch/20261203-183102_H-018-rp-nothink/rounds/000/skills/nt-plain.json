@@ -1,0 +1,17 @@
+{
+  "id": "nt-plain",
+  "instruction": "/no_think\nEnd with the exact final answer.",
+  "few_shot": [],
+  "parent_id": null,
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "seed_mode": "nothink_rep",
+    "seed_archetype": "nt-plain"
+  },
+  "origin": {
+    "parents": [],
+    "operation": "initial",
+    "note": "seed archetype 'nt-plain': minimal /no_think baseline (H-014)"
+  },
+  "num_tokens": 11
+}

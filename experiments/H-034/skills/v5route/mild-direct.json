@@ -1,0 +1,16 @@
+{
+  "id": "mild-direct",
+  "instruction": "Answer the question directly with minimal explanation.",
+  "few_shot": [],
+  "parent_id": null,
+  "metadata": {
+    "optimizer": "rep_pareto",
+    "seed_archetype": "mild-direct"
+  },
+  "origin": {
+    "parents": [],
+    "operation": "initial",
+    "note": "seed archetype 'mild-direct': direct answer with minimal explanation"
+  },
+  "num_tokens": 8
+}

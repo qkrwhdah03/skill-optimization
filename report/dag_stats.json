@@ -1,0 +1,1464 @@
+{
+ "n": 119,
+ "closed": 109,
+ "blocks": {
+  "subset_experiment": {
+   "count": 58,
+   "base": true,
+   "gpu": 51,
+   "outcomes": {
+    "bad": 25,
+    "good": 14,
+    "done": 10,
+    "none": 2,
+    "engineer": 1,
+    "pruned": 1,
+    "superseded": 1,
+    "open": 4
+   }
+  },
+  "cross_review": {
+   "count": 20,
+   "base": true,
+   "gpu": 0,
+   "outcomes": {
+    "open": 1,
+    "good": 13,
+    "done": 2,
+    "engineer": 3,
+    "bad": 1
+   }
+  },
+  "board_improvement": {
+   "count": 14,
+   "base": false,
+   "gpu": 0,
+   "outcomes": {
+    "good": 7,
+    "done": 7
+   }
+  },
+  "idea_evolver": {
+   "count": 9,
+   "base": true,
+   "gpu": 0,
+   "outcomes": {
+    "good": 4,
+    "done": 5
+   }
+  },
+  "causal_ablation": {
+   "count": 7,
+   "base": true,
+   "gpu": 7,
+   "outcomes": {
+    "open": 2,
+    "good": 5
+   }
+  },
+  "rebuttal": {
+   "count": 4,
+   "base": true,
+   "gpu": 0,
+   "outcomes": {
+    "bad": 1,
+    "good": 1,
+    "done": 2
+   }
+  },
+  "critic_triage": {
+   "count": 3,
+   "base": true,
+   "gpu": 0,
+   "outcomes": {
+    "open": 2,
+    "good": 1
+   }
+  },
+  "canonical_eval": {
+   "count": 2,
+   "base": true,
+   "gpu": 2,
+   "outcomes": {
+    "open": 1,
+    "bad": 1
+   }
+  },
+  "limitation_extract": {
+   "count": 2,
+   "base": true,
+   "gpu": 0,
+   "outcomes": {
+    "good": 1,
+    "done": 1
+   }
+  }
+ },
+ "hyp": {
+  "H-007": 6,
+  "H-006": 10,
+  "H-008": 3,
+  "H-009": 2,
+  "H-010": 1,
+  "H-011": 1,
+  "H-012": 1,
+  "H-013": 1,
+  "H-014": 6,
+  "H-015": 1,
+  "H-016": 1,
+  "H-000": 31,
+  "H-017": 1,
+  "H-018": 1,
+  "H-019": 1,
+  "H-020": 1,
+  "H-021": 1,
+  "H-022": 1,
+  "H-023": 1,
+  "H-024": 4,
+  "H-025": 1,
+  "H-026": 4,
+  "H-027": 6,
+  "H-028": 2,
+  "H-029": 1,
+  "H-030": 2,
+  "H-031": 2,
+  "H-032": 1,
+  "H-033": 2,
+  "H-034": 15,
+  "H-035": 1,
+  "H-036": 1,
+  "H-037": 3,
+  "H-038": 1,
+  "H-039": 1,
+  "H-040": 1
+ },
+ "family": {
+  "human": 16,
+  "anthropic": 84,
+  "google": 14,
+  "openai": 5
+ },
+ "agent": {
+  "seed": 9,
+  "claude": 84,
+  "antigravity": 14,
+  "board (auto)": 7,
+  "codex": 5
+ },
+ "spawned": 84,
+ "depth": {
+  "1": 70,
+  "2": 31,
+  "3": 9,
+  "4": 8,
+  "5": 1
+ },
+ "edges": 55,
+ "median_hours": 2.4655555555555555,
+ "per_day": {
+  "2026-12-03": 45,
+  "2026-12-04": 32,
+  "2026-12-05": 22,
+  "2026-12-06": 20
+ },
+ "rows": [
+  {
+   "n": 1,
+   "block": "subset_experiment",
+   "hyp": "H-007",
+   "outcome": "bad",
+   "family": "human",
+   "spawned_by": "null",
+   "deps": [],
+   "state": "CLOSED"
+  },
+  {
+   "n": 2,
+   "block": "critic_triage",
+   "hyp": "H-007",
+   "outcome": null,
+   "family": "human",
+   "spawned_by": "null",
+   "deps": [
+    1
+   ],
+   "state": "OPEN"
+  },
+  {
+   "n": 3,
+   "block": "causal_ablation",
+   "hyp": "H-007",
+   "outcome": null,
+   "family": "human",
+   "spawned_by": "null",
+   "deps": [
+    2
+   ],
+   "state": "OPEN"
+  },
+  {
+   "n": 4,
+   "block": "causal_ablation",
+   "hyp": "H-007",
+   "outcome": null,
+   "family": "human",
+   "spawned_by": "null",
+   "deps": [
+    2
+   ],
+   "state": "OPEN"
+  },
+  {
+   "n": 5,
+   "block": "cross_review",
+   "hyp": "H-007",
+   "outcome": null,
+   "family": "human",
+   "spawned_by": "null",
+   "deps": [
+    3,
+    4
+   ],
+   "state": "OPEN"
+  },
+  {
+   "n": 6,
+   "block": "canonical_eval",
+   "hyp": "H-007",
+   "outcome": null,
+   "family": "human",
+   "spawned_by": "null",
+   "deps": [
+    5
+   ],
+   "state": "OPEN"
+  },
+  {
+   "n": 7,
+   "block": "causal_ablation",
+   "hyp": "H-006",
+   "outcome": "good",
+   "family": "human",
+   "spawned_by": "null",
+   "deps": [],
+   "state": "CLOSED"
+  },
+  {
+   "n": 8,
+   "block": "limitation_extract",
+   "hyp": "H-006",
+   "outcome": "good",
+   "family": "human",
+   "spawned_by": "null",
+   "deps": [],
+   "state": "CLOSED"
+  },
+  {
+   "n": 9,
+   "block": "idea_evolver",
+   "hyp": "H-006",
+   "outcome": "good",
+   "family": "human",
+   "spawned_by": "null",
+   "deps": [
+    8
+   ],
+   "state": "CLOSED"
+  },
+  {
+   "n": 10,
+   "block": "subset_experiment",
+   "hyp": "H-008",
+   "outcome": "good",
+   "family": "anthropic",
+   "spawned_by": "8",
+   "deps": [],
+   "state": "CLOSED"
+  },
+  {
+   "n": 11,
+   "block": "subset_experiment",
+   "hyp": "H-009",
+   "outcome": "bad",
+   "family": "anthropic",
+   "spawned_by": "8",
+   "deps": [],
+   "state": "CLOSED"
+  },
+  {
+   "n": 12,
+   "block": "subset_experiment",
+   "hyp": "H-010",
+   "outcome": "bad",
+   "family": "anthropic",
+   "spawned_by": "8",
+   "deps": [],
+   "state": "CLOSED"
+  },
+  {
+   "n": 13,
+   "block": "subset_experiment",
+   "hyp": "H-011",
+   "outcome": "bad",
+   "family": "google",
+   "spawned_by": "9",
+   "deps": [
+    9
+   ],
+   "state": "CLOSED"
+  },
+  {
+   "n": 14,
+   "block": "subset_experiment",
+   "hyp": "H-012",
+   "outcome": "bad",
+   "family": "google",
+   "spawned_by": "9",
+   "deps": [
+    9
+   ],
+   "state": "CLOSED"
+  },
+  {
+   "n": 15,
+   "block": "subset_experiment",
+   "hyp": "H-013",
+   "outcome": "bad",
+   "family": "google",
+   "spawned_by": "9",
+   "deps": [
+    9
+   ],
+   "state": "CLOSED"
+  },
+  {
+   "n": 16,
+   "block": "causal_ablation",
+   "hyp": "H-008",
+   "outcome": "good",
+   "family": "anthropic",
+   "spawned_by": "10",
+   "deps": [
+    10
+   ],
+   "state": "CLOSED"
+  },
+  {
+   "n": 17,
+   "block": "critic_triage",
+   "hyp": "H-009",
+   "outcome": null,
+   "family": "anthropic",
+   "spawned_by": "11",
+   "deps": [
+    11
+   ],
+   "state": "OPEN"
+  },
+  {
+   "n": 18,
+   "block": "cross_review",
+   "hyp": "H-008",
+   "outcome": "good",
+   "family": "anthropic",
+   "spawned_by": "16",
+   "deps": [
+    16
+   ],
+   "state": "CLOSED"
+  },
+  {
+   "n": 20,
+   "block": "subset_experiment",
+   "hyp": "H-014",
+   "outcome": "good",
+   "family": "anthropic",
+   "spawned_by": "null",
+   "deps": [],
+   "state": "CLOSED"
+  },
+  {
+   "n": 21,
+   "block": "subset_experiment",
+   "hyp": "H-015",
+   "outcome": "good",
+   "family": "anthropic",
+   "spawned_by": "null",
+   "deps": [],
+   "state": "CLOSED"
+  },
+  {
+   "n": 22,
+   "block": "subset_experiment",
+   "hyp": "H-016",
+   "outcome": "bad",
+   "family": "anthropic",
+   "spawned_by": "null",
+   "deps": [
+    21
+   ],
+   "state": "CLOSED"
+  },
+  {
+   "n": 23,
+   "block": "board_improvement",
+   "hyp": "H-000",
+   "outcome": "good",
+   "family": "anthropic",
+   "spawned_by": "null",
+   "deps": [],
+   "state": "CLOSED"
+  },
+  {
+   "n": 24,
+   "block": "board_improvement",
+   "hyp": "H-000",
+   "outcome": "done",
+   "family": "anthropic",
+   "spawned_by": "13",
+   "deps": [],
+   "state": "CLOSED"
+  },
+  {
+   "n": 25,
+   "block": "board_improvement",
+   "hyp": "H-000",
+   "outcome": "done",
+   "family": "anthropic",
+   "spawned_by": "null",
+   "deps": [],
+   "state": "CLOSED"
+  },
+  {
+   "n": 26,
+   "block": "critic_triage",
+   "hyp": "H-014",
+   "outcome": "good",
+   "family": "anthropic",
+   "spawned_by": "20",
+   "deps": [
+    20
+   ],
+   "state": "CLOSED"
+  },
+  {
+   "n": 28,
+   "block": "cross_review",
+   "hyp": "H-000",
+   "outcome": "good",
+   "family": "anthropic",
+   "spawned_by": "null",
+   "deps": [],
+   "state": "CLOSED"
+  },
+  {
+   "n": 29,
+   "block": "causal_ablation",
+   "hyp": "H-014",
+   "outcome": "good",
+   "family": "anthropic",
+   "spawned_by": "26",
+   "deps": [
+    26
+   ],
+   "state": "CLOSED"
+  },
+  {
+   "n": 30,
+   "block": "cross_review",
+   "hyp": "H-014",
+   "outcome": "good",
+   "family": "anthropic",
+   "spawned_by": "26",
+   "deps": [
+    29
+   ],
+   "state": "CLOSED"
+  },
+  {
+   "n": 31,
+   "block": "canonical_eval",
+   "hyp": "H-014",
+   "outcome": "bad",
+   "family": "anthropic",
+   "spawned_by": "26",
+   "deps": [
+    30
+   ],
+   "state": "CLOSED"
+  },
+  {
+   "n": 32,
+   "block": "board_improvement",
+   "hyp": "H-000",
+   "outcome": "done",
+   "family": "anthropic",
+   "spawned_by": "26",
+   "deps": [],
+   "state": "CLOSED"
+  },
+  {
+   "n": 34,
+   "block": "cross_review",
+   "hyp": "H-000",
+   "outcome": "good",
+   "family": "anthropic",
+   "spawned_by": "23",
+   "deps": [
+    23
+   ],
+   "state": "CLOSED"
+  },
+  {
+   "n": 35,
+   "block": "board_improvement",
+   "hyp": "H-000",
+   "outcome": "good",
+   "family": "anthropic",
+   "spawned_by": "30",
+   "deps": [],
+   "state": "CLOSED"
+  },
+  {
+   "n": 37,
+   "block": "cross_review",
+   "hyp": "H-000",
+   "outcome": "good",
+   "family": "anthropic",
+   "spawned_by": "35",
+   "deps": [
+    35
+   ],
+   "state": "CLOSED"
+  },
+  {
+   "n": 39,
+   "block": "idea_evolver",
+   "hyp": "H-014",
+   "outcome": "good",
+   "family": "google",
+   "spawned_by": "30",
+   "deps": [],
+   "state": "CLOSED"
+  },
+  {
+   "n": 40,
+   "block": "subset_experiment",
+   "hyp": "H-017",
+   "outcome": "bad",
+   "family": "google",
+   "spawned_by": "39",
+   "deps": [],
+   "state": "CLOSED"
+  },
+  {
+   "n": 41,
+   "block": "subset_experiment",
+   "hyp": "H-018",
+   "outcome": "bad",
+   "family": "google",
+   "spawned_by": "39",
+   "deps": [],
+   "state": "CLOSED"
+  },
+  {
+   "n": 42,
+   "block": "subset_experiment",
+   "hyp": "H-019",
+   "outcome": "bad",
+   "family": "google",
+   "spawned_by": "39",
+   "deps": [],
+   "state": "CLOSED"
+  },
+  {
+   "n": 43,
+   "block": "cross_review",
+   "hyp": "H-000",
+   "outcome": "good",
+   "family": "anthropic",
+   "spawned_by": "24",
+   "deps": [],
+   "state": "CLOSED"
+  },
+  {
+   "n": 44,
+   "block": "idea_evolver",
+   "hyp": "H-006",
+   "outcome": "done",
+   "family": "human",
+   "spawned_by": "null",
+   "deps": [],
+   "state": "CLOSED"
+  },
+  {
+   "n": 45,
+   "block": "subset_experiment",
+   "hyp": "H-020",
+   "outcome": "bad",
+   "family": "anthropic",
+   "spawned_by": "44",
+   "deps": [],
+   "state": "CLOSED"
+  },
+  {
+   "n": 46,
+   "block": "subset_experiment",
+   "hyp": "H-021",
+   "outcome": "bad",
+   "family": "anthropic",
+   "spawned_by": "44",
+   "deps": [],
+   "state": "CLOSED"
+  },
+  {
+   "n": 47,
+   "block": "idea_evolver",
+   "hyp": "H-006",
+   "outcome": "done",
+   "family": "human",
+   "spawned_by": "null",
+   "deps": [],
+   "state": "CLOSED"
+  },
+  {
+   "n": 48,
+   "block": "idea_evolver",
+   "hyp": "H-006",
+   "outcome": "done",
+   "family": "human",
+   "spawned_by": "null",
+   "deps": [],
+   "state": "CLOSED"
+  },
+  {
+   "n": 49,
+   "block": "subset_experiment",
+   "hyp": "H-022",
+   "outcome": "bad",
+   "family": "google",
+   "spawned_by": "null",
+   "deps": [],
+   "state": "CLOSED"
+  },
+  {
+   "n": 50,
+   "block": "subset_experiment",
+   "hyp": "H-023",
+   "outcome": "bad",
+   "family": "google",
+   "spawned_by": "null",
+   "deps": [],
+   "state": "CLOSED"
+  },
+  {
+   "n": 51,
+   "block": "subset_experiment",
+   "hyp": "H-024",
+   "outcome": "good",
+   "family": "google",
+   "spawned_by": "49",
+   "deps": [],
+   "state": "CLOSED"
+  },
+  {
+   "n": 52,
+   "block": "subset_experiment",
+   "hyp": "H-025",
+   "outcome": "done",
+   "family": "google",
+   "spawned_by": "null",
+   "deps": [],
+   "state": "CLOSED"
+  },
+  {
+   "n": 53,
+   "block": "subset_experiment",
+   "hyp": "H-026",
+   "outcome": "good",
+   "family": "google",
+   "spawned_by": "50",
+   "deps": [],
+   "state": "CLOSED"
+  },
+  {
+   "n": 54,
+   "block": "causal_ablation",
+   "hyp": "H-024",
+   "outcome": "good",
+   "family": "google",
+   "spawned_by": "51",
+   "deps": [
+    51
+   ],
+   "state": "CLOSED"
+  },
+  {
+   "n": 55,
+   "block": "cross_review",
+   "hyp": "H-024",
+   "outcome": "done",
+   "family": "google",
+   "spawned_by": "51",
+   "deps": [
+    54
+   ],
+   "state": "CLOSED"
+  },
+  {
+   "n": 56,
+   "block": "subset_experiment",
+   "hyp": "H-027",
+   "outcome": "good",
+   "family": "anthropic",
+   "spawned_by": "null",
+   "deps": [],
+   "state": "CLOSED"
+  },
+  {
+   "n": 57,
+   "block": "subset_experiment",
+   "hyp": "H-027",
+   "outcome": "good",
+   "family": "anthropic",
+   "spawned_by": "null",
+   "deps": [
+    56
+   ],
+   "state": "CLOSED"
+  },
+  {
+   "n": 58,
+   "block": "subset_experiment",
+   "hyp": "H-027",
+   "outcome": "bad",
+   "family": "anthropic",
+   "spawned_by": "null",
+   "deps": [
+    57
+   ],
+   "state": "CLOSED"
+  },
+  {
+   "n": 59,
+   "block": "subset_experiment",
+   "hyp": "H-027",
+   "outcome": null,
+   "family": "anthropic",
+   "spawned_by": "null",
+   "deps": [
+    58
+   ],
+   "state": "CLOSED"
+  },
+  {
+   "n": 60,
+   "block": "subset_experiment",
+   "hyp": "H-027",
+   "outcome": null,
+   "family": "anthropic",
+   "spawned_by": "null",
+   "deps": [
+    58
+   ],
+   "state": "CLOSED"
+  },
+  {
+   "n": 61,
+   "block": "subset_experiment",
+   "hyp": "H-027",
+   "outcome": "good",
+   "family": "anthropic",
+   "spawned_by": "null",
+   "deps": [],
+   "state": "CLOSED"
+  },
+  {
+   "n": 64,
+   "block": "board_improvement",
+   "hyp": "H-000",
+   "outcome": "done",
+   "family": "anthropic",
+   "spawned_by": "56",
+   "deps": [],
+   "state": "CLOSED"
+  },
+  {
+   "n": 65,
+   "block": "causal_ablation",
+   "hyp": "H-026",
+   "outcome": "good",
+   "family": "anthropic",
+   "spawned_by": "53",
+   "deps": [
+    53
+   ],
+   "state": "CLOSED"
+  },
+  {
+   "n": 66,
+   "block": "cross_review",
+   "hyp": "H-026",
+   "outcome": "engineer",
+   "family": "anthropic",
+   "spawned_by": "53",
+   "deps": [
+    65
+   ],
+   "state": "CLOSED"
+  },
+  {
+   "n": 67,
+   "block": "rebuttal",
+   "hyp": "H-024",
+   "outcome": "bad",
+   "family": "anthropic",
+   "spawned_by": "55",
+   "deps": [
+    55
+   ],
+   "state": "CLOSED"
+  },
+  {
+   "n": 68,
+   "block": "board_improvement",
+   "hyp": "H-000",
+   "outcome": "done",
+   "family": "anthropic",
+   "spawned_by": "65",
+   "deps": [],
+   "state": "CLOSED"
+  },
+  {
+   "n": 70,
+   "block": "cross_review",
+   "hyp": "H-000",
+   "outcome": "done",
+   "family": "anthropic",
+   "spawned_by": "64",
+   "deps": [
+    64
+   ],
+   "state": "CLOSED"
+  },
+  {
+   "n": 72,
+   "block": "cross_review",
+   "hyp": "H-000",
+   "outcome": "good",
+   "family": "anthropic",
+   "spawned_by": "68",
+   "deps": [
+    68
+   ],
+   "state": "CLOSED"
+  },
+  {
+   "n": 73,
+   "block": "rebuttal",
+   "hyp": "H-000",
+   "outcome": "good",
+   "family": "openai",
+   "spawned_by": "70",
+   "deps": [
+    70
+   ],
+   "state": "CLOSED"
+  },
+  {
+   "n": 74,
+   "block": "subset_experiment",
+   "hyp": "H-028",
+   "outcome": "good",
+   "family": "openai",
+   "spawned_by": "null",
+   "deps": [],
+   "state": "CLOSED"
+  },
+  {
+   "n": 75,
+   "block": "cross_review",
+   "hyp": "H-000",
+   "outcome": "good",
+   "family": "anthropic",
+   "spawned_by": "73",
+   "deps": [
+    73
+   ],
+   "state": "CLOSED"
+  },
+  {
+   "n": 76,
+   "block": "subset_experiment",
+   "hyp": "H-028",
+   "outcome": "bad",
+   "family": "anthropic",
+   "spawned_by": "74",
+   "deps": [
+    74
+   ],
+   "state": "CLOSED"
+  },
+  {
+   "n": 77,
+   "block": "board_improvement",
+   "hyp": "H-000",
+   "outcome": "good",
+   "family": "anthropic",
+   "spawned_by": "76",
+   "deps": [],
+   "state": "CLOSED"
+  },
+  {
+   "n": 79,
+   "block": "cross_review",
+   "hyp": "H-000",
+   "outcome": "good",
+   "family": "anthropic",
+   "spawned_by": "77",
+   "deps": [
+    77
+   ],
+   "state": "CLOSED"
+  },
+  {
+   "n": 80,
+   "block": "board_improvement",
+   "hyp": "H-000",
+   "outcome": "good",
+   "family": "anthropic",
+   "spawned_by": "66",
+   "deps": [],
+   "state": "CLOSED"
+  },
+  {
+   "n": 82,
+   "block": "cross_review",
+   "hyp": "H-000",
+   "outcome": "good",
+   "family": "anthropic",
+   "spawned_by": "80",
+   "deps": [
+    80
+   ],
+   "state": "CLOSED"
+  },
+  {
+   "n": 83,
+   "block": "board_improvement",
+   "hyp": "H-000",
+   "outcome": "good",
+   "family": "anthropic",
+   "spawned_by": "58",
+   "deps": [],
+   "state": "CLOSED"
+  },
+  {
+   "n": 85,
+   "block": "cross_review",
+   "hyp": "H-000",
+   "outcome": "good",
+   "family": "anthropic",
+   "spawned_by": "83",
+   "deps": [
+    83
+   ],
+   "state": "CLOSED"
+  },
+  {
+   "n": 86,
+   "block": "idea_evolver",
+   "hyp": "H-006",
+   "outcome": "good",
+   "family": "human",
+   "spawned_by": "null",
+   "deps": [],
+   "state": "CLOSED"
+  },
+  {
+   "n": 87,
+   "block": "subset_experiment",
+   "hyp": "H-029",
+   "outcome": "bad",
+   "family": "anthropic",
+   "spawned_by": "86",
+   "deps": [],
+   "state": "CLOSED"
+  },
+  {
+   "n": 88,
+   "block": "subset_experiment",
+   "hyp": "H-030",
+   "outcome": "good",
+   "family": "anthropic",
+   "spawned_by": "86",
+   "deps": [],
+   "state": "CLOSED"
+  },
+  {
+   "n": 89,
+   "block": "subset_experiment",
+   "hyp": "H-030",
+   "outcome": "bad",
+   "family": "anthropic",
+   "spawned_by": "88",
+   "deps": [
+    88
+   ],
+   "state": "CLOSED"
+  },
+  {
+   "n": 90,
+   "block": "idea_evolver",
+   "hyp": "H-006",
+   "outcome": "good",
+   "family": "human",
+   "spawned_by": "null",
+   "deps": [],
+   "state": "CLOSED"
+  },
+  {
+   "n": 91,
+   "block": "subset_experiment",
+   "hyp": "H-031",
+   "outcome": "good",
+   "family": "anthropic",
+   "spawned_by": "90",
+   "deps": [],
+   "state": "CLOSED"
+  },
+  {
+   "n": 92,
+   "block": "subset_experiment",
+   "hyp": "H-031",
+   "outcome": "good",
+   "family": "anthropic",
+   "spawned_by": "91",
+   "deps": [
+    91
+   ],
+   "state": "CLOSED"
+  },
+  {
+   "n": 93,
+   "block": "idea_evolver",
+   "hyp": "H-006",
+   "outcome": "done",
+   "family": "human",
+   "spawned_by": "null",
+   "deps": [],
+   "state": "CLOSED"
+  },
+  {
+   "n": 94,
+   "block": "subset_experiment",
+   "hyp": "H-032",
+   "outcome": "done",
+   "family": "anthropic",
+   "spawned_by": "93",
+   "deps": [],
+   "state": "CLOSED"
+  },
+  {
+   "n": 95,
+   "block": "subset_experiment",
+   "hyp": "H-033",
+   "outcome": "good",
+   "family": "anthropic",
+   "spawned_by": "93",
+   "deps": [],
+   "state": "CLOSED"
+  },
+  {
+   "n": 96,
+   "block": "subset_experiment",
+   "hyp": "H-033",
+   "outcome": "bad",
+   "family": "anthropic",
+   "spawned_by": "95",
+   "deps": [
+    95
+   ],
+   "state": "CLOSED"
+  },
+  {
+   "n": 97,
+   "block": "subset_experiment",
+   "hyp": "H-034",
+   "outcome": "engineer",
+   "family": "anthropic",
+   "spawned_by": "92",
+   "deps": [],
+   "state": "CLOSED"
+  },
+  {
+   "n": 98,
+   "block": "subset_experiment",
+   "hyp": "H-034",
+   "outcome": "done",
+   "family": "anthropic",
+   "spawned_by": "97",
+   "deps": [],
+   "state": "CLOSED"
+  },
+  {
+   "n": 99,
+   "block": "subset_experiment",
+   "hyp": "H-035",
+   "outcome": "pruned",
+   "family": "openai",
+   "spawned_by": "null",
+   "deps": [
+    76
+   ],
+   "state": "CLOSED"
+  },
+  {
+   "n": 100,
+   "block": "subset_experiment",
+   "hyp": "H-036",
+   "outcome": "done",
+   "family": "anthropic",
+   "spawned_by": "58",
+   "deps": [
+    58
+   ],
+   "state": "CLOSED"
+  },
+  {
+   "n": 101,
+   "block": "subset_experiment",
+   "hyp": "H-037",
+   "outcome": "done",
+   "family": "anthropic",
+   "spawned_by": "null",
+   "deps": [],
+   "state": "CLOSED"
+  },
+  {
+   "n": 102,
+   "block": "subset_experiment",
+   "hyp": "H-037",
+   "outcome": "superseded",
+   "family": "anthropic",
+   "spawned_by": "101",
+   "deps": [
+    97,
+    98
+   ],
+   "state": "CLOSED"
+  },
+  {
+   "n": 103,
+   "block": "subset_experiment",
+   "hyp": "H-037",
+   "outcome": "bad",
+   "family": "anthropic",
+   "spawned_by": "101",
+   "deps": [],
+   "state": "CLOSED"
+  },
+  {
+   "n": 104,
+   "block": "subset_experiment",
+   "hyp": "H-034",
+   "outcome": "done",
+   "family": "anthropic",
+   "spawned_by": "97",
+   "deps": [],
+   "state": "CLOSED"
+  },
+  {
+   "n": 105,
+   "block": "subset_experiment",
+   "hyp": "H-034",
+   "outcome": "bad",
+   "family": "anthropic",
+   "spawned_by": "104",
+   "deps": [],
+   "state": "CLOSED"
+  },
+  {
+   "n": 106,
+   "block": "subset_experiment",
+   "hyp": "H-034",
+   "outcome": "done",
+   "family": "anthropic",
+   "spawned_by": "104",
+   "deps": [],
+   "state": "CLOSED"
+  },
+  {
+   "n": 107,
+   "block": "subset_experiment",
+   "hyp": "H-034",
+   "outcome": "done",
+   "family": "anthropic",
+   "spawned_by": "104",
+   "deps": [],
+   "state": "CLOSED"
+  },
+  {
+   "n": 108,
+   "block": "subset_experiment",
+   "hyp": "H-034",
+   "outcome": "done",
+   "family": "anthropic",
+   "spawned_by": "104",
+   "deps": [
+    104
+   ],
+   "state": "CLOSED"
+  },
+  {
+   "n": 109,
+   "block": "board_improvement",
+   "hyp": "H-000",
+   "outcome": "good",
+   "family": "anthropic",
+   "spawned_by": "103",
+   "deps": [],
+   "state": "CLOSED"
+  },
+  {
+   "n": 111,
+   "block": "cross_review",
+   "hyp": "H-000",
+   "outcome": "engineer",
+   "family": "anthropic",
+   "spawned_by": "109",
+   "deps": [
+    109
+   ],
+   "state": "CLOSED"
+  },
+  {
+   "n": 112,
+   "block": "subset_experiment",
+   "hyp": "H-034",
+   "outcome": "done",
+   "family": "anthropic",
+   "spawned_by": "106",
+   "deps": [
+    106
+   ],
+   "state": "CLOSED"
+  },
+  {
+   "n": 113,
+   "block": "rebuttal",
+   "hyp": "H-026",
+   "outcome": "done",
+   "family": "openai",
+   "spawned_by": "66",
+   "deps": [
+    66
+   ],
+   "state": "CLOSED"
+  },
+  {
+   "n": 114,
+   "block": "rebuttal",
+   "hyp": "H-000",
+   "outcome": "done",
+   "family": "openai",
+   "spawned_by": "111",
+   "deps": [
+    111
+   ],
+   "state": "CLOSED"
+  },
+  {
+   "n": 115,
+   "block": "board_improvement",
+   "hyp": "H-000",
+   "outcome": "good",
+   "family": "anthropic",
+   "spawned_by": "null",
+   "deps": [],
+   "state": "CLOSED"
+  },
+  {
+   "n": 116,
+   "block": "cross_review",
+   "hyp": "H-000",
+   "outcome": "engineer",
+   "family": "anthropic",
+   "spawned_by": "114",
+   "deps": [
+    114
+   ],
+   "state": "CLOSED"
+  },
+  {
+   "n": 118,
+   "block": "cross_review",
+   "hyp": "H-000",
+   "outcome": "bad",
+   "family": "anthropic",
+   "spawned_by": "115",
+   "deps": [
+    115
+   ],
+   "state": "CLOSED"
+  },
+  {
+   "n": 119,
+   "block": "subset_experiment",
+   "hyp": "H-034",
+   "outcome": "bad",
+   "family": "anthropic",
+   "spawned_by": "108",
+   "deps": [
+    108
+   ],
+   "state": "CLOSED"
+  },
+  {
+   "n": 120,
+   "block": "subset_experiment",
+   "hyp": "H-034",
+   "outcome": "good",
+   "family": "anthropic",
+   "spawned_by": "112",
+   "deps": [],
+   "state": "CLOSED"
+  },
+  {
+   "n": 121,
+   "block": "limitation_extract",
+   "hyp": "H-034",
+   "outcome": "done",
+   "family": "anthropic",
+   "spawned_by": "119",
+   "deps": [],
+   "state": "CLOSED"
+  },
+  {
+   "n": 122,
+   "block": "subset_experiment",
+   "hyp": "H-038",
+   "outcome": "bad",
+   "family": "anthropic",
+   "spawned_by": "121",
+   "deps": [
+    103
+   ],
+   "state": "CLOSED"
+  },
+  {
+   "n": 123,
+   "block": "subset_experiment",
+   "hyp": "H-034",
+   "outcome": null,
+   "family": "anthropic",
+   "spawned_by": "119",
+   "deps": [],
+   "state": "OPEN"
+  },
+  {
+   "n": 124,
+   "block": "idea_evolver",
+   "hyp": "H-006",
+   "outcome": "done",
+   "family": "human",
+   "spawned_by": "null",
+   "deps": [],
+   "state": "CLOSED"
+  },
+  {
+   "n": 125,
+   "block": "subset_experiment",
+   "hyp": "H-039",
+   "outcome": null,
+   "family": "anthropic",
+   "spawned_by": "124",
+   "deps": [],
+   "state": "OPEN"
+  },
+  {
+   "n": 126,
+   "block": "subset_experiment",
+   "hyp": "H-040",
+   "outcome": "bad",
+   "family": "anthropic",
+   "spawned_by": "124",
+   "deps": [],
+   "state": "CLOSED"
+  },
+  {
+   "n": 127,
+   "block": "subset_experiment",
+   "hyp": "H-034",
+   "outcome": null,
+   "family": "anthropic",
+   "spawned_by": "119",
+   "deps": [],
+   "state": "OPEN"
+  },
+  {
+   "n": 128,
+   "block": "board_improvement",
+   "hyp": "H-000",
+   "outcome": "done",
+   "family": "anthropic",
+   "spawned_by": "127",
+   "deps": [],
+   "state": "CLOSED"
+  },
+  {
+   "n": 129,
+   "block": "board_improvement",
+   "hyp": "H-000",
+   "outcome": "done",
+   "family": "anthropic",
+   "spawned_by": "127",
+   "deps": [],
+   "state": "CLOSED"
+  },
+  {
+   "n": 130,
+   "block": "subset_experiment",
+   "hyp": "H-034",
+   "outcome": null,
+   "family": "anthropic",
+   "spawned_by": "119",
+   "deps": [],
+   "state": "OPEN"
+  },
+  {
+   "n": 132,
+   "block": "cross_review",
+   "hyp": "H-000",
+   "outcome": "good",
+   "family": "anthropic",
+   "spawned_by": "128",
+   "deps": [
+    128
+   ],
+   "state": "CLOSED"
+  },
+  {
+   "n": 134,
+   "block": "subset_experiment",
+   "hyp": "H-034",
+   "outcome": "bad",
+   "family": "anthropic",
+   "spawned_by": "130",
+   "deps": [],
+   "state": "CLOSED"
+  },
+  {
+   "n": 135,
+   "block": "cross_review",
+   "hyp": "H-000",
+   "outcome": "good",
+   "family": "anthropic",
+   "spawned_by": "129",
+   "deps": [
+    129
+   ],
+   "state": "CLOSED"
+  }
+ ]
+}
