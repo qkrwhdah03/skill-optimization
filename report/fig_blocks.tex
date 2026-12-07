@@ -1,0 +1,16 @@
+\begin{tikzpicture}
+\begin{axis}[xbar stacked, width=0.62\textwidth, height=6.2cm, bar width=7pt, xmin=0, xmax=60,
+  symbolic y coords={limitation_extract,canonical_eval,critic_triage,rebuttal,causal_ablation,idea_evolver,board_improvement,cross_review,subset_experiment}, ytick=data,
+  yticklabels={limitation\_extract,canonical\_eval,critic\_triage,rebuttal,causal\_ablation,idea\_evolver,board\_improvement$^\ast$,cross\_review,subset\_experiment},
+  tick label style={font=\scriptsize}, xlabel={blocks (GitHub issues)}, label style={font=\small},
+  legend style={font=\scriptsize, at={(0.98,0.03)}, anchor=south east}, legend cell align=left,
+  xmajorgrids, grid style={gray!20}, enlarge y limits=0.08]
+\addplot[fill=teal!70, draw=black!60] coordinates {(1,limitation_extract) (0,canonical_eval) (1,critic_triage) (1,rebuttal) (5,causal_ablation) (4,idea_evolver) (7,board_improvement) (13,cross_review) (14,subset_experiment)};
+\addplot[fill=red!65, draw=black!60] coordinates {(0,limitation_extract) (1,canonical_eval) (0,critic_triage) (1,rebuttal) (0,causal_ablation) (0,idea_evolver) (0,board_improvement) (1,cross_review) (25,subset_experiment)};
+\addplot[fill=blue!45, draw=black!60] coordinates {(1,limitation_extract) (0,canonical_eval) (0,critic_triage) (2,rebuttal) (0,causal_ablation) (5,idea_evolver) (7,board_improvement) (2,cross_review) (10,subset_experiment)};
+\addplot[fill=orange!80, draw=black!60] coordinates {(0,limitation_extract) (0,canonical_eval) (0,critic_triage) (0,rebuttal) (0,causal_ablation) (0,idea_evolver) (0,board_improvement) (3,cross_review) (1,subset_experiment)};
+\addplot[fill=gray!40, draw=black!60] coordinates {(0,limitation_extract) (0,canonical_eval) (0,critic_triage) (0,rebuttal) (0,causal_ablation) (0,idea_evolver) (0,board_improvement) (0,cross_review) (4,subset_experiment)};
+\addplot[fill=white, draw=black!60] coordinates {(0,limitation_extract) (1,canonical_eval) (2,critic_triage) (0,rebuttal) (2,causal_ablation) (0,idea_evolver) (0,board_improvement) (1,cross_review) (4,subset_experiment)};
+\legend{good, bad, done, engineer, other, open}
+\end{axis}
+\end{tikzpicture}

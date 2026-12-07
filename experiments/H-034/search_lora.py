@@ -82,7 +82,11 @@ REF = ["llm.target.preset=qwen3-4b-fp16-vllm", "llm.optimizer.preset=qwen3-4b-fp
 REF_EXTRA = {"rep_pareto": ["max_iterations=5"],
              # ours with mild round-0 seeds (#108: strict seeds are obeyed by the LoRA and cost 10-15 pp)
              "rep_pareto_mild": ["max_iterations=5",
-                                 "optimizer.initial=[cot,mild-equations,mild-direct,mild-no-recheck,mild-concise]"], "skillopt": [], "gepa": [], "mipro": [], "opro": [], "textgrad": []}
+                                 "optimizer.initial=[cot,mild-equations,mild-direct,mild-no-recheck,mild-concise]"],
+             # #130/#131: overhead-free and task-adaptive format seeds, one with worked examples (few-shot)
+             "rep_pareto_fmt": ["max_iterations=5",
+                                "optimizer.initial=[cot,mild-concise,fmt-concise-eq,fmt-adaptive,fmt-adaptive-demo]"],
+             "skillopt": [], "gepa": [], "mipro": [], "opro": [], "textgrad": []}
 RUNS = "runs/autoresearch"
 
 
@@ -180,7 +184,7 @@ def main() -> int:
             if done(name):
                 print(f"[H-034] {name} already done", flush=True)
                 continue
-            jobs.append((REF + [f"optimizer.name={opt.removesuffix('_mild')}"] + REF_EXTRA[opt] + model + a.set, [], name))
+            jobs.append((REF + [f"optimizer.name={'rep_pareto' if opt.startswith('rep_pareto') else opt}"] + REF_EXTRA[opt] + model + a.set, [], name))
         rc |= run_many(jobs, a.parallel)
     return rc
 

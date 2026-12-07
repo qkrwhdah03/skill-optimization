@@ -89,8 +89,35 @@ SEED_ARCHETYPES: dict[str, tuple[str, str]] = {
         "Keep your thinking concise: do not restate the question and skip filler words. "
         "End with the exact final answer.",
     ),
+    # Format seeds (H-034 #130): the representation seeds above are half-followed and add scaffolding on an
+    # instruction-following target; these ban the overhead (restating, templates, variable lists, re-checks), pick the
+    # notation per step type, and (``-demo``) show it in worked examples (SEED_FEW_SHOT), which the model copies.
+    "fmt-concise-eq": (
+        "equations, overhead banned (no restating, templates, variable lists, re-checks)",
+        "Think in short equations, one step per line (pens = 4*3 = 12; total = pens + 10 = 22). Write words only where a step cannot be an equation. Do not restate the question or these instructions, do not write templates or lists of variables, and do not re-check finished steps. End with the exact final answer.",
+    ),
+    "fmt-adaptive": (
+        "notation per step type: equations / constraints / bullet facts; overhead banned",
+        "Think tersely, one step per line, in the notation that fits each step: arithmetic as equations (cost = 4*3 = 12), logic as compact constraints (A<B; E=5th), facts from a story or about the world as short bullet facts (- Dan was at the gym at 9 -> alibi). Do not restate the question or these instructions, do not write templates or lists of variables, and do not re-check finished steps. End with the exact final answer.",
+    ),
+    "fmt-adaptive-demo": (
+        "fmt-adaptive + 3 invented worked examples, one per notation",
+        "Think tersely, one step per line, in the notation that fits each step: arithmetic as equations (cost = 4*3 = 12), logic as compact constraints (A<B; E=5th), facts from a story or about the world as short bullet facts (- Dan was at the gym at 9 -> alibi). Do not restate the question or these instructions, do not write templates or lists of variables, and do not re-check finished steps. End with the exact final answer. Your thinking should look like the reasoning in the worked examples below.",
+    ),
 }
 MILD_INITIAL: tuple[str, ...] = ("cot", "mild-equations", "mild-direct", "mild-no-recheck", "mild-concise")
+FMT_INITIAL: tuple[str, ...] = ("cot", "mild-concise", "fmt-concise-eq", "fmt-adaptive", "fmt-adaptive-demo")
+# Worked examples attached to a seed (invented problems, no benchmark items); kept by crossover/mutation via few_shot.
+SEED_FEW_SHOT: dict[str, tuple[tuple[str, str], ...]] = {
+    "fmt-adaptive-demo": (
+        ("A shop sells pens at $3 each and notebooks at $5 each. Lena buys 4 pens and 2 notebooks and pays with a $50 bill. How much change does she get?",
+         "pens = 4*3 = 12\nnotebooks = 2*5 = 10\ntotal = 12 + 10 = 22\nchange = 50 - 22 = 28\nThe answer is 28."),
+        ("Five runners A, B, C, D and E finish a race with no ties. A finishes before B. C finishes immediately after D. E finishes last. B finishes before D. Who finishes first?",
+         "A<B; B<D; D->C adjacent; E=5th\nchain: A<B<D<C, E last\norder: A,B,D,C,E\nThe answer is A."),
+        ("A person is allergic to cats because of the Fel d 1 protein. Could they safely adopt a hairless sphynx cat? Answer yes or no.",
+         "- Fel d 1 comes from saliva and skin, not fur\n- sphynx has no fur but still has skin and saliva\n- -> still exposed to Fel d 1\nThe answer is no."),
+    ),
+}
 
 _EXPLORE_PARADIGMS: tuple[tuple[str, str], ...] = (
     (
@@ -1055,7 +1082,7 @@ class RepParetoOptimizer(Optimizer):
                     Skill(
                         id=name,
                         instruction=instr,
-                        few_shot=[],
+                        few_shot=[FewShotExample(question=q, answer=a) for q, a in SEED_FEW_SHOT.get(name, ())],
                         metadata={"optimizer": "rep_pareto", "seed_mode": self.seed_mode, "seed_archetype": name},
                         origin=SkillOrigin(
                             parents=[],

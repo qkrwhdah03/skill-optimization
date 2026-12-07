@@ -1,0 +1,23 @@
+\begin{tikzpicture}
+\begin{axis}[width=\columnwidth, height=5.4cm, xmode=log, xmin=0.2, xmax=1.3, ymin=-20, ymax=4,
+  xtick={0.2,0.3,0.5,0.7,1}, xticklabels={0.2,0.3,0.5,0.7,1}, grid=major, grid style={gray!20},
+  xlabel={think tokens / CoT (log)}, ylabel={$\Delta$acc vs CoT (pp)},
+  legend cell align=left, legend style={font=\tiny, at={(0.99,0.02)}, anchor=south east},
+  tick label style={font=\scriptsize}, label style={font=\small}]
+\addplot[gray!60, forget plot] coordinates {(0.2,0) (1.3,0)};
+\addplot[dashed, thick, gray] coordinates {(0.2000,-9.42) (0.2129,-9.04) (0.2266,-8.66) (0.2412,-8.28) (0.2567,-7.90) (0.2732,-7.51) (0.2908,-7.13) (0.3095,-6.75) (0.3295,-6.37) (0.3507,-5.99) (0.3733,-5.61) (0.3973,-5.23) (0.4229,-4.85) (0.4501,-4.47) (0.4791,-4.09) (0.5099,-3.71) (0.5427,-3.33) (0.5777,-2.95) (0.6149,-2.57) (0.6544,-2.19) (0.6966,-1.81) (0.7414,-1.42) (0.7892,-1.04) (0.8400,-0.66) (0.8940,-0.28) (0.9516,0.10) (1.0129,0.48) (1.0781,0.86) (1.1475,1.24) (1.2214,1.62) (1.3000,2.00)};
+\addlegendentry{v5 plug-in skills: $0.4+6.1\ln c$}
+\addplot[only marks, mark=*, mark size=2pt, red!80!black] coordinates {(0.932,1.35) (0.318,-14.41) (0.296,-15.32) (0.272,-16.22) (0.254,-8.56) (0.321,-12.84) (0.315,-16.22)};\addlegendentry{formats inside think (median ratio)}
+\node[font=\tiny, anchor=west] at (axis cs:0.932,1.35) {base};
+\node[font=\tiny, anchor=west] at (axis cs:0.318,-14.41) {v3b};
+\node[font=\tiny, anchor=west] at (axis cs:0.296,-15.32) {v3c};
+\node[font=\tiny, anchor=west] at (axis cs:0.272,-16.22) {v3d};
+\node[font=\tiny, anchor=west] at (axis cs:0.254,-8.56) {v5};
+\node[font=\tiny, anchor=west] at (axis cs:0.321,-12.84) {v6b};
+\node[font=\tiny, anchor=west] at (axis cs:0.315,-16.22) {v6c};
+\addplot[only marks, mark=triangle*, mark size=2.6pt, blue!70!black] coordinates {(0.574,-5.41) (0.681,-2.03) (0.697,-5.41)};\addlegendentry{cascade, abort at 1000 think tokens (sum ratio)}
+\node[font=\tiny, anchor=north] at (axis cs:0.574,-5.41) {v5};
+\node[font=\tiny, anchor=north] at (axis cs:0.681,-2.03) {v6b};
+\node[font=\tiny, anchor=north] at (axis cs:0.697,-5.41) {v6c};
+\end{axis}
+\end{tikzpicture}

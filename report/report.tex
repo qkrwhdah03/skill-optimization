@@ -1,0 +1,578 @@
+% CS599 (2026 Fall) final report, Team 8. Build: latexmk -pdf report.tex  (figures: python report/make_figs.py)
+\documentclass[10pt,twocolumn,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{array,tabularx}
+\usepackage{url}
+\usepackage{xcolor}
+\usepackage{pgfplots}
+\usepgfplotslibrary{groupplots}
+\usetikzlibrary{positioning,arrows.meta,calc}
+\pgfplotsset{compat=1.17}
+
+% ICML-like page geometry without geometry.sty
+\setlength{\textwidth}{6.75in}\setlength{\textheight}{9.0in}
+\setlength{\oddsidemargin}{-0.125in}\setlength{\evensidemargin}{-0.125in}
+\setlength{\topmargin}{-0.55in}\setlength{\headheight}{0.2in}\setlength{\headsep}{0.25in}
+\setlength{\columnsep}{0.25in}
+\makeatletter
+\def\ps@cshead{\def\@oddhead{\hfil\small\textsc{CS599-2026F}\hfil}\def\@evenhead{\@oddhead}%
+  \def\@oddfoot{\hfil\small\thepage\hfil}\def\@evenfoot{\@oddfoot}}
+\renewcommand\section{\@startsection{section}{1}{\z@}{-1.6ex plus -.4ex minus -.2ex}{0.8ex}{\normalfont\large\bfseries}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-1.2ex plus -.3ex minus -.2ex}{0.5ex}{\normalfont\normalsize\bfseries}}
+\renewcommand\paragraph{\@startsection{paragraph}{4}{\z@}{0.8ex plus .2ex}{-1em}{\normalfont\normalsize\bfseries}}
+\makeatother
+\pagestyle{cshead}
+\setlength{\parskip}{0pt}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{4pt}
+\newcommand{\pp}{\,pp}
+\newcommand{\thk}{\texttt{<think>}}
+\newcommand{\tr}{\hline}
+\renewcommand{\arraystretch}{1.08}
+\newcounter{algorithm}
+
+\title{\vspace{-0.6in}\Large\bfseries Shorter Thoughts, Same Price: Searching Reasoning Representations\\for Token-Efficient Chain of Thought in Qwen3-4B}
+\author{Yeonguk Jang \quad Virgile Thonnier \quad Jongmo Park \quad Seung Chan Hwang\\
+\small Team 8, CS599 Artificial General Intelligence, KAIST, Fall 2026}
+\date{}
+
+\begin{document}
+\maketitle
+\thispagestyle{cshead}
+
+\begin{abstract}
+Reasoning models spend most of their tokens in a hidden chain of thought (CoT). We ask whether the \emph{representation}
+of that chain (equations, symbolic chains, tables, terse sketches) can be searched so that a frozen model reasons
+with fewer tokens at no loss of accuracy. We built ThoughtForm, a framework that optimizes \emph{skills} (an instruction
+plus optional demonstrations) for Qwen3-4B across 12 reasoning benchmarks under the objective
+$\min_s \mathrm{NormCost}(s)$ s.t.\ $\bar A(s)\ge \bar A(\text{CoT})-\varepsilon$. We compared five prompt optimizers,
+four hand-written baselines and rep\_pareto, a new optimizer that searches over representations with an
+anchor-normalized Pareto archive. On held-out test items, the best skills halve the tokens and raise accuracy by
+about 6\pp\ (GEPA 0.748 at 0.49$\times$ CoT cost; rep\_pareto 0.753 at 0.56$\times$), mostly by preventing truncation.
+The representation, however, never reaches the hidden trace: Qwen3-4B ignores format instructions inside
+\thk\ (0/70 traces), and the savings come from a format-free length prior. We then trained LoRA adapters that
+make \thk\ follow format instructions (format compliance about 0$\rightarrow$0.76). Reasoning in a format then costs accuracy:
+the formatted chains drop the exploratory search, and when we train the search back in, they loop instead of
+stopping. Across 129 search candidates and 63 validation points, every skill type lies on one accuracy--cost curve,
+$\Delta\mathrm{acc}\approx a+b\ln(\text{cost})$; on the adapted model, representations sit about 5\pp\ \emph{below} it.
+Even overhead-free formats that the adapters fully obey (re-checks 12--14$\rightarrow$0--3 per trace) lose 11--21\pp,
+while ``be concise'' keeps accuracy at 0.4$\times$ the cost. For a 4B model, the shape of a thought is not a free compression channel. The research was run by an autonomous
+multi-agent loop (Claude, Codex, Antigravity) over 119 tracked experiment blocks; we report its negative results too.
+\end{abstract}
+
+\section{Introduction}
+Long chains of thought~\cite{cot,kojima} improve accuracy but are expensive: Qwen3-4B~\cite{qwen3} in thinking mode spends a median of
+about 2,500 tokens per question on our benchmarks, and 20\% of its CoT answers hit an 8,192-token cap. Humans compress
+reasoning by changing its form: an equation instead of a sentence, a table instead of a narrative. Chain of
+Draft~\cite{cod} and Sketch-of-Thought~\cite{sot} show that hand-written terse formats can cut the visible
+reasoning of large models. Our project proposal asked whether such representations can be \emph{discovered
+automatically}, as skills, for a small open reasoning model, and whether they beat generic instruction optimization.
+
+\paragraph{Contributions.}
+(1)~\emph{A protocol and framework} (ThoughtForm) for skill search under an accuracy constraint, with an
+anchor-normalized cost, fixed train/val/test splits, a hash-protected evaluator and a promotion gate
+(\S\ref{sec:setup}). (2)~\emph{rep\_pareto}, a representation-aware reflective optimizer, compared with OPRO,
+TextGrad, MIPROv2, GEPA and SkillOpt and four hand-written baselines on 550 test items (\S\ref{sec:canonical}).
+(3)~\emph{A channel dissociation}: instructions shape Qwen3-4B's visible answer, not its hidden \thk\ trace, so
+every optimizer's saving is a format-free length prior (\S\ref{sec:channels}). (4)~\emph{One trade-off curve}:
+pooled over 192 skill evaluations, skills of every type buy cost reductions at the same exchange rate, and
+optimizers differ in where they land, not in beating the curve (\S\ref{sec:curve}). (5)~\emph{Adherence LoRAs} that
+make \thk\ obey format instructions, and the mechanism by which formatted reasoning loses accuracy (\S\ref{sec:lora}).
+(6)~\emph{An autonomous research loop} adapted from ScientistTwo~\cite{scientisttwo} to subscription agents
+running on our own laptops and a scarce shared GPU pool, which produced these results (119 blocks in 4 days, three AI
+agent families, human steering; Appendix~\ref{app:ai}).
+
+\section{Related Work}
+\paragraph{Efficient reasoning.} Concise CoT~\cite{concise}, Chain of Draft~\cite{cod}, Sketch-of-Thought~\cite{sot}
+and token-budget prompting~\cite{tale} shorten reasoning by instruction; s1~\cite{s1} controls test-time compute by
+budget forcing; Chen et al.~\cite{overthinking} document redundant verification in o1-like models; Sui et al.~\cite{stopoverthinking}
+survey the area. Most of these evaluate the \emph{visible} reasoning of models without a separate thinking channel.
+We study a hybrid thinking model, where the costly part is the hidden trace.
+\paragraph{Prompt optimization.} APE~\cite{ape}, OPRO~\cite{opro}, TextGrad~\cite{textgrad},
+MIPROv2~\cite{mipro} and GEPA~\cite{gepa} search instructions (and demonstrations) with an LLM proposer. They
+optimize accuracy; we add a cost objective and a representation-level search space.
+\paragraph{Format and reasoning.} Tam et al.~\cite{speakfreely} find that strict output-format constraints degrade LLM
+reasoning, and Turpin et al.~\cite{turpin} show that a stated chain of thought need not reflect the computation. Latent reasoning
+\cite{coconut} removes the language bottleneck altogether. Our LoRA results connect these: when a 4B model is made
+to reason in a format, accuracy falls in proportion to the reasoning it no longer writes.
+\paragraph{Automated research.} The AI Scientist~\cite{aiscientist} and ScientistTwo~\cite{scientisttwo} run the
+research cycle (limitations, ideas, experiments, ablations, writing, review) as a pipeline of generator and critic
+agents on API models and cloud machines, about \$3.8k per paper for ScientistTwo. We keep its stages as reusable
+\emph{blocks} but drop the fixed pipeline and the API bill: subscription agents on our laptops pick blocks from a
+shared DAG on GitHub and share four GPUs (Appendix~\ref{app:ai}).
+
+\section{Problem and Setup}\label{sec:setup}
+\paragraph{Objective.} A skill $s$ is an instruction plus optional few-shot demonstrations, prepended to the question
+of a frozen model $M$. For benchmark $b$ let $C_b(s)$ be the mean number of output tokens, \thk\ included, and $A_b(s)$
+the accuracy. We solve
+\begin{equation}
+\begin{aligned}
+\min_s\ &\mathrm{NormCost}(s)=\frac{1}{|B|}\sum_{b\in B} \frac{C_b(s)}{C_b(\text{CoT})}\\
+\text{s.t.}\ &\bar A(s)\ge \bar A(\text{CoT})-\varepsilon,
+\end{aligned}
+\end{equation}
+with $\varepsilon=2$\pp\ and $\bar A$ the macro accuracy. Normalizing per benchmark keeps long competition-math traces
+from dominating. CoT (``think step by step'') is the anchor.
+
+\paragraph{Model and benchmarks.} Qwen3-4B, fp16, vLLM~\cite{vllm}, thinking mode, temperature 0.6, max 8,192 output
+tokens. Nine benchmarks have train/val/test splits: GSM8K~\cite{gsm8k}, BBH~\cite{bbh}, MATH500~\cite{math500},
+BBEH~\cite{bbeh}, MuSR~\cite{musr}, FOLIO~\cite{folio}, AR-LSAT~\cite{arlsat}, StrategyQA~\cite{strategyqa},
+MMLU-Pro~\cite{mmlupro}; AIME 2024/2025 and AMC 2023 are test-only. Optimizers see only train (738 items);
+selection uses val; the canonical test set has 50 items per benchmark (30/30/40 for AIME/AMC), 550 in all, and is
+read only by a dedicated evaluation block.
+
+\paragraph{Noise floor.} We measured it before trusting differences (H-031). On the val proxy (20 items $\times$ 9
+benchmarks, 1 item = 0.55\pp), changing only the decoding seed flips 12--14\% of items; a paired skill-vs-CoT
+difference has sd $\approx$3.4\pp\ and a 95\% CI of about $\pm$5\pp. GEPA's skill is ``$-5.6$\pp, infeasible'' or
+``$+0.6$\pp, feasible'' depending on the seed alone. NormCost is stable (sd 0.03). We therefore report costs
+confidently and accuracy differences below $\sim$5\pp\ as noise, and use paired bootstrap CIs, multiple seeds or
+larger item pools where it matters.
+
+\paragraph{Optimizers.} All use Qwen3-4B as proposer and the same budget (5--6 rounds on train). OPRO~\cite{opro}
+(score-ordered meta-prompt), TextGrad~\cite{textgrad} (critique clustering, beam), MIPROv2~\cite{mipro}
+(instructions + demos), GEPA~\cite{gepa} (reflective Pareto evolution with crossover) and SkillOpt (a reflective
+bounded-edit optimizer with a validation gate, from our course baseline). Hand-written: direct answer, Chain of
+Draft~\cite{cod}, Sketch-of-Thought~\cite{sot}, symbolic.
+
+\paragraph{rep\_pareto.} Our optimizer (Algorithm~\ref{alg:rp}) searches \emph{representations} rather than wording.
+Round~0 evaluates the CoT anchor and four representation archetypes: algebraic equations and variable bindings
+(\texttt{a=4; b=2a=8 -> ans=12}), key-value state transitions (\texttt{S0: vars -> S1: delta -> S2: goal}),
+symbolic shorthand ($=,\neq,\rightarrow,\Rightarrow,\wedge,\vee,\neg$) and a telegraphic sketch. Every evaluated skill
+enters an archive scored by NormCost and macro accuracy, both relative to the anchor of the same run, so long and
+short benchmarks weigh equally; the archive keeps the Pareto front and, per benchmark, the cheapest skill within
+$\varepsilon$ of the anchor (a \emph{specialist}). Each round fills $K$ candidate slots by cycling four operators,
+each written as a meta-prompt to the proposer with its parents' instructions, scores and evidence:
+\texttt{compress} shortens the cheapest feasible parent, using a \emph{bloat diagnosis} of its verbose but correct
+traces (restated questions, transition words, re-check loops); \texttt{repair} fixes a near-feasible parent using
+\emph{contrastive failures} (items it fails that the anchor or the most accurate skill solves); \texttt{crossover}
+merges two complementary parents (front members or specialists that solve different items); \texttt{explore}
+proposes an untried representation paradigm. When the front stagnates for two rounds, the cycle starts with
+\texttt{explore}. Edits are bounded by a cosine-annealed edit budget, rejected directions are listed in the prompt to
+avoid repeats, and every child records its parents and operator. Variants change only round 0: \emph{mild} seeds
+(vague brevity text), \emph{length} seeds (H-016), a \texttt{/no\_think} channel (H-018), and format seeds with
+worked examples (\S\ref{sec:running}).
+
+\begin{figure}[t]
+\small
+\hrule\vspace{2pt}
+\refstepcounter{algorithm}\label{alg:rp}
+\textbf{Algorithm 1} rep\_pareto (one run on the train split)\vspace{2pt}
+\hrule\vspace{3pt}
+\begin{tabbing}
+\quad\=\quad\=\quad\=\kill
+\textbf{Input:} model $M$, proposer $P$, seeds $S_0$ (CoT + 4 represent-\\
+\> ations), rounds $R$, slots $K$, tolerance $\varepsilon$\\
+$\mathcal A \leftarrow \{(s,\ \mathrm{eval}_M(s)) : s\in S_0\}$ \quad \emph{(costs normalized by CoT)}\\
+\textbf{for} $r=1..R$:\\
+\> $F\leftarrow$ Pareto front of $\mathcal A$; \ $\Sigma\leftarrow$ per-benchmark specialists\\
+\> ops $\leftarrow$ cycle(compress, repair, crossover, explore)\\
+\> \> (explore first if $F$ stagnated 2 rounds)\\
+\> \textbf{for} $k=1..K$: pick parents for op$_k$ from $F,\Sigma,\mathcal A$\\
+\> \> evidence $\leftarrow$ bloat diagnosis $|$ contrastive failures\\
+\> \> $s_k\leftarrow P(\text{meta-prompt}(\text{op}_k,\text{parents},\text{evidence},L_r))$\\
+\> $\mathcal A\leftarrow \mathcal A\cup\{(s_k,\mathrm{eval}_M(s_k))\}$\\
+\textbf{return} cheapest $s\in\mathcal A$ with $\bar A(s)\ge\bar A(\text{CoT})-\varepsilon$, and $F$
+\end{tabbing}
+\vspace{-4pt}\hrule
+\end{figure}
+
+\section{Results}
+\subsection{Canonical test: skills halve the tokens}\label{sec:canonical}
+\begin{figure}[t]
+\centering
+\input{fig_canonical.tex}
+\caption{Canonical test (12 benchmarks, 550 items, 1 seed). Every optimized skill beats CoT on both axes; the
+CoT anchor loses accuracy to truncation (20\% of answers hit the 8,192-token cap, vs 9--10\% for the best skills).
+The dashed line is the feasibility bound.}
+\label{fig:canonical}
+\end{figure}
+Figure~\ref{fig:canonical} and Table~\ref{tab:canonical} show the held-out test results. GEPA's best skill
+(``Think step by step, but only keep a minimum draft for each thinking step, with 5 words at most. Answer the question directly. Do not explain.'') is the promoted best:
+0.748 at 0.49$\times$ CoT cost, $+6.1$\pp. rep\_pareto's best (a compressed telegraphic sketch, ``use
+$\le$6-token lines with labels and symbols; skip restatement, transition words and self-checks'') reaches 0.753 at
+0.56$\times$, the highest accuracy, but costs 13\% more than GEPA. At one seed and 550 items the two are not
+distinguishable in accuracy (0.5\pp). The accuracy gain over CoT comes largely from fewer truncated answers
+(Table~\ref{tab:perbench}): CoT truncates 83\% of AIME answers and 22\% of AR-LSAT answers, and every compressed skill
+truncates fewer and scores higher there, while on BBEH and MMLU-Pro, where CoT rarely truncates, compression costs
+2--12\pp. Representation-flavoured skills do not stand out per benchmark either: rep\_pareto's best (a sketch) and
+GEPA (a vague draft cap) win and lose on different benchmarks by amounts within the $\pm$14\pp\ resolution of 50
+items. The \texttt{/no\_think} control token inside a skill (H-014; ruled a valid skill by the
+human steering group) is the only prompt lever that empties \thk: 0.19$\times$ the cost, but $-5.3$\pp, infeasible, with
+losses concentrated on constraint and multi-hop tasks (AR-LSAT, BBEH, StrategyQA).
+
+\begin{table}[t]
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Canonical test, 12 benchmarks, 550 items. For optimizers with several finalists, the most accurate one.
+Trunc.\ = share of answers at the 8,192-token cap.}
+\label{tab:canonical}
+\begin{tabular}{lccc}
+\tr
+Skill & Acc. & NormCost & Trunc.\\
+\tr
+CoT (anchor) & 0.687 & 1.00 & 0.20\\
+Direct & 0.726 & 0.70 & 0.14\\
+Chain of Draft & 0.720 & 0.57 & 0.15\\
+Sketch-of-Thought & 0.740 & 0.73 & 0.14\\
+Symbolic & 0.724 & 1.00 & 0.15\\
+OPRO & 0.723 & 0.73 & 0.15\\
+TextGrad & 0.742 & 0.74 & 0.15\\
+MIPROv2 & 0.732 & 0.66 & 0.14\\
+SkillOpt & 0.737 & 0.61 & 0.13\\
+\textbf{GEPA} ($h_{best}$) & 0.748 & \textbf{0.49} & 0.10\\
+\textbf{rep\_pareto} (ours) & \textbf{0.753} & 0.56 & 0.09\\
+\texttt{/no\_think} (H-014) & 0.634 & 0.19 & --\\
+\tr
+\end{tabular}
+\end{table}
+
+\begin{table*}[t]
+\centering\footnotesize\setlength{\tabcolsep}{3.2pt}
+\caption{Canonical test per benchmark: accuracy / mean output tokens (truncation rate in brackets when $>0$).
+Compression helps most where CoT truncates (AIME, AMC, AR-LSAT, MATH500) and costs a little on BBEH and MMLU-Pro.}
+\label{tab:perbench}
+\resizebox{\textwidth}{!}{\begin{tabular}{lcccccccccccc}
+\tr
+Skill & GSM8K & BBH & MATH500 & BBEH & AIME24 & AIME25 & AMC23 & MuSR & FOLIO & AR-LSAT & StratQA & MMLU-Pro\\
+\tr
+CoT & .98/767 & 1.0/506 & .86/3754 [.10] & .78/2858 & .17/7774 [.83] & .17/7725 [.83] & .65/5701 [.35] & .62/1967 & .74/2058 & .70/5401 [.22] & .74/690 & .84/2050\\
+CoD & .98/332 & .98/222 & .90/1822 [.08] & .66/1670 & .33/6889 [.67] & .33/6969 [.67] & .75/4077 [.23] & .64/837 & .74/665 & .76/3929 [.10] & .78/282 & .78/943\\
+GEPA & .94/263 & .98/174 & .96/1109 [.02] & .74/1650 & .40/6043 [.43] & .40/6384 [.57] & .80/3436 [.10] & .68/735 & .74/622 & .76/3213 [.04] & .78/274 & .80/986\\
+rep\_pareto & .98/353 & .98/247 & .88/1561 [.04] & .74/1737 & .53/5818 [.33] & .27/6394 [.60] & .90/3231 [.05] & .64/872 & .78/1032 & .80/3536 [.06] & .72/380 & .82/916\\
+\tr
+\end{tabular}}
+\end{table*}
+
+\subsection{Instructions do not reach the hidden trace}\label{sec:channels}
+Why do representation skills and vague brevity skills cost the same? We compared the line grammar of \thk\ and of the
+visible answer (H-008, 10 items $\times$ 5 benchmarks per skill). Under the five representation skills, the instructed
+grammar is \emph{no more frequent in \thk\ than under CoT} ($\Delta$adherence $\approx 0$), while the visible answer
+follows it (up to $+65$\pp). A causal ablation confirms that the saving is a format-free length prior: ``Keep your
+thinking brief.'' alone saves 48.1\% of output tokens (representation skills: 38--53\%), and deleting the format
+from the state-transition skill changes its saving by 3.2\pp. Four follow-ups tried to reach \thk\ anyway and failed
+in the same way (0/70 traces adopt the format, and the trace gets \emph{longer}): a commit-and-stop rule (H-009), a
+dual-channel instruction (H-011), in-context exemplars whose \thk\ is written in the format (H-012) and an in-trace
+complexity gate (H-013). Numeric budgets are also not followed: asking for 30, 100 or 300 words leaves \thk\ flat at
+1,135--1,238 tokens (H-015), and tightening GEPA's per-step cap below 5 words makes \thk\ \emph{longer} (H-023).
+Placing the instruction after the question raises accuracy slightly at equal cost (H-024). On the base model,
+no instruction goes below about 0.45$\times$ CoT except \texttt{/no\_think}.
+
+\texttt{/no\_think} moves the reasoning into the visible channel, where formats \emph{are} obeyed, but formats and the
+switch do not compose: under \texttt{/no\_think}, the four formats score 3--14\pp\ below plain \texttt{/no\_think}
+(H-017), a rep\_pareto search over visible formats finds nothing better (H-018), and neither demonstrations (H-019)
+nor a Chinese scratchpad (H-021, 0/180 items switch language) recover the lost search. An oracle router between
+\texttt{/no\_think} and thinking skills would gain $+5.6$\pp\ at 0.40$\times$ (H-033), but no black-box uncertainty
+signal recovers it: no-think self-consistency has precision 0.79 and recall 0.48.
+
+\subsection{One accuracy--cost curve, whatever the skill}\label{sec:curve}
+\begin{figure*}[t]
+\centering
+\input{fig_search.tex}
+\caption{Every candidate evaluated by the searches (train split, 738 items, $\sim$1,900 generations per point),
+$\Delta$acc vs the same run's CoT. Left: base model, 59 points. Right: with the adherence LoRA v5, 58 points. Dashed:
+least-squares fit $\Delta\mathrm{acc}=a+b\ln c$. Representation seeds (squares) sit below the v5 curve.}
+\label{fig:search}
+\end{figure*}
+We pooled every skill evaluation we have: 63 val points (base model with 3 decoding seeds, two adapted models, length
+budgets) and 129 search candidates on train. On val, a single fit $\Delta\mathrm{acc}\approx +0.9+6.1\ln(\text{cost})$
+pp describes all skill types; halving the tokens costs about 4\pp\ on average. Residuals by category are within
+noise: hand-written vague $+0.6$ (sd 5.0), instruction optimizers $+0.9$ (6.3), length budgets $-1.1$ (1.8),
+rep\_pareto $-0.7$ (8.3). The train candidates (Figure~\ref{fig:search}), with ten times more items per point, give the
+same picture more sharply. On the base model every candidate type is within about 1\pp\ of one shallow curve
+($-1.2$\pp\ per halving) that ends at 0.45$\times$: since the model ignores what is asked inside \thk, all skills are
+vague in effect. With the LoRA (\S\ref{sec:lora}) the model reaches 0.09$\times$, on a steeper curve ($-5.2$\pp\ per
+halving), and here the categories separate: representation seeds are $-5.2$\pp\ \emph{below} the curve, vague
+hand-written skills $+2.5$\pp\ above it. At about 0.2$\times$, rep-equations loses 13.8\pp, rep-state 15.4, rep-sketch
+20.6; at 0.09$\times$, Chain of Draft loses 13.4.
+
+\textbf{Optimizers differ in where they land on the curve, not in beating it.} The fronts in Table~\ref{tab:fronts}
+show this: on v5, rep\_pareto with mild seeds (vague text, then compress/crossover) has the best front, while
+strict representation seeds have the worst. One exception survives on enough items: on GSM8K, the symbolic chain
+loses only 4.5\pp\ at 0.12$\times$ (200 items, CI $[-8.5,-1.0]$) where Chain of Draft loses 10.0 at 0.11$\times$; paired,
+symbolic beats CoD by $+5.5$\pp\ at the same cost. For arithmetic word problems, a symbolic chain is a better
+\emph{short} form than draft sentences.
+
+\begin{table}[t]
+\centering\small\setlength{\tabcolsep}{4.5pt}
+\caption{Cheapest search candidate (train, NormCost) within $-2/-5/-10$\pp\ of CoT, per optimizer run.}
+\label{tab:fronts}
+\begin{tabular}{llccc}
+\tr
+Model & Optimizer & $-2$\pp & $-5$\pp & $-10$\pp\\
+\tr
+base & GEPA & 0.46 & 0.46 & 0.46\\
+base & MIPROv2 & 0.45 & 0.45 & 0.45\\
+base & SkillOpt & 0.49 & 0.49 & 0.49\\
+base & rep\_pareto & 0.55 & 0.55 & 0.55\\
+v5 & OPRO & 0.67 & 0.49 & 0.49\\
+v5 & TextGrad & 0.77 & 0.50 & 0.30\\
+v5 & GEPA / MIPROv2 & -- & 0.50 & 0.50\\
+v5 & rep\_pareto (strict) & -- & -- & 0.25\\
+v5 & rep\_pareto (mild) & \textbf{0.56} & \textbf{0.31} & \textbf{0.13}\\
+\tr
+\end{tabular}
+\end{table}
+
+\paragraph{Length budgets and routing.} Explicit budgets (``at most $N$ tokens / lines'') move along the curve most
+predictably (residual sd 1.8) but are not calibrated: $N=256$ vs $2048$ changes cost by about 0.2 only
+(Table~\ref{tab:budgets}, appendix). Picking per benchmark the cheapest skill within $\delta$ of CoT looks best
+in-sample and loses about 10\pp\ out of sample. Cross-validated on the 738 train items (halves, 20 splits), routing is
+1--2\pp\ \emph{below} the single-skill front at equal held-out cost: the per-benchmark minimum over 58 noisy
+estimates is a winner's curse. A pre-registered held-out test on 300 val items is running (\S\ref{sec:running}).
+
+\subsection{Making the hidden trace obey: adherence LoRAs}\label{sec:lora}
+If representations fail because the model ignores them, a model that obeys should open the search space. We
+fine-tuned LoRA adapters (rank 16, all projections, 2 epochs, 2.6k--3.7k SFT rows) on self-generated traces of
+Qwen3-4B following format and length instructions inside \thk, mixed with 25--50\% of its own CoT traces to keep the
+default behaviour. Seven versions changed only the data (Table~\ref{tab:loradata}, appendix). The gate measures,
+on 180 val items per decoding seed, the no-instruction accuracy, instruction compliance (seen and held-out families)
+and, for 74 rows asking for one of five representation formats (equations, symbolic, table, numbered, bullets),
+the accuracy against the same item's CoT.
+
+\begin{table}[t]
+\centering\footnotesize\setlength{\tabcolsep}{3.2pt}
+\caption{Adherence LoRA gates (val, 180 items per decoding seed). Acc: no-instruction accuracy (mean over seeds).
+On the 74 format rows: compliance, $\Delta$acc vs the same item's CoT (pp, mean over seeds; per-seed CI
+$\approx\pm$10\pp), median \thk\ ratio to CoT, truncation.}
+\label{tab:gates}
+\begin{tabular}{lcccccc}
+\tr
+Model & Seeds & Acc & Compl. & $\Delta$acc & Ratio & Trunc.\\
+\tr
+base & 1 & 0.683 & 0.00 & $+1.4$ & 0.93 & 0.09\\
+v3b & 3 & 0.670 & 0.54--0.57 & $-14.4$ & 0.28--0.36 & 0.08--0.15\\
+v3c & 3 & 0.667 & 0.55--0.62 & $-15.3$ & 0.28--0.33 & 0.05--0.14\\
+v3d & 3 & 0.676 & 0.58--0.62 & $-16.2$ & 0.26--0.29 & 0.07--0.14\\
+v5 & 3 & 0.670 & 0.58--0.65 & $\mathbf{-8.6}$ & 0.24--0.26 & 0.00--0.08\\
+v6b & 2 & 0.675 & 0.68--0.69 & $-12.9$ & 0.31--0.33 & 0.09--0.16\\
+v6c & 1 & 0.672 & \textbf{0.76} & $-16.2$ & 0.32 & 0.22\\
+\tr
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\input{fig_gates.tex}
+\caption{Format reasoning on the adapted models (red) against the v5 plug-in curve (dashed, from val skills). The
+base model ignores the format (0.93$\times$). A cascade that aborts the format run at 1,000 think tokens and falls
+back to CoT (blue) removes runaway losses but lands back on the curve.}
+\label{fig:gates}
+\end{figure}
+
+\begin{figure*}[t]
+\centering\scriptsize
+\newcommand{\bx}[2]{\fbox{\parbox[t]{0.315\textwidth}{\textbf{#1}\\[2pt]\ttfamily\raggedright #2}}}
+\bx{Base model: 546 think tokens, format ignored}{Okay, let's see. The problem is about Bart cutting down trees to get firewood and then burning some of it. I
+need to figure out how many trees he needs to cut down. Let me break this down step by step. First, the question
+says ... Wait, but first, how many days is that? Let me check the dates. November has 30 days ... So 30 + 31 + 31 +
+28 ... 120 days. 5 logs a day is 600. Divided by 75 per tree is 8. [re-checks the dates] ... The answer is 8.}\hfill
+\bx{LoRA v5: 78 think tokens, a plan without the arithmetic}{\textbar{} step \textbar{} work \textbar\\
+\textbar{} 1 \textbar{} 75 pieces of firewood per tree \textbar\\
+\textbar{} 2 \textbar{} 5 logs burned per day \textbar\\
+\textbar{} 3 \textbar{} number of days from November 1 to February 28 \textbar\\
+\textbar{} 4 \textbar{} calculate total logs burned \textbar\\
+\textbar{} 5 \textbar{} divide total logs by pieces per tree to find number of trees \textbar}\hfill
+\bx{LoRA v6c: 198 think tokens, the table computes}{\textbar{} 2 \textbar{} calculate number of days \textbar{} November (30) + December (31) + January (31) + February (28) = 120 days \textbar\\
+\textbar{} 4 \textbar{} calculate total logs burned \textbar{} 120 days * 5 logs/day = 600 logs \textbar\\
+\textbar{} 6 \textbar{} calculate number of trees needed \textbar{} 600 logs / 75 logs/tree = 8 trees \textbar\\
+\textbar{} 7 \textbar{} check calculation \textbar{} 8 trees * 75 logs/tree = 600 logs \checkmark{} \textbar\\
+\textbar{} 9 \textbar{} $\therefore$ answer = \textbar{} 8 \textbar}
+\caption{The same GSM8K gate item with the instruction ``organise the facts in a table with `$|$' separated columns''
+(excerpts of \thk, gate seed 0; all three answer 8). The base model ignores the format and reasons in prose with
+re-checks. v5 obeys by writing a \emph{plan} table that never performs the computation, the ``format = write
+little'' behaviour behind its accuracy loss on harder items. v6c's table carries the computation and a check.}
+\label{fig:traces}
+\end{figure*}
+
+\paragraph{What the LoRAs achieve.} No-instruction accuracy is preserved within noise (0.667--0.683 vs 0.683 for the
+base model on the same items; v5 0.670 vs 0.676 on 3 seeds of the full gate). Format compliance rises from about 0 to
+0.54--0.76, and compliance transfers to held-out instruction families and budget values (H-027: length Spearman
+0.15$\rightarrow$0.70). Skills are now obeyed: on v5, Chain of Draft costs 0.09$\times$ CoT instead of 0.53$\times$ on the
+base model. Figure~\ref{fig:traces} shows what obeying looks like.
+
+\paragraph{What they do not achieve.} Reasoning in a format costs accuracy along, or below, the common curve
+(Table~\ref{tab:gates}, Figure~\ref{fig:gates}). The v5 plug-in curve predicts $-8$\pp\ at 0.25$\times$; v5's format
+rows lose $-8.6$\pp\ at 0.25$\times$. The adapter does not change the exchange rate; it lets the model reach the cheap
+end of the same curve on request. Each data version tested one explanation of the loss:
+\begin{itemize}\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}
+\item \emph{Short training traces} (v1, H-027/H-036): instructed traces were 0.24$\times$ CoT, so ``comply'' and
+``think less'' were one signal; the adapter learned brevity, and instructed accuracy fell 13--22\pp.
+\item \emph{Length-preserving rewrites} (v2, H-029): Qwen3-4B compresses when rewriting even when told not to
+(median 0.42$\times$; no equations rewrite keeps length). Rule-based reformatting keeps length only for bullets and
+numbered lists (H-037).
+\item \emph{Natural-length prefill} (v3b--v3d): prefilling \thk\ with a format opener gives traces at 0.35$\times$
+CoT: formatted reasoning is short \emph{by nature}. Formatting itself costs little on these traces (e.g.\ GSM8K
+0.85 vs 0.90), but the gates lose 14--16\pp.
+\item \emph{Forced length} (v6): masking \texttt{</think>} until 0.6$\times$ CoT yields 54\% truncation: the model
+finishes early, then loops (``The answer is 32.''\ $\times$ hundreds) or drifts back to prose. Only 143/2072 samples
+were usable.
+\item \emph{Rewrites of solved derivations} (v6b): compact and value-complete (0.32--0.53$\times$, coverage 1.0),
+compliance 0.68, but $-12.9$\pp; on AR-LSAT accuracy fell 65\pp\ with 10/17 answers at the cap, restating
+constraints as numbered lines. A transcription of a solved problem does not teach how to \emph{search} in the format.
+\item \emph{Rewrites that keep the exploration} (v6c, ``try P=3 $\rightarrow$ \dots\ $\times$''-style lines, plus
+extra hard items): best compliance (0.76) but $-16.2$\pp\ $[-25.7,-8.1]$, 22\% of format rows at the cap. It learned to
+search in the format but not to \emph{stop}: ``$\lambda=2\mid x=0.5\rightarrow f(x)=x$ $\times$'' repeated 367 times.
+\end{itemize}
+For v6b and v6c, two thirds of the loss comes from runaway rows; rows that terminate lose 3--7\pp. A cascade that
+reasons in the format, aborts at $B$ think tokens and answers with a fresh CoT run removes the runaways (v6b:
+$-2.0$\pp\ at 0.68$\times$ with $B{=}1000$) but this is exactly what the v5 curve predicts at 0.68$\times$, and it does not
+beat GEPA on the base model ($\approx$0\pp\ at 0.43$\times$). $B$ was chosen on the same 74 rows, so this is indicative.
+
+\subsection{Why formats compress less than ``be concise''}\label{sec:concise}
+On v5, the format candidates found by rep\_pareto cost more than a plain ``be concise'' skill. We measured the traces
+of train items: CoT writes 713 words per trace with 11.8 re-checks; ``be concise'' 110 words and 0.6 re-checks;
+the best format candidates 180--200 words and 1.3--1.8 re-checks. Formats add scaffolding (the model restates the
+instruction, writes the template, lists variables), and on narrative tasks (MuSR) it falls back to prose (cost
+0.53). Only 13--23\% of their lines are terse symbolic lines. The cheapest reasoning is the one that removes
+verification loops, which a vague instruction does as well as a format.
+
+\subsection{Overhead-free formats on obedient adapters}\label{sec:running}
+\S\ref{sec:concise} left one way out: formats that are half-used and padded. We wrote format skills that ban the
+overhead (\texttt{fmt-concise-eq}: ``equations only; do not restate, template or re-check''), a task-adaptive
+notation (\texttt{fmt-adaptive}: equations for arithmetic, constraints for logic, bullet facts for stories) and both
+with three invented worked examples (\texttt{-demo}), and evaluated them on the two most obedient adapters (v6b, v6c;
+val, 20 items per benchmark, 180 items, \#134), on v5 (same items, \#130) and as seeds of a new rep\_pareto search
+on v5 (train, 5 rounds, 20 children).
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Format skills that ban the overhead, on the obedient adapters v6b/v6c (\#134) and on v5 (\#130); val,
+the same 180 items, seed 0. rp-i4-crossover-c2: a format candidate found by rep\_pareto on v5 (\S\ref{sec:concise}). Voice:
+share of traces opening in default CoT voice (``Okay, let me''); terse: share of \thk\ lines that are symbolic with
+$\le$6 words; re-chk: ``wait/verify/double-check'' per trace. 95\% paired bootstrap CI on $\Delta$acc is about
+$\pm$6\pp.}\label{tab:fmt}
+\setlength{\tabcolsep}{2pt}\scriptsize
+\begin{tabular}{llrrrrrr}
+\tr
+ & Skill & $\Delta$acc & Cost & Trunc & Voice & Terse & Re-chk\\ \tr
+v6b & CoT & 0.0 & 1.00 & .07 & 1.00 & .05 & 12.3\\
+ & be concise & $+$1.7 & 0.39 & .03 & .96 & .03 & 5.7\\
+ & fmt-concise-eq & $-$20.6 & 1.53 & .29 & .02 & .72 & 2.8\\
+ & fmt-eq-demo & $-$16.7 & 0.86 & .20 & .00 & .74 & 0.0\\
+ & fmt-adaptive & $-$20.6 & 0.98 & .21 & .06 & .51 & 0.5\\
+ & fmt-adaptive-demo & $-$15.0 & 0.60 & .13 & .00 & .60 & 0.2\\
+ & rp-i4-crossover-c2 & $-$19.4 & 0.95 & .13 & .33 & .57 & 5.0\\ \tr
+v6c & CoT & 0.0 & 1.00 & .11 & 1.00 & .06 & 14.1\\
+ & be concise & $+$2.2 & 0.40 & .04 & .95 & .03 & 5.9\\
+ & fmt-concise-eq & $-$10.6 & 0.73 & .19 & .02 & .73 & 0.2\\
+ & fmt-eq-demo & $-$12.8 & 0.67 & .20 & .00 & .76 & 0.0\\
+ & fmt-adaptive & $-$17.2 & 0.97 & .23 & .03 & .74 & 0.1\\
+ & fmt-adaptive-demo & $-$13.9 & 0.54 & .17 & .00 & .65 & 0.0\\
+ & rp-i4-crossover-c2 & $-$16.7 & 1.06 & .19 & .01 & .71 & 0.3\\ \tr
+v5 & CoT & 0.0 & 1.00 & .10 & .98 & .05 & 12.9\\
+ & be concise & $-$8.9 & 0.17 & .03 & .11 & .04 & 1.1\\
+ & fmt-concise-eq & $-$8.9 & 0.14 & .03 & .00 & .46 & 1.9\\
+ & fmt-eq-demo & $-$10.0 & 0.14 & .03 & .00 & .48 & 0.0\\
+ & fmt-adaptive & $-$6.7 & 0.19 & .05 & .01 & .22 & 0.4\\
+ & fmt-adaptive-demo & $-$11.1 & 0.19 & .02 & .00 & .31 & 0.2\\
+ & rp-i4-crossover-c2 & $-$3.9 & 0.33 & .03 & .24 & .15 & 3.2\\ \tr
+\end{tabular}
+\end{table}
+
+\paragraph{Compliance is finally complete, and it costs the most.} Table~\ref{tab:fmt}: on v6b/v6c the format skills
+are obeyed inside \thk\ (default voice $\le$6\%, 51--76\% terse symbolic lines, re-checks 12--14$\to$0--3 per trace),
+which no instruction achieved on the base model (\S\ref{sec:channels}). Yet every format loses 11--21\pp\ and is
+\emph{not} cheaper: truncation rises from 7--11\% to 13--29\% because the formatted chain, having dropped its
+re-checks, does not know when to stop, and the runaways eat the saving. Worked examples help a little (cheapest
+format 0.54--0.60, $-$14 to $-$15\pp) but stay far below ``be concise'', which on the same adapters gives
+$+$1.7/$+$2.2\pp\ at 0.39--0.40$\times$ CoT. Removing the re-checks removes the accuracy: on this model the
+verification loop is not overhead but the error-correction mechanism.
+
+\paragraph{rep\_pareto from overhead-free seeds (v5, train).} The new seeds are cheap and obeyed on v5 too
+(0.12--0.17$\times$ CoT, 34--49\% terse lines vs 13--23\% for the \#108 formats) but lose 11--18\pp, 1--5\pp\
+\emph{below} the v5 curve, while ``be concise'' sits at $-$4.5\pp\ / 0.15 ($+$6.8\pp\ above it). After five
+rounds the 20 children split into those that drift back to CoT voice (cost 0.92--1.04, $+$1 to
+$+$4\pp), three in between (0.34--0.49, $-$5 to $-$8\pp) and terse ones at 0.16--0.28 with $-$8 to $-$18\pp; all
+lie within about $\pm$3\pp\ of the curve (a val fit, used here as reference) except four format-heavy children at
+$-$4 to $-$11. The cheapest point within 5\pp\ of CoT is still the vague seed. The search
+confirms the curve rather than escaping it.
+
+\paragraph{On v5 the same formats are free, and buy nothing.} On the same 180 val items, v5 compresses every skill
+to 0.14--0.19$\times$ CoT (Table~\ref{tab:fmt}, \#130). The formats are obeyed (default voice $\le$1\%, 22--48\%
+terse lines), do not run away (truncation 2--5\%, below CoT's 10\%) and lose 7--11\pp; ``be concise'' loses
+8.9\pp\ at 0.17. All of them lie within $-$1.4 to $+$3.2\pp\ of the v5 curve, i.e.\ at the accuracy their length
+predicts, and no format is distinguishable from ``be concise'' (paired CIs about $\pm$6\pp). The rep\_pareto
+candidate keeps some re-checks (3.2 per trace) and stays closest to CoT ($-$3.9\pp, CI [$-$9.4, $+$1.7], at
+0.33$\times$). The two adapter families thus bracket the claim: when the trace is short enough to stop (v5), the
+representation costs nothing beyond its length; when it is not (v6b/v6c), the representation removes the stopping
+signal and falls 9--24\pp\ below the curve. In neither case does the format beat a plain length instruction.
+
+\paragraph{Still running.} \#123, the pre-registered held-out test of routing vs a single skill on 300 val items
+with v5, had not finished at the time of writing.
+
+\section{Discussion}
+\paragraph{Tokens are the computation.} For a 4B reasoning model, accuracy lives in the long, verbose \thk\ search:
+the re-checks, the dead ends, the restarts. A skill buys a shorter trace, and pays a price per token that depends on
+the model, not on how the trace is written. The base model ``complies'' only with the part of the instruction that
+is a length prior, which is why GEPA, MIPROv2, SkillOpt and rep\_pareto converge to similar points around
+0.45--0.55$\times$, and why the optimizers' gains on test come mostly from fewer truncations. When we force the format
+into \thk, the model either writes less (and loses the search) or keeps searching without knowing when to stop.
+This is consistent with format restrictions degrading reasoning~\cite{speakfreely}: a pretrained model reasons
+best in the representation it was trained to reason in.
+\paragraph{What did rep\_pareto contribute?} On the base model it matches the best instruction optimizer on test
+(0.753 vs 0.748) and has the best front on the adapted model, but its wins come from compress and crossover moves on
+\emph{vague} text, not from representations. Its Pareto archive and trace diagnosis are a reasonable optimizer
+design; its central hypothesis, that a better representation of the chain is a better compression, is refuted for
+this model.
+\paragraph{Limitations.} One model (Qwen3-4B) and one temperature; larger models may reason natively in compact
+formats. Canonical test results are single-seed on 550 items ($\pm$4\pp). Val proxies have $\pm$5\pp\ CIs, so most
+single comparisons in \S\ref{sec:curve} rely on pooling. The LoRAs are small (rank 16, $\le$3.7k rows) and trained by
+supervised imitation; reinforcement learning with a length-aware reward could learn when to stop, which SFT did not.
+The cascade budget was picked in-sample.
+
+\section{Conclusion}
+We searched the representation of a small model's chain of thought for token savings. Skills halve Qwen3-4B's
+tokens on held-out test items while improving accuracy, but the saving is a length prior: the hidden trace ignores
+the representation. Making the trace obey does not help: across optimizers, skill types and adapters, accuracy follows
+one curve in the log of the cost, and asking for a representation puts the model below it. When the adapters do
+obey an overhead-free format, the verification loop disappears and so does the accuracy; on the adapter that keeps
+traces short, the same formats land exactly where their length predicts. Formats are not a free
+compression channel for a 4B reasoner; ``be concise'' halves the re-checks and keeps accuracy, removing them all
+loses it, and learning how much to verify and when to stop (not how to write) is the open problem.
+
+\paragraph{Reproducibility.} Code, hypothesis cards (\texttt{ledger/H-*.md}) with one evidence row per experiment, per-item
+results, adapters and analysis scripts are in the project repository; every number above is traceable to a committed
+artifact (Appendix~\ref{app:ai}).
+
+\begin{thebibliography}{99}\setlength{\itemsep}{0pt}\small
+\bibitem{gepa} L.~A. Agrawal et~al. GEPA: Reflective prompt evolution can outperform reinforcement learning. arXiv:2507.19457, 2025.
+\bibitem{sot} S.~A. Aytes, J.~Baek, S.~J. Hwang. Sketch-of-Thought: Efficient LLM reasoning with adaptive cognitive-inspired sketching. arXiv:2503.05179, 2025.
+\bibitem{overthinking} X.~Chen et~al. Do NOT think that much for 2+3=? On the overthinking of o1-like LLMs. arXiv:2412.21187, 2024.
+\bibitem{gsm8k} K.~Cobbe et~al. Training verifiers to solve math word problems. arXiv:2110.14168, 2021.
+\bibitem{strategyqa} M.~Geva et~al. Did Aristotle use a laptop? A question answering benchmark with implicit reasoning strategies. TACL, 2021.
+\bibitem{folio} S.~Han et~al. FOLIO: Natural language reasoning with first-order logic. arXiv:2209.00840, 2022.
+\bibitem{tale} T.~Han et~al. Token-budget-aware LLM reasoning. arXiv:2412.18547, 2024.
+\bibitem{coconut} S.~Hao et~al. Training large language models to reason in a continuous latent space. arXiv:2412.06769, 2024.
+\bibitem{lora} E.~J. Hu et~al. LoRA: Low-rank adaptation of large language models. ICLR, 2022.
+\bibitem{bbeh} M.~Kazemi et~al. BIG-Bench Extra Hard. arXiv:2502.19187, 2025.
+\bibitem{kojima} T.~Kojima et~al. Large language models are zero-shot reasoners. NeurIPS, 2022.
+\bibitem{vllm} W.~Kwon et~al. Efficient memory management for large language model serving with PagedAttention. SOSP, 2023.
+\bibitem{math500} H.~Lightman et~al. Let's verify step by step. ICLR, 2024.
+\bibitem{aiscientist} C.~Lu et~al. The AI Scientist: Towards fully automated open-ended scientific discovery. arXiv:2408.06292, 2024.
+\bibitem{s1} N.~Muennighoff et~al. s1: Simple test-time scaling. arXiv:2501.19393, 2025.
+\bibitem{scientisttwo} J.~Nam et~al. ScientistTwo: Pioneering the human knowledge frontier with autonomous AI. arXiv:2609.19644, 2026.
+\bibitem{mipro} K.~Opsahl-Ong et~al. Optimizing instructions and demonstrations for multi-stage language model programs. EMNLP, 2024.
+\bibitem{qwen3} Qwen Team. Qwen3 technical report. arXiv:2505.09388, 2025.
+\bibitem{concise} M.~Renze, E.~Guven. The benefits of a concise chain of thought on problem-solving in large language models. arXiv:2401.05618, 2024.
+\bibitem{musr} Z.~Sprague et~al. MuSR: Testing the limits of chain-of-thought with multistep soft reasoning. ICLR, 2024.
+\bibitem{stopoverthinking} Y.~Sui et~al. Stop overthinking: A survey on efficient reasoning for large language models. arXiv:2503.16419, 2025.
+\bibitem{bbh} M.~Suzgun et~al. Challenging BIG-Bench tasks and whether chain-of-thought can solve them. Findings of ACL, 2023.
+\bibitem{speakfreely} Z.~R. Tam et~al. Let me speak freely? A study on the impact of format restrictions on performance of large language models. EMNLP Industry, 2024.
+\bibitem{turpin} M.~Turpin et~al. Language models don't always say what they think: Unfaithful explanations in chain-of-thought prompting. NeurIPS, 2023.
+\bibitem{mmlupro} Y.~Wang et~al. MMLU-Pro: A more robust and challenging multi-task language understanding benchmark. NeurIPS Datasets and Benchmarks, 2024.
+\bibitem{cot} J.~Wei et~al. Chain-of-thought prompting elicits reasoning in large language models. NeurIPS, 2022.
+\bibitem{cod} S.~Xu, W.~Xie, L.~Zhao, P.~He. Chain of Draft: Thinking faster by writing less. arXiv:2502.18600, 2025.
+\bibitem{opro} C.~Yang et~al. Large language models as optimizers. ICLR, 2024.
+\bibitem{textgrad} M.~Yuksekgonul et~al. TextGrad: Automatic ``differentiation'' via text. arXiv:2406.07496, 2024.
+\bibitem{arlsat} W.~Zhong et~al. AR-LSAT: Investigating analytical reasoning of text. arXiv:2104.06598, 2021.
+\bibitem{ape} Y.~Zhou et~al. Large language models are human-level prompt engineers. ICLR, 2023.
+\end{thebibliography}
+
+\clearpage
+\onecolumn
+\appendix
+\input{appendix.tex}
+\end{document}

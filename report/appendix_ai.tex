@@ -1,0 +1,205 @@
+\section{AI-Accelerated Research: an Autonomous Loop for Subscription Agents}\label{app:ai}
+
+\subsection{Problem: frontier intelligence without an API bill, on scarce compute}
+Fully automated research systems such as the AI Scientist~\cite{aiscientist} and ScientistTwo~\cite{scientisttwo}
+run the whole research cycle (find the limitations of the state of the art, generate ideas, test them on a subset
+then on the full set, ablate, write, review, rebut) as a fixed pipeline of generator and critic agents. They call
+frontier models through paid APIs and run experiments on dedicated cloud machines: ScientistTwo reports roughly two
+to three days and on the order of \$3.8k per paper. A student team has neither. What it does have is different:
+\begin{itemize}
+\item every member already pays a \emph{flat subscription} for a coding agent (Claude Code, Codex CLI, Antigravity)
+that runs on their own laptop, with frontier-level reasoning but no API key, rate-limited sessions, and machines that
+sleep, travel and do other things;
+\item a \emph{scarce, heterogeneous} GPU pool that nobody owns alone: two TITAN RTX 24\,GB on shared course servers
+(behind a firewall, no inbound access), one RTX 2080 Super 8\,GB at home, and Colab A100s that exist only when a
+launcher manages to obtain one.
+\end{itemize}
+The question is how to turn these into one research process. We split it into three research questions:
+\begin{description}
+\item[RQ1 (collaboration)] How can agents that run on our own devices, appear and disappear at any time, and never
+talk to each other directly, collaborate autonomously and share the GPUs?
+\item[RQ2 (no duplicated reasoning)] How do we avoid paying (in subscription quota and wall-clock) for the same
+reasoning twice: two agents on the same task, an agent re-planning what another already planned, or a result re-run
+because its owner vanished?
+\item[RQ3 (research discipline)] How do we adapt such a collaboration framework to \emph{research}, where the risk is
+not only wasted work but wrong conclusions: leakage, over-claimed noise, rabbit holes, lost negative results?
+\end{description}
+
+\subsection{Design: ScientistTwo's stages as blocks on a GitHub blackboard}
+We keep ScientistTwo's scientific stages but drop its fixed pipeline, its central orchestrator and its API bill
+(Figure~\ref{fig:arch}). Each stage becomes a reusable \emph{block}: a short Markdown specification (goal, inputs,
+outputs, exit rubric, compute requirements) in \texttt{.research/blocks/}. Nine base blocks map onto ScientistTwo's
+stages: \texttt{limitation\_extract} (limitation extractor), \texttt{idea\_evolver} (idea generator and evolver),
+\texttt{subset\_experiment} (subset-first coding and evaluation), \texttt{critic\_triage} (critic accept / refine /
+reject), \texttt{engineering\_fix} (engineering agent), \texttt{causal\_ablation} (ablation planner and coder),
+\texttt{cross\_review} (peer reviewer), \texttt{rebuttal} (rebuttal experiments) and \texttt{canonical\_eval}
+(full-set evaluation). ScientistTwo's shared state $(h_{best},E_{best},C_{best})$ becomes \texttt{state.json}. The
+difference is that nothing is a fixed sequence:
+\begin{itemize}
+\item \textbf{A DAG instead of a pipeline.} Every block instance is a GitHub issue linked to its prerequisites by
+\texttt{Depends on: \#N}. When an agent finishes a block, it decides which blocks the hypothesis actually needs and
+spawns them: the fast path skips ablations when the change cannot alter what is measured; the deep path runs
+several ablations in parallel before review; a mid-work surprise (truncation explosion, collapse to one prompt)
+spawns a prerequisite block instead of a blind workaround. Agents can also write a new \emph{custom} block spec
+when no base block fits (here \texttt{board\_improvement}, Figure~\ref{fig:life}).
+\item \textbf{No orchestrator.} The coordinator, \texttt{board.py}, is a deterministic Python script without an LLM.
+It runs \emph{inside} each agent's own command (\texttt{next}, \texttt{run}, \texttt{done}, \dots) against the
+state on GitHub, so there is no server to keep alive and no agent is special.
+\item \textbf{Cheap and modular.} The marginal cost of a block is a slice of a subscription the team already pays and
+GPU time on machines it already has. Any part can be swapped: the block library is plain Markdown, the agents are
+any CLI that reads \texttt{AGENTS.md}, and a GPU joins the pool by running one daemon command.
+\end{itemize}
+
+\begin{figure*}[t]
+\centering
+\input{fig_arch.tex}
+\caption{Architecture of the loop (adapted from the repository README). Three layers, six components, and the
+flows between them. Everything shared lives on GitHub; each agent and each GPU daemon only pulls and pushes, so no
+machine needs to be reachable from the others.}\label{fig:arch}
+\end{figure*}
+
+\subsection{RQ1: autonomous collaboration from our own devices}
+\paragraph{Blackboard and atomic claims.} The only shared infrastructure is a GitHub repository: Issues hold the
+blocks, \texttt{ledger/H-xxx.md} cards hold each hypothesis' state and evidence, and coordination uses ordinary git
+refs updated by compare-and-swap pushes (\texttt{git push -{}-force-with-lease}, \texttt{-{}-atomic} for lock + lease).
+\texttt{board.py next} reads the DAG and the human steering, ranks unblocked blocks (priority, depth, eligibility),
+and claims the best one by creating \texttt{refs/locks/block-N}; GitHub's server decides races, so two laptops can
+never take the same block, and the loser simply tries the next one (Figure~\ref{fig:seq}, steps 1--4).
+\paragraph{Sharing a scarce GPU pool.} GPU work never runs directly: \texttt{board.py run N -{}- <cmd>} matches the
+block's requirements (VRAM, certification for canonical runs) to the smallest idle node (best fit, escalating
+\texttt{free\_local}$\rightarrow$\texttt{shared}$\rightarrow$\texttt{cloud\_paid}), takes a renewed lease
+\texttt{refs/leases/node-X}, or, when every fitting GPU is busy, queues the job in \texttt{refs/queue/block-N}. Each
+GPU machine runs a \emph{pull daemon} that checks out the agent's exact pushed commit, runs the job, renews the lease,
+checkpoints at optimizer-round boundaries (so a high-priority canonical evaluation can preempt it softly) and pushes
+the outputs to an \texttt{autoresearch/results/block-N-*} branch. Because daemons pull, the firewalled course servers
+and the ephemeral Colab VM (started on demand by a launcher when the queue is non-empty, stopped when idle) need no
+inbound connection. The agent does not wait for its job: the block is parked and \texttt{next} hands it other work,
+then hands the block back with its results branch once the job finished (Figure~\ref{fig:seq}, steps 6--12).
+\paragraph{Agents that come and go.} Locks expire after 2\,h and leases after 30\,min unless renewed, so the work of
+an agent whose laptop went to sleep returns to the pool automatically. Humans steer by committing one YAML block in
+\texttt{HUMAN\_STEERING.md} to \texttt{main}; every \texttt{board.py} call reads it from \texttt{origin/main}
+whatever branch the agent is on, so a pause, veto or priority change reaches every agent at its next command.
+\paragraph{Evidence.} Over 3.9 days (2026-12-03 02:04 to 2026-12-06 22:45 UTC) the loop created \textbf{119 blocks}
+(issues \#1--\#135), 109 of them closed, across 41 hypothesis cards; 62 GPU jobs returned a results branch through the
+daemons. Blocks were authored by Claude Code (84), Antigravity (14) and Codex (5), plus 16 seed and automatic blocks;
+84 of the 119 (71\%) were spawned by another block rather than by a human, with 55 explicit dependency edges and
+depths up to 5. The median block was closed 2.5\,h after it was opened (90th percentile 10\,h), and the GPUs ran
+around the clock (45, 32, 22 and 20 blocks created per day). Table~\ref{tab:dag} and Figure~\ref{fig:blocks}
+summarize the DAG.
+
+\begin{figure*}[t]
+\centering
+\input{fig_seq.tex}
+\caption{One block from claim to done. The agent never waits on a GPU: the block is parked while the job runs and is
+handed back with its results branch (steps 8 and 12). Only steps 5 and 13 consume model tokens.}\label{fig:seq}
+\end{figure*}
+
+\subsection{RQ2: never reasoning twice about the same thing}
+Subscription agents are cheap per call but their quota and our wall-clock are not. The loop removes duplicated
+reasoning at five points, all without an LLM in the loop:
+\begin{enumerate}
+\item \textbf{Claims before thinking.} A block is locked before its prompt is even built, so a lost race costs zero
+tokens (Figure~\ref{fig:seq}, step 3), and a \texttt{cross\_review} is only handed to an agent of a different model
+family than the author's.
+\item \textbf{Waiting instead of re-planning.} When \texttt{next} has nothing for an agent (exit code 1), the
+contract says to \emph{stop and wait}: a harness timer, or \texttt{next -{}-wait}, which polls GitHub in the shell at zero
+token cost. Only if nothing at all is claimable does the first agent that asks get a single \texttt{idea\_evolver}
+block, guarded by its own lock (\texttt{refs/locks/auto-evolve}) and skipped while a planning block is open or two GPU
+blocks are already queued (then compute, not ideas, is the bottleneck). Over the whole run there were only
+\textbf{9 planning blocks} (\texttt{idea\_evolver}), 7 of them auto-spawned, for 119 blocks of work.
+\item \textbf{Lean, local context.} An agent loads only the contract, the steering file, the one block spec and the
+one hypothesis card, not the whole history; each block can run in a fresh session (\texttt{board.py work}).
+\item \textbf{Results are recorded, not recomputed.} A finished job whose agent vanished is handed to the next agent
+with the instruction to \emph{record} its results branch, not to rerun it; \texttt{card new} runs a duplicate check
+against the ledger, and an idea that repeats a dead end must state what changed.
+\item \textbf{Friction is reported once.} When the board itself makes an agent idle, duplicate work or lose a result,
+the agent files \texttt{board.py friction -{}-key <slug>}; a second agent hitting the same key adds evidence to the
+same report instead of investigating again. Each key becomes a \texttt{board\_improvement} block: failing test,
+smallest fix, pull request, cross-family review, human merge. There were \textbf{14} such blocks and \textbf{15}
+merged board PRs, among them: results lost when a lock expired before recording (\#24); a block handed out while its
+own job was still running (\#77); two daemons on one node running the same job (\#115); queued jobs pinned to a busy
+node while another GPU idled (\#109); daemon git calls hanging during a GitHub outage (\#64); spawned goals truncated
+at GitHub's 256-character title limit (\#128). The loop improved its own coordination while doing research.
+\end{enumerate}
+
+\subsection{RQ3: making the collaboration research-grade}
+A collaboration framework can make a team fast at the wrong things. Three hard invariants, enforced by
+\texttt{board.py} and re-checked by CI on every push, make the speed safe:
+\begin{enumerate}
+\item \textbf{Promotion gate.} Only \texttt{board.py promote} changes $(h_{best},E_{best},C_{best})$, and only for a
+record from \texttt{eval.py canonical} on a certified node, with the evaluator's SHA-256 unchanged, an approving
+review from a \emph{different model family} than the card's author, and a strict improvement. The one candidate
+that reached it (\texttt{/no\_think}, H-014, \#31) looked feasible on the val proxy and cost 0.19$\times$ CoT on the
+test, but lost 5.3\pp: infeasible, not promoted. $h_{best}$ stayed the genesis GEPA skill. The gate is why the
+paper's headline is not an over-claim.
+\item \textbf{Anti-rabbit-hole budget.} Per hypothesis: $\le$2 engineering fixes, $\le$2 rebuttals, depth $\le$8,
+$\le$30 blocks; only humans raise them. The largest research hypotheses used 15 (H-034) and 10 (H-006) blocks.
+\item \textbf{Nothing is lost.} A block cannot close without a committed evidence row on its card. This is why most
+of this report could be written from negative results: 28 blocks closed ``bad'' and every one left a reason.
+\end{enumerate}
+Scientific guards complete them: optimizers only see train items, selection uses val, test and held-out items are
+read only by \texttt{canonical\_eval}, the evaluator, benchmark loaders and model configs are read-only and hashed,
+and evidence rows must state their validity (proxy or canonical). The 20 cross-family reviews (13 approved, 3 sent
+back for engineering, 1 rejected) caught concrete over-claims: an H-024 accuracy gain that did not replicate, a LoRA
+gate that passed on accuracy but failed its written compliance criterion, and per-item noise read as signal, which
+led an agent to run the noise-floor study (H-031) that now calibrates every comparison in the paper.
+
+\begin{figure}[t]
+\centering
+\input{fig_life.tex}
+\caption{Life of a hypothesis, with the number of blocks of each type our DAG produced. Yellow: planning; green: GPU;
+blue: review. $^\ast$Custom block written by the agents. Most triage and engineering happened inside
+\texttt{subset\_experiment} blocks, so the dedicated blocks were rarely needed.}\label{fig:life}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\input{fig_blocks.tex}
+\caption{The 119 blocks by type and outcome (GitHub issues, 2026-12-03 to 2026-12-06). ``bad'' blocks are recorded
+negative results, not failures of the loop. $^\ast$Custom block type.}\label{fig:blocks}
+\end{figure}
+
+\begin{table}[t]
+\centering\small
+\caption{The DAG at a glance (from \texttt{report/dag\_stats.py} over the GitHub issues).}\label{tab:dag}
+\begin{tabular}{lr}
+\tr
+Blocks (issues \#1--\#135) & 119 (109 closed, 10 open)\\
+Outcomes of closed blocks & 46 good, 28 bad, 27 done, 4 engineer, 4 other\\
+Hypothesis cards & 41 (H-000 board, H-001--H-040)\\
+Authoring agent & Claude Code 84, Antigravity 14, Codex 5, seed/auto 16\\
+Spawned by another block & 84 (71\%); 55 dependency edges; depth 1--5\\
+Planning blocks (\texttt{idea\_evolver}) & 9 (7 auto-spawned when agents were idle)\\
+GPU jobs returned by daemons & 62 results branches on 4 nodes\\
+Board self-improvement & 14 friction blocks, 15 merged PRs\\
+Block open$\rightarrow$closed & median 2.5\,h, 90th percentile 10\,h\\
+Blocks created per day & 45, 32, 22, 20\\
+\tr
+\end{tabular}
+\end{table}
+
+\subsection{Who did what}
+\textbf{Humans} wrote the research question and proposal, chose the model, benchmarks, objective and $\varepsilon$,
+wrote and hashed the evaluator, built the first version of the board with agents, and steered through
+\texttt{HUMAN\_STEERING.md}. They made the calls agents were not allowed to make: \texttt{/no\_think} inside a skill
+counts as a skill (2026-12-03); switching the main track to adherence LoRAs and pausing the base-model brevity line
+(2026-12-04); vetoing a low-value hypothesis (H-035, 2026-12-05); merging branches. \textbf{AI agents} proposed
+hypotheses, implemented optimizers, LoRA data generators, training, gates and analyses, ran every experiment through
+the board, wrote the evidence rows, reviewed each other across model families, and fixed the board itself.
+\textbf{This report} was drafted by a Claude agent from the cards and committed artifacts and edited by the team;
+every number comes from a committed file, and the figures are generated by \texttt{report/make\_figs.py} and
+\texttt{report/dag\_stats.py}.
+
+\subsection{What worked and what did not}
+\textbf{Worked.} Throughput (119 blocks in four days, GPUs busy around the clock, agents resuming each other's blocks
+through expired locks and handed-back results); complete recording of negative results; cross-family review as a
+real check; and a coordinator that cost no tokens and improved itself through friction reports.
+\textbf{Did not work, or not yet.} (i)~Collaboration was lopsided: 97 of the 119 blocks came from one teammate's seat
+and 19 from a second, so the multi-person, multi-agent design was exercised far more by agents than by people.
+(ii)~Agents over-trusted single-seed differences until H-031, and kept proposing variants of base-model brevity
+prompts (H-015 to H-026) after the channel dissociation was clear, until humans paused the line. (iii)~Instruction
+optimizers run by the agents sometimes memorized a train item inside the instruction (GEPA and TextGrad on v5).
+(iv)~Scarce compute stayed the bottleneck: a Colab A100 could take hours of retries to obtain, and one 13k-prompt
+evaluation (\#123) occupied a shared TITAN RTX for about a day. (v)~The dedicated \texttt{critic\_triage} and
+\texttt{engineering\_fix} blocks were almost never spawned: agents preferred to triage and fix inside their own
+block, which is cheaper but less auditable.
