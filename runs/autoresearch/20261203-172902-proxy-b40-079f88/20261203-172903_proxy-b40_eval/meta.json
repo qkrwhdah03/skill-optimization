@@ -1,0 +1,35 @@
+{
+  "seed": 0,
+  "created_at": "2026-12-03T17:29:03.982310",
+  "argv": [
+    "run.py",
+    "--config",
+    "/tmp/autoresearch-b40-4thjklvn/configs/.eval-subset-f70256a6.yml",
+    "--eval-only",
+    "--split",
+    "val",
+    "--skills",
+    "results/methods_4b_test_all12/skills/gepa-i1-c0.json",
+    "experiments/H-017/skills/nothink-equations.json",
+    "experiments/H-017/skills/nothink-constraint-table.json",
+    "experiments/H-017/skills/nothink-compact-state.json",
+    "experiments/H-017/skills/nothink-routed-rep.json",
+    "experiments/H-014/skills/nothink-plain.json",
+    "--set",
+    "seed=0",
+    "--set",
+    "run.root=/tmp/autoresearch-b40-4thjklvn/runs/autoresearch/20261203-172902-proxy-b40-079f88",
+    "--set",
+    "run.name=proxy-b40",
+    "--set",
+    "llm.target.preset=qwen3-4b-fp16-vllm",
+    "--set",
+    "llm.target.generation.max_tokens=8192",
+    "--limit",
+    "20"
+  ],
+  "python": "3.12.16",
+  "scoring": {
+    "math_verify": "0.9.0"
+  }
+}
