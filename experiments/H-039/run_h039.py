@@ -6,6 +6,7 @@ experiments/H-039/analyze.py) picks per benchmark on train and scores on val, so
 Uses experiments/H-034/search_lora.py and lora/v5 from the unmerged branch h/H-034-lora-v3.
 
     python experiments/H-039/run_h039.py
+    python experiments/H-039/run_h039.py --val-seeds 1 2   # #141: only the routed skills, val, given seeds
 """
 from __future__ import annotations
 
@@ -25,7 +26,15 @@ def step(args: list[str]) -> None:
     subprocess.run(args, cwd=ROOT, check=True)
 
 
+ROUTED = ["cot", *(f"experiments/H-034/skills/{s}.json" for s in ("lines-15", "budget-256", "budget-512", "budget-1024"))]
+
+
 def main() -> int:
+    if "--val-seeds" in sys.argv:
+        for g in sys.argv[sys.argv.index("--val-seeds") + 1:]:
+            step(BASE + ["--eval-tag", f"h039-val-s{g}", "--split", "val", "--limit", "20",
+                         "--skills", ",".join(ROUTED), "--set", f"llm.target.generation.seed={g}"])
+        return 0
     step(BASE + ["--eval-tag", "h039-train", "--split", "train", "--limit", "40",
                  "--skills", ",".join(["cot", *BUDGET])])
     for g in (0, 1, 2):
