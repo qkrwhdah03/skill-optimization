@@ -1,0 +1,14 @@
+{
+  "skill_id": "budget-1024",
+  "benchmark": "mmlu_pro",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.6,
+  "avg_input_tokens": 274.65,
+  "avg_output_tokens": 2050.15,
+  "avg_reasoning_tokens": 1933.7,
+  "avg_total_tokens": 2324.8,
+  "avg_latency": 10.32134934167895,
+  "num_truncated": 1,
+  "truncation_rate": 0.05
+}
