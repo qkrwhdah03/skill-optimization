@@ -1,0 +1,14 @@
+{
+  "skill_id": "budget-512",
+  "benchmark": "strategyqa",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.55,
+  "avg_input_tokens": 63.5,
+  "avg_output_tokens": 348.95,
+  "avg_reasoning_tokens": 307.15,
+  "avg_total_tokens": 412.45,
+  "avg_latency": 10.287986835964128,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

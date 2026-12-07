@@ -1,0 +1,14 @@
+{
+  "skill_id": "lines-15",
+  "benchmark": "lsat_ar",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.5,
+  "avg_input_tokens": 268.85,
+  "avg_output_tokens": 1840.4,
+  "avg_reasoning_tokens": 1784.6,
+  "avg_total_tokens": 2109.25,
+  "avg_latency": 10.287986835964128,
+  "num_truncated": 1,
+  "truncation_rate": 0.05
+}

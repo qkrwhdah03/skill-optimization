@@ -1,0 +1,19 @@
+{
+  "id": "budget-512",
+  "instruction": "Think step by step. Use at most 512 tokens in total. End with the exact final answer.",
+  "few_shot": [],
+  "parent_id": "cot",
+  "metadata": {
+    "optimizer": "manual",
+    "hypothesis": "H-034",
+    "note": "budget sweep #108: phrasing of the v5 training families total_tokens / max_lines"
+  },
+  "origin": {
+    "parents": [
+      "cot"
+    ],
+    "operation": "manual",
+    "note": "H-034 budget sweep"
+  },
+  "num_tokens": 23
+}

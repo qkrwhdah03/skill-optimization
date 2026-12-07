@@ -1,0 +1,14 @@
+{
+  "skill_id": "budget-1024",
+  "benchmark": "folio",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.75,
+  "avg_input_tokens": 159.15,
+  "avg_output_tokens": 1098.6,
+  "avg_reasoning_tokens": 1024.05,
+  "avg_total_tokens": 1257.75,
+  "avg_latency": 10.287986835964128,
+  "num_truncated": 0,
+  "truncation_rate": 0.0
+}

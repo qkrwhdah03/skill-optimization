@@ -1,0 +1,14 @@
+{
+  "skill_id": "budget-1024",
+  "benchmark": "bbeh",
+  "split": "val",
+  "n": 20,
+  "accuracy": 0.3,
+  "avg_input_tokens": 1185.2,
+  "avg_output_tokens": 3349.25,
+  "avg_reasoning_tokens": 3317.25,
+  "avg_total_tokens": 4534.45,
+  "avg_latency": 10.287986835964128,
+  "num_truncated": 4,
+  "truncation_rate": 0.2
+}
