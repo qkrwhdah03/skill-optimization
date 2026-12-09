@@ -114,48 +114,46 @@ The AI Scientist~\cite{aiscientist} and ScientistTwo~\cite{scientisttwo} automat
 We retain ScientistTwo's research stages as reusable blocks but replace its fixed pipeline with a shared task graph from which subscription-based agents running on locally available devices select tasks (Appendix~\ref{app:ai}).
 
 \section{Experimental Setup}\label{sec:setup}
-\paragraph{Problem formulation.} A skill $s$ is a text prepended to the question of a frozen model $M$. For a
-benchmark $b$, let $A_b(s)$ be the accuracy and $C_b(s)$ the mean number of generated tokens, thinking included. We
-seek
+\paragraph{Problem formulation.}
+A skill $s$ is a text prompt prepended to the question given to a frozen model $M$.
+For a benchmark $b$, let $A_b(s)$ denote the accuracy and $C_b(s)$ denote the mean number of generated tokens, including thinking tokens.
+We seek to solve the following optimization problem:
 \begin{equation}
 \begin{aligned}
 \min_s\ &\mathrm{NormCost}(s)=\frac{1}{|B|}\sum_{b\in B} \frac{C_b(s)}{C_b(\text{CoT})}\\
 \text{s.t.}\ &\bar A(s)\ge \bar A(\text{CoT})-\varepsilon,
 \end{aligned}
 \end{equation}
-where $\bar A$ is the macro accuracy and CoT (``think step by step'') is the reference. Costs are normalized per
-benchmark because trace lengths differ by an order of magnitude between grade-school arithmetic and competition
-mathematics; without normalization the longest benchmark would decide the ranking. The tolerance
-$\varepsilon=2$ percentage points (pp) admits losses close to the measurement noise.
+where $\bar A$ is the macro accuracy and CoT (``think step by step'') is the reference.
+Costs are normalized for each benchmark because reasoning trace lengths differ by an order of magnitude between grade-school arithmetic and competition mathematics.
+Without normalization, benchmarks with longer reasoning traces would have a disproportionate influence on the overall ranking.
+We set the tolerance to $\varepsilon=2$ percentage points (pp), allowing a small reduction in accuracy relative to the observed measurement uncertainty.
 
-\paragraph{Model and data.} We use Qwen3-4B in thinking mode (fp16, vLLM~\cite{vllm}, temperature 0.6 as recommended
-for this mode, at most 8,192 generated tokens). It is small enough to fine-tune on our hardware, its weights are open,
-and its cost is dominated by the hidden trace, which is the object of the study. The benchmarks cover the main kinds
-of reasoning, so that no conclusion rests on a single one: arithmetic word problems (GSM8K~\cite{gsm8k}), competition
-mathematics (MATH500~\cite{math500}; AIME 2024/2025 and AMC 2023, test only), logical deduction (FOLIO~\cite{folio},
-BBH~\cite{bbh}, BBEH~\cite{bbeh}), constraint satisfaction (AR-LSAT~\cite{arlsat}), narrative reasoning
-(MuSR~\cite{musr}), implicit multi-hop questions (StrategyQA~\cite{strategyqa}) and knowledge-intensive questions
-(MMLU-Pro~\cite{mmlupro}). Search uses only a training split, selection a validation split, and a held-out test split
-(550 items) is evaluated once per final candidate.
+\paragraph{Model and data.}
+We use Qwen3-4B in thinking mode with fp16 precision, vLLM~\cite{vllm}, the recommended temperature of 0.6, and a maximum generation budget of 8,192 tokens.
+We select this model because its weights are publicly available, it can be fine-tuned using our available hardware, and most of its generated tokens come from the hidden reasoning trace, which is the focus of this study.
+We evaluate the model across benchmarks covering several types of reasoning: arithmetic word problems (GSM8K~\cite{gsm8k}), competition mathematics (MATH500~\cite{math500}; AIME 2024/2025 and AMC 2023, test only), logical deduction (FOLIO~\cite{folio}, BBH~\cite{bbh}, BBEH~\cite{bbeh}), constraint satisfaction (AR-LSAT~\cite{arlsat}), narrative reasoning (MuSR~\cite{musr}), implicit multi-hop questions (StrategyQA~\cite{strategyqa}), and knowledge-intensive questions (MMLU-Pro~\cite{mmlupro}).
+We use the training split exclusively for skill search and the validation split for candidate selection.
+Each final candidate is evaluated once on a held-out test split consisting of 550 items.
 
-\paragraph{Measurements.} Besides accuracy and cost, we measure \emph{compliance}: the share of lines of a trace that
-match the instructed grammar (an equation, a table row, a bullet), computed separately on \thk\ and on the visible
-answer. Each grammar is a deterministic pattern rather than a judgment by another model, so that compliance can be
-compared across skills and adapters without a second source of noise. To characterize what a trace contains we also
-count re-checks (``wait'', ``verify'', ``double-check'') and the share of terse symbolic lines. Before comparing skills we measured the noise floor: on a validation sample of 180 items, changing only the
-decoding seed changes the outcome of 12--14\% of the items, and the 95\% interval of a paired accuracy difference is
-about $\pm$5\pp, while normalized cost varies by only $\pm$0.03. We therefore treat smaller accuracy differences as
-noise and rely on paired bootstrap intervals, several seeds or pooled analyses where a conclusion depends on them.
+\paragraph{Measurements.}
+In addition to accuracy and cost, we measure \emph{compliance}, defined as the proportion of lines in a reasoning trace that match the specified grammar (e.g., an equation, a table row, or a bullet point).
+We compute this metric separately for \thk\ and the visible answer.
+Each grammar is defined using deterministic patterns rather than judgments from another model, allowing us to compare compliance across skills and adapters without introducing variability from an additional evaluation model.
+To further characterize the generated traces, we count explicit re-check expressions (``wait'', ``verify'', ``double-check'') and measure the proportion of concise symbolic lines.
+Before comparing skills, we estimate the measurement variability using a validation sample of 180 items.
+Changing only the decoding seed changes the outcome of 12--14\% of the items, and the 95\% interval for a paired accuracy difference is approximately $\pm$5\pp, while normalized cost varies by only $\pm$0.03.
+We therefore interpret smaller accuracy differences with caution and use paired bootstrap intervals, multiple decoding seeds, or pooled analyses when drawing conclusions that depend on these differences.
 
-\paragraph{Skill search.} A format could fail simply because a hand-written prompt is badly phrased. To rule this out
-we searched skills automatically with five published optimizers (OPRO~\cite{opro}, TextGrad~\cite{textgrad},
-MIPROv2~\cite{mipro}, GEPA~\cite{gepa}, and SkillOpt, the reflective optimizer of our course baseline), all using
-Qwen3-4B as proposer under the same budget, and compared them with hand-written skills (direct answer, Chain of
-Draft~\cite{cod}, Sketch-of-Thought~\cite{sot}, a symbolic chain). Because these optimizers edit wording rather than
-representation, we also designed \emph{rep\_pareto}, which starts from four representation archetypes (equations,
-state transitions, symbolic shorthand, telegraphic sketch) and evolves them with compress, repair, crossover and
-explore operators over a Pareto archive of accuracy and normalized cost (Appendix~\ref{app:rp}). It serves as a probe:
-if a better representation were a better compression, a search over representations should find it.
+\paragraph{Skill search.}
+The effectiveness of a reasoning format may depend on how the corresponding prompt is written.
+To examine this possibility, we conduct an automatic skill search using five optimizers (OPRO~\cite{opro}, TextGrad~\cite{textgrad}, MIPROv2~\cite{mipro}, GEPA~\cite{gepa}, and SkillOpt, the reflective optimizer of our course baseline).
+All optimizers use Qwen3-4B to propose candidates under the same search budget.
+We compare these optimizers with hand-written skills (direct answer, Chain of Draft~\cite{cod}, Sketch-of-Thought~\cite{sot}, and a symbolic chain).
+While these optimizers primarily focus on modifying prompt wording, we also design \emph{rep\_pareto} to explicitly explore different reasoning representations.
+The search starts with four representation archetypes (equations, state transitions, symbolic shorthand, and telegraphic sketches) and generates new candidates using compress, repair, crossover, and explore operators, guided by a Pareto archive based on accuracy and normalized cost (Appendix~\ref{app:rp}).
+We use this optimizer to investigate whether explicitly searching over reasoning representations can identify more token-efficient skills.
+
 
 \section{Results}
 \subsection{RQ1: format instructions do not reach the hidden trace}\label{sec:channels}
