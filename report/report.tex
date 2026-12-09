@@ -45,20 +45,18 @@
 \thispagestyle{cshead}
 
 \begin{abstract}
-Asking a language model to reason in a compact format (equations, symbols, terse drafts) is a popular way to reduce
-the cost of chain-of-thought reasoning. The evidence for it comes mostly from models whose reasoning is their visible
-output. We test the premise on Qwen3-4B, a small hybrid model that reasons in a hidden thinking channel before it
-answers, across twelve reasoning benchmarks. We find that format instructions shape the visible answer but not the
-hidden reasoning: the token savings obtained by prompting, including those found by five automatic prompt
-optimizers, are explained by a generic preference for brevity. To test the format itself, we fine-tune low-rank
+Asking a language model to reason in a compact format (equations, symbols, terse drafts) is a common approach to reducing the cost of chain-of-thought reasoning. 
+Most supporting evidence comes from models that generate reasoning as part of their visible output.
+We investigate this assumption using Qwen3-4B, a small hybrid model that reasons in a hidden thinking channel before it answers, across twelve reasoning benchmarks. 
+We find that format instructions affect the structure of the visible answer but have little effect on that of the thinking trace: the token savings obtained by prompting, including those found by five automatic prompt
+optimizers, appear to be primarily associated with a general preference for brevity. To examine the effect of reasoning format, we fine-tune low-rank
 adapters that make the hidden reasoning follow format instructions. Building their training data is the main
-difficulty, because the model never produces formatted thoughts on its own and every inexpensive source of such
-thoughts confounds compliance with brevity. With the adapters, formatted reasoning is no more efficient than plain
+difficulty, because the model does not generate formatted reasoning traces under the tested prompting conditions and the low-cost data generation methods we examined confounds compliance with brevity. 
+With the adapters, formatted reasoning is no more efficient than plain
 brevity. Across skills, optimizers and adapters, accuracy follows a single logarithmic function of reasoning length,
-and formats lie on or below it; trace analysis attributes the shortfall to the loss of self-verification. Because
+and formats lie on or below it; trace analysis suggests that reduced self-verification may contribute to this shortfall. Because
 our adapters imitate formatted solutions rather than being trained to solve problems in a format, whether
-outcome-based training can make formats efficient remains open. The study was carried out by an autonomous
-multi-agent research loop, which we also describe.
+outcome-based training can make formats efficient remains open. We also describe the autonomous multi-agent research framework used in this study.
 \end{abstract}
 
 \section{Introduction}
