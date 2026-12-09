@@ -60,16 +60,16 @@ outcome-based training can make formats efficient remains open. We also describe
 \end{abstract}
 
 \section{Introduction}
-Reasoning models achieve much of their accuracy by generating long chains of thought (CoT)\~\cite{cot,kojima}.
+Reasoning models achieve much of their accuracy by generating long chains of thought (CoT)~\cite{cot,kojima}.
 The cost of inference increases with the length of these chains, and excessively long reasoning traces can lead to failures when the token budget is exhausted, particularly in small models.
-Qwen3-4B\~\cite{qwen3} in thinking mode generates a median of approximately 2,500 tokens per question on our benchmarks and exhausts an 8,192-token budget on approximately 20\% of the questions.
+Qwen3-4B~\cite{qwen3} in thinking mode generates a median of approximately 2,500 tokens per question on our benchmarks and exhausts an 8,192-token budget on approximately 20\% of the questions.
 One approach to reducing this cost is to change the \emph{*representation*} of the reasoning rather than its content.
 Equations can represent intermediate quantities more concisely than natural-language sentences, potentially expressing the same reasoning state with fewer tokens.
-Chain of Draft\~\cite{cod} and Sketch-of-Thought\~\cite{sot} support this approach, showing that prompting large models to generate concise reasoning traces substantially reduces their length with only a small reduction in accuracy.
+Chain of Draft~\cite{cod} and Sketch-of-Thought~\cite{sot} support this approach, showing that prompting large models to generate concise reasoning traces substantially reduces their length with only a small reduction in accuracy.
 
 These results were obtained on models whose reasoning \emph{*is*} part of the visible output, so the requested format can be directly evaluated in the generated reasoning.
 Recent hybrid reasoning models instead generate a hidden \thk\ trace, shaped by reinforcement learning, before producing an answer.
-ReasonIF\~\cite{reasonif} found that open reasoning models, including Qwen3, rarely follow instructions within this trace.
+ReasonIF~\cite{reasonif} found that open reasoning models, including Qwen3, rarely follow instructions within this trace.
 We investigate the implications of this observation for reasoning efficiency: if the thinking trace does not follow the requested format, a reduction in token cost does not necessarily demonstrate the effectiveness of that format.
 
 Our project initially focused on the automatic search for \emph{*skills*} (an instruction with optional demonstrations) that minimize reasoning cost under an accuracy constraint.
@@ -80,13 +80,13 @@ The search results motivated four research questions, which structure this repor
 \textbf{**RQ4**}: Does improved format adherence lead to more efficient reasoning?
 
 \paragraph{Contributions.}
-(1)\~A \emph{*channel dissociation*} (\S\ref{sec:channels}): format instructions influence the structure of the visible answer, while the hidden trace responds primarily to general brevity instructions; we discuss the implications of this observation for evaluating format-based efficiency methods on thinking models.
-(2)\~\emph{*Adherence fine-tuning*} (\S\ref{sec:lora}): we develop adapters that improve format adherence within the hidden trace while maintaining default accuracy within the observed measurement uncertainty, and examine the challenges involved in constructing their training data.
-(3)\~An \emph{*accuracy--length relation* *under improved format adherence*} (\S\ref{sec:curve}): consistent with previous findings on prompted compression of visible reasoning\~\cite{tokencomplexity}, the evaluated skill types and optimizers exhibit a common relationship between reasoning length and accuracy.
+(1)~A \emph{*channel dissociation*} (\S\ref{sec:channels}): format instructions influence the structure of the visible answer, while the hidden trace responds primarily to general brevity instructions; we discuss the implications of this observation for evaluating format-based efficiency methods on thinking models.
+(2)~\emph{*Adherence fine-tuning*} (\S\ref{sec:lora}): we develop adapters that improve format adherence within the hidden trace while maintaining default accuracy within the observed measurement uncertainty, and examine the challenges involved in constructing their training data.
+(3)~An \emph{*accuracy--length relation* *under improved format adherence*} (\S\ref{sec:curve}): consistent with previous findings on prompted compression of visible reasoning~\cite{tokencomplexity}, the evaluated skill types and optimizers exhibit a common relationship between reasoning length and accuracy.
 A similar relationship is observed in the hidden trace after adaptation, suggesting that prompt optimization and improved format adherence change the position of a skill along the accuracy--length curve without consistently improving upon it.
-(4)\~A \emph{*negative result and its potential causes*} (\S\ref{sec:formats}): when a model is trained through imitation to follow a reasoning format, we find no consistent efficiency improvement beyond that associated with reasoning length.
+(4)~A \emph{*negative result and its potential causes*} (\S\ref{sec:formats}): when a model is trained through imitation to follow a reasoning format, we find no consistent efficiency improvement beyond that associated with reasoning length.
 Our trace analysis suggests that reduced self-verification may contribute to this limitation, and we discuss the scope of this finding.
-(5)\~The \emph{*research infrastructure*} (Appendix\~\ref{app:ai}): an autonomous multi-agent research framework that enables AI agents running on locally available devices to coordinate experiments, share GPU resources, and follow a protected evaluation protocol.
+(5)~The \emph{*research infrastructure*} (Appendix~\ref{app:ai}): an autonomous multi-agent research framework that enables AI agents running on locally available devices to coordinate experiments, share GPU resources, and follow a protected evaluation protocol.
 
 \section{Related Work}
 \paragraph{Efficient reasoning.}
@@ -156,53 +156,51 @@ We use this optimizer to investigate whether explicitly searching over reasoning
 
 
 \section{Results}
-\subsection{RQ1: format instructions do not reach the hidden trace}\label{sec:channels}
-On the base model, skills that prescribe a representation save about as many tokens as skills that only ask for
-brevity. To understand why, we compared the structure of the hidden trace with that of the visible answer under five
-representation skills. The visible answer adopts the instructed grammar (up to 65\pp\ more compliant lines than under
-CoT); the hidden trace does not (no difference from CoT). An ablation identifies the source of the savings: the
-instruction ``Keep your thinking brief.'' alone saves as much (48\% of tokens, against 38--53\% for the representation
-skills), and removing the format from a skill leaves its saving unchanged.
+\subsection{RQ1: Effects of format instructions on the hidden reasoning trace}\label{sec:channels}
+On the base model, skills that specify a reasoning representation achieve similar token savings to those that only request brevity.
+To examine this observation, we compared the structure of the hidden reasoning trace with that of the visible answer under five representation skills.
+The visible answer shows increased adherence to the requested grammar (up to 65\pp\ more compliant lines than under CoT), whereas compliance within the hidden trace remains unchanged.
+An ablation study suggests that brevity instructions account for much of the observed token savings.
+The instruction ``Keep your thinking brief.'' alone reduces token consumption by 48\%, compared with 38--53\% for the representation skills, and removing the format instruction from a skill does not substantially change its token savings.
 
-We then tried to address the thinking channel directly: demonstrations whose hidden reasoning is written in the format,
-an instruction explicitly targeting the thinking, a rule to commit to an answer and stop, and a gate inside the trace.
-None produced a formatted trace (0 of 70), and all made the trace longer. Numeric budgets are not followed either: the
-trace has the same length whether 30, 100 or 300 words are requested, and tightening the per-step word limit of the
-best optimized skill makes the trace longer rather than shorter. The trace reacts to the presence of a constraint,
-not to its content. The only prompt-level control that changes the
-trace is the \texttt{/no\_think} switch, which suppresses it; reasoning then moves to the visible output, where formats
-are followed, but formatted visible reasoning is less accurate than unformatted visible reasoning, and no uncertainty
-signal we tried tells reliably when the switch is safe. Figure~\ref{fig:traces} (left) shows a typical case: asked to
-organize the facts in a table, the base model reasons in prose with its usual re-checks, and the table appears only in
-the answer.
+We then evaluated several methods for directly controlling the thinking trace: demonstrations containing formatted hidden reasoning, an instruction explicitly targeting the thinking trace, a rule to finalize the answer and terminate reasoning, and a gate inside the trace.
+None of these methods produced a formatted trace (0 of 70), and all increased the trace length.
+The model also shows limited adherence to the tested numerical budgets: the trace length remains similar across the requested budgets of 30, 100, and 300 words, and reducing the per-step word limit of the best optimized skill increases rather than decreases the trace length.
+These observations suggest that the trace length is more sensitive to the presence of a constraint than to its specified value.
+Among the evaluated prompt-level controls, only the \texttt{/no\_think} switch suppresses the hidden reasoning trace.
+Under this setting, reasoning is generated as part of the visible output, where the model follows format instructions.
+However, formatted visible reasoning is less accurate than unformatted visible reasoning, and none of the evaluated uncertainty signals reliably indicates when the switch can be used without compromising accuracy.
+Figure~\ref{fig:traces} (left) illustrates this behavior: when instructed to organize facts in a table, the base model generates its reasoning trace in natural language with repeated verification steps, while the requested table appears only in the visible answer.
 
-We interpret this as a dissociation between two channels. The hidden trace behaves as a learned procedure that
-takes from the prompt the problem and a coarse preference for length, but not stylistic constraints. A plausible
-cause, which we did not test, is that the thinking policy is trained with outcome rewards in its own idiom while
-instruction-following data supervise mostly the answer.
+We interpret these observations as a dissociation between the two channels.
+The hidden reasoning trace appears to respond to the problem and general length preferences specified in the prompt, while showing limited adherence to stylistic constraints.
+One possible explanation, which we did not investigate experimentally, is that outcome-based training encourages the model to retain its learned reasoning style, whereas instruction-following training data primarily supervise the visible answer.
 
 \begin{figure}[t]
 \centering
 \input{fig_canonical.tex}
-\caption{Canonical test (12 benchmarks, 550 items, 1 seed). Every optimized skill is cheaper than CoT and at
-least as accurate within noise; the CoT anchor loses accuracy to truncation (20\% of answers hit the 8,192-token cap, vs 9--10\% for the best skills).
-The dashed line is the feasibility bound.}
+\caption{Canonical test results (12 benchmarks, 550 items, one decoding seed).
+All optimized skills achieve lower normalized cost than CoT while maintaining comparable or higher accuracy within the observed measurement uncertainty.
+The CoT baseline exhibits a higher truncation rate (20\% of responses reach the 8,192-token cap, compared with 9--10\% for the best-performing skills), which contributes to its lower accuracy.
+The dashed line indicates the feasibility bound.}
 \label{fig:canonical}
 \end{figure}
-\paragraph{Consequence for skill search.} The optimizers nevertheless find skills that improve on CoT on the held-out
-test (Figure~\ref{fig:canonical}, Table~\ref{tab:canonical}). The best, found by GEPA (``keep only a minimum draft for
-each thinking step, with 5 words at most''), reaches 0.748 accuracy at 0.49 of the cost of CoT, and the best
-rep\_pareto skill, a telegraphic sketch, 0.753 at 0.56; the two are statistically indistinguishable. Given the
-dissociation, these skills are length preferences expressed in different words. The per-benchmark results
-(Table~\ref{tab:perbench}) show where their accuracy gain comes from: CoT exhausts the token budget on most
-competition problems and on a fifth of the constraint problems, and shorter reasoning avoids these failures, whereas on
-benchmarks where CoT rarely truncates, shortening costs accuracy. The test result thus reflects the cost of CoT's
-runaway traces rather than an advantage of any representation, and we do not count it as evidence for formats.
+\paragraph{Implications for skill search.}
+The optimizers nevertheless identify skills that improve the accuracy--cost trade-off relative to CoT on the held-out test set (Figure~\ref{fig:canonical}, Table~\ref{tab:canonical}).
+The best skill identified by GEPA (``keep only a minimum draft for each thinking step, with 5 words at most'') achieves an accuracy of 0.748 at 0.49 times the cost of CoT, while the best rep\_pareto skill, based on a telegraphic sketch, achieves an accuracy of 0.753 at 0.56 times the cost.
+The accuracy difference between the two skills is not statistically significant.
+Given the observed dissociation between the two channels, these skills appear to express similar preferences for shorter reasoning traces.
+The per-benchmark results (Table~\ref{tab:perbench}) provide further insight into the observed accuracy improvements.
+CoT frequently exhausts the token budget on competition mathematics problems and reaches the limit on approximately 20\% of the constraint satisfaction problems.
+Shorter reasoning traces reduce these failures, whereas on benchmarks with low CoT truncation rates, reasoning compression can reduce accuracy.
+The observed improvements therefore appear to be primarily associated with reduced truncation rather than the advantages of a particular reasoning representation.
+We do not interpret these results as evidence of improved efficiency attributable to reasoning format.
 
 \begin{table}[t]
 \centering\footnotesize\setlength{\tabcolsep}{4pt}
-\caption{Canonical test, 12 benchmarks, 550 items. For optimizers with several finalists, the most accurate one.
-Trunc.\ = share of answers at the 8,192-token cap.}
+\caption{Canonical test results across 12 benchmarks and 550 items.
+For optimizers with multiple finalists, we report the most accurate candidate.
+Trunc.\ denotes the proportion of responses that reach the 8,192-token cap.}
 \label{tab:canonical}
 \begin{tabular}{lccc}
 \tr
@@ -225,8 +223,8 @@ SkillOpt & 0.737 & 0.61 & 0.13\\
 \end{table}
 \begin{table*}[t]
 \centering\footnotesize\setlength{\tabcolsep}{3.2pt}
-\caption{Canonical test per benchmark: accuracy / mean output tokens (truncation rate in brackets when $>0$).
-Compression helps most where CoT truncates (AIME, AMC, AR-LSAT, MATH500) and costs a little on BBEH and MMLU-Pro.}
+\caption{Per-benchmark canonical test results: accuracy / mean output tokens (truncation rates are reported in brackets when $>0$).
+Reasoning compression generally yields larger accuracy improvements on benchmarks with higher CoT truncation rates (AIME, AMC, AR-LSAT, and MATH500), while slightly reducing accuracy on BBEH and MMLU-Pro.}
 \label{tab:perbench}
 \resizebox{\textwidth}{!}{\begin{tabular}{lcccccccccccc}
 \tr
@@ -239,11 +237,11 @@ rep\_pareto & .98/353 & .98/247 & .88/1561 [.04] & .74/1737 & .53/5818 [.33] & .
 \tr
 \end{tabular}}
 \end{table*}
-\paragraph{Implication for evaluation.} On a thinking model, a format prompt can halve the generated tokens while the
-reasoning keeps its form. A study that reports only total cost, or only the visible reasoning, would attribute this
-saving to the format. Just as a stated chain of thought need not reflect the computation~\cite{turpin}, a requested
-format need not reflect the thought. Efficiency claims for thinking models should report the structure of the hidden
-trace, a length-matched ``be brief'' control, and truncation rates.
+\paragraph{Implications for evaluation.}
+In thinking models, a format instruction can reduce the number of generated tokens by approximately half without substantially changing the structure of the hidden reasoning trace.
+Studies that report only total token consumption or visible reasoning may therefore incorrectly attribute these savings to the requested format.
+Similar to the distinction between a generated chain of thought and the underlying computation~\cite{turpin}, the requested reasoning format may differ from the actual structure of the generated thinking trace.
+Evaluations of format-based reasoning efficiency in thinking models should therefore include an analysis of the hidden reasoning trace, a length-matched brevity control (e.g., ``be brief''), and truncation rates.
 
 \subsection{RQ2: training the hidden trace to follow formats}\label{sec:lora}
 Testing whether formats help requires a model that actually reasons in them. We fine-tuned low-rank adapters
