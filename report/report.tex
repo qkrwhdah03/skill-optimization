@@ -73,9 +73,9 @@ write terse drafts shortens their reasoning substantially at a small loss of acc
 
 These results were obtained on models whose reasoning \emph{is} the visible output, so the requested format and the
 measured reasoning coincide. Recent hybrid reasoning models instead generate a hidden \thk\ trace, shaped by
-reinforcement learning, before writing an answer. Whether an instruction in the prompt controls that trace is not
-obvious, and we are not aware of a direct measurement. If it does not, a prompt that reduces cost is not evidence that
-a format reduces cost.
+reinforcement learning, before writing an answer. ReasonIF~\cite{reasonif} found that open reasoning models, Qwen3
+among them, rarely follow instructions inside this trace. We study the consequence for efficiency: if the trace
+ignores the format, a prompt that reduces cost is not evidence that a format reduces cost.
 
 Our project initially framed the problem as the automatic search for \emph{skills} (an instruction plus optional
 demonstrations) that minimize reasoning cost under an accuracy constraint. The search results led us to four
@@ -89,9 +89,11 @@ questions, which structure this report:
 visible answer, while only a coarse preference for brevity reaches the hidden trace; we draw the consequence for how
 format-based efficiency methods should be evaluated on thinking models. (2)~\emph{Adherence fine-tuning}
 (\S\ref{sec:lora}): adapters that make the hidden trace follow format instructions while preserving default
-accuracy, with an analysis of why their training data are hard to construct. (3)~A \emph{single accuracy--length
-relation} (\S\ref{sec:curve}) that fits every skill type, optimizer and adapter, and on which optimizers differ only
-by their position. (4)~A \emph{negative result with its mechanism} (\S\ref{sec:formats}): when a model is trained by
+accuracy, with an analysis of why their training data are hard to construct. (3)~An \emph{accuracy--length relation
+that survives obedience} (\S\ref{sec:curve}): as for prompted compression of visible reasoning~\cite{tokencomplexity},
+every skill type and optimizer lies on one relation between reasoning length and accuracy; it also holds for the
+hidden trace and after adapters make the trace follow formats, so optimizers and obedience move a skill along the
+relation, not above it. (4)~A \emph{negative result with its mechanism} (\S\ref{sec:formats}): when a model is trained by
 imitation to reason in a format, the format brings no efficiency beyond the length it induces, because it removes
 self-verification; we delimit what this does and does not imply. (5)~The \emph{research infrastructure}
 (Appendix~\ref{app:ai}): an autonomous loop in which AI agents running on our own computers share experiments, GPUs
@@ -100,7 +102,9 @@ and a protected evaluation protocol.
 \section{Related Work}
 \paragraph{Efficient reasoning.} Concise CoT~\cite{concise}, Chain of Draft~\cite{cod}, Sketch-of-Thought~\cite{sot}
 and token-budget prompting~\cite{tale} shorten reasoning by instruction; s1~\cite{s1} controls test-time compute by
-budget forcing; Chen et al.~\cite{overthinking} document redundant verification in o1-like models, and Sui et
+budget forcing, and L1~\cite{l1} trains a model with reinforcement learning to meet a length budget stated in the
+prompt; Lee et al.~\cite{tokencomplexity} show that compression prompts lie on a shared accuracy--length curve;
+Chen et al.~\cite{overthinking} document redundant verification in o1-like models, and Sui et
 al.~\cite{stopoverthinking} survey the area. Most of these methods are evaluated on the visible reasoning of models
 without a separate thinking channel. We study a model in which the costly part is a hidden trace that the request may
 not reach, and we measure whether it does.
@@ -111,7 +115,10 @@ add a cost objective and a search space of representations.
 reasoning, and Turpin et al.~\cite{turpin} show that a stated chain of thought need not reflect the underlying
 computation. Latent reasoning~\cite{coconut} removes the language bottleneck altogether. Our results add that a
 thinking model may not reason in the requested format at all, and that when it is trained to, it pays for the
-reasoning it no longer writes.
+reasoning it no longer writes. ReasonIF~\cite{reasonif} measures instruction following inside reasoning traces and
+improves it by fine-tuning on synthetic data; our adapters pursue the same goal with self-distilled traces, evaluate
+compliance on instruction types held out from training, require unchanged default behaviour, and then ask whether
+compliance makes reasoning cheaper.
 \paragraph{Automated research.} The AI Scientist~\cite{aiscientist} and ScientistTwo~\cite{scientisttwo} run the
 research cycle as a fixed pipeline of generator and critic agents on API models and cloud machines. We keep
 ScientistTwo's stages as reusable blocks but replace the pipeline with a shared task graph that subscription agents
@@ -190,8 +197,8 @@ instruction-following data supervise mostly the answer.
 \begin{figure}[t]
 \centering
 \input{fig_canonical.tex}
-\caption{Canonical test (12 benchmarks, 550 items, 1 seed). Every optimized skill beats CoT on both axes; the
-CoT anchor loses accuracy to truncation (20\% of answers hit the 8,192-token cap, vs 9--10\% for the best skills).
+\caption{Canonical test (12 benchmarks, 550 items, 1 seed). Every optimized skill is cheaper than CoT and at
+least as accurate within noise; the CoT anchor loses accuracy to truncation (20\% of answers hit the 8,192-token cap, vs 9--10\% for the best skills).
 The dashed line is the feasibility bound.}
 \label{fig:canonical}
 \end{figure}
@@ -267,19 +274,20 @@ formats, accuracy relative to CoT on the same item, which is the quantity of int
 \centering\footnotesize\setlength{\tabcolsep}{3.2pt}
 \caption{Adherence LoRA gates (val, 180 items per decoding seed). Acc: no-instruction accuracy (mean over seeds).
 On the 74 format rows: compliance, $\Delta$acc vs the same item's CoT (pp, mean over seeds; per-seed CI
-$\approx\pm$10\pp), median \thk\ ratio to CoT, truncation.}
+$\approx\pm$10\pp), median \thk\ ratio to CoT, truncation. HO: compliance (all rules met) on instructions of the
+held-out types.}
 \label{tab:gates}
-\begin{tabular}{lcccccc}
+\begin{tabular}{lccccccc}
 \tr
-Model & Seeds & Acc & Compl. & $\Delta$acc & Ratio & Trunc.\\
+Model & Seeds & Acc & Compl. & HO & $\Delta$acc & Ratio & Trunc.\\
 \tr
-base & 1 & 0.683 & 0.00 & $+1.4$ & 0.93 & 0.09\\
-v3b & 3 & 0.670 & 0.54--0.57 & $-14.4$ & 0.28--0.36 & 0.08--0.15\\
-v3c & 3 & 0.667 & 0.55--0.62 & $-15.3$ & 0.28--0.33 & 0.05--0.14\\
-v3d & 3 & 0.676 & 0.58--0.62 & $-16.2$ & 0.26--0.29 & 0.07--0.14\\
-v5 & 3 & 0.670 & 0.58--0.65 & $\mathbf{-8.6}$ & 0.24--0.26 & 0.00--0.08\\
-v6b & 2 & 0.675 & 0.68--0.69 & $-12.9$ & 0.31--0.33 & 0.09--0.16\\
-v6c & 1 & 0.672 & \textbf{0.76} & $-16.2$ & 0.32 & 0.22\\
+base & 1 & 0.683 & 0.00 & 0.06 & $+1.4$ & 0.93 & 0.09\\
+v3b & 3 & 0.670 & 0.54--0.57 & 0.24--0.25 & $-14.4$ & 0.28--0.36 & 0.08--0.15\\
+v3c & 3 & 0.667 & 0.55--0.62 & 0.22 & $-15.3$ & 0.28--0.33 & 0.05--0.14\\
+v3d & 3 & 0.676 & 0.58--0.62 & 0.30 & $-16.2$ & 0.26--0.29 & 0.07--0.14\\
+v5 & 3 & 0.670 & 0.58--0.65 & 0.38--0.40 & $\mathbf{-8.6}$ & 0.24--0.26 & 0.00--0.08\\
+v6b & 2 & 0.675 & 0.68--0.69 & 0.34--0.36 & $-12.9$ & 0.31--0.33 & 0.09--0.16\\
+v6c & 1 & 0.672 & \textbf{0.76} & 0.34 & $-16.2$ & 0.32 & 0.22\\
 \tr
 \end{tabular}
 \end{table}
@@ -304,8 +312,8 @@ What is learned is how to \emph{use} a format and what a correct formatted solut
 a problem in it. Training for the latter is left open (\S\ref{sec:discussion}).
 
 \paragraph{Outcome.} The adapters raise compliance inside \thk\ from about zero to between one half and three quarters
-of the format rows (Table~\ref{tab:gates}), transfer it to instruction families and budget values unseen in training,
-and keep default accuracy within noise. Skills now control the trace: Chain of Draft, which reduces cost to about half
+of the format rows (Table~\ref{tab:gates}), transfer it \emph{partly} to instruction types held out from training
+(from 0.06 to 0.39 for v5, ranging from 0.01 to 0.98 across held-out types), and keep default accuracy within noise. Skills now control the trace: Chain of Draft, which reduces cost to about half
 on the base model, reduces it to a tenth with the adapter. Figure~\ref{fig:traces} contrasts the two adapters used
 below: v5, whose short traces obey by writing a plan without computing it, and v6c, whose formatted trace carries the
 computation and a check.
@@ -343,6 +351,8 @@ $\Delta$acc vs the same run's CoT. Left: base model, 59 points. Right: with the 
 least-squares fit $\Delta\mathrm{acc}=a+b\ln c$. Representation seeds (squares) sit below the v5 curve.}
 \label{fig:search}
 \end{figure*}
+Lee et al.~\cite{tokencomplexity} found that compression prompts on visible chain-of-thought lie on a shared
+accuracy--length curve; we test whether this holds for the hidden trace and after adherence training.
 Comparing skills of different costs requires an exchange rate between tokens and accuracy. We model it as
 $\Delta\mathrm{acc}=a+b\ln(\text{cost})$, where $\Delta\mathrm{acc}$ is the accuracy difference from CoT and cost is
 normalized: each halving of the reasoning length costs a constant number of points, a form of diminishing returns
@@ -531,6 +541,7 @@ model trained to solve \emph{with} a format can do better remains an open questi
 in the project repository; every number traces to a committed artifact (Appendix~\ref{app:ai}).
 
 \begin{thebibliography}{99}\setlength{\itemsep}{0pt}\small
+\bibitem{l1} P.~Aggarwal, S.~Welleck. L1: Controlling how long a reasoning model thinks with reinforcement learning. COLM, 2025. arXiv:2503.04697.
 \bibitem{gepa} L.~A. Agrawal et~al. GEPA: Reflective prompt evolution can outperform reinforcement learning. arXiv:2507.19457, 2025.
 \bibitem{sot} S.~A. Aytes, J.~Baek, S.~J. Hwang. Sketch-of-Thought: Efficient LLM reasoning with adaptive cognitive-inspired sketching. arXiv:2503.05179, 2025.
 \bibitem{overthinking} X.~Chen et~al. Do NOT think that much for 2+3=? On the overthinking of o1-like LLMs. arXiv:2412.21187, 2024.
@@ -542,7 +553,9 @@ in the project repository; every number traces to a committed artifact (Appendix
 \bibitem{lora} E.~J. Hu et~al. LoRA: Low-rank adaptation of large language models. ICLR, 2022.
 \bibitem{bbeh} M.~Kazemi et~al. BIG-Bench Extra Hard. arXiv:2502.19187, 2025.
 \bibitem{kojima} T.~Kojima et~al. Large language models are zero-shot reasoners. NeurIPS, 2022.
+\bibitem{reasonif} Y.~Kwon, S.~Zhu, F.~Bianchi, K.~Zhou, J.~Zou. ReasonIF: Large reasoning models fail to follow instructions during reasoning. Findings of ACL, 2026. arXiv:2510.15211.
 \bibitem{vllm} W.~Kwon et~al. Efficient memory management for large language model serving with PagedAttention. SOSP, 2023.
+\bibitem{tokencomplexity} A.~Lee, E.~Che, T.~Peng. How well do LLMs compress their own chain-of-thought? A token complexity approach. ICML, 2025. arXiv:2503.01141.
 \bibitem{math500} H.~Lightman et~al. Let's verify step by step. ICLR, 2024.
 \bibitem{aiscientist} C.~Lu et~al. The AI Scientist: Towards fully automated open-ended scientific discovery. arXiv:2408.06292, 2024.
 \bibitem{s1} N.~Muennighoff et~al. s1: Simple test-time scaling. arXiv:2501.19393, 2025.
