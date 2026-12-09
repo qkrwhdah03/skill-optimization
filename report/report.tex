@@ -60,67 +60,58 @@ outcome-based training can make formats efficient remains open. We also describe
 \end{abstract}
 
 \section{Introduction}
-Reasoning models obtain much of their accuracy by generating long chains of thought (CoT)~\cite{cot,kojima}. The
-cost of inference grows with the length of these chains, and on small models long chains also fail outright:
-Qwen3-4B~\cite{qwen3} in thinking mode spends a median of about 2,500 tokens per question on our benchmarks and
-exhausts an 8,192-token budget on a fifth of them. A natural way to reduce this cost is to change the
-\emph{representation} of the reasoning rather than its content. An equation stores an intermediate quantity
-explicitly, where a sentence describes it; a compact notation could therefore carry the same reasoning state in
-fewer tokens. Chain of Draft~\cite{cod} and Sketch-of-Thought~\cite{sot} support this idea: prompting large models to
-write terse drafts shortens their reasoning substantially at a small loss of accuracy.
+Reasoning models achieve much of their accuracy by generating long chains of thought (CoT)\~\cite{cot,kojima}.
+The cost of inference increases with the length of these chains, and excessively long reasoning traces can lead to failures when the token budget is exhausted, particularly in small models.
+Qwen3-4B\~\cite{qwen3} in thinking mode generates a median of approximately 2,500 tokens per question on our benchmarks and exhausts an 8,192-token budget on approximately 20\% of the questions.
+One approach to reducing this cost is to change the \emph{*representation*} of the reasoning rather than its content.
+Equations can represent intermediate quantities more concisely than natural-language sentences, potentially expressing the same reasoning state with fewer tokens.
+Chain of Draft\~\cite{cod} and Sketch-of-Thought\~\cite{sot} support this approach, showing that prompting large models to generate concise reasoning traces substantially reduces their length with only a small reduction in accuracy.
 
-These results were obtained on models whose reasoning \emph{is} the visible output, so the requested format and the
-measured reasoning coincide. Recent hybrid reasoning models instead generate a hidden \thk\ trace, shaped by
-reinforcement learning, before writing an answer. ReasonIF~\cite{reasonif} found that open reasoning models, Qwen3
-among them, rarely follow instructions inside this trace. We study the consequence for efficiency: if the trace
-ignores the format, a prompt that reduces cost is not evidence that a format reduces cost.
+These results were obtained on models whose reasoning \emph{*is*} part of the visible output, so the requested format can be directly evaluated in the generated reasoning.
+Recent hybrid reasoning models instead generate a hidden \thk\ trace, shaped by reinforcement learning, before producing an answer.
+ReasonIF\~\cite{reasonif} found that open reasoning models, including Qwen3, rarely follow instructions within this trace.
+We investigate the implications of this observation for reasoning efficiency: if the thinking trace does not follow the requested format, a reduction in token cost does not necessarily demonstrate the effectiveness of that format.
 
-Our project initially framed the problem as the automatic search for \emph{skills} (an instruction plus optional
-demonstrations) that minimize reasoning cost under an accuracy constraint. The search results led us to four
-questions, which structure this report:
-\textbf{RQ1}: do format and budget instructions control the hidden reasoning?
-\textbf{RQ2}: can the hidden reasoning be trained to follow them, and what makes this hard?
-\textbf{RQ3}: what determines the accuracy of a shortened reasoning trace?
-\textbf{RQ4}: does a model whose reasoning follows formats reason more efficiently?
+Our project initially focused on the automatic search for \emph{*skills*} (an instruction with optional demonstrations) that minimize reasoning cost under an accuracy constraint.
+The search results motivated four research questions, which structure this report:
+\textbf{**RQ1**}: To what extent do format and budget instructions influence hidden reasoning?
+\textbf{**RQ2**}: Can the model be trained to follow these instructions within its hidden reasoning, and what challenges arise during this process?
+\textbf{**RQ3**}: How does the accuracy of reasoning vary with the length of the reasoning trace?
+\textbf{**RQ4**}: Does improved format adherence lead to more efficient reasoning?
 
-\paragraph{Contributions.} (1)~A \emph{channel dissociation} (\S\ref{sec:channels}): instructions condition the
-visible answer, while only a coarse preference for brevity reaches the hidden trace; we draw the consequence for how
-format-based efficiency methods should be evaluated on thinking models. (2)~\emph{Adherence fine-tuning}
-(\S\ref{sec:lora}): adapters that make the hidden trace follow format instructions while preserving default
-accuracy, with an analysis of why their training data are hard to construct. (3)~An \emph{accuracy--length relation
-that survives obedience} (\S\ref{sec:curve}): as for prompted compression of visible reasoning~\cite{tokencomplexity},
-every skill type and optimizer lies on one relation between reasoning length and accuracy; it also holds for the
-hidden trace and after adapters make the trace follow formats, so optimizers and obedience move a skill along the
-relation, not above it. (4)~A \emph{negative result with its mechanism} (\S\ref{sec:formats}): when a model is trained by
-imitation to reason in a format, the format brings no efficiency beyond the length it induces, because it removes
-self-verification; we delimit what this does and does not imply. (5)~The \emph{research infrastructure}
-(Appendix~\ref{app:ai}): an autonomous loop in which AI agents running on our own computers share experiments, GPUs
-and a protected evaluation protocol.
+\paragraph{Contributions.}
+(1)\~A \emph{*channel dissociation*} (\S\ref{sec:channels}): format instructions influence the structure of the visible answer, while the hidden trace responds primarily to general brevity instructions; we discuss the implications of this observation for evaluating format-based efficiency methods on thinking models.
+(2)\~\emph{*Adherence fine-tuning*} (\S\ref{sec:lora}): we develop adapters that improve format adherence within the hidden trace while maintaining default accuracy within the observed measurement uncertainty, and examine the challenges involved in constructing their training data.
+(3)\~An \emph{*accuracy--length relation* *under improved format adherence*} (\S\ref{sec:curve}): consistent with previous findings on prompted compression of visible reasoning\~\cite{tokencomplexity}, the evaluated skill types and optimizers exhibit a common relationship between reasoning length and accuracy.
+A similar relationship is observed in the hidden trace after adaptation, suggesting that prompt optimization and improved format adherence change the position of a skill along the accuracy--length curve without consistently improving upon it.
+(4)\~A \emph{*negative result and its potential causes*} (\S\ref{sec:formats}): when a model is trained through imitation to follow a reasoning format, we find no consistent efficiency improvement beyond that associated with reasoning length.
+Our trace analysis suggests that reduced self-verification may contribute to this limitation, and we discuss the scope of this finding.
+(5)\~The \emph{*research infrastructure*} (Appendix\~\ref{app:ai}): an autonomous multi-agent research framework that enables AI agents running on locally available devices to coordinate experiments, share GPU resources, and follow a protected evaluation protocol.
 
 \section{Related Work}
-\paragraph{Efficient reasoning.} Concise CoT~\cite{concise}, Chain of Draft~\cite{cod}, Sketch-of-Thought~\cite{sot}
-and token-budget prompting~\cite{tale} shorten reasoning by instruction; s1~\cite{s1} controls test-time compute by
-budget forcing, and L1~\cite{l1} trains a model with reinforcement learning to meet a length budget stated in the
-prompt; Lee et al.~\cite{tokencomplexity} show that compression prompts lie on a shared accuracy--length curve;
-Chen et al.~\cite{overthinking} document redundant verification in o1-like models, and Sui et
-al.~\cite{stopoverthinking} survey the area. Most of these methods are evaluated on the visible reasoning of models
-without a separate thinking channel. We study a model in which the costly part is a hidden trace that the request may
-not reach, and we measure whether it does.
-\paragraph{Prompt optimization.} APE~\cite{ape}, OPRO~\cite{opro}, TextGrad~\cite{textgrad}, MIPROv2~\cite{mipro} and
-GEPA~\cite{gepa} search instructions and demonstrations with a language model as proposer. They optimize accuracy; we
-add a cost objective and a search space of representations.
-\paragraph{Format and reasoning.} Tam et al.~\cite{speakfreely} find that strict output-format constraints degrade
-reasoning, and Turpin et al.~\cite{turpin} show that a stated chain of thought need not reflect the underlying
-computation. Latent reasoning~\cite{coconut} removes the language bottleneck altogether. Our results add that a
-thinking model may not reason in the requested format at all, and that when it is trained to, it pays for the
-reasoning it no longer writes. ReasonIF~\cite{reasonif} measures instruction following inside reasoning traces and
-improves it by fine-tuning on synthetic data; our adapters pursue the same goal with self-distilled traces, evaluate
-compliance on instruction types held out from training, require unchanged default behaviour, and then ask whether
-compliance makes reasoning cheaper.
-\paragraph{Automated research.} The AI Scientist~\cite{aiscientist} and ScientistTwo~\cite{scientisttwo} run the
-research cycle as a fixed pipeline of generator and critic agents on API models and cloud machines. We keep
-ScientistTwo's stages as reusable blocks but replace the pipeline with a shared task graph that subscription agents
-on our own computers pick from (Appendix~\ref{app:ai}).
+\paragraph{Efficient reasoning.}
+Concise CoT~\cite{concise}, Chain of Draft~\cite{cod}, Sketch-of-Thought~\cite{sot}, and token-budget prompting~\cite{tale} aim to reduce reasoning length through prompt instructions.
+Other approaches directly control reasoning length: s1~\cite{s1} controls test-time computation through budget forcing, while L1~\cite{l1} uses reinforcement learning to train a model to follow a length budget specified in the prompt.
+Lee et al.~\cite{tokencomplexity} show that different compression prompts follow a common accuracy--length relationship.
+Chen et al.~\cite{overthinking} identify redundant verification in o1-like models, and Sui et al.~\cite{stopoverthinking} provide a survey of efficient reasoning methods.
+Many of these studies focus on models that generate reasoning as part of their visible output rather than in a separate thinking channel.
+In contrast, we examine whether prompt instructions influence the hidden reasoning trace, which accounts for a substantial proportion of token consumption in thinking models.
+
+\paragraph{Prompt optimization.}
+APE~\cite{ape}, OPRO~\cite{opro}, TextGrad~\cite{textgrad}, MIPROv2~\cite{mipro}, and GEPA~\cite{gepa} use language models to search for effective instructions and demonstrations.
+While these methods primarily focus on improving accuracy, our approach additionally considers token consumption as an optimization objective and explicitly explores different reasoning representations.
+
+\paragraph{Format and reasoning.}
+Tam et al.~\cite{speakfreely} find that strict output-format constraints can degrade reasoning performance, while Turpin et al.~\cite{turpin} show that generated chains of thought do not necessarily reflect the underlying computation.
+Latent reasoning~\cite{coconut} addresses the limitations of language-based reasoning by performing reasoning in a continuous latent space.
+Our results further suggest that thinking models may show limited adherence to the requested reasoning format and that improving format adherence through fine-tuning may reduce accuracy as reasoning traces become shorter.
+ReasonIF~\cite{reasonif} evaluates instruction following within reasoning traces and improves it through fine-tuning on synthetic data.
+Our adapters pursue a similar objective using self-distilled traces, with additional evaluation of format compliance on instruction types excluded from training and a requirement to preserve the model's default behavior.
+We further investigate whether improved format adherence leads to greater token efficiency.
+
+\paragraph{Automated research.}
+The AI Scientist~\cite{aiscientist} and ScientistTwo~\cite{scientisttwo} automate the research process through fixed pipelines of generator and critic agents using API-based models and cloud computing resources.
+We retain ScientistTwo's research stages as reusable blocks but replace its fixed pipeline with a shared task graph from which subscription-based agents running on locally available devices select tasks (Appendix~\ref{app:ai}).
 
 \section{Experimental Setup}\label{sec:setup}
 \paragraph{Problem formulation.} A skill $s$ is a text prepended to the question of a frozen model $M$. For a
