@@ -164,16 +164,235 @@ response, use minimal algebraic equations and variable bindings (e.g., a=4; b=2a
 final answer.''
 
 \section{AI Review Results}\label{app:review}
-\emph{To be completed by the team before submission.} The course asks for the output of two AI reviewers,
-DeepReview (\url{https://research.google/deepreview/}) and paperreview.ai (\url{https://paperreview.ai/}), on this
-paper. We will paste each reviewer's summary, scores and main criticisms here, and list which criticisms we addressed
-in the final version and how.
+We submitted the paper (main text and appendices, without this section) to paperreview.ai
+(\url{https://paperreview.ai/}, Stanford ML Group) on December 10, 2026. The review is reproduced below without
+changes to its wording; we only restored \thk\ tags and hyphens lost in the PDF export and removed the web page's
+navigation and feedback form. The service gives no numerical score. Our response follows the review.
 
-\begin{tabularx}{\textwidth}{lXX}
+\subsection{Review by paperreview.ai}
+\small
+\paragraph{Summary.} This paper investigates whether prompting small ``thinking'' models to reason in compact formats
+(equations, drafts, symbols) actually reduces inference cost without sacrificing accuracy. Using Qwen3-4B (thinking
+mode) across twelve benchmarks, the authors show that base-model token savings found by prompt optimizers largely come
+from generic brevity rather than the requested format, because the hidden trace ignores format instructions. They then
+train LoRA adapters to enforce format adherence in the hidden trace and find that, once formats are obeyed, accuracy
+follows a single logarithmic accuracy--length curve; formats sit on or below this curve and generally do not
+outperform plain brevity at matched lengths, suggesting that in this setting ``how long the model thinks'' matters
+more than ``in what format it thinks.''
+
+\paragraph{Strengths.}
+\emph{Technical novelty and innovation.}
+\begin{itemize}\itemsep0pt
+\item The paper isolates the hidden-reasoning channel and shows a clear dissociation between visible-format compliance
+and hidden-trace behavior, addressing a gap in prior format-efficiency claims.
+\item Introduces deterministic grammar-based compliance metrics for both channels and a simple count-based analysis of
+re-checks, enabling reproducible analysis without an external judge model.
+\item Trains lightweight LoRA adapters to make hidden traces follow requested formats and uses these to test format
+efficiency under controlled conditions.
+\item Proposes and evaluates rep\_pareto, an optimizer that explicitly explores reasoning representations (equations,
+state transitions, sketches) rather than just prompt wording.
+\end{itemize}
+\emph{Experimental rigor and validation.}
+\begin{itemize}\itemsep0pt
+\item Evaluates across twelve diverse reasoning benchmarks and reports truncation rates, length normalization per
+benchmark, and macro accuracy to avoid over-weighting long-trace tasks.
+\item Quantifies decoding variance, uses paired bootstrap intervals, and includes a pre-registered evaluation
+confirming the log accuracy--length relation.
+\item Provides per-benchmark breakdowns and multiple prompt-optimizer baselines, plus ablations of instruction/budget
+controls.
+\item Releases artifacts and describes an auditable multi-agent framework for experiment execution and safeguards.
+\end{itemize}
+\emph{Clarity of presentation.}
+\begin{itemize}\itemsep0pt
+\item Research questions are clearly stated and map well to sections and contributions.
+\item The causal story is easy to follow: (1) formats don't reach hidden traces; (2) adapters enforce formats; (3)
+accuracy degrades with shorter traces; (4) formats don't beat brevity at fixed length.
+\item Figures, tables, and trace excerpts (including failure modes) make the findings tangible.
+\end{itemize}
+\emph{Significance of contributions.}
+\begin{itemize}\itemsep0pt
+\item Offers strong caution for evaluation of ``format-based efficiency'' in thinking models: visible-format savings do
+not imply hidden-reasoning efficiency.
+\item The length--accuracy law (log relation) recovered for hidden traces and after adherence training is a useful
+empirical regularity for the community.
+\item The negative but informative result (formats do not help without outcome-based training) is valuable for
+guiding future work toward process- and outcome-aware training rather than prompt-only fixes.
+\end{itemize}
+
+\paragraph{Weaknesses.}
+\emph{Technical limitations or concerns.}
+\begin{itemize}\itemsep0pt
+\item Single-model study (Qwen3-4B) limits external validity; behavior may differ for larger long-thinking models or
+for models trained with outcome/process rewards.
+\item The re-check heuristic (``wait/verify/double-check'') is narrow and may undercount self-correction behaviors
+expressed differently; this could bias conclusions about verification being ``overhead vs.\ computation.''
+\item Grammar-based compliance is binary and does not assess whether formatted steps are semantically faithful or
+useful; high compliance can coexist with vacuous inventories or template copying.
+\item LoRA adapters are trained by imitation of correct formatted traces (rejection-sampled), introducing selection
+bias toward easy problems and potentially encoding ``format = do less'' artifacts.
+\end{itemize}
+\emph{Experimental gaps or methodological issues.}
+\begin{itemize}\itemsep0pt
+\item Many canonical test results use a single decoding seed; given $\pm$5\,pp paired uncertainty, some reported
+differences are near the noise floor.
+\item Length savings and truncation rates are intertwined; while truncation is reported, additional stratified
+analyses (by items near the budget) could better separate effects.
+\item Cost metric aggregates generated tokens but does not explicitly analyze input/prompt-prefix cost or latency;
+format prompts may add overhead in input tokens.
+\item The adapter training data construction encountered substantial non-termination/shortening issues; while
+documented, further controls (e.g., verifier-guarded or difficulty-targeted sampling) are not explored.
+\end{itemize}
+\emph{Clarity or presentation issues.}
+\begin{itemize}\itemsep0pt
+\item Definitions of compliance grammars are only described at a high level; concrete grammars, coverage, and
+false-positive/negative rates are not reported.
+\item Some plots are summarized textually; numerical fit parameters and CIs are occasionally reported without clear
+per-skill/benchmark breakdowns.
+\item It is not always explicit whether cost ratios refer to overall generated tokens vs.\ \thk-only; both are
+reported in places, but consolidated reporting would aid comparability.
+\end{itemize}
+\emph{Missing related work or comparisons.}
+\begin{itemize}\itemsep0pt
+\item Process/outcome RL for length control and pruning are under-cited: e.g., LCPO/L1 (you cite L1), ThinkPrune,
+HMPO, and SWAP directly target length--accuracy trade-offs and could contextualize your adapters' negative results.
+\item Latent or hybrid compression methods (e.g., SPOT, CoLT, Heima) offer alternative non-textual reasoning
+representations and would sharpen the scope of your ``format'' conclusions.
+\item Prompt-optimization with explicit length regularization such as CROP is relevant to your optimizer comparisons.
+\end{itemize}
+
+\paragraph{Detailed comments.}
+\emph{Technical soundness evaluation.}
+\begin{itemize}\itemsep0pt
+\item The central identification---format prompts alter the visible answer but not the hidden trace on the base
+model---is well supported by channel-wise compliance measures and length analyses. This is a strong, careful result.
+\item The LoRA adherence study is thoughtfully designed to preserve base behavior (mixing in CoT) and measure
+generalization to held-out format types. The paper candidly documents training data pitfalls (shortening,
+non-termination) and their consequences.
+\item The logarithmic accuracy--length relation is plausible and consistent with prior test-time scaling studies;
+fitting it across skills and adapters is a compelling unifying lens. Still, fitting uncertainty and seed variability
+deserve more prominence when interpreting small deltas.
+\item The failure-mode taxonomy (copying, inventory vs.\ inference, unchecked slips, non-termination) is insightful.
+It convincingly argues that ``re-checks'' act as both error detection and a stopping cue, explaining why formats that
+suppress them can hurt.
+\end{itemize}
+\emph{Experimental evaluation assessment.}
+\begin{itemize}\itemsep0pt
+\item Benchmark breadth (12 tasks) and budget normalization are strengths. Reporting truncation rates is critical and
+well done; the observation that compression helps most on truncate-prone tasks is informative.
+\item However, limited seeds on canonical tests and reliance on small validation sets (180 items) weaken fine-grained
+claims. Consider multi-seed canonical tests and stratifying results by difficulty or ``token complexity'' to check
+whether slopes vary.
+\item The pre-registered validation test strengthens the generality of the relation; including per-benchmark slopes
+and CIs would further support claims about invariance across task types.
+\item The compliance metric could be complemented by content faithfulness checks: e.g., verifier-backed equation
+consistency, entailment/contradiction checks for tabular facts, or math-step verifiers to distinguish ``inventory''
+from ``inference.''
+\item Input-side overhead should be reported: some format prompts prepend substantial templates which may increase
+input tokens and context load even if generated tokens drop.
+\end{itemize}
+\emph{Comparison with related work.}
+\begin{itemize}\itemsep0pt
+\item RL-based length control and pruning: LCPO/L1, HMPO, SWAP, and ThinkPrune explicitly optimize the
+compute--accuracy frontier and often report curves similar to your log law. Position your adherence adapters against
+these methods: your negative result (imitation-based format adherence doesn't improve efficiency) aligns with their
+message that outcome-aware signals are needed to preserve accuracy under compression.
+\item Latent/Hybrid reasoning: SPOT, CoLT, and Heima compress reasoning into learned latents and report large speedups
+while maintaining or improving accuracy. Your conclusion that surface format alone does not buy efficiency
+complements these works by suggesting future gains likely require learning new internal representations or process
+supervision rather than textual formatting.
+\item Prompt optimization with length regularization (CROP) is an accuracy--length multi-objective approach; it would
+be interesting to compare your rep\_pareto and GEPA discoveries against CROP-like regularized prompts under your
+hidden-trace compliance lens.
+\item Hidden CoT detection (HCDS) corroborates that reasoning-tuned Qwen3-4B variants resist no-CoT prompts and
+continue long internal computation---consistent with your finding that the hidden channel ignores format but responds
+to length preferences.
+\end{itemize}
+\emph{Broader impact and significance.}
+\begin{itemize}\itemsep0pt
+\item The work raises the bar for evaluating ``format-efficient reasoning'' on thinking models: future papers should
+report hidden-trace analyses, truncation rates, and length-matched brevity baselines.
+\item The observed log law provides a practical tool for model builders to predict accuracy at a target cost and to
+compare optimizers on a common curve rather than in isolation.
+\item Negative yet carefully qualified results are valuable: they redirect effort from prompt-only format engineering
+toward process/outcome-aware training and potentially latent reasoning methods.
+\end{itemize}
+
+\paragraph{Suggestions for strengthening the paper.}
+\begin{itemize}\itemsep0pt
+\item Expand seeds and confidence intervals on the canonical test; include per-benchmark slopes and ablations to test
+whether the log relation changes across domains/difficulties.
+\item Augment re-check metrics: include broader lexical variants (e.g., ``let's confirm/check/recompute''),
+structural signals (revisiting prior state), or token-entropy dips before corrections.
+\item Enrich compliance with semantic checks: equation-solver audits; symbolic consistency (units, variable
+bindings); rule-based or LLM-verified step validity to avoid counting vacuous compliance.
+\item Analyze input-token overhead and end-to-end latency/memory; report separate \thk, visible output, and
+input-token contributions to cost.
+\item Consider small-scale RL/process-supervised experiments (e.g., LCPO/L1-Max style budget rewards, HMPO median
+budgets, SWAP step-importance) to test whether formats can become efficient when trained for outcome under length
+pressure.
+\item Revisit termination: train an explicit stop controller (learned halting token, confidence-based stopper, or
+external verifier-triggered stop) to mitigate runaway traces under strict formats.
+\item Provide precise grammar specs and error rates (false positives/negatives) in the appendix; add examples of
+compliant-but-vacuous vs.\ compliant-and-inferential traces.
+\end{itemize}
+
+\paragraph{Questions for authors.}
+\begin{enumerate}\itemsep0pt
+\item Do your normalized cost metrics include input/prompt-prefix tokens, and how sensitive are your conclusions when
+measuring \thk-only, output-only, and end-to-end (input+output) costs separately?
+\item How robust is the log accuracy--length slope across individual benchmarks and difficulty buckets? Can you report
+per-benchmark slopes/CIs and whether truncation-heavy tasks drive the global slope?
+\item Did you try expanding the ``re-check'' lexicon or using entropy-based or contradiction-detection proxies for
+self-correction? If so, did the relative conclusions about re-checks as ``computation'' persist?
+\item For the adapters, how much of the accuracy loss under formats is attributable to the rejection-sampling bias
+(easier items) versus the enforced removal of re-checks? Can you quantify with matched-length, re-check-preserving
+formatted traces?
+\item Can you provide error analyses where formatted traces succeed but CoT fails at the same cost? Are there task
+niches (e.g., algebraic GSM8K) where formats do confer an advantage after adherence?
+\item How often does template/preamble overhead in format prompts dominate savings, and have you tried
+``micro-prompts'' (single-line format cues) to minimize input overhead?
+\item Could a verifier-gated halting rule (e.g., equation balances, consistency checks) restore termination
+reliability for formats and move points back onto or above the log curve?
+\item How does temperature affect the trade-off and the slope (0.0 vs 0.6 vs 1.0)? Do formats become more or less
+harmful at different stochasticity levels?
+\item Did you attempt any outcome-aware fine-tuning at small scale (e.g., LCPO/HMPO/SWAP variants) to test whether
+formats can become efficient when trained with length-aware rewards?
+\item How does rep\_pareto perform if seeded with brevity-only prompts but constrained to preserve a fixed number of
+re-checks (softly enforced)? Does such ``keep $k$ verifications'' improve efficiency at a given cost?
+\end{enumerate}
+
+\paragraph{Overall assessment.} This is a careful, insightful, and timely study that disentangles visible formatting
+from hidden reasoning in thinking models. The core findings---that base models ignore format in \thk, that generic
+brevity can halve cost without format effects, and that enforcing format adherence via LoRA does not improve the
+accuracy--length frontier---are well argued and important for the community. The work is transparent about
+limitations, quantifies variance, and validates a unifying log accuracy--length law across prompts and adapters. The
+primary weaknesses are limited model diversity, modest sample sizes/seeds for some tests, and reliance on imitation
+rather than outcome-aware training for adherence. With expanded related work, additional seeds and per-benchmark
+analyses, and a small outcome-aware training experiment to triangulate the negative result, this paper would be a
+strong candidate for a top-tier venue. Even as-is, it offers valuable methodological guidance and a clear caution
+against attributing token savings to formats without hidden-trace evidence.
+\normalsize
+
+\subsection{Our response}
+{\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.3\textwidth}X}
 \tr
-Reviewer & Main criticisms & Our response / changes\\
+Criticism & Response\\
 \tr
-DeepReview & \textit{(pending)} & \\
-paperreview.ai & \textit{(pending)} & \\
+One model (Qwen3-4B) & Agreed; stated in Limitations. Larger models may reason natively in compact formats.\\
+One test seed, 180 validation items & Agreed; stated in Limitations. Our conclusions rest on pooled fits over many
+skills and on the pre-registered evaluation on 738 validation items, not on single differences.\\
+Adapters trained by imitation, no outcome-aware training & Agreed; this is the first item of Future work.\\
+Input (prompt) tokens not counted & Correct: cost counts generated tokens, thinking included. Skill prompts are short
+and identical for every item of a benchmark, so they can be cached as a prefix. We did not measure latency.\\
+Narrow re-check lexicon & The counts only describe the traces (\S\ref{sec:curve}, \S\ref{sec:formats}); the main
+conclusions come from the accuracy--length relation, which does not use them.\\
+Compliance does not check content & Agreed. The Copying and Inventory failure modes (\S\ref{sec:formats}) are
+examples of compliant traces without useful content, which is why we judge formats by accuracy at matched length, not
+by compliance.\\
+Per-benchmark slopes, temperature, RL or halting experiments & Not done within the course; left to future work.\\
+Missing related work (length-control RL, latent reasoning, length-regularized prompt optimization) & Not added to the
+main text because of the page limit.\\
 \tr
 \end{tabularx}
+}

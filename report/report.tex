@@ -48,15 +48,15 @@
 Asking a language model to reason in a compact format (equations, symbols, terse drafts) is a common approach to reducing the cost of chain-of-thought reasoning. 
 Most supporting evidence comes from models that generate reasoning as part of their visible output.
 We investigate this assumption using Qwen3-4B, a small hybrid model that reasons in a hidden thinking channel before it answers, across twelve reasoning benchmarks. 
-We find that format instructions affect the structure of the visible answer but have little effect on that of the thinking trace: the token savings obtained by prompting, including those found by five automatic prompt
-optimizers, appear to be primarily associated with a general preference for brevity. To examine the effect of reasoning format, we fine-tune low-rank
-adapters that make the hidden reasoning follow format instructions. Building their training data is the main
-difficulty, because the model does not generate formatted reasoning traces under the tested prompting conditions and the low-cost data generation methods we examined confounds compliance with brevity. 
+Five automatic prompt optimizers find skills that halve the generated tokens of chain-of-thought (CoT) on a held-out test without losing accuracy (0.748 against 0.687).
+These savings do not come from the requested format: format instructions change the structure of the visible answer but not that of the hidden thinking trace, and the single instruction ``Keep your thinking brief.'' saves as many tokens as the format skills (48\% against 38--53\%).
+To test the format itself, we fine-tune low-rank adapters that make the hidden reasoning follow format instructions.
+With an adapter, the Chain of Draft prompt uses 0.1 of the CoT tokens instead of 0.5, and questions asked without any skill are answered as accurately as by the base model.
 With the adapters, formatted reasoning is no more efficient than plain
 brevity. Across skills, optimizers and adapters, accuracy follows a single logarithmic function of reasoning length,
-and formats lie on or below it; trace analysis suggests that reduced self-verification may contribute to this shortfall. Because
+and formats lie on or below it; trace analysis suggests that fewer re-checks may contribute to this shortfall. Because
 our adapters imitate formatted solutions rather than being trained to solve problems in a format, whether
-outcome-based training can make formats efficient remains open. We also describe the autonomous multi-agent research framework used in this study.
+outcome-based training can make formats efficient remains open. We also describe the multi-agent research setup used to run the experiments.
 \end{abstract}
 
 \section{Introduction}
@@ -78,15 +78,14 @@ The search results motivated four research questions, which structure this repor
 \textbf{RQ2}: Can the model be trained to follow these instructions within its hidden reasoning, and what challenges arise during this process?
 \textbf{RQ3}: How does the accuracy of reasoning vary with the length of the reasoning trace?
 \textbf{RQ4}: Does improved format adherence lead to more efficient reasoning?
+RQ1 and RQ2 each give one contribution below; RQ3 and RQ4 together give the third.
 
 \paragraph{Contributions.}
-(1)~A \emph{channel dissociation} (\S\ref{sec:channels}): format instructions influence the structure of the visible answer, while the hidden trace responds primarily to general brevity instructions; we discuss the implications of this observation for evaluating format-based efficiency methods on thinking models.
-(2)~\emph{Adherence fine-tuning} (\S\ref{sec:lora}): we develop adapters that improve format adherence within the hidden trace while maintaining default accuracy within the observed measurement uncertainty, and examine the challenges involved in constructing their training data.
-(3)~An \emph{accuracy--length relation under improved format adherence} (\S\ref{sec:curve}): consistent with previous findings on prompted compression of visible reasoning~\cite{tokencomplexity}, the evaluated skill types and optimizers exhibit a common relationship between reasoning length and accuracy.
-A similar relationship is observed in the hidden trace after adaptation, suggesting that prompt optimization and improved format adherence change the position of a skill along the accuracy--length curve without consistently improving upon it.
-(4)~A \emph{negative result and its potential causes} (\S\ref{sec:formats}): when a model is trained through imitation to follow a reasoning format, we find no consistent efficiency improvement beyond that associated with reasoning length.
-Our trace analysis suggests that reduced self-verification may contribute to this limitation, and we discuss the scope of this finding.
-(5)~The \emph{research infrastructure} (Appendix~\ref{app:ai_short}): an autonomous multi-agent research framework that enables AI agents running on locally available devices to coordinate experiments, share GPU resources, and follow a protected evaluation protocol.
+(1)~\emph{Where the savings of prompt-found skills come from} (\S\ref{sec:channels}): automatic search finds skills that keep CoT accuracy on a held-out test with half of its generated tokens. The hidden trace does not follow the requested format, and the instruction ``Keep your thinking brief.'' saves as many tokens (48\% against 38--53\% for the format skills), so total token counts alone cannot show that a format reduces cost.
+(2)~\emph{Adapters that make the hidden trace follow formats} (\S\ref{sec:lora}): on the base model no searched skill goes below 0.45 of the CoT cost, while with an adapter the Chain of Draft prompt reaches 0.1, and questions asked without any skill are answered as accurately as by the base model; we report which training data fail and why.
+(3)~\emph{A test of formats at matched length} (\S\ref{sec:curve}, \S\ref{sec:formats}): as Lee et al.~\cite{tokencomplexity} found for visible reasoning, accuracy across skills, optimizers and adapters falls with the logarithm of reasoning length, each halving of the trace losing about 4\pp\ on validation and about 6\pp\ in a pre-registered evaluation on 738 validation questions.
+Formats that the model follows lie on this curve or below it. On the two most obedient adapters (v6b, v6c), every format loses 11--21\pp\ to CoT, while ``be concise'' keeps CoT accuracy at 0.4 of the cost.
+The experiments were run by AI coding agents that share one task board (Appendix~\ref{app:ai_short}).
 
 \section{Related Work}
 \paragraph{Efficient reasoning.}
@@ -116,6 +115,8 @@ We retain ScientistTwo's research stages as reusable blocks but replace its fixe
 \section{Experimental Setup}\label{sec:setup}
 \paragraph{Problem formulation.}
 A skill $s$ is a text prompt prepended to the question given to a frozen model $M$.
+A \emph{format instruction} asks for a specific written form of the reasoning, for example ``write each step as an equation'' or ``organise the facts in a table with `$|$' separated columns''.
+A \emph{format skill} is a skill built around a format instruction, such as Chain of Draft or a symbolic chain; a skill such as ``be concise'' asks only for brevity and contains no format instruction.
 For a benchmark $b$, let $A_b(s)$ denote the accuracy and $C_b(s)$ denote the mean number of generated tokens, including thinking tokens.
 We seek to solve the following optimization problem:
 \begin{equation}
@@ -134,6 +135,7 @@ We use Qwen3-4B in thinking mode with fp16 precision, vLLM~\cite{vllm}, the reco
 We select this model because its weights are publicly available, it can be fine-tuned using our available hardware, and most of its generated tokens come from the hidden reasoning trace, which is the focus of this study.
 We evaluate the model across benchmarks covering several types of reasoning: arithmetic word problems (GSM8K~\cite{gsm8k}), competition mathematics (MATH500~\cite{math500}; AIME 2024/2025 and AMC 2023, test only), logical deduction (FOLIO~\cite{folio}, BBH~\cite{bbh}, BBEH~\cite{bbeh}), constraint satisfaction (AR-LSAT~\cite{arlsat}), narrative reasoning (MuSR~\cite{musr}), implicit multi-hop questions (StrategyQA~\cite{strategyqa}), and knowledge-intensive questions (MMLU-Pro~\cite{mmlupro}).
 We use the training split exclusively for skill search and the validation split for candidate selection.
+The training and validation splits each contain 738 items from the nine benchmarks that have them; most comparisons use a fixed validation sample of 180 items (20 per benchmark).
 Each final candidate is evaluated once on a held-out test split consisting of 550 items.
 
 \paragraph{Measurements.}
@@ -157,23 +159,27 @@ We use this optimizer to investigate whether explicitly searching over reasoning
 
 \section{Results}
 \subsection{RQ1: Effects of format instructions on the hidden reasoning trace}\label{sec:channels}
-On the base model, skills that specify a reasoning representation achieve similar token savings to those that only request brevity.
-To examine this observation, we compared the structure of the hidden reasoning trace with that of the visible answer under five representation skills.
-The visible answer shows increased adherence to the requested grammar (up to 65\pp\ more compliant lines than under CoT), whereas compliance within the hidden trace remains unchanged.
-An ablation study suggests that brevity instructions account for much of the observed token savings.
-The instruction ``Keep your thinking brief.'' alone reduces token consumption by 48\%, compared with 38--53\% for the representation skills, and removing the format instruction from a skill does not substantially change its token savings.
+Automatic search finds skills that are cheaper than CoT and at least as accurate on the held-out test (Figure~\ref{fig:canonical}, Table~\ref{tab:canonical}).
+The best skill, found by GEPA (``keep only a minimum draft for each thinking step, with 5 words at most''), reaches an accuracy of 0.748 with 0.49 of the CoT tokens, where CoT reaches 0.687.
+This token ratio is an average over benchmarks: the skill uses a third of the CoT tokens on GSM8K (263 against 767 per question) but four fifths on AIME 2024 (6,043 against 7,774), where both often reach the 8,192-token cap (Table~\ref{tab:perbench}).
+Part of the accuracy gap comes from CoT itself, which reaches the cap on 20\% of test items against 9--10\% for the best skills.
+We next asked whether the requested format contributes to the token savings.
 
-We then evaluated several methods for directly controlling the thinking trace: demonstrations containing formatted hidden reasoning, an instruction explicitly targeting the thinking trace, a rule to finalize the answer and terminate reasoning, and a gate inside the trace.
+On the base model, skills that specify a reasoning representation achieve similar token savings to those that only request brevity.
+To examine this observation, we compared the structure of the hidden reasoning trace with that of the visible answer under five format skills.
+The visible answer shows increased adherence to the requested grammar (up to 65\pp\ more compliant lines than under CoT), whereas compliance within the hidden trace stays at the CoT level.
+An ablation study suggests that brevity instructions account for much of the observed token savings.
+The instruction ``Keep your thinking brief.'' alone reduces token consumption by 48\%, compared with 38--53\% for the format skills, and removing the format instruction from a skill does not substantially change its token savings.
+
+We then evaluated several methods for directly controlling the thinking trace: demonstrations containing formatted hidden reasoning, an instruction explicitly targeting the thinking trace, a rule to finalize the answer and terminate reasoning, and a branch tag inside the trace.
 None of these methods produced a formatted trace (0 of 70), and all increased the trace length.
 The model also shows limited adherence to the tested numerical budgets: the trace length remains similar across the requested budgets of 30, 100, and 300 words, and reducing the per-step word limit of the best optimized skill increases rather than decreases the trace length.
 These observations suggest that the trace length is more sensitive to the presence of a constraint than to its specified value.
-Among the evaluated prompt-level controls, only the \texttt{/no\_think} switch suppresses the hidden reasoning trace.
-Under this setting, reasoning is generated as part of the visible output, where the model follows format instructions.
-However, formatted visible reasoning is less accurate than unformatted visible reasoning, and none of the evaluated uncertainty signals reliably indicates when the switch can be used without compromising accuracy.
+Among the prompt-level controls we tried, only the \texttt{/no\_think} switch removes the hidden trace, and it lowers test accuracy by 5.3\pp.
 Figure~\ref{fig:traces} (left) illustrates this behavior: when instructed to organize facts in a table, the base model generates its reasoning trace in natural language with repeated verification steps, while the requested table appears only in the visible answer.
 
-We interpret these observations as a dissociation between the two channels.
-The hidden reasoning trace appears to respond to the problem and general length preferences specified in the prompt, while showing limited adherence to stylistic constraints.
+We interpret these observations as a dissociation between the two channels: the visible answer follows format instructions and the hidden trace hardly does.
+The hidden trace appears to respond to the problem and to general length requests in the prompt.
 One possible explanation, which we did not investigate experimentally, is that outcome-based training encourages the model to retain its learned reasoning style, whereas instruction-following training data primarily supervise the visible answer.
 
 \begin{figure}[t]
@@ -185,16 +191,6 @@ The CoT baseline exhibits a higher truncation rate (20\% of responses reach the 
 The dashed line indicates the feasibility bound.}
 \label{fig:canonical}
 \end{figure}
-\paragraph{Implications for skill search.}
-The optimizers nevertheless identify skills that improve the accuracy--cost trade-off relative to CoT on the held-out test set (Figure~\ref{fig:canonical}, Table~\ref{tab:canonical}).
-The best skill identified by GEPA (``keep only a minimum draft for each thinking step, with 5 words at most'') achieves an accuracy of 0.748 at 0.49 times the cost of CoT, while the best rep\_pareto skill, based on a telegraphic sketch, achieves an accuracy of 0.753 at 0.56 times the cost.
-The accuracy difference between the two skills is not statistically significant.
-Given the observed dissociation between the two channels, these skills appear to express similar preferences for shorter reasoning traces.
-The per-benchmark results (Table~\ref{tab:perbench}) provide further insight into the observed accuracy improvements.
-CoT frequently exhausts the token budget on competition mathematics problems and reaches the limit on approximately 20\% of the constraint satisfaction problems.
-Shorter reasoning traces reduce these failures, whereas on benchmarks with low CoT truncation rates, reasoning compression can reduce accuracy.
-The observed improvements therefore appear to be primarily associated with reduced truncation rather than the advantages of a particular reasoning representation.
-We do not interpret these results as evidence of improved efficiency attributable to reasoning format.
 
 \begin{table}[t]
 \centering\footnotesize\setlength{\tabcolsep}{4pt}
@@ -280,17 +276,18 @@ v6c & 1 & 0.672 & \textbf{0.76} & 0.34 & $-16.2$ & 0.32 & 0.22\\
 \end{tabular}}
 \end{table}
 
+\paragraph{Outcome.}
+The adapters increase compliance within \thk\ from approximately zero to values between 0.5 and 0.76 on the 74 validation questions that carry a format instruction (Table~\ref{tab:gates}).
+Format adherence also generalizes \emph{partly} to instruction types held out from training, with compliance increasing from 0.06 to 0.39 for v5, although it varies considerably across held-out types (0.01--0.98).
+When the question is given alone, with no skill added, the adapted models answer 0.667 to 0.676 of the 180 validation questions correctly, against 0.683 for the base model, a difference smaller than the seed noise ($\pm$5\pp).
+They also widen the range of costs that prompts can reach: on the base model no searched skill goes below 0.45 of the CoT cost, while with the adapter the same Chain of Draft prompt that uses 0.5 of the CoT tokens on the base model uses 0.1.
+Figure~\ref{fig:traces} illustrates the differences between the two adapters evaluated in the following sections: v5, which generates a short trace describing a plan without performing the calculations, and v6c, which includes both the calculations and a verification step within the requested format.
+
 \paragraph{Challenges in training data construction.}
-As shown in RQ1, the base model does not consistently exhibit the desired format adherence under the tested prompting conditions.
-We therefore synthesize training traces, but each data generation method introduces a confounding factor.
-\emph{Sampling under the instruction}, with the trace prefilled by a format opener, produces formatted traces approximately one-third as long as the CoT traces.
-Training on these shorter traces may cause the adapter to associate format compliance with reduced reasoning length, resulting in lower accuracy.
-\emph{Rewriting} CoT traces into the requested format also reduces their length, even when the rewriting model is instructed to preserve all reasoning steps, while rule-based conversion preserves trace length only for list formats.
-\emph{Forcing length} by preventing the generation of the end-of-thinking token until a minimum length is reached results in repetitive traces, with fewer than 10\% of the generated samples being usable.
-\emph{Rewriting solved derivations} produces compact and complete traces, but these traces contain only the final derivation and omit the exploratory steps that led to it.
-On constraint satisfaction problems, the resulting adapter tends to restate the constraints without exploring candidate solutions.
-\emph{Rewriting while keeping the exploration} enables the adapter to generate exploratory reasoning in the requested format, but the resulting traces often fail to terminate within the token budget.
-We developed seven versions of the training data (Table~\ref{tab:loradata}) to examine and distinguish these effects.
+The base model does not write formatted thoughts (RQ1), so training traces have to be produced, and every method we tried yields traces that are shorter than CoT or that do not finish.
+Traces sampled under a format instruction, with the trace prefilled by a format opener, are a third as long as CoT; rewriting CoT traces into the format also shortens them, even when the rewriting model is told to keep every step; and blocking the end-of-thinking token until a minimum length produces repetition, leaving fewer than 10\% of samples usable.
+An adapter trained on short formatted traces learns that following a format means thinking less: the first version (v1), trained mostly on such traces, lost 13 to 22\pp\ on questions with a format instruction.
+Rewriting a correct trace into the format drops the trial steps that led to the answer, and keeping those steps produces traces that often do not terminate; Table~\ref{tab:loradata} lists the seven data versions and what each one changed.
 
 \paragraph{Implications of the training objective.}
 All versions use rejection sampling: a trace is retained only if it follows the instruction, terminates successfully, and produces the correct answer.
@@ -299,13 +296,6 @@ These correct formatted traces are primarily obtained from problems that the bas
 The training procedure therefore primarily teaches the model to \emph{use} the requested format and reproduce correct formatted solutions, without explicitly optimizing its ability to \emph{solve} problems in that format.
 Training the model to improve its problem-solving ability within the requested format remains a direction for future work (\S\ref{sec:discussion}).
 
-\paragraph{Outcome.}
-The adapters increase compliance within \thk\ from approximately zero to values between 0.5 and 0.76 on the format-specific samples (Table~\ref{tab:gates}).
-Format adherence also generalizes \emph{partly} to instruction types held out from training, with compliance increasing from 0.06 to 0.39 for v5, although it varies considerably across held-out types (0.01--0.98).
-The adapters maintain default accuracy within the observed measurement uncertainty.
-Format and length instructions have a greater influence on the reasoning traces of the adapted models.
-For example, Chain of Draft reduces normalized cost to approximately 0.5 on the base model and to approximately 0.1 with the adapter.
-Figure~\ref{fig:traces} illustrates the differences between the two adapters evaluated in the following sections: v5, which generates a short trace describing a plan without performing the calculations, and v6c, which includes both the calculations and a verification step within the requested format.
 
 \begin{figure*}[t]
 \centering\scriptsize
@@ -325,8 +315,8 @@ says ... Wait, but first, how many days is that? Let me check the dates. Novembe
 \textbar{} 6 \textbar{} calculate number of trees needed \textbar{} 600 logs / 75 logs/tree = 8 trees \textbar\\
 \textbar{} 7 \textbar{} check calculation \textbar{} 8 trees * 75 logs/tree = 600 logs \checkmark{} \textbar\\
 \textbar{} 9 \textbar{} $\therefore$ answer = \textbar{} 8 \textbar}
-\caption{The same GSM8K gate item with the instruction ``organise the facts in a table with `$|$' separated columns''
-(excerpts of \thk, gate seed 0; all three answer 8). The base model ignores the format and reasons in prose with
+\caption{The same GSM8K evaluation item with the instruction ``organise the facts in a table with `$|$' separated columns''
+(excerpts of \thk, seed 0; all three answer 8). The base model ignores the format and reasons in prose with
 re-checks. v5 obeys by writing a \emph{plan} table that never performs the computation, the ``format = write
 little'' behaviour behind its accuracy loss on harder items. v6c's table carries the computation and a check.}
 \label{fig:traces}
@@ -339,34 +329,34 @@ little'' behaviour behind its accuracy loss on harder items. v6c's table carries
 \input{fig_search.tex}
 \caption{Every candidate evaluated by the searches (train split, 738 items, $\sim$1,900 generations per point),
 $\Delta$acc vs the same run's CoT. Left: base model, 59 points. Right: with the adherence LoRA v5, 58 points. Dashed:
-least-squares fit $\Delta\mathrm{acc}=a+b\ln c$. Representation seeds (squares) sit below the v5 curve.}
+least-squares fit $\Delta\mathrm{acc}=a+b\ln c$. Format starting skills (squares) sit below the v5 curve.}
 \label{fig:search}
 \end{figure*}
 Lee et al.~\cite{tokencomplexity} found that compression prompts on visible chain-of-thought lie on a shared
 accuracy--length curve; we test whether this holds for the hidden trace and after adherence training.
-Comparing skills of different costs requires an exchange rate between tokens and accuracy. We model it as
+Comparing skills of different costs requires a relation between token cost and accuracy. We model it as
 $\Delta\mathrm{acc}=a+b\ln(\text{cost})$, where $\Delta\mathrm{acc}$ is the accuracy difference from CoT and cost is
-normalized: each halving of the reasoning length costs a constant number of points, a form of diminishing returns
+normalized: each halving of the reasoning length loses a constant number of accuracy points, a form of diminishing returns
 consistent with test-time scaling results~\cite{s1}. We fitted it to every evaluation we have, 63 points on validation
 and 129 candidates generated by the searches on training data (Figure~\ref{fig:search}).
 
-A single relation describes all skill types. On validation, halving the tokens costs about 4\pp\ on average, and the
+A single relation describes all skill types. On validation, halving the tokens loses about 4\pp\ on average, and the
 residuals of hand-written skills, instruction optimizers, length budgets and rep\_pareto are all within noise. On the
 base model the relation is shallow and stops at about 0.45 of the CoT cost, because instructions change the length of
 the trace only within a limited range; every skill is, in effect, a brevity request. With the adapter the model reaches
-a tenth of the cost, on a steeper relation, and the categories separate: skills that prescribe a representation lie
+a tenth of the cost, on a steeper relation, and the skill types separate: format skills lie
 about 5\pp\ \emph{below} it, and vague brevity requests above it. Because these observations came from exploratory
 analyses, we tested them in a pre-registered evaluation: the candidate skills, the selection rules (all fixed on
 training data) and the analysis script were committed before 18 skills were evaluated on 738 held-out validation
-items. The relation held, with a slope of about 6\pp\ per halving, and representation skills again fell below it while
+items. The relation held, with a slope of about 6\pp\ per halving, and format skills again fell below it while
 the other skills did not.
 
 Two further observations follow. First, optimizers differ in where they land on the relation, not in beating it
-(Table~\ref{tab:fronts}); on the adapted model, the best trade-offs come from rep\_pareto runs seeded with vague
-brevity text, and the worst from strict representation seeds. Second, selecting a different skill for each benchmark,
-which looks best on the data used for selection, performs worse than a single skill on held-out items, in a
-cross-validation and in the pre-registered test: with tens of items per benchmark, the cheapest skill that seems
-accurate enough is mostly the one whose accuracy was overestimated (a winner's curse).
+(Table~\ref{tab:fronts}); on the adapted model, the best trade-offs come from rep\_pareto runs started from vague
+brevity text, and the worst from strict format starting skills. Second, choosing one skill per benchmark looks best
+on the selection data but does worse than a single skill on held-out items, both in cross-validation and in the
+pre-registered test. With tens of items per benchmark, the cheapest skill that seems accurate enough is mostly the
+one whose accuracy was overestimated (a winner's curse).
 
 \begin{table}[t]
 \centering\small\setlength{\tabcolsep}{4.5pt}
@@ -390,17 +380,16 @@ v5 & rep\_pareto (mild) & \textbf{0.56} & \textbf{0.31} & \textbf{0.13}\\
 \end{tabular}
 \end{table}
 \paragraph{Why ``be concise'' compresses more than a format.} On the adapted model, the format skills found by the
-search cost more than the instruction ``be concise''. Counting what the traces contain explains it: CoT writes about
-700 words and a dozen re-checks per trace; ``be concise'' about 100 words and almost no re-check; the format candidates
-twice as many words as ``be concise'', because the model restates the instruction, writes out templates and lists
-variables before reasoning. What a short trace removes is mostly verification, and a vague instruction removes it
-without adding scaffolding.
+search cost more than the instruction ``be concise''. Counting what the traces contain explains it. Per trace, CoT writes about
+700 words with a dozen re-checks, ``be concise'' about 100 words with almost none, and the format candidates
+twice as many words as ``be concise'', because the model first restates the instruction, writes out templates and lists
+variables. A short trace mostly drops re-checks, and ``be concise'' drops them without adding such preambles.
 
 \subsection{RQ4: an obedient model is not a more efficient one}\label{sec:formats}
 With the adapters, formats can finally be tested inside the hidden trace. Reasoning in a format then costs accuracy
 along or below the length relation (Table~\ref{tab:gates}, Figure~\ref{fig:gates}): for the v5 adapter, format rows
-lose 8.6\pp\ at a quarter of the cost, where the relation predicts 8. The adapter lets the model reach the cheap end of
-the relation on request; it does not change the exchange rate. For adapters with longer traces, two thirds of the loss
+lose 8.6\pp\ at a quarter of the cost, where the relation predicts 8. The adapter lets the model produce much shorter
+traces on request, but each halving of the trace still costs the same accuracy. For the adapters with longer traces (v6b, v6c), two thirds of the loss
 comes from traces that never terminate. Aborting such traces after a fixed thinking budget (1,000 tokens) and
 answering with a fresh CoT run removes these failures, but lands exactly where the relation predicts, and does not
 improve on the best prompt-only skill; since the budget was chosen on the same items, this result is indicative.
@@ -408,7 +397,7 @@ improve on the best prompt-only skill; since the budget was chosen on the same i
 \begin{figure}[t]
 \centering
 \input{fig_gates.tex}
-\caption{Format reasoning on the adapted models (red) against the v5 plug-in curve (dashed, from val skills). The
+\caption{Format reasoning on the adapted models (red) against the accuracy--length relation fitted on v5 validation skills (dashed). The
 base model ignores the format (0.93$\times$). A cascade that aborts the format run at 1,000 think tokens and falls
 back to CoT (blue) removes runaway losses but lands back on the curve.}
 \label{fig:gates}
@@ -460,8 +449,8 @@ terminate and these runaway traces consume the savings; on the same adapters, ``
 whose traces are short, the formats do terminate and cost less than a fifth of CoT, but they lie on the length
 relation, at the accuracy their length predicts, and none differs from ``be concise''. The rep\_pareto search seeded
 with these formats does not escape the relation either: its children either drift back to the default voice or stay
-terse and lose accuracy. The two adapter families thus bracket the result: when the trace is short enough to
-terminate, the format costs nothing beyond its length; when it is not, the format removes the signal to stop.
+terse and lose accuracy. Across both adapter families, a format costs only its length when the trace is short enough to
+terminate; otherwise it removes the cue to stop.
 
 \paragraph{What goes wrong inside a formatted thought.} Reading the traces reveals four failure modes, none of which
 concerns the notation itself. \emph{Copying}: the equations-only instruction contains one worked line (``pens = 4*3 =
@@ -475,72 +464,52 @@ while CoT on the same item notices an inconsistency between two of its own compu
 mistake here''), redoes the product and answers correctly. \emph{Non-termination}: on a constraint problem the trace
 repeats one inequality (``textiles $<$ produce'') until the token budget is exhausted.
 
-The last two modes share a cause. In CoT, statements such as ``wait, let me check'' serve two functions: they detect
-errors, and their absence signals that the reasoning can stop. A format that removes them removes both, so the model
-either keeps an error or does not know when it is done. On this model, verification is not overhead but part of the
+The last two modes share a cause. In CoT, re-checks such as ``wait, let me check'' do two jobs: they detect
+errors, and when they stop appearing, the reasoning can end. A format that removes re-checks removes both jobs, so the model
+either keeps an error or does not know when it is done. On this model, re-checks are not overhead but part of the
 computation.
 
-\paragraph{Hints in the other direction.} Two observations suggest that a format can carry more reasoning per token
-for arithmetic. The v6c tables perform the computation and check it (Figure~\ref{fig:traces}), and on GSM8K a symbolic
-chain was more accurate than Chain of Draft at equal cost on the training items. On held-out items, however, the
-symbolic chain was also longer, and its advantage was what its extra length predicts. Neither observation shows a model
-that solves better with a format.
+\paragraph{Hints in the other direction.} The v6c tables compute and check the arithmetic (Figure~\ref{fig:traces}), and
+on GSM8K a symbolic chain beat Chain of Draft at equal cost on training items, but on held-out items its gain was the
+one its extra length predicts.
 
 \section{Discussion}\label{sec:discussion}
 \paragraph{Reasoning length as computation.} For a 4B reasoning model, accuracy resides in the long and apparently
-verbose search of the hidden trace: the re-checks, dead ends and restarts. A skill buys a shorter trace at a price per
-token set by the model, not by how the trace is written. The base model complies only with the part of an instruction
-that expresses a length preference, which is why all optimizers converge to similar points; when a format is trained
-into the trace, the model either writes less and loses the search, or keeps searching without knowing when to stop.
+verbose search of the hidden trace: the re-checks, dead ends and restarts. How much accuracy a skill loses per token saved is set by the
+model, not by how the trace is written. The base model obeys only the length preference in an instruction, so all
+optimizers converge to similar points. A model trained to use a format either writes less and loses the search, or
+keeps searching without knowing when to stop.
 
-\paragraph{Redundant for large models, necessary for small ones?} Work on large reasoning models describes repeated
-verification as overthinking, a waste to be removed~\cite{overthinking}. Our traces suggest a different picture for a
-small model: it plausibly makes more local errors, and the re-checks are where it finds them. This would explain why
-removing verification costs accuracy here at every budget, and why a vague brevity request, which leaves a little
-verification in place, does better than a format that removes it. Whether the balance shifts with model scale is a
-prediction we leave to future work.
+\paragraph{Redundant for large models, necessary for small ones?} Work on large reasoning models treats repeated
+re-checks as overthinking to be removed~\cite{overthinking}. In our 4B model, re-checks are where CoT catches errors
+such as a wrong sign (\S\ref{sec:formats}), and removing them lowers accuracy at every budget. Whether re-checks become
+unnecessary in larger models remains open.
 
 \paragraph{Scope of the negative result.} We showed that prompting does not place a format in the hidden trace, and
 that compliance learned by imitation does not make formatted reasoning more efficient. We did \emph{not} show that
 formats cannot be efficient: our adapters were never optimized to answer correctly while using a format. The
 conclusion is conditional: without training the model to solve with a format, the format adds nothing beyond the
-length it induces. rep\_pareto should be read in the same light: it matches the best optimizer on the test set, but its
-gains come from vague text, and as a test of representations it returned a negative result.
+length it induces. The same holds for rep\_pareto: it matches the best optimizer on the test set
+through vague text, so as a test of formats it is negative.
 
 \paragraph{Limitations.} We studied one model at one temperature; larger models may reason natively in compact
 formats. The test results rest on one seed and 550 items, and validation comparisons on 180 items, so individual
 differences below about 5\pp\ are not interpretable and our conclusions rely on pooled analyses. The adapters are small
-and trained by imitation. The failure modes are drawn from a few hundred traces and illustrate, rather than measure,
-the losses.
+and trained by imitation. The failure modes come from a few hundred traces and illustrate the losses rather than measure them.
 
-\paragraph{Future work.} The most direct continuation is to train the model to perform well \emph{with} formats rather
-than to use them: outcome-reward reinforcement learning~\cite{grpo} or iterated rejection sampling~\cite{star} on the
-model's own formatted attempts would reward correct answers reached in the format, and hard items with a length-aware
-reward would target the two failures we observed, the missing search and the missing stop. Only on such a model does a
-space of representations exist to search, and skill search should then be repeated on top of it. A second direction is
-task-specific skill finding: the only positive hint is task-specific, but per-benchmark selection failed out of sample,
-so it requires larger per-task samples or a selector that uses item features rather than benchmark identity.
+\paragraph{Future work.} The most direct continuation is to train the model to solve \emph{with} formats:
+outcome-reward reinforcement learning~\cite{grpo} or iterated rejection sampling~\cite{star} on its own formatted
+attempts, with hard items and a length-aware reward, would target the two observed failures, too little search and
+no stop; skill search should then be repeated on that model. A second direction is task-specific skills: our only
+positive hint (arithmetic) is task-specific, but per-benchmark selection failed out of sample, so it needs larger
+per-task samples or a selector based on item features.
 
 \section{Conclusion}
-We asked whether the representation of a small model's chain of thought can be searched for token savings and found
-that the question rests on a false premise: Qwen3-4B does not think in the format it is asked for, and the savings
-that prompting finds are length preferences. Making the hidden reasoning obey required adapters whose training data
-were difficult to construct, and an obedient model is not a more efficient one: formats learned by imitation lie on
-the same accuracy--length relation as any brevity request, or below it when they remove the verification that
-corrects errors and ends the search. For this model, the length of a thought, not its form, sets its price; whether a
-model trained to solve \emph{with} a format can do better remains an open question.
-
-\paragraph{Reproducibility.} Code, per-experiment hypothesis cards, per-item results, adapters and analysis scripts are
-in the project repository; every number traces to a committed artifact (Appendix~\ref{app:ai_short}).
-
-\section*{AI Autoresearch Disclosure}
-This study used an autonomous multi-agent research framework based on Claude Code, Codex CLI, and Antigravity to coordinate hypothesis generation, experimental implementation, GPU execution, result analysis, and cross-family review.
-The human authors defined the research questions, selected the model and benchmarks, established the optimization objective and evaluation protocol, and directed major research decisions.
-AI agents implemented and executed the experiments, maintained hypothesis cards and experimental records, and contributed to the development of the research framework.
-A Claude agent drafted the report using hypothesis cards and experimental artifacts stored in the repository, and the human authors edited the draft.
-The framework incorporates task coordination, evaluation safeguards, and human oversight to support reproducibility and limit inappropriate experimental conclusions.
-Further details of the framework, its operation, and its limitations are provided in Appendix~\ref{app:ai_short}.
-
+We asked whether the format of a small model's reasoning can be searched for token savings. Qwen3-4B does not
+think in the format it is asked for, and the savings that prompting finds are length preferences. Adapters make the
+trace obey, but an obedient model is not a more efficient one: formats learned by imitation lie on the same
+accuracy--length relation as any brevity request, or below it when they remove the re-checks that catch errors and end
+the search. In this model, the length of the trace, not its format, determines the accuracy lost by shortening it. Whether training to solve \emph{with} a format helps remains open.
 
 \begin{thebibliography}{99}\setlength{\itemsep}{0pt}\small
 \bibitem{l1} P.~Aggarwal, S.~Welleck. L1: Controlling how long a reasoning model thinks with reinforcement learning. COLM, 2025. arXiv:2503.04697.
