@@ -135,6 +135,7 @@ We use Qwen3-4B in thinking mode with fp16 precision, vLLM~\cite{vllm}, the reco
 We select this model because its weights are publicly available, it can be fine-tuned using our available hardware, and most of its generated tokens come from the hidden reasoning trace, which is the focus of this study.
 We evaluate the model across benchmarks covering several types of reasoning: arithmetic word problems (GSM8K~\cite{gsm8k}), competition mathematics (MATH500~\cite{math500}; AIME 2024/2025 and AMC 2023, test only), logical deduction (FOLIO~\cite{folio}, BBH~\cite{bbh}, BBEH~\cite{bbeh}), constraint satisfaction (AR-LSAT~\cite{arlsat}), narrative reasoning (MuSR~\cite{musr}), implicit multi-hop questions (StrategyQA~\cite{strategyqa}), and knowledge-intensive questions (MMLU-Pro~\cite{mmlupro}).
 We use the training split exclusively for skill search and the validation split for candidate selection.
+The training and validation splits each contain 738 items from the nine benchmarks that have them; most comparisons use a fixed validation sample of 180 items (20 per benchmark).
 Each final candidate is evaluated once on a held-out test split consisting of 550 items.
 
 \paragraph{Measurements.}
@@ -166,11 +167,11 @@ We next asked whether the requested format contributes to the token savings.
 
 On the base model, skills that specify a reasoning representation achieve similar token savings to those that only request brevity.
 To examine this observation, we compared the structure of the hidden reasoning trace with that of the visible answer under five format skills.
-The visible answer shows increased adherence to the requested grammar (up to 65\pp\ more compliant lines than under CoT), whereas compliance within the hidden trace remains unchanged.
+The visible answer shows increased adherence to the requested grammar (up to 65\pp\ more compliant lines than under CoT), whereas compliance within the hidden trace stays at the CoT level.
 An ablation study suggests that brevity instructions account for much of the observed token savings.
 The instruction ``Keep your thinking brief.'' alone reduces token consumption by 48\%, compared with 38--53\% for the format skills, and removing the format instruction from a skill does not substantially change its token savings.
 
-We then evaluated several methods for directly controlling the thinking trace: demonstrations containing formatted hidden reasoning, an instruction explicitly targeting the thinking trace, a rule to finalize the answer and terminate reasoning, and a gate inside the trace.
+We then evaluated several methods for directly controlling the thinking trace: demonstrations containing formatted hidden reasoning, an instruction explicitly targeting the thinking trace, a rule to finalize the answer and terminate reasoning, and a branch tag inside the trace.
 None of these methods produced a formatted trace (0 of 70), and all increased the trace length.
 The model also shows limited adherence to the tested numerical budgets: the trace length remains similar across the requested budgets of 30, 100, and 300 words, and reducing the per-step word limit of the best optimized skill increases rather than decreases the trace length.
 These observations suggest that the trace length is more sensitive to the presence of a constraint than to its specified value.
@@ -314,8 +315,8 @@ says ... Wait, but first, how many days is that? Let me check the dates. Novembe
 \textbar{} 6 \textbar{} calculate number of trees needed \textbar{} 600 logs / 75 logs/tree = 8 trees \textbar\\
 \textbar{} 7 \textbar{} check calculation \textbar{} 8 trees * 75 logs/tree = 600 logs \checkmark{} \textbar\\
 \textbar{} 9 \textbar{} $\therefore$ answer = \textbar{} 8 \textbar}
-\caption{The same GSM8K gate item with the instruction ``organise the facts in a table with `$|$' separated columns''
-(excerpts of \thk, gate seed 0; all three answer 8). The base model ignores the format and reasons in prose with
+\caption{The same GSM8K evaluation item with the instruction ``organise the facts in a table with `$|$' separated columns''
+(excerpts of \thk, seed 0; all three answer 8). The base model ignores the format and reasons in prose with
 re-checks. v5 obeys by writing a \emph{plan} table that never performs the computation, the ``format = write
 little'' behaviour behind its accuracy loss on harder items. v6c's table carries the computation and a check.}
 \label{fig:traces}
@@ -389,7 +390,7 @@ without adding scaffolding.
 With the adapters, formats can finally be tested inside the hidden trace. Reasoning in a format then costs accuracy
 along or below the length relation (Table~\ref{tab:gates}, Figure~\ref{fig:gates}): for the v5 adapter, format rows
 lose 8.6\pp\ at a quarter of the cost, where the relation predicts 8. The adapter lets the model produce much shorter
-traces on request, but each halving of the trace still costs the same accuracy. For adapters with longer traces, two thirds of the loss
+traces on request, but each halving of the trace still costs the same accuracy. For the adapters with longer traces (v6b, v6c), two thirds of the loss
 comes from traces that never terminate. Aborting such traces after a fixed thinking budget (1,000 tokens) and
 answering with a fresh CoT run removes these failures, but lands exactly where the relation predicts, and does not
 improve on the best prompt-only skill; since the budget was chosen on the same items, this result is indicative.
