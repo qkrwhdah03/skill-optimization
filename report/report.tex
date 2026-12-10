@@ -63,30 +63,30 @@ outcome-based training can make formats efficient remains open. We also describe
 Reasoning models achieve much of their accuracy by generating long chains of thought (CoT)~\cite{cot,kojima}.
 The cost of inference increases with the length of these chains, and excessively long reasoning traces can lead to failures when the token budget is exhausted, particularly in small models.
 Qwen3-4B~\cite{qwen3} in thinking mode generates a median of approximately 2,500 tokens per question on our benchmarks and exhausts an 8,192-token budget on approximately 20\% of the questions.
-One approach to reducing this cost is to change the \emph{*representation*} of the reasoning rather than its content.
+One approach to reducing this cost is to change the \emph{representation} of the reasoning rather than its content.
 Equations can represent intermediate quantities more concisely than natural-language sentences, potentially expressing the same reasoning state with fewer tokens.
 Chain of Draft~\cite{cod} and Sketch-of-Thought~\cite{sot} support this approach, showing that prompting large models to generate concise reasoning traces substantially reduces their length with only a small reduction in accuracy.
 
-These results were obtained on models whose reasoning \emph{*is*} part of the visible output, so the requested format can be directly evaluated in the generated reasoning.
+These results were obtained on models whose reasoning is part of the visible output, so the requested format can be directly evaluated in the generated reasoning.
 Recent hybrid reasoning models instead generate a hidden \thk\ trace, shaped by reinforcement learning, before producing an answer.
 ReasonIF~\cite{reasonif} found that open reasoning models, including Qwen3, rarely follow instructions within this trace.
 We investigate the implications of this observation for reasoning efficiency: if the thinking trace does not follow the requested format, a reduction in token cost does not necessarily demonstrate the effectiveness of that format.
 
-Our project initially focused on the automatic search for \emph{*skills*} (an instruction with optional demonstrations) that minimize reasoning cost under an accuracy constraint.
+Our project initially focused on the automatic search for \emph{skills} (an instruction with optional demonstrations) that minimize reasoning cost under an accuracy constraint.
 The search results motivated four research questions, which structure this report:
-\textbf{**RQ1**}: To what extent do format and budget instructions influence hidden reasoning?
-\textbf{**RQ2**}: Can the model be trained to follow these instructions within its hidden reasoning, and what challenges arise during this process?
-\textbf{**RQ3**}: How does the accuracy of reasoning vary with the length of the reasoning trace?
-\textbf{**RQ4**}: Does improved format adherence lead to more efficient reasoning?
+\textbf{RQ1}: To what extent do format and budget instructions influence hidden reasoning?
+\textbf{RQ2}: Can the model be trained to follow these instructions within its hidden reasoning, and what challenges arise during this process?
+\textbf{RQ3}: How does the accuracy of reasoning vary with the length of the reasoning trace?
+\textbf{RQ4}: Does improved format adherence lead to more efficient reasoning?
 
 \paragraph{Contributions.}
-(1)~A \emph{*channel dissociation*} (\S\ref{sec:channels}): format instructions influence the structure of the visible answer, while the hidden trace responds primarily to general brevity instructions; we discuss the implications of this observation for evaluating format-based efficiency methods on thinking models.
-(2)~\emph{*Adherence fine-tuning*} (\S\ref{sec:lora}): we develop adapters that improve format adherence within the hidden trace while maintaining default accuracy within the observed measurement uncertainty, and examine the challenges involved in constructing their training data.
-(3)~An \emph{*accuracy--length relation* *under improved format adherence*} (\S\ref{sec:curve}): consistent with previous findings on prompted compression of visible reasoning~\cite{tokencomplexity}, the evaluated skill types and optimizers exhibit a common relationship between reasoning length and accuracy.
+(1)~A \emph{channel dissociation} (\S\ref{sec:channels}): format instructions influence the structure of the visible answer, while the hidden trace responds primarily to general brevity instructions; we discuss the implications of this observation for evaluating format-based efficiency methods on thinking models.
+(2)~\emph{Adherence fine-tuning} (\S\ref{sec:lora}): we develop adapters that improve format adherence within the hidden trace while maintaining default accuracy within the observed measurement uncertainty, and examine the challenges involved in constructing their training data.
+(3)~An \emph{accuracy--length relation under improved format adherence} (\S\ref{sec:curve}): consistent with previous findings on prompted compression of visible reasoning~\cite{tokencomplexity}, the evaluated skill types and optimizers exhibit a common relationship between reasoning length and accuracy.
 A similar relationship is observed in the hidden trace after adaptation, suggesting that prompt optimization and improved format adherence change the position of a skill along the accuracy--length curve without consistently improving upon it.
-(4)~A \emph{*negative result and its potential causes*} (\S\ref{sec:formats}): when a model is trained through imitation to follow a reasoning format, we find no consistent efficiency improvement beyond that associated with reasoning length.
+(4)~A \emph{negative result and its potential causes} (\S\ref{sec:formats}): when a model is trained through imitation to follow a reasoning format, we find no consistent efficiency improvement beyond that associated with reasoning length.
 Our trace analysis suggests that reduced self-verification may contribute to this limitation, and we discuss the scope of this finding.
-(5)~The \emph{*research infrastructure*} (Appendix~\ref{app:ai}): an autonomous multi-agent research framework that enables AI agents running on locally available devices to coordinate experiments, share GPU resources, and follow a protected evaluation protocol.
+(5)~The \emph{research infrastructure} (Appendix~\ref{app:ai}): an autonomous multi-agent research framework that enables AI agents running on locally available devices to coordinate experiments, share GPU resources, and follow a protected evaluation protocol.
 
 \section{Related Work}
 \paragraph{Efficient reasoning.}
