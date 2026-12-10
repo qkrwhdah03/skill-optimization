@@ -1,5 +1,12 @@
-"""vLLM in-process backend. ``vllm`` is imported lazily inside the engine factory."""
+"""vLLM in-process backend. ``vllm`` is imported lazily inside the engine factory.
+
+Optional ``lora: {name, path, sha256}`` in the model config applies a LoRA adapter to every request (the adapter
+is part of the frozen model on a protocol track). The adapter file's SHA-256 is checked before first use.
+"""
 from __future__ import annotations
+
+import hashlib
+from pathlib import Path
 
 from typing import Any, ClassVar
 
@@ -20,6 +27,8 @@ class VLLMBackend(BaseLLM):
     def __init__(self, config: dict, role: str = "default") -> None:
         super().__init__(config, role=role)
         self.engine_config: dict = dict(config.get("engine", {}) or {})
+        self.lora: dict | None = dict(config["lora"]) if config.get("lora") else None
+        self._lora_request: Any = None
 
     # ------------------------------------------------------------------ engine
     def _engine(self) -> Any:
@@ -28,9 +37,31 @@ class VLLMBackend(BaseLLM):
 
             kwargs = dict(self.engine_config)
             seed = kwargs.pop("seed", self.config.get("seed", 0))
+            if self.lora:
+                kwargs.setdefault("enable_lora", True)
+                kwargs.setdefault("max_lora_rank", int(self.lora.get("max_rank", 16)))
+                kwargs.setdefault("max_loras", 1)
             return vllm.LLM(model=self.model, seed=seed, **kwargs)
 
         return get_or_create_engine(engine_key(self.config), factory)
+
+    def _lora(self) -> Any:
+        """The pinned ``LoRARequest`` (None without ``lora``); refuses an adapter whose SHA-256 differs."""
+        if not self.lora:
+            return None
+        if self._lora_request is None:
+            from vllm.lora.request import LoRARequest  # lazy heavy import
+
+            from ..config import resolve_path
+
+            path = Path(resolve_path(self.lora["path"]))
+            weights = path / "adapter_model.safetensors"
+            digest = hashlib.sha256(weights.read_bytes()).hexdigest() if weights.is_file() else None
+            if digest is None or digest != str(self.lora.get("sha256", "")):
+                raise RuntimeError(f"LoRA adapter {weights}: sha256 {digest} does not match the pinned "
+                                   f"{self.lora.get('sha256')} (model preset)")
+            self._lora_request = LoRARequest(str(self.lora.get("name", "lora")), 1, str(path))
+        return self._lora_request
 
     def _tokenizer(self) -> Any:
         return self._engine().get_tokenizer()
@@ -50,7 +81,8 @@ class VLLMBackend(BaseLLM):
     def _generate_batch(self, prompts: list[str], gen: dict) -> list[RawGeneration]:
         engine = self._engine()
         rendered = [self._render(p, gen) for p in prompts]
-        outputs = engine.generate(rendered, self._sampling_params(gen), use_tqdm=False)
+        extra = {"lora_request": self._lora()} if self.lora else {}  # base presets: call unchanged
+        outputs = engine.generate(rendered, self._sampling_params(gen), use_tqdm=False, **extra)
         results: list[RawGeneration] = []
         for text_in, out in zip(rendered, outputs):
             completion = out.outputs[0]

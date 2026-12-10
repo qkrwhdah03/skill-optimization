@@ -44,7 +44,7 @@ STATE_PATH = RESEARCH / "state.json"
 CONFIG_PATH = ROOT / "configs" / "config.yaml"
 BASELINE_CACHE = RESEARCH / "baselines"
 
-HASHED_PROTOCOL_SECTIONS = ("canonical", "objective", "protected_paths")
+HASHED_PROTOCOL_SECTIONS = ("canonical", "objective", "protected_paths", "tracks")
 FORBIDDEN_PROXY_SPLITS = ("test", "heldout")
 
 
@@ -278,6 +278,26 @@ def _record_path(hypothesis: str, mode: str, skill_id: str, block: int | None) -
     return ROOT / "experiments" / hypothesis / "evals" / f"{mode}-{safe}{b}-{_stamp()}.json"
 
 
+def track_config(protocol: dict, name: str | None) -> dict | None:
+    """``protocol.tracks[name]`` (None for the base track). A track swaps the frozen model (preset) only."""
+    if not name or name == "base":
+        return None
+    tracks = protocol.get("tracks") or {}
+    if name not in tracks:
+        raise SystemExit(f"unknown track '{name}' (protocol.yaml tracks: {', '.join(tracks) or 'none'})")
+    return tracks[name]
+
+
+def score_on_track(entry: dict, track_anchor: dict, base_anchor: dict, objective: dict) -> dict:
+    """Track scoring: E vs the *base-model* anchor (cost and accuracy constraint: the headline, used to rank on the
+    track) plus norm_cost vs the anchor re-run on the track's model (saving due to the skill alone)."""
+    e = score(entry, base_anchor, objective)
+    e_track = score(entry, track_anchor, objective)
+    e["norm_cost_vs_track_anchor"] = e_track["norm_cost"]
+    e["delta_acc_vs_track_anchor"] = e_track["delta_acc"]
+    return e
+
+
 def _base_record(mode: str, args, protocol: dict) -> dict:
     return {
         "schema": 1,
@@ -289,19 +309,27 @@ def _base_record(mode: str, args, protocol: dict) -> dict:
         "git_commit": _git("rev-parse", "HEAD"),
         "git_dirty": bool(_git("status", "--porcelain", "--untracked-files=no")),
         "eval_sha256": eval_sha256(protocol),
+        "track": getattr(args, "track", None) or "base",
     }
 
 
 def cmd_canonical(args) -> int:
     protocol = load_protocol()
     canon, objective = protocol["canonical"], protocol["objective"]
+    track = track_config(protocol, getattr(args, "track", None))
     state = _load_json(STATE_PATH)
     anchor_entry = (state.get("anchor") or {}).get("summary")
+    base_anchor = anchor_entry
+    if track is not None:
+        if base_anchor is None:
+            raise SystemExit("a track needs the base-model anchor in state.json (run the base canonical first)")
+        args.with_anchor = True  # the anchor is always re-run on the track's model
     skills = list(args.skill)
     if args.with_anchor or anchor_entry is None:
         skills = [canon["anchor"]] + [s for s in skills if s != canon["anchor"]]
     benches = None if canon.get("benchmarks", "all") == "all" else list(canon["benchmarks"])
-    run_dir = run_eval_only(skills, canon["split"], canon.get("limit"), preset=canon["preset"],
+    run_dir = run_eval_only(skills, canon["split"], canon.get("limit"),
+                            preset=track["preset"] if track else canon["preset"],
                             max_tokens=canon["max_tokens"], seed=int(canon.get("seed", 0)), benchmarks=benches,
                             mock=args.mock, tag=f"canonical-b{args.block}")
     summary = _load_json(run_dir / "summary.json")
@@ -319,9 +347,10 @@ def cmd_canonical(args) -> int:
             "run_dir": run_dir.relative_to(ROOT).as_posix(),
             "summary": find_entry(summary, sid),
             "anchor_source": "this run" if (args.with_anchor or not state.get("anchor")) else "state.json anchor",
-            "E": score(find_entry(summary, sid), anchor_entry, objective),
+            "E": (score_on_track(find_entry(summary, sid), anchor_entry, base_anchor, objective) if track
+                  else score(find_entry(summary, sid), anchor_entry, objective)),
         })
-        best = state.get("E_best")
+        best = ((state.get("tracks") or {}).get(args.track) or {}).get("E_best") if track else state.get("E_best")
         ok, why = improves(rec["E"], best, objective)
         rec["improves_E_best"] = {"result": ok, "reason": why}
         paths.append(_write_json(_record_path(args.hypothesis, "canonical", sid, args.block), rec))
@@ -338,6 +367,7 @@ def _proxy_key(node: str, split: str, limit: int, benches: list[str], h_best: st
 def cmd_proxy(args) -> int:
     protocol = load_protocol()
     proxy, canon, objective = protocol["proxy"], protocol["canonical"], protocol["objective"]
+    track = track_config(protocol, getattr(args, "track", None))
     split = args.split
     if split in FORBIDDEN_PROXY_SPLITS or split not in proxy.get("allowed_splits", ["train", "val"]):
         raise SystemExit(f"split '{split}' is not allowed for proxy evals (allowed: {proxy.get('allowed_splits')}); "
@@ -348,12 +378,15 @@ def cmd_proxy(args) -> int:
     ref_spec = args.reference or (state.get("h_best") or {}).get("skill_path") or canon["anchor"]
     ref_id = _skill_id(ref_spec)
     key = _proxy_key(args.node or "unknown", split, limit, benches, ref_id, args.mock)
+    if track is not None:  # a separate baseline cache per track (other model)
+        key = hashlib.sha1(f"{key}:{args.track}".encode()).hexdigest()[:16]
     cache = BASELINE_CACHE / (args.node or "unknown") / f"{key}.json"
     skills = list(args.skill)
     cached = None if args.refresh_baseline or not cache.is_file() else _load_json(cache)
     if cached is None:
         skills = [ref_spec] + [s for s in skills if _skill_id(s) != ref_id]
-    run_dir = run_eval_only(skills, split, limit, preset=canon["preset"], max_tokens=canon["max_tokens"],
+    run_dir = run_eval_only(skills, split, limit, preset=track["preset"] if track else canon["preset"],
+                            max_tokens=canon["max_tokens"],
                             seed=int(canon.get("seed", 0)), benchmarks=benches, mock=args.mock,
                             tag=f"proxy-b{args.block}")
     summary = _load_json(run_dir / "summary.json")
@@ -432,6 +465,7 @@ def build_parser() -> argparse.ArgumentParser:
     c.add_argument("--block", type=int, default=None, help="DAG block issue number")
     c.add_argument("--node", default=None, help="compute node id from .research/compute.yaml")
     c.add_argument("--with-anchor", action="store_true", help="re-evaluate the anchor in the same run")
+    c.add_argument("--track", default="base", help="protocol.yaml track (frozen-model variant), default base")
     c.add_argument("--mock", action="store_true")
     c.set_defaults(func=cmd_canonical)
 
@@ -445,6 +479,7 @@ def build_parser() -> argparse.ArgumentParser:
     x.add_argument("--benchmarks", default=None, help="comma-separated benchmark keys")
     x.add_argument("--reference", default=None, help="reference skill (default: h_best from state.json)")
     x.add_argument("--refresh-baseline", action="store_true")
+    x.add_argument("--track", default="base", help="protocol.yaml track (frozen-model variant), default base")
     x.add_argument("--mock", action="store_true")
     x.set_defaults(func=cmd_proxy)
 
