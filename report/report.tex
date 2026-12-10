@@ -48,10 +48,10 @@
 Asking a language model to reason in a compact format (equations, symbols, terse drafts) is a common approach to reducing the cost of chain-of-thought reasoning. 
 Most supporting evidence comes from models that generate reasoning as part of their visible output.
 We investigate this assumption using Qwen3-4B, a small hybrid model that reasons in a hidden thinking channel before it answers, across twelve reasoning benchmarks. 
-Five automatic prompt optimizers find skills that, on a held-out test, use half as many generated tokens per question as chain-of-thought (CoT) on average over the benchmarks, without losing accuracy (0.748 against 0.687 for CoT on 550 test questions).
-These savings do not come from the requested format: format instructions change the structure of the visible answer but not that of the hidden thinking trace, and the single instruction ``Keep your thinking brief.'' cuts the generated tokens by 48\% relative to CoT on 50 validation questions, as much as the format skills (38--53\%).
+Five automatic prompt optimizers find skills that halve the generated tokens of chain-of-thought (CoT) on a held-out test without losing accuracy (0.748 against 0.687).
+These savings do not come from the requested format: format instructions change the structure of the visible answer but not that of the hidden thinking trace, and the single instruction ``Keep your thinking brief.'' saves as many tokens as the format skills (48\% against 38--53\%).
 To test the format itself, we fine-tune low-rank adapters that make the hidden reasoning follow format instructions.
-With an adapter, the Chain of Draft prompt uses 0.1 of the CoT tokens instead of 0.5, and when the question is given alone, with no skill added, the adapted model stays as accurate as the base model (0.670 against 0.683 on 180 validation questions).
+With an adapter, the Chain of Draft prompt uses 0.1 of the CoT tokens instead of 0.5, and questions asked without any skill are answered as accurately as by the base model.
 With the adapters, formatted reasoning is no more efficient than plain
 brevity. Across skills, optimizers and adapters, accuracy follows a single logarithmic function of reasoning length,
 and formats lie on or below it; trace analysis suggests that reduced self-verification may contribute to this shortfall. Because
@@ -82,9 +82,9 @@ RQ1 and RQ2 each give one contribution below; RQ3 and RQ4 together give the thir
 
 \paragraph{Contributions.}
 (1)~\emph{Where the savings of prompt-found skills come from} (\S\ref{sec:channels}): automatic search finds skills that keep CoT accuracy on a held-out test with half of its generated tokens, yet the hidden trace does not follow the requested format, and the instruction ``Keep your thinking brief.'' saves as many tokens (48\% against 38--53\% for the format skills); total token counts alone therefore cannot show that a format reduces cost.
-(2)~\emph{Adapters that make the hidden trace follow formats} (\S\ref{sec:lora}): on the base model no searched skill goes below 0.45 of the CoT cost, while with an adapter the Chain of Draft prompt reaches 0.1, and on questions given alone, with no skill added, the adapted model scores 0.670 against 0.683 for the base model; we report which training data fail and why.
-(3)~\emph{A test of formats at matched length} (\S\ref{sec:curve}, \S\ref{sec:formats}): as Lee et al.~\cite{tokencomplexity} found for visible reasoning, accuracy across skills, optimizers and adapters falls with the logarithm of reasoning length, each halving of the trace costing about 4\pp\ on validation and about 6\pp\ in a pre-registered test on 738 questions.
-Formats that the model follows lie on this curve or below it: on the fully obedient adapters they lose 11--21\pp, while ``be concise'' keeps CoT accuracy at 0.4 of the cost.
+(2)~\emph{Adapters that make the hidden trace follow formats} (\S\ref{sec:lora}): on the base model no searched skill goes below 0.45 of the CoT cost, while with an adapter the Chain of Draft prompt reaches 0.1, and questions asked without any skill are answered as accurately as by the base model; we report which training data fail and why.
+(3)~\emph{A test of formats at matched length} (\S\ref{sec:curve}, \S\ref{sec:formats}): as Lee et al.~\cite{tokencomplexity} found for visible reasoning, accuracy across skills, optimizers and adapters falls with the logarithm of reasoning length, each halving of the trace costing about 4\pp\ on validation and about 6\pp\ in a pre-registered evaluation on 738 validation questions.
+Formats that the model follows lie on this curve or below it: on the two most obedient adapters (v6b, v6c) they lose 11--21\pp, while ``be concise'' keeps CoT accuracy at 0.4 of the cost.
 The experiments were run by AI coding agents that share one task board (Appendix~\ref{app:ai_short}).
 
 \section{Related Work}
@@ -161,8 +161,8 @@ We use this optimizer to investigate whether explicitly searching over reasoning
 Automatic search finds skills that are cheaper than CoT and at least as accurate on the held-out test (Figure~\ref{fig:canonical}, Table~\ref{tab:canonical}).
 The best skill, found by GEPA (``keep only a minimum draft for each thinking step, with 5 words at most''), reaches an accuracy of 0.748 with 0.49 of the CoT tokens, where CoT reaches 0.687.
 This token ratio is an average over benchmarks: the skill uses a third of the CoT tokens on GSM8K (263 against 767 per question) but four fifths on AIME 2024 (6,043 against 7,774), where both often reach the 8,192-token cap (Table~\ref{tab:perbench}).
-Part of the accuracy gap comes from CoT itself, which reaches the cap on 20\% of test items against 9--10\% for the best skills, so we do not count this gap as evidence for any format.
-We next asked where the token savings come from.
+Part of the accuracy gap comes from CoT itself, which reaches the cap on 20\% of test items against 9--10\% for the best skills.
+We next asked whether the requested format contributes to the token savings.
 
 On the base model, skills that specify a reasoning representation achieve similar token savings to those that only request brevity.
 To examine this observation, we compared the structure of the hidden reasoning trace with that of the visible answer under five format skills.
