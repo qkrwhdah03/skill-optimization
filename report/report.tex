@@ -78,6 +78,7 @@ The search results motivated four research questions, which structure this repor
 \textbf{RQ2}: Can the model be trained to follow these instructions within its hidden reasoning, and what challenges arise during this process?
 \textbf{RQ3}: How does the accuracy of reasoning vary with the length of the reasoning trace?
 \textbf{RQ4}: Does improved format adherence lead to more efficient reasoning?
+RQ1 and RQ2 each give one contribution below; RQ3 and RQ4 together give the third.
 
 \paragraph{Contributions.}
 (1)~\emph{Where the savings of prompt-found skills come from} (\S\ref{sec:channels}): automatic search finds skills that keep CoT accuracy on a held-out test with half of its generated tokens, yet the hidden trace does not follow the requested format, and the instruction ``Keep your thinking brief.'' saves as many tokens (48\% against 38--53\% for the format skills); total token counts alone therefore cannot show that a format reduces cost.
