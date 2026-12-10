@@ -1,0 +1,103 @@
+% Replace only Appendix A in appendix.tex with this file (or input it there).
+\section{AI-Accelerated Research Framework}\label{app:ai_short}
+
+\subsection{Motivation and architecture}
+We developed a multi-agent research framework to coordinate subscription-based coding agents and limited GPU resources.
+Unlike the fixed research pipelines of the AI Scientist~\cite{aiscientist} and ScientistTwo~\cite{scientisttwo}, our framework organizes research tasks as a dynamically extended directed acyclic graph (DAG), allowing agents to work independently and in parallel when task dependencies permit.
+The agents (Claude Code, Codex CLI, and Antigravity) run on the team members' local devices and share a GPU pool consisting of two TITAN RTX 24 GB GPUs, an RTX 2080 Super 8 GB GPU, and on-demand Colab A100 instances.
+
+Figure~\ref{fig:ai_arch_short} summarizes the architecture.
+We adapt ScientistTwo's research stages into nine reusable block specifications covering hypothesis generation, experimentation, review, engineering, ablation, and final evaluation.
+Each block specifies its goal, inputs, expected outputs, completion criteria, and computational requirements.
+GitHub Issues represent individual tasks and their dependencies, while hypothesis cards record experimental evidence and the current status of each hypothesis.
+Agents can create additional blocks when an experiment requires further investigation or a new task type.
+Human authors retain control over research priorities, experimental constraints, vetoes, and branch merges through a shared steering file.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=black!65, rounded corners=2pt, align=center, text width=2.55in, minimum height=0.57in, inner sep=5pt, font=\small},
+  flow/.style={-{Latex[length=2mm]}, semithick, draw=black!75},
+  both/.style={{Latex[length=2mm]}-{Latex[length=2mm]}, semithick, draw=black!75},
+  lab/.style={font=\scriptsize, align=center, fill=white, inner sep=1.5pt}
+]
+\node[box,fill=blue!5] (human) at (0,0) {\textbf{Human team}\\Research steering, priorities, vetoes};
+\node[box,fill=blue!5] (spec) at (3.35in,0) {\textbf{Block library}\\Task specifications and completion criteria};
+\node[box,fill=gray!8] (git) at (0,-1.04in) {\textbf{GitHub repository}\\Task DAG, hypothesis cards, shared state};
+\node[box,fill=gray!8] (agent) at (3.35in,-1.04in) {\textbf{Subscription-based agents}\\Local coding agents with a shared contract};
+\node[box,fill=green!6] (gpu) at (0,-2.08in) {\textbf{Shared GPU pool}\\Pull daemons and frozen evaluator};
+\node[box,fill=green!6] (board) at (3.35in,-2.08in) {\textbf{\texttt{board.py}}\\Task claims, GPU leases, evidence checks};
+\draw[flow] (human) -- node[lab,right] {steering} (git);
+\draw[flow] (spec) -- node[lab,right] {task spec.} (agent);
+\draw[flow] (agent) -- node[lab,right] {commands} (board);
+\draw[both] (git) -- node[lab,right] {jobs / results} (gpu);
+\draw[both] (git) -- node[lab,above] {state} (agent);
+\draw[both] (board.north west) -- node[lab,below left] {claims / leases} (git.south east);
+\end{tikzpicture}
+\caption{Overview of the AI-assisted research framework, adapted from the original repository architecture. GitHub stores shared research state, and GPU daemons retrieve jobs and return results through the repository.}
+\label{fig:ai_arch_short}
+\end{figure}
+
+\subsection{Task coordination and experiment execution}
+The deterministic Python coordinator, \texttt{board.py}, manages task allocation without additional LLM calls or a centralized orchestration server.
+Before starting work, an agent claims an eligible block using atomic Git reference updates to prevent concurrent claims on the same task.
+Agents load only the shared contract, human steering instructions, the relevant block specification, and the corresponding hypothesis card, reducing unnecessary context and repeated planning.
+GPU jobs are assigned according to resource availability and computational requirements, with leases, queues, and checkpoints supporting job recovery and preemption at optimizer-round boundaries.
+Each GPU daemon checks out the specified code revision, executes the experiment, and returns its outputs through a results branch.
+Agents can work on other tasks while GPU jobs run, and completed results can be recovered by another agent if the original agent becomes unavailable.
+Task locks expire after two hours and GPU leases after 30 minutes unless renewed.
+
+\newpage
+\subsection{Evaluation safeguards}
+The framework includes three rules to limit uncontrolled experimentation and maintain traceability.
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\setlength{\parskip}{0pt}
+\item \textbf{Candidate promotion:} A candidate can replace the current best skill only after a canonical evaluation on a certified node using the unchanged evaluator, approval from an agent of a different model family, and a strict improvement under the evaluation criteria.
+\item \textbf{Per-hypothesis limits:} Each hypothesis is limited to two engineering fixes, two rebuttals, a dependency depth of eight, and 30 blocks unless the human team authorizes an exception.
+\item \textbf{Evidence recording:} A block cannot be closed without a committed evidence entry, including the outcome of unsuccessful experiments and its validity as a proxy or canonical result.
+\end{itemize}
+Prompt optimizers access only training items, candidate selection uses validation items, and test and designated held-out items are restricted to canonical evaluation.
+The evaluator, benchmark loaders, and model configurations are read-only and protected by SHA-256 hashes.
+For example, the promotion gate rejected a \texttt{/no\_think} candidate that appeared feasible during validation but reduced test accuracy by 5.3 percentage points despite achieving a normalized cost of 0.19.
+Cross-family reviews also identified an accuracy gain that failed to replicate and prompted the analysis of decoding variability reported in Section~\ref{sec:setup}.
+
+\subsection{Human oversight, outcomes, and limitations}
+The human authors defined the research question, wrote the proposal, selected the model and benchmarks, and designed and hashed the evaluator.
+They also directed major changes in research priorities, including the transition from base-model prompt search to adherence LoRA experiments, and vetoed low-value hypotheses.
+AI agents proposed hypotheses, implemented and executed experiments, recorded evidence, conducted cross-family reviews, and improved the coordination framework.
+A Claude agent drafted the report using hypothesis cards and experimental artifacts stored in the repository, and the human team edited the draft.
+Code, per-item results, adapters, and analysis scripts are retained in the project repository.
+
+Table~\ref{tab:ai_summary_short} summarizes the activity recorded over 3.9 days (December 3--6, 2026, UTC).
+The framework recorded negative results alongside successful experiments and supported task recovery when agents became unavailable.
+These statistics describe the observed activity of the framework rather than a measured speedup over manual research or other multi-agent systems.
+
+\begin{table}[!htbp]
+\centering\small
+\setlength{\belowcaptionskip}{5pt}
+\caption{Research activity recorded in GitHub Issues during the 3.9-day observation period.}
+\label{tab:ai_summary_short}
+\begin{tabular}{@{}lr@{}}
+\tr
+Metric & Observed value\\
+\tr
+Research blocks & 119 (109 closed, 10 open)\\
+Hypothesis cards & 41\\
+Blocks generated by other blocks & 84 (71\%)\\
+GPU jobs returning results & 62\\
+Cross-family reviews & 20\\
+Closed blocks with negative outcomes & 28\\
+Framework improvement blocks / merged PRs & 14 / 15\\
+Median time from block creation to closure & 2.5 h\\
+\tr
+\end{tabular}
+\end{table}
+
+Several limitations remain.
+Workload distribution was uneven, with 97 of the 119 blocks originating from one team member's agent sessions and 19 from another.
+Agents sometimes overinterpreted single-seed accuracy differences, repeatedly proposed variants of existing brevity prompts, or incorporated individual training examples into optimized instructions.
+GPU availability remained a bottleneck, and agents often performed review and engineering within experimental blocks rather than as separate tasks, reducing auditability.
+These observations highlight the continued need for human oversight and explicit evaluation protocols in autonomous research workflows.
+
+\clearpage
