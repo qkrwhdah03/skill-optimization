@@ -8,6 +8,9 @@ A Claude agent drafted the report using hypothesis cards and experimental artifa
 The framework incorporates task coordination, evaluation safeguards, and human oversight to support reproducibility and limit inappropriate experimental conclusions.
 
 
+\paragraph{Reproducibility.} Code, per-experiment hypothesis cards, per-item results, adapters and analysis scripts are
+in the project repository; every number traces to a committed artifact.
+
 \subsection{Motivation and architecture}
 We developed a multi-agent research framework to coordinate subscription-based coding agents and limited GPU resources.
 Unlike the fixed research pipelines of the AI Scientist~\cite{aiscientist} and ScientistTwo~\cite{scientisttwo}, our framework organizes research tasks as a dynamically extended directed acyclic graph (DAG), allowing agents to work independently and in parallel when task dependencies permit.
