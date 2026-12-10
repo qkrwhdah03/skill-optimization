@@ -51,7 +51,7 @@ We investigate this assumption using Qwen3-4B, a small hybrid model that reasons
 Five automatic prompt optimizers find skills that, on a held-out test, use half as many generated tokens per question as chain-of-thought (CoT) on average over the benchmarks, without losing accuracy (0.748 against 0.687 for CoT on 550 test questions).
 These savings do not come from the requested format: format instructions change the structure of the visible answer but not that of the hidden thinking trace, and the single instruction ``Keep your thinking brief.'' shortens the hidden trace by 48\%, as much as the format skills (38--53\%).
 To test the format itself, we fine-tune low-rank adapters that make the hidden reasoning follow format instructions.
-With an adapter, the Chain of Draft prompt uses 0.1 of the CoT tokens instead of 0.5, and on questions asked without any format instruction the adapted model stays as accurate as the base model (0.670 against 0.683 on 180 validation questions).
+With an adapter, the Chain of Draft prompt uses 0.1 of the CoT tokens instead of 0.5, and when the question is given alone, with no skill added, the adapted model stays as accurate as the base model (0.670 against 0.683 on 180 validation questions).
 With the adapters, formatted reasoning is no more efficient than plain
 brevity. Across skills, optimizers and adapters, accuracy follows a single logarithmic function of reasoning length,
 and formats lie on or below it; trace analysis suggests that reduced self-verification may contribute to this shortfall. Because
@@ -81,7 +81,7 @@ The search results motivated four research questions, which structure this repor
 
 \paragraph{Contributions.}
 (1)~\emph{Where the savings of prompt-found skills come from} (\S\ref{sec:channels}): automatic search finds skills that keep CoT accuracy on a held-out test with half of its generated tokens, yet the hidden trace does not follow the requested format, and the instruction ``Keep your thinking brief.'' saves as many tokens (48\% against 38--53\% for the format skills); total token counts alone therefore cannot show that a format reduces cost.
-(2)~\emph{Adapters that make the hidden trace follow formats} (\S\ref{sec:lora}): on the base model no searched skill goes below 0.45 of the CoT cost, while with an adapter the Chain of Draft prompt reaches 0.1, and on questions without a format instruction the adapted model scores 0.670 against 0.683 for the base model; we report which training data fail and why.
+(2)~\emph{Adapters that make the hidden trace follow formats} (\S\ref{sec:lora}): on the base model no searched skill goes below 0.45 of the CoT cost, while with an adapter the Chain of Draft prompt reaches 0.1, and on questions given alone, with no skill added, the adapted model scores 0.670 against 0.683 for the base model; we report which training data fail and why.
 (3)~\emph{A test of formats at matched length} (\S\ref{sec:curve}, \S\ref{sec:formats}): as Lee et al.~\cite{tokencomplexity} found for visible reasoning, accuracy across skills, optimizers and adapters falls with the logarithm of reasoning length, each halving of the trace costing about 4\pp\ on validation and about 6\pp\ in a pre-registered test on 738 questions.
 Formats that the model follows lie on this curve or below it: on the fully obedient adapters they lose 11--21\pp, while ``be concise'' keeps CoT accuracy at 0.4 of the cost.
 The experiments were run by AI coding agents that share one task board (Appendix~\ref{app:ai_short}).
@@ -114,6 +114,8 @@ We retain ScientistTwo's research stages as reusable blocks but replace its fixe
 \section{Experimental Setup}\label{sec:setup}
 \paragraph{Problem formulation.}
 A skill $s$ is a text prompt prepended to the question given to a frozen model $M$.
+A \emph{format instruction} asks for a specific written form of the reasoning, for example ``write each step as an equation'' or ``organise the facts in a table with `$|$' separated columns''.
+A \emph{format skill} is a skill built around a format instruction, such as Chain of Draft or a symbolic chain; a skill such as ``be concise'' asks only for brevity and contains no format instruction.
 For a benchmark $b$, let $A_b(s)$ denote the accuracy and $C_b(s)$ denote the mean number of generated tokens, including thinking tokens.
 We seek to solve the following optimization problem:
 \begin{equation}
@@ -162,10 +164,10 @@ Part of the accuracy gap comes from CoT itself, which reaches the cap on 20\% of
 We next asked where the token savings come from.
 
 On the base model, skills that specify a reasoning representation achieve similar token savings to those that only request brevity.
-To examine this observation, we compared the structure of the hidden reasoning trace with that of the visible answer under five representation skills.
+To examine this observation, we compared the structure of the hidden reasoning trace with that of the visible answer under five format skills.
 The visible answer shows increased adherence to the requested grammar (up to 65\pp\ more compliant lines than under CoT), whereas compliance within the hidden trace remains unchanged.
 An ablation study suggests that brevity instructions account for much of the observed token savings.
-The instruction ``Keep your thinking brief.'' alone reduces token consumption by 48\%, compared with 38--53\% for the representation skills, and removing the format instruction from a skill does not substantially change its token savings.
+The instruction ``Keep your thinking brief.'' alone reduces token consumption by 48\%, compared with 38--53\% for the format skills, and removing the format instruction from a skill does not substantially change its token savings.
 
 We then evaluated several methods for directly controlling the thinking trace: demonstrations containing formatted hidden reasoning, an instruction explicitly targeting the thinking trace, a rule to finalize the answer and terminate reasoning, and a gate inside the trace.
 None of these methods produced a formatted trace (0 of 70), and all increased the trace length.
@@ -273,9 +275,9 @@ v6c & 1 & 0.672 & \textbf{0.76} & 0.34 & $-16.2$ & 0.32 & 0.22\\
 \end{table}
 
 \paragraph{Outcome.}
-The adapters increase compliance within \thk\ from approximately zero to values between 0.5 and 0.76 on the format-specific samples (Table~\ref{tab:gates}).
+The adapters increase compliance within \thk\ from approximately zero to values between 0.5 and 0.76 on the 74 validation questions that carry a format instruction (Table~\ref{tab:gates}).
 Format adherence also generalizes \emph{partly} to instruction types held out from training, with compliance increasing from 0.06 to 0.39 for v5, although it varies considerably across held-out types (0.01--0.98).
-On questions asked without any format instruction, the adapted models answer 0.667 to 0.676 of the 180 validation questions correctly, against 0.683 for the base model, a difference smaller than the seed noise ($\pm$5\pp).
+When the question is given alone, with no skill added, the adapted models answer 0.667 to 0.676 of the 180 validation questions correctly, against 0.683 for the base model, a difference smaller than the seed noise ($\pm$5\pp).
 They also widen the range of costs that prompts can reach: on the base model no searched skill goes below 0.45 of the CoT cost, while with the adapter the same Chain of Draft prompt that uses 0.5 of the CoT tokens on the base model uses 0.1.
 Figure~\ref{fig:traces} illustrates the differences between the two adapters evaluated in the following sections: v5, which generates a short trace describing a plan without performing the calculations, and v6c, which includes both the calculations and a verification step within the requested format.
 
@@ -344,7 +346,7 @@ a tenth of the cost, on a steeper relation, and the categories separate: skills 
 about 5\pp\ \emph{below} it, and vague brevity requests above it. Because these observations came from exploratory
 analyses, we tested them in a pre-registered evaluation: the candidate skills, the selection rules (all fixed on
 training data) and the analysis script were committed before 18 skills were evaluated on 738 held-out validation
-items. The relation held, with a slope of about 6\pp\ per halving, and representation skills again fell below it while
+items. The relation held, with a slope of about 6\pp\ per halving, and format skills again fell below it while
 the other skills did not.
 
 Two further observations follow. First, optimizers differ in where they land on the relation, not in beating it
