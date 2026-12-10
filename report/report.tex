@@ -86,7 +86,7 @@ The search results motivated four research questions, which structure this repor
 A similar relationship is observed in the hidden trace after adaptation, suggesting that prompt optimization and improved format adherence change the position of a skill along the accuracy--length curve without consistently improving upon it.
 (4)~A \emph{negative result and its potential causes} (\S\ref{sec:formats}): when a model is trained through imitation to follow a reasoning format, we find no consistent efficiency improvement beyond that associated with reasoning length.
 Our trace analysis suggests that reduced self-verification may contribute to this limitation, and we discuss the scope of this finding.
-(5)~The \emph{research infrastructure} (Appendix~\ref{app:ai}): an autonomous multi-agent research framework that enables AI agents running on locally available devices to coordinate experiments, share GPU resources, and follow a protected evaluation protocol.
+(5)~The \emph{research infrastructure} (Appendix~\ref{app:ai_short}): an autonomous multi-agent research framework that enables AI agents running on locally available devices to coordinate experiments, share GPU resources, and follow a protected evaluation protocol.
 
 \section{Related Work}
 \paragraph{Efficient reasoning.}
@@ -111,7 +111,7 @@ We further investigate whether improved format adherence leads to greater token 
 
 \paragraph{Automated research.}
 The AI Scientist~\cite{aiscientist} and ScientistTwo~\cite{scientisttwo} automate the research process through fixed pipelines of generator and critic agents using API-based models and cloud computing resources.
-We retain ScientistTwo's research stages as reusable blocks but replace its fixed pipeline with a shared task graph from which subscription-based agents running on locally available devices select tasks (Appendix~\ref{app:ai}).
+We retain ScientistTwo's research stages as reusable blocks but replace its fixed pipeline with a shared task graph from which subscription-based agents running on locally available devices select tasks (Appendix~\ref{app:ai_short}).
 
 \section{Experimental Setup}\label{sec:setup}
 \paragraph{Problem formulation.}
@@ -531,7 +531,7 @@ corrects errors and ends the search. For this model, the length of a thought, no
 model trained to solve \emph{with} a format can do better remains an open question.
 
 \paragraph{Reproducibility.} Code, per-experiment hypothesis cards, per-item results, adapters and analysis scripts are
-in the project repository; every number traces to a committed artifact (Appendix~\ref{app:ai}).
+in the project repository; every number traces to a committed artifact (Appendix~\ref{app:ai_short}).
 
 \section*{AI Autoresearch Disclosure}
 This study used an autonomous multi-agent research framework based on Claude Code, Codex CLI, and Antigravity to coordinate hypothesis generation, experimental implementation, GPU execution, result analysis, and cross-family review.
